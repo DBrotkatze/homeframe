@@ -396,6 +396,11 @@ class MqttBridge:
             restart_screen=True, charging=True, light=True, proximity=True,
         ):
             self._transport.publish(topic, "", retain=True)
+        # And what features keep for this panel under `<feature>:<panel id>` (a
+        # tablet's sleep sound and its volume), or those two outlive it in HA.
+        for key in [k for k in self._retained if k.endswith(f":{panel_id}")]:
+            build = self._retained.pop(key)
+            self._send_retained([(t, "") for t, _ in build(self._prefix) if t.endswith("/config")])
         with self._lock:
             self._announced.discard(panel_id)
             self._motion_announced.discard(panel_id)

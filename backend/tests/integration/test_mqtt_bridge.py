@@ -131,6 +131,28 @@ def test_deleting_a_panel_removes_its_entities(bridge) -> None:
     assert ("homeassistant/sensor/bedroom/viewer/config", "") in tombstones
 
 
+def test_deleting_a_panel_removes_what_features_announced_for_it(bridge) -> None:
+    """A tablet's sleep sound and volume are kept by the alarms feature, not the
+    panel's own list: deleting the panel must clear them too, and stop re-sending."""
+    br, transport, _bus = bridge
+    br.on_connect()
+    br.publish_retained("sleep-sound:bedroom", lambda prefix: [
+        ("homeassistant/select/bedroom/sleep_sound/config", "{}"),
+        (f"{prefix}/bedroom/sleep_sound/state", "Off"),
+    ])
+    br.publish_retained("sleep-sound:kitchen", lambda prefix: [
+        ("homeassistant/select/kitchen/sleep_sound/config", "{}"),
+    ])
+    br.forget("bedroom")
+    cleared = [t for t, p, r in transport.published if p == "" and r]
+    assert "homeassistant/select/bedroom/sleep_sound/config" in cleared
+    assert "homeassistant/select/kitchen/sleep_sound/config" not in cleared
+    assert not any(t.endswith("/sleep_sound/state") for t in cleared)
+    transport.published.clear()
+    br.on_connect()
+    assert not any("bedroom/sleep_sound" in t for t, _p, _r in transport.published)
+
+
 # --- HA -> panel ------------------------------------------------------------
 
 
