@@ -37,7 +37,7 @@ from homeframe.auth.deps import get_context, require_admin
 from homeframe.auth.users import User
 from homeframe.core.context import AppContext
 from homeframe.core.logging import get_logger
-from homeframe.models.person import person_id_for
+from homeframe.models.person import Person, person_id_for
 from homeframe.permissions.grants import CAPABILITIES as GRANT_CAPABILITIES
 from homeframe.permissions.grants import Grant, GrantRefused
 from homeframe.permissions.matrix import CAPABILITIES as MATRIX_CAPABILITIES
@@ -323,6 +323,7 @@ def put_permissions(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=message) from None
     _refuse_unsafe_scenes(ctx, config)
     overrides_before = ctx.permissions.get().overrides
+    people_before = {key: value.profile for key, value in ctx.permissions.get().people.items()}
     try:
         saved = ctx.permissions.save(
             config, revision=revision if isinstance(revision, int) else None)
@@ -366,7 +367,30 @@ def put_permissions(
         # one acts on is read again (or forgotten, with none left).
         _read_scenes(ctx)
     _look_for_sentences(ctx, wait=True)
+    _kids_follow(ctx, people_before, saved)
     return _body(ctx)
+
+
+def _kids_follow(ctx: AppContext, before: dict[str, str], saved: PermissionsConfig) -> None:
+    """A person given the Kid profile here is ticked Kid under People, and one
+    taken off it is unticked (#331): the two say the same thing."""
+    for person_id in sorted(set(before) | set(saved.people)):
+        was = before.get(person_id, "adult") == "kid"
+        now = (saved.people[person_id].profile if person_id in saved.people else "adult") == "kid"
+        if was == now:
+            continue
+        try:
+            person = ctx.people.get(person_id)
+            if person is None and person_id.startswith("person_"):
+                # In Home Assistant but never edited here: a record for the tick.
+                person = Person(id=person_id,
+                                entity_id="person." + person_id.removeprefix("person_"))
+            if person is None or person.kid == now:
+                continue
+            person.kid = now
+            ctx.people.save(person)
+        except Exception:  # noqa: BLE001 - the profile is saved; the tick follows next time
+            log.exception("permissions_kid_tick_failed", person=person_id)
 
 
 @router.post("/matrix")

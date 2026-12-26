@@ -492,6 +492,22 @@ class Permissions:
             policy = replace(policy, inside=self.scenes.inside)
         return policy
 
+    def follow_kid(self, person_id: str, kid: bool, *, admin: bool = False) -> str:
+        """A person ticked as a kid under People gets the Kid profile, and one
+        unticked goes back to Adult (#331): the two say the same thing. A
+        profile somebody chose on purpose (Guest, Simple, Admin) stands, and so
+        does an admin account's. Their profile after, which the page says."""
+        config = self.get()
+        stored = config.people.get(person_id)
+        current = stored.profile if stored is not None else ("admin" if admin else "adult")
+        if admin or (kid and current != "adult") or (not kid and current != "kid"):
+            return current
+        now = (stored or Assignment()).model_copy(
+            update={"profile": "kid" if kid else "adult", "expires": None})
+        people = {**config.people, person_id: now}
+        self.save(config.model_copy(update={"people": people}), revision=config.revision)
+        return now.profile
+
     def screen_assignment(self, key: str) -> Assignment:
         return self.get().screens.get(key) or Assignment()
 

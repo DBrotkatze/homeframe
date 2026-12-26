@@ -137,6 +137,18 @@ describe('People', () => {
       'person_sam', { wake, entity_id: 'person.sam' }, 2));
   });
 
+  it('ticking Kid says the Kid profile came with it (#331)', async () => {
+    mocked.listPeople?.mockResolvedValue({ people: [blank] });
+    mocked.listRooms?.mockResolvedValue({ rooms: [] });
+    mocked.updatePerson?.mockResolvedValue({ ...blank, kid: true, profile: 'kid' });
+    render(<People />);
+    const row = await screen.findByRole('listitem', { name: 'Sam' });
+    fireEvent.click(within(row).getByRole('checkbox', { name: 'Kid' }));
+    await waitFor(() => expect(mocked.updatePerson).toHaveBeenCalledWith(
+      'person_sam', { kid: true, entity_id: 'person.sam' }));
+    expect(await screen.findByText(/has the Kid profile now/)).toBeTruthy();
+  });
+
   it('renames as a metadata patch on blur', async () => {
     mocked.listPeople?.mockResolvedValue({ people: [blank] });
     mocked.updatePerson?.mockResolvedValue({ ...blank, display_name: 'Hayls', name: 'Hayls' });
