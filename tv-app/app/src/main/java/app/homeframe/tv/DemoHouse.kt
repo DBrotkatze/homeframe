@@ -262,66 +262,85 @@ class DemoHouse(raw: String, private val zone: ZoneId = ZoneId.systemDefault(), 
 
     /** The hub's Plex feed [name] (`rows` or `new`), as the TV reads it (PlexSource). */
     /**
-     * The demo house's live channels (#310), as GET /api/tv/live answers: four made-up channels
-     * whose made-up programs run back to back from midnight on the viewer's clock, so there is
-     * always something on now and next. No stream: the demo plays nothing (LiveTvActivity).
-     * The web demo has the same channels (frontend/demo/shim/live.js).
+     * The demo house's live channels (#310, #314), as GET /api/tv/live answers: three made-up
+     * antenna stations, then eight made-up channels of the house's own, whose made-up programs
+     * run back to back from midnight on the viewer's clock, so there is always something on now
+     * and next. The films and shows the demo's Plex has carry its pictures and descriptions.
+     * No stream: the demo plays nothing (LiveTvActivity). The web demo
+     * (frontend/demo/shim/live.js) has the antenna's three and the first four of these.
      */
     fun liveTv(): String {
         val now = clock()
-        val midnight = java.time.LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli()
-        val channels = buildJsonArray {
-            LIVE_CHANNELS.forEachIndexed { i, (name, shows) ->
-                var at = midnight
-                var k = 0
-                while (true) {
-                    val (title, sub, minutes) = shows[k % shows.size]
-                    val stop = at + minutes * 60_000L
-                    if (stop > now) {
-                        val (nTitle, nSub, nMinutes) = shows[(k + 1) % shows.size]
-                        add(buildJsonObject {
-                            put("id", "demo-${i + 1}"); put("number", i + 1); put("name", name)
-                            put("now", program(title, sub, at, stop, k))
-                            put("next", program(nTitle, nSub, stop, stop + nMinutes * 60_000L, k + 1))
-                        })
-                        break
-                    }
-                    at = stop; k++
+        fun group(id: String, list: List<DemoChannel>) = buildJsonObject {
+            put("id", id); put("configured", true); put("now", now)
+            put("channels", buildJsonArray {
+                for (c in list) {
+                    val (k, at) = onAt(c, now)
+                    val show = c.shows[k % c.shows.size]
+                    val stop = at + show.minutes * 60_000L
+                    val next = c.shows[(k + 1) % c.shows.size]
+                    add(buildJsonObject {
+                        channelFields(c)
+                        put("now", program(show, at, stop, k))
+                        put("next", program(next, stop, stop + next.minutes * 60_000L, k + 1))
+                    })
                 }
-            }
+            })
         }
-        return buildJsonObject { put("configured", true); put("channels", channels); put("now", now) }.toString()
+        val tunarr = group("tunarr", LIVE_CHANNELS)
+        return buildJsonObject {
+            put("configured", true); put("channels", tunarr["channels"]!!); put("now", now)
+            put("groups", buildJsonArray { add(group("antenna", ANTENNA_CHANNELS)); add(tunarr) })
+        }.toString()
     }
 
     /** The demo channels' guide grid (#310), as GET /api/tv/live/guide answers: [hours] from this half hour. */
-    fun liveGuide(hours: Int = 3): String {
+    fun liveGuide(hours: Int = LiveTv.GUIDE_HOURS): String {
         val now = clock()
         val start = now - now % 1_800_000L
         val end = start + hours * 3600_000L
         val midnight = java.time.LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli()
         val channels = buildJsonArray {
-            LIVE_CHANNELS.forEachIndexed { i, (name, shows) ->
-                add(buildJsonObject {
-                    put("id", "demo-${i + 1}"); put("number", i + 1); put("name", name)
-                    put("programs", buildJsonArray {
-                        var at = midnight
-                        var k = 0
-                        while (at < end) {
-                            val (title, sub, minutes) = shows[k % shows.size]
-                            val stop = at + minutes * 60_000L
-                            if (stop > start) add(program(title, sub, at, stop, k))
-                            at = stop; k++
-                        }
-                    })
+            for (c in ANTENNA_CHANNELS + LIVE_CHANNELS) add(buildJsonObject {
+                channelFields(c)
+                put("programs", buildJsonArray {
+                    var at = midnight
+                    var k = 0
+                    while (at < end) {
+                        val show = c.shows[k % c.shows.size]
+                        val stop = at + show.minutes * 60_000L
+                        if (stop > start) add(program(show, at, stop, k))
+                        at = stop; k++
+                    }
                 })
-            }
+            })
         }
         return buildJsonObject { put("configured", true); put("channels", channels); put("start", start); put("end", end); put("now", now) }.toString()
     }
 
-    private fun program(title: String, sub: String, start: Long, stop: Long, k: Int) = buildJsonObject {
-        put("kind", "content"); put("title", title); put("subtitle", sub); put("start", start); put("stop", stop)
-        if (sub.isNotEmpty()) { put("season", 1); put("episode", k % 12 + 1) }
+    /** Which of [c]'s programs is on at [now] (its count from midnight), and when it began. */
+    private fun onAt(c: DemoChannel, now: Long): Pair<Int, Long> {
+        var at = java.time.LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli()
+        var k = 0
+        while (true) {
+            val stop = at + c.shows[k % c.shows.size].minutes * 60_000L
+            if (stop > now) return k to at
+            at = stop; k++
+        }
+    }
+
+    private fun kotlinx.serialization.json.JsonObjectBuilder.channelFields(c: DemoChannel) {
+        put("id", c.id); put("name", c.name); put("source", c.source)
+        if (c.source == LiveTv.ANTENNA) { put("number", c.number); put("affiliate", c.affiliate) }
+        else { put("number", c.number.toInt()); put("group", c.group) }
+    }
+
+    private fun program(show: DemoShow, start: Long, stop: Long, k: Int) = buildJsonObject {
+        put("kind", "content"); put("title", show.title); put("subtitle", show.episode); put("start", start); put("stop", stop)
+        if (show.episode.isNotEmpty()) { put("season", 1); put("episode", k % 12 + 1) }
+        if (show.summary.isNotEmpty()) put("summary", show.summary)
+        if (show.art.isNotEmpty()) put("art", "/plex/image/${show.art}/art")
+        if (show.genre.isNotEmpty()) put("genre", show.genre)
     }
 
     fun plexFeed(name: String): String? = when (name) {
@@ -470,13 +489,59 @@ class DemoHouse(raw: String, private val zone: ZoneId = ZoneId.systemDefault(), 
     private fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull
 }
 
-/** The demo's live channels: a name and its programs (title, episode title, minutes), all made up. */
-internal val LIVE_CHANNELS: List<Pair<String, List<Triple<String, String, Int>>>> = listOf(
-    "Harbor Lights" to listOf(Triple("The Lighthouse Keepers", "The Long Tide", 30), Triple("The Lighthouse Keepers", "Fog Warning", 30),
-        Triple("Pocket Detectives", "The Missing Mitten", 25)),
-    "Saturday Matinee" to listOf(Triple("The Paper Kite", "", 95), Triple("Moonlit Orchard", "", 110), Triple("Nine Bridges Over Fenwick", "", 120)),
-    "Night Owl Theater" to listOf(Triple("The Tinsmith's Lantern", "", 100), Triple("Last Tram to Wexmoor", "", 90)),
-    "Comet TV" to listOf(Triple("Maple Street Bakery", "Rising Dough", 22), Triple("Maple Street Bakery", "Second Helpings", 22),
-        Triple("Captain Pip's Garden", "Snail Mail", 11)),
+/** A made-up program: [art] is the demo Plex's key for a film or show it has pictures of. */
+internal data class DemoShow(val title: String, val episode: String, val minutes: Int, val summary: String = "",
+                             val art: String = "", val genre: String = "")
+
+internal data class DemoChannel(val id: String, val number: String, val name: String, val shows: List<DemoShow>,
+                                val source: String = LiveTv.TUNARR, val group: String = "", val affiliate: String = "")
+
+/** The demo's own live channels (a Tunarr's), all made up. */
+internal val LIVE_CHANNELS: List<DemoChannel> = listOf(
+    DemoChannel("demo-1", "1", "Harbor Lights", group = "TV", shows = listOf(
+        DemoShow("Northbound", "The Long Siding", 52, "A snowbound night train, a missing conductor and a passenger list that does not add up.", "9203"),
+        DemoShow("Northbound", "Signal Lamps", 52, "The line is cut at Halvard Junction, and someone aboard knew it would be.", "9203"),
+        DemoShow("Pocket Detectives", "The Missing Mitten", 25, "Two cousins follow a trail of wool across the whole neighborhood."))),
+    DemoChannel("demo-2", "2", "Saturday Matinee", group = "Movies", shows = listOf(
+        DemoShow("The Orchard at Low Tide", "", 104, "Three siblings return to their grandmother's seaside orchard for one last harvest.", "9101"),
+        DemoShow("Paper Comets", "", 96, "A girl who folds paper stars accidentally launches one into orbit, and has a single night to bring it home.", "9102"),
+        DemoShow("The Paper Kite", "", 95, "A kite maker and a lighthouse keeper trade letters across a stormy bay."))),
+    DemoChannel("demo-3", "3", "Night Owl Theater", group = "Movies", shows = listOf(
+        DemoShow("Lanterns over Halden", "", 118, "In a mountain town where lanterns carry messages to the dead, a lamplighter finds one addressed to her.", "9106"),
+        DemoShow("Tidewater", "", 99, "A ferry pilot races the tide to reach a stranded island before nightfall.", "9107"),
+        DemoShow("The Tinsmith's Lantern", "", 100, "A tinsmith's last lantern lights the way for a village that has forgotten him."))),
+    DemoChannel("demo-4", "4", "Comet TV", group = "TV", shows = listOf(
+        DemoShow("Maple Street Bakery", "Rising Dough", 22, "The ovens fail on the morning of the big bake sale."),
+        DemoShow("Maple Street Bakery", "Second Helpings", 22, "A rival bakery opens across the street, with suspiciously familiar muffins."),
+        DemoShow("Captain Pip's Garden", "Snail Mail", 11, "Pip teaches a snail to deliver letters, slowly."))),
+    DemoChannel("demo-5", "5", "Garden & Field", group = "TV", shows = listOf(
+        DemoShow("Field Notes", "Moths", 44, "The night shift of the natural world, filmed in one back garden.", "9208"),
+        DemoShow("Field Notes", "Hedgehogs", 44, "A hedgerow at dusk, and the small traveler who uses it as a road.", "9208"),
+        DemoShow("Window Box", "Winter Herbs", 30, "What still grows on a cold sill, and how to keep it going."))),
+    DemoChannel("demo-6", "6", "Comedy Corner", group = "TV", shows = listOf(
+        DemoShow("The Night Desk", "Lost Property", 22, "The hotel's lost-and-found turns out to be bigger on the inside."),
+        DemoShow("The Night Desk", "The Inspector", 22, "Everyone tries to look busy for a guest who might be a critic."),
+        DemoShow("Two Left Feet", "The Recital", 25, "A dance teacher with no rhythm has one week to stage a show."))),
+    DemoChannel("demo-7", "7", "Sci-Fi Sundays", group = "Movies", shows = listOf(
+        DemoShow("Signal Garden", "", 112, "A botanist on a remote research station discovers that her greenhouse is answering back.", "9104"),
+        DemoShow("Orbit of Small Things", "", 94, "A repair crew drifts between satellites, fixing what nobody else remembers."))),
+    DemoChannel("demo-8", "8", "Family Kitchen", group = "TV", shows = listOf(
+        DemoShow("Kitchen Table", "Sunday Bread", 28, "Home cooks share the one recipe their family asks for every week.", "9205"),
+        DemoShow("Kitchen Table", "Soup Season", 28, "Three pots, three grandmothers, one argument about barley.", "9205"),
+        DemoShow("Supper Club", "Picnic Rules", 32, "A neighborhood potluck with a strict no-repeats rule."))),
+)
+
+/** The demo's antenna stations (an HDHomeRun's, #314), made up as the web demo's are. */
+internal val ANTENNA_CHANNELS: List<DemoChannel> = listOf(
+    DemoChannel("antenna:2.1", "2.1", "KDEM", source = LiveTv.ANTENNA, affiliate = "CBS", shows = listOf(
+        DemoShow("Evening News", "", 30, "The day's headlines, weather and the high school scores.", genre = "News"),
+        DemoShow("The Quiz Wall", "", 30, "Three players, one wall, and a question nobody has answered in six weeks.", genre = "Game show"),
+        DemoShow("Harbor Patrol", "Night Shift", 60, "A fog bank rolls in during the busiest night of the season.", genre = "Drama"))),
+    DemoChannel("antenna:4.1", "4.1", "KHFM", source = LiveTv.ANTENNA, affiliate = "NBC", shows = listOf(
+        DemoShow("Garden Hour", "Winter Bulbs", 60, "What to plant now for color in March.", genre = "Home"),
+        DemoShow("Kitchen Table", "", 30, "Home cooks share the one recipe their family asks for every week.", "9205", "Cooking"))),
+    DemoChannel("antenna:9.1", "9.1", "KPUB", source = LiveTv.ANTENNA, affiliate = "PBS", shows = listOf(
+        DemoShow("Wild Coasts", "Tide Pools", 60, "Life in the few inches of sea the tide leaves behind.", genre = "Nature"),
+        DemoShow("Science Corner", "Ice", 30, "Why no two frost patterns on a window are the same.", genre = "Science"))),
 )
 

@@ -149,6 +149,41 @@ def test_a_channel_logo_is_an_address_on_tunarr_for_a_tv_only(tmp_path) -> None:
     assert all("logo" not in c for c in service.view()["channels"])
 
 
+def test_a_program_brings_its_description_and_plex_art() -> None:
+    def plex(key: str) -> list[dict[str, str]]:
+        return [{"id": "plex://x", "type": "plex-guid"}, {"id": key, "type": "plex"}]
+
+    episode = guide.program_of({"type": "content", "start": 0, "stop": 10, "program": {
+        "type": "episode", "title": "The Long Tide", "sourceType": "plex",
+        "identifiers": plex("61"),
+        "summary": "The keepers  wait out a storm.", "show": {
+            "title": "The Lighthouse Keepers", "sourceType": "plex", "identifiers": plex("59")}}})
+    # the show's backdrop, not the episode's still
+    assert episode["art"] == "/plex/image/59/art"
+    assert episode["summary"] == "The keepers wait out a storm."
+    film = guide.program_of({"type": "content", "start": 0, "stop": 10, "program": {
+        "type": "movie", "title": "The Paper Kite", "sourceType": "plex",
+        "identifiers": plex("7")}})
+    assert film["art"] == "/plex/image/7/art" and "summary" not in film
+    # from another kind of library, or a key that is not Plex's: no art
+    other = guide.program_of({"type": "content", "start": 0, "stop": 10, "program": {
+        "type": "movie", "title": "Elsewhere", "sourceType": "jellyfin",
+        "identifiers": [{"id": "9", "type": "plex"}]}})
+    assert "art" not in other
+    odd = guide.program_of({"type": "content", "start": 0, "stop": 10, "program": {
+        "type": "movie", "title": "Odd", "identifiers": [{"id": "../x", "type": "plex"}]}})
+    assert "art" not in odd
+
+
+def test_a_long_description_is_cut_at_a_word() -> None:
+    words = ("lighthouse " * 60).strip()
+    cut = guide.summary_of(words)
+    assert len(cut) <= guide.SUMMARY_CHARS + 1 and cut.endswith("\u2026")
+    assert cut[:-1].split(" ")[-1] == "lighthouse"
+    assert guide.summary_of("Short.") == "Short."
+    assert guide.summary_of(None) == ""
+
+
 def test_the_guide_grid_is_the_next_hours_from_this_half_hour(tmp_path) -> None:
     data = recorded()
     service = _service(tmp_path, FakeTunarr(), data["recorded_at"])
@@ -163,5 +198,5 @@ def test_the_guide_grid_is_the_next_hours_from_this_half_hour(tmp_path) -> None:
     assert all(p["stop"] > grid["start"] and p["start"] < grid["end"] for p in first["programs"])
     assert [p["start"] for p in first["programs"]] == sorted(p["start"] for p in first["programs"])
     # Never past what was read, and a screen gets no addresses.
-    assert service.guide_view(hours=12)["end"] - grid["start"] <= 4 * 3600_000
+    assert service.guide_view(hours=24)["end"] - grid["start"] <= 12 * 3600_000
     assert "stream" not in service.guide_view()["channels"][0]

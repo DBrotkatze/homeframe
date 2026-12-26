@@ -29,6 +29,8 @@ log = get_logger(__name__)
 REFRESH_SECONDS = 15 * 60.0
 #: After a failed read of the channels, how long before the next try.
 RETRY_SECONDS = 60.0
+#: The most programs the guide grid gets for one station.
+MAX_GUIDE_PROGRAMS = 48
 
 
 class HdhrService:
@@ -40,6 +42,8 @@ class HdhrService:
         self._channels: list[dict[str, Any]] = []
         self._lineups: dict[str, list[dict[str, Any]]] = {}
         self._affiliates: dict[str, str] = {}
+        # Each station's logo as SiliconDust's guide names it (a picture on its own site).
+        self._logos: dict[str, str] = {}
         self.read_at: float = 0.0
         self.guide_at: float = 0.0
         self.error: str = ""
@@ -53,7 +57,7 @@ class HdhrService:
         """Read the channels and the guide once; on failure the last good copy stays."""
         found = self.config.get()
         if found is None:
-            self._channels, self._lineups, self._affiliates = [], {}, {}
+            self._channels, self._lineups, self._affiliates, self._logos = [], {}, {}, {}
             self.read_at = self.guide_at = 0.0
             self.error = self.guide_error = ""
             return
@@ -73,6 +77,7 @@ class HdhrService:
                     await self.client.guide(str(discover.get("DeviceAuth") or "")))
                 self._lineups = {n: g["programs"] for n, g in by_number.items()}
                 self._affiliates = {n: g["affiliate"] for n, g in by_number.items()}
+                self._logos = {n: g["logo"] for n, g in by_number.items() if g["logo"]}
                 self.guide_at, self.guide_error = self._clock(), ""
             except HdhrError as exc:
                 # Names only from now on, until the guide answers again; the
@@ -81,8 +86,12 @@ class HdhrService:
                 log.info("hdhomerun_guide_failed", error=self.guide_error)
         else:
             self._lineups, self._affiliates, self.guide_at, self.guide_error = {}, {}, 0.0, ""
+            self._logos = {}
         for channel in channels:
             channel["affiliate"] = self._affiliates.get(channel["number"], "")
+            logo = self._logos.get(channel["number"])
+            if logo:
+                channel["logo"] = logo
         self._channels = channels
 
     def next_wait(self) -> float:
@@ -128,6 +137,19 @@ class HdhrService:
             if not streams:
                 entry.pop("stream", None)
             out.append(entry)
+        return out
+
+    def guide_rows(self, start: int, end: int, *, streams: bool = False) -> list[dict[str, Any]]:
+        """Each channel with SiliconDust's programs between `start` and `end` (epoch ms): the
+        TV guide's antenna rows. A station the guide does not cover has no programs."""
+        if not self.config.is_configured:
+            return []
+        out = []
+        for entry in self.channels(streams=streams):
+            programs = [p for p in self._lineups.get(entry["number"], [])
+                        if p["stop"] > start and p["start"] < end][:MAX_GUIDE_PROGRAMS]
+            out.append({k: v for k, v in entry.items() if k not in ("now", "next")}
+                       | {"programs": programs})
         return out
 
     def channel(self, channel_id: str) -> dict[str, Any] | None:

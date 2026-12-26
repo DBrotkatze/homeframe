@@ -24,8 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -117,7 +115,7 @@ private fun ChannelCard(c: LiveTv.Channel, look: Look, now: Long, modifier: Modi
         border = CardDefaults.border(focusedBorder = Border(BorderStroke(look.ring(2.dp), look.accent))),
         colors = CardDefaults.colors(containerColor = look.glassFill, focusedContainerColor = look.cardFocused)) {
         Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        ChannelMark(c, look, 56.dp)
+        ChannelMark(c, 56.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -137,22 +135,6 @@ private fun ChannelCard(c: LiveTv.Channel, look: Look, now: Long, modifier: Modi
             if (later != null) T(stringResource(R.string.live_next, clockAt(later.start), titleOf(later)), 14, look.sub)
         }
         }
-    }
-}
-
-/**
- * The channel's logo, from Tunarr (the server sends its address; Coil keeps it in its memory and
- * disk caches, so it is fetched once), on a soft tile; its initials there when it has none, or
- * until the logo has loaded, or when it fails ([LiveTv.monogram]).
- */
-@Composable
-private fun ChannelMark(c: LiveTv.Channel, look: Look, size: androidx.compose.ui.unit.Dp) {
-    val ctx = LocalContext.current
-    var loaded by remember(c.logo) { mutableStateOf(false) }
-    Box(Modifier.size(size).clip(RoundedCornerShape(10.dp)).background(look.text.copy(alpha = .10f)), contentAlignment = Alignment.Center) {
-        if (!loaded) T(LiveTv.monogram(c.name, c.number), 20, look.text.copy(alpha = .85f), FontWeight.Medium)
-        if (c.logo.isNotBlank() && !Demo.active) AsyncImage(model = Images.cover(ctx, c.logo), contentDescription = null,
-            modifier = Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit, onSuccess = { loaded = true }, onError = { loaded = false })
     }
 }
 
@@ -241,30 +223,36 @@ private fun LiveScreen(id: String, bannerAt: Long) {
 
 @Composable
 private fun Banner(c: LiveTv.Channel, look: Look, now: Long) {
-    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .85f))))
-        .padding(start = SAFE_X, end = SAFE_X, top = 60.dp, bottom = 36.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            c.number?.let { T(it.toString(), 22, look.onAccent, FontWeight.Medium,
-                Modifier.clip(RoundedCornerShape(8.dp)).background(look.accent).padding(10.dp, 2.dp)) }
-            if (c.number != null) Spacer(Modifier.width(12.dp))
-            T(c.name, 22, look.sub)
-        }
-        Spacer(Modifier.height(8.dp))
-        T(nowOf(c), 36, look.text, FontWeight.Medium)
-        c.now?.let { p ->
-            val more = LiveTv.detail(p, seasonEpisode(p))
-            if (more.isNotBlank()) T(more, 20, look.sub)
-            Spacer(Modifier.height(10.dp))
+    Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .88f))))
+        .padding(start = SAFE_X, end = SAFE_X, top = 80.dp, bottom = 40.dp), verticalAlignment = Alignment.Bottom) {
+        ChannelMark(c, 120.dp)
+        Spacer(Modifier.width(28.dp))
+        Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                T(clockAt(p.start), 16, look.sub)
-                Box(Modifier.padding(horizontal = 12.dp).width(420.dp).height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .2f))) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(LiveTv.progress(p, now)).background(look.accent))
-                }
-                T(clockAt(p.stop), 16, look.sub)
+                c.number?.let { T(it, 22, look.onAccent, FontWeight.Medium,
+                    Modifier.clip(RoundedCornerShape(8.dp)).background(look.accent).padding(10.dp, 2.dp)) }
+                if (c.number != null) Spacer(Modifier.width(12.dp))
+                T(c.name, 22, look.sub)
             }
+            Spacer(Modifier.height(8.dp))
+            T(nowOf(c), 36, look.text, FontWeight.Medium)
+            c.now?.let { p ->
+                val more = LiveTv.detail(p, seasonEpisode(p))
+                if (more.isNotBlank()) T(more, 20, look.sub)
+                if (p.summary.isNotBlank()) T(p.summary, 18, look.sub.copy(alpha = .9f), maxLines = 2,
+                    modifier = Modifier.padding(top = 6.dp).widthIn(max = 1100.dp))
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    T(clockAt(p.start), 16, look.sub)
+                    Box(Modifier.padding(horizontal = 12.dp).width(420.dp).height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .2f))) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(LiveTv.progress(p, now)).background(look.accent))
+                    }
+                    T(clockAt(p.stop), 16, look.sub)
+                }
+            }
+            c.next?.let { T(stringResource(R.string.live_next, clockAt(it.start), titleOf(it)), 18, look.sub, modifier = Modifier.padding(top = 8.dp)) }
+            T(stringResource(R.string.live_keys), 15, look.sub.copy(alpha = .7f), modifier = Modifier.padding(top = 10.dp))
         }
-        c.next?.let { T(stringResource(R.string.live_next, clockAt(it.start), titleOf(it)), 18, look.sub, modifier = Modifier.padding(top = 8.dp)) }
-        T(stringResource(R.string.live_keys), 15, look.sub.copy(alpha = .7f), modifier = Modifier.padding(top = 10.dp))
     }
 }
 

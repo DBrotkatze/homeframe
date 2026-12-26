@@ -685,4 +685,24 @@
     <string name="live_guide">Programm</string>
     <string name="live_group_antenna">Antenne</string>
     <string name="live_group_home">Eigene Sender</string>
+    <string name="live_guide_watch">Ansehen</string>
+    <string name="live_guide_time">Früher oder später</string>
+    <string name="live_guide_now">Zurück zu jetzt</string>
+    <string name="live_guide_close">Schließen</string>
+    <string name="live_guide_back_key">Zurück</string>
+    <string name="live_today">Heute</string>
+    <string name="live_tomorrow">Morgen</string>
+    <string name="live_on_now">Läuft jetzt</string>
+    <string name="live_ended">Vorbei</string>
+    <string name="live_starts_in">Beginnt in %1$s Min.</string>
+    <string name="live_starts_at">Beginnt um %1$s</string>
+    <string name="live_left">noch %1$s Min.</string>
+    <string name="live_minutes">%1$s Min.</string>
+    <string name="live_hours">%1$s Std.</string>
+    <string name="live_hours_minutes">%1$s Std. %2$s Min.</string>
+    <string name="live_no_guide">Kein Programm für diesen Sender</string>
+    <plurals name="live_channels">
+        <item quantity="one">%1$d Sender</item>
+        <item quantity="other">%1$d Sender</item>
+    </plurals>
 </resources>
