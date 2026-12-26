@@ -623,4 +623,28 @@
     <string name="live_guide">الدليل</string>
     <string name="live_group_antenna">الهوائي</string>
     <string name="live_group_home">قنوات المنزل</string>
+    <string name="live_guide_watch">مشاهدة</string>
+    <string name="live_guide_time">أبكر أو لاحقًا</string>
+    <string name="live_guide_now">العودة إلى الآن</string>
+    <string name="live_guide_close">إغلاق</string>
+    <string name="live_guide_back_key">رجوع</string>
+    <string name="live_today">اليوم</string>
+    <string name="live_tomorrow">غدًا</string>
+    <string name="live_on_now">يُعرض الآن</string>
+    <string name="live_ended">انتهى</string>
+    <string name="live_starts_in">يبدأ بعد %1$s د</string>
+    <string name="live_starts_at">يبدأ في %1$s</string>
+    <string name="live_left">باقٍ %1$s د</string>
+    <string name="live_minutes">%1$s د</string>
+    <string name="live_hours">%1$s س</string>
+    <string name="live_hours_minutes">%1$s س %2$s د</string>
+    <string name="live_no_guide">لا دليل لهذه القناة</string>
+    <plurals name="live_channels">
+        <item quantity="zero">لا قنوات</item>
+        <item quantity="one">قناة واحدة</item>
+        <item quantity="two">قناتان</item>
+        <item quantity="few">%1$d قنوات</item>
+        <item quantity="many">%1$d قناة</item>
+        <item quantity="other">%1$d قناة</item>
+    </plurals>
 </resources>

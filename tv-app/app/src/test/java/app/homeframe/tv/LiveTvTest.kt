@@ -85,8 +85,10 @@ class LiveTvTest {
         val zone = ZoneId.of("America/Chicago")
         val now = ZonedDateTime.of(2027, 3, 10, 21, 7, 0, 0, zone).toInstant().toEpochMilli()
         val house = DemoHouse("""{"schema":1,"captured_at":"2026-12-01T00:36:28+00:00"}""", zone) { now }
-        val list = LiveTv.parse(house.liveTv())
-        assertEquals(listOf("Harbor Lights", "Saturday Matinee", "Night Owl Theater", "Comet TV"), list.map { it.name })
+        val groups = LiveTv.parseGroups(house.liveTv())
+        assertEquals(listOf(LiveTv.ANTENNA, LiveTv.TUNARR), groups.map { it.id })
+        assertEquals(listOf("Harbor Lights", "Saturday Matinee", "Night Owl Theater", "Comet TV"), groups[1].channels.take(4).map { it.name })
+        val list = groups.flatMap { it.channels }
         for (c in list) {
             assertNotNull(c.now)
             val on = c.now!!
@@ -195,5 +197,40 @@ class LiveTvTest {
         assertEquals(false, LiveTv.tileShown(on = false, anyChannels = true, guest = false))
         assertEquals(false, LiveTv.tileShown(on = true, anyChannels = false, guest = false))
         assertEquals(false, LiveTv.tileShown(on = true, anyChannels = true, guest = true))
+    }
+
+    @Test fun `a program brings its description, picture and genre, a channel its group`() {
+        val g = LiveTv.parseGuide("""{"start":0,"end":7200000,"channels":[
+          {"id":"antenna:4.1","source":"antenna","number":"4.1","name":"KDEM","affiliate":"CBS","logo":"https://img.test/k.png",
+           "programs":[{"kind":"content","title":"Wild Coasts","start":0,"stop":3600000,"summary":"Tide pools.",
+             "art":"https://img.test/t.jpg","genre":"Nature"}]},
+          {"id":"t1","source":"tunarr","number":1,"name":"Comedy TV","group":"TV",
+           "programs":[{"kind":"content","title":"The Night Desk","start":0,"stop":1800000,"art":"/plex/image/59/art"}]}]}""")!!
+        val wild = g.rows[0].programs[0]
+        assertEquals("Tide pools.", wild.summary)
+        assertEquals("https://img.test/t.jpg", wild.art)
+        assertEquals("Nature", wild.genre)
+        assertEquals("https://img.test/k.png", g.rows[0].channel.logo)
+        assertEquals("CBS", g.rows[0].channel.affiliate)
+        assertEquals("TV", g.rows[1].channel.group)
+        assertEquals("", g.rows[1].programs[0].summary)
+    }
+
+    @Test fun `the demo guide has every channel, pictures for the demo's own films, and no gaps`() {
+        val zone = ZoneId.of("America/Chicago")
+        val now = ZonedDateTime.of(2027, 3, 10, 21, 7, 0, 0, zone).toInstant().toEpochMilli()
+        val house = DemoHouse("""{"schema":1,"captured_at":"2026-12-01T00:36:28+00:00"}""", zone) { now }
+        val g = LiveTv.parseGuide(house.liveGuide())!!
+        val rows = LiveTv.rows(g, LiveTv.parseGroups(house.liveTv()))
+        assertEquals(ANTENNA_CHANNELS.size + LIVE_CHANNELS.size, rows.size)
+        assertEquals(LiveTv.ANTENNA, rows.first().channel.source)
+        assertEquals(LiveTv.GUIDE_HOURS * 3_600_000L, g.end - g.start)
+        for (r in rows) {
+            assertTrue("${r.channel.name} starts by the grid's start", r.programs.first().start <= g.start)
+            assertTrue("${r.channel.name} runs to its end", r.programs.last().stop >= g.end)
+            r.programs.zipWithNext().forEach { (a, b) -> assertEquals(a.stop, b.start) }
+        }
+        assertTrue(rows.flatMap { it.programs }.any { it.art.startsWith("/plex/image/") })
+        assertTrue(rows.flatMap { it.programs }.all { it.summary.isNotBlank() })
     }
 }

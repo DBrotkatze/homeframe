@@ -570,4 +570,24 @@
     <string name="live_guide">Guide</string>
     <string name="live_group_antenna">Aerial</string>
     <string name="live_group_home">Home channels</string>
+    <string name="live_guide_watch">Watch</string>
+    <string name="live_guide_time">Earlier or later</string>
+    <string name="live_guide_now">Back to now</string>
+    <string name="live_guide_close">Close</string>
+    <string name="live_guide_back_key">Back</string>
+    <string name="live_today">Today</string>
+    <string name="live_tomorrow">Tomorrow</string>
+    <string name="live_on_now">On now</string>
+    <string name="live_ended">Ended</string>
+    <string name="live_starts_in">Starts in %1$s min</string>
+    <string name="live_starts_at">Starts at %1$s</string>
+    <string name="live_left">%1$s min left</string>
+    <string name="live_minutes">%1$s min</string>
+    <string name="live_hours">%1$s hr</string>
+    <string name="live_hours_minutes">%1$s hr %2$s min</string>
+    <string name="live_no_guide">No guide for this channel</string>
+    <plurals name="live_channels">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
 </resources>

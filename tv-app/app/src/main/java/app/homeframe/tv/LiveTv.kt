@@ -18,8 +18,14 @@ import okhttp3.OkHttpClient
  * Nothing streams until a channel is opened: the row costs Tunarr nothing.
  */
 object LiveTv {
+    /**
+     * [summary]: a few sentences about it; [art]: a picture of it (a backdrop on the hub,
+     * `/plex/image/<key>/art`, or SiliconDust's own address); [genre]: the antenna guide's first
+     * category ("Sports", "News"). Each "" when the source has none.
+     */
     data class Program(val kind: String, val title: String, val subtitle: String = "", val season: Int? = null,
-                       val episode: Int? = null, val year: Int? = null, val start: Long, val stop: Long)
+                       val episode: Int? = null, val year: Int? = null, val start: Long, val stop: Long,
+                       val summary: String = "", val art: String = "", val genre: String = "")
 
     /**
      * [number] as the source gives it: Tunarr's "1", the antenna's "7.1". [source] is the group
@@ -28,7 +34,7 @@ object LiveTv {
      */
     data class Channel(val id: String, val number: String?, val name: String, val now: Program?, val next: Program?,
                        val stream: String = "", val logo: String = "", val source: String = TUNARR,
-                       val affiliate: String = "")
+                       val affiliate: String = "", val group: String = "")
 
     /** A source's channels, in the order to show them (docs/LIVE-TV-API.md: the antenna first). */
     data class Group(val id: String, val channels: List<Channel>)
@@ -51,7 +57,8 @@ object LiveTv {
         val start = o.n("start") ?: return null
         val stop = o.n("stop") ?: return null
         return Program(o.s("kind").orEmpty(), o.s("title").orEmpty(), o.s("subtitle").orEmpty(), o.n("season")?.toInt(),
-            o.n("episode")?.toInt(), o.n("year")?.toInt(), start, stop)
+            o.n("episode")?.toInt(), o.n("year")?.toInt(), start, stop, o.s("summary").orEmpty(), o.s("art").orEmpty(),
+            o.s("genre").orEmpty())
     }
 
     private fun channel(e: kotlinx.serialization.json.JsonElement, group: String): Channel? {
@@ -59,7 +66,7 @@ object LiveTv {
         val id = o.s("id") ?: return null
         return Channel(id, o.s("number")?.takeIf { it.isNotBlank() }, o.s("name") ?: id, program(o["now"] as? JsonObject),
             program(o["next"] as? JsonObject), o.s("stream").orEmpty(), o.s("logo").orEmpty(),
-            o.s("source")?.takeIf { it.isNotBlank() } ?: group, o.s("affiliate").orEmpty())
+            o.s("source")?.takeIf { it.isNotBlank() } ?: group, o.s("affiliate").orEmpty(), o.s("group").orEmpty())
     }
 
     /**
@@ -161,7 +168,8 @@ object LiveTv {
         val read = g.rows.associateBy { it.channel.id }
         val listed = groups.flatMap { grp ->
             grp.channels.map { c ->
-                read[c.id]?.let { r -> r.copy(channel = r.channel.copy(source = c.source, affiliate = c.affiliate)) }
+                read[c.id]?.let { r -> r.copy(channel = r.channel.copy(source = c.source, affiliate = c.affiliate,
+                    logo = r.channel.logo.ifBlank { c.logo }, group = r.channel.group.ifBlank { c.group })) }
                     ?: GuideRow(c, listOfNotNull(c.now, c.next).filter { it.stop > g.start && it.start < g.end })
             }
         }
@@ -183,6 +191,8 @@ object LiveTv {
     @Volatile private var guideAt = 0L
     /** How often the open guide reads again: a few minutes is plenty for a grid of half hours. */
     const val GUIDE_EVERY_MS = 5 * 60_000L
+    /** How far ahead the guide reads: the grid shows two hours at a time and pages through these. */
+    const val GUIDE_HOURS = 8
 
     /** GET /api/tv/live/guide's answer; one that is not one is no guide. */
     fun parseGuide(body: String): Guide? = runCatching {
@@ -195,7 +205,8 @@ object LiveTv {
             val id = o.s("id") ?: return@mapNotNull null
             val programs = o["programs"]?.jsonArray.orEmpty().mapNotNull { program(it as? JsonObject) }.sortedBy { it.start }
             GuideRow(Channel(id, o.s("number")?.takeIf { it.isNotBlank() }, o.s("name") ?: id, null, null, o.s("stream").orEmpty(),
-                o.s("logo").orEmpty(), o.s("source")?.takeIf { it.isNotBlank() } ?: TUNARR), programs)
+                o.s("logo").orEmpty(), o.s("source")?.takeIf { it.isNotBlank() } ?: TUNARR, o.s("affiliate").orEmpty(),
+                o.s("group").orEmpty()), programs)
         }
         Guide(start, end, rows)
     }.getOrNull()
@@ -214,7 +225,7 @@ object LiveTv {
     suspend fun loadGuide(force: Boolean = false) = withContext(Dispatchers.IO) {
         if (!force && System.currentTimeMillis() - guideAt < GUIDE_EVERY_MS && guide.value != null) return@withContext
         runCatching {
-            val body = http.newCall(PlexSource.request("/api/tv/live/guide?hours=3")).execute().use { if (it.isSuccessful) it.body?.string() else null }
+            val body = http.newCall(PlexSource.request("/api/tv/live/guide?hours=$GUIDE_HOURS")).execute().use { if (it.isSuccessful) it.body?.string() else null }
                 ?: return@runCatching
             parseGuide(body)?.let { guide.value = it; guideAt = System.currentTimeMillis() }
         }
