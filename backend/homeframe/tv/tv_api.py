@@ -70,6 +70,7 @@ from homeframe.pictures import library
 from homeframe.pictures.rules import PhotoRules
 from homeframe.tunarr import sound as live_sound
 from homeframe.tunarr.client import TunarrError
+from homeframe.tunarr.service import HALF_HOUR_MS as TUNARR_HALF_HOUR_MS
 from homeframe.tunarr.service import stream_url as tunarr_stream_url
 from homeframe.tv import (
     activity,
@@ -936,12 +937,26 @@ async def live_guide(
     request: Request, hours: float = 3.0, x_device_token: str | None = Header(None)
 ) -> dict[str, Any]:
     """The Live TV guide grid (#310): each channel's programs from the start of
-    this half hour for `hours` (up to the four the reader keeps), from the
-    guide already read; asking costs Tunarr nothing."""
+    this half hour for `hours` (up to the twelve Tunarr's reader keeps; the
+    antenna's guide covers what SiliconDust sends, a few hours), from the
+    guides already read; asking costs Tunarr and the tuner nothing. The antenna's
+    channels first (#314), then Tunarr's, each with its `source`."""
     tv_for_token(x_device_token)
-    if live_tv is None:
+    token = x_device_token or ""
+    if live_tv is None and antenna is None:
         return {"configured": False, "channels": [], "start": 0, "end": 0, "now": 0}
-    return _with_sound(live_tv.guide_view(hours=hours, streams=True), request, x_device_token or "")
+    now_ms = int(time.time() * 1000)
+    if live_tv is not None:
+        view = _with_sound(live_tv.guide_view(hours=hours, streams=True), request, token)
+    else:
+        start = now_ms - now_ms % TUNARR_HALF_HOUR_MS
+        span = max(TUNARR_HALF_HOUR_MS, min(int(hours * 3600_000), 12 * 3600_000))
+        view = {"configured": False, "channels": [], "start": start, "end": start + span,
+                "now": now_ms}
+    rows = antenna.guide_rows(view["start"], view["end"], streams=True) if antenna else []
+    if rows:
+        view = {**view, "configured": True, "channels": rows + list(view["channels"])}
+    return view
 
 
 def _tunarr_channel(channel_id: str) -> str:

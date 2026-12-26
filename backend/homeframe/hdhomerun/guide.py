@@ -19,7 +19,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from homeframe.tunarr.guide import now_next  # noqa: F401 - the same "on now, and next"
+from homeframe.tunarr.guide import (
+    now_next,  # noqa: F401 - the same "on now, and next"
+    summary_of,
+)
 
 ID_PREFIX = "antenna:"
 _EPISODE = re.compile(r"^S(\d+)E(\d+)$")
@@ -83,11 +86,26 @@ def program_of(item: dict[str, Any]) -> dict[str, Any] | None:
     found = _EPISODE.match(_text(item.get("EpisodeNumber")))
     if found:
         out["season"], out["episode"] = int(found.group(1)), int(found.group(2))
+    summary = summary_of(item.get("Synopsis"))
+    if summary:
+        out["summary"] = summary
+    art = _image(item.get("ImageURL"))
+    if art:
+        out["art"] = art
+    filters = item.get("Filter")
+    if isinstance(filters, list) and filters and _text(filters[0]):
+        out["genre"] = _text(filters[0])
     return out
 
 
+def _image(value: Any) -> str:
+    """SiliconDust's picture address (a station's logo, a show's art), https only, else ""."""
+    url = _text(value)
+    return url if url.startswith("https://") else ""
+
+
 def guide_by_number(guide: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """SiliconDust's guide by channel number: its network and its programs in order."""
+    """SiliconDust's guide by channel number: its network, its logo and its programs in order."""
     out: dict[str, dict[str, Any]] = {}
     for channel in guide:
         number = _text(channel.get("GuideNumber"))
@@ -97,6 +115,7 @@ def guide_by_number(guide: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         programs = [p for p in (program_of(i) for i in items if isinstance(i, dict)) if p]
         out[number] = {
             "affiliate": _text(channel.get("Affiliate")),
+            "logo": _image(channel.get("ImageURL")),
             "programs": sorted(programs, key=lambda p: p["start"]),
         }
     return out

@@ -26,8 +26,9 @@ log = get_logger(__name__)
 
 #: How often the channels and guide are read again.
 REFRESH_SECONDS = 60.0
-#: How far ahead the guide is read: "next" is always in it.
-GUIDE_AHEAD_MS = 4 * 3600_000
+#: How far ahead the guide is read: "next" is always in it, and the TV guide can page
+#: forward through most of an evening (a 12-hour read is ~450 KB from Tunarr, 0.1 s).
+GUIDE_AHEAD_MS = 12 * 3600_000
 #: The soonest a program's end brings the next read, and how long after it.
 MIN_WAIT_SECONDS = 5.0
 AFTER_END_SECONDS = 2.0
@@ -167,15 +168,21 @@ class TunarrService:
         start = now_ms - now_ms % HALF_HOUR_MS
         span = max(HALF_HOUR_MS, min(int(hours * 3600_000), GUIDE_AHEAD_MS - HALF_HOUR_MS))
         end = start + span
-        channels = []
-        if self.config.is_configured:
-            for entry in self.channels(streams=streams):
-                programs = [p for p in self._lineups.get(entry["id"], [])
-                            if p["stop"] > start and p["start"] < end][:MAX_GUIDE_PROGRAMS]
-                channels.append({k: v for k, v in entry.items() if k not in ("now", "next")}
-                                | {"programs": programs})
-        return {"configured": self.config.is_configured, "channels": channels,
+        return {"configured": self.config.is_configured,
+                "channels": self.guide_rows(start, end, streams=streams),
                 "start": start, "end": end, "now": now_ms}
+
+    def guide_rows(self, start: int, end: int, *, streams: bool = False) -> list[dict[str, Any]]:
+        """Each channel with its programs between `start` and `end` (epoch ms)."""
+        channels: list[dict[str, Any]] = []
+        if not self.config.is_configured:
+            return channels
+        for entry in self.channels(streams=streams):
+            programs = [p for p in self._lineups.get(entry["id"], [])
+                        if p["stop"] > start and p["start"] < end][:MAX_GUIDE_PROGRAMS]
+            channels.append({k: v for k, v in entry.items() if k not in ("now", "next")}
+                            | {"source": "tunarr", "programs": programs})
+        return channels
 
     def view(self, *, streams: bool = False) -> dict[str, Any]:
         return {

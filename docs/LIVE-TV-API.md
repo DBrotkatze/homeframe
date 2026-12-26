@@ -140,6 +140,42 @@ Homeframe TV app does. A command from the older `POST /api/tunarr/watch` has onl
 
 ## For the guide grid
 
-The same read is the grid: one row per channel, the antenna's group first,
-with `now` and `next`. SiliconDust's guide covers a few hours ahead; Homeframe
-passes on now and next only, which is what the row needs.
+`GET /api/tv/live/guide?hours=8` (the TV's `X-Device-Token`): every channel's
+programs from the start of this half hour for `hours`, up to what the server
+has read (Tunarr's guide is read twelve hours ahead; SiliconDust's covers a few
+hours, often more for the evening).
+
+```json
+{
+  "configured": true,
+  "start": 1798164000000,
+  "end": 1798192800000,
+  "now": 1798164751624,
+  "channels": [
+    {"id": "antenna:7.1", "source": "antenna", "number": "7.1", "name": "KCCC",
+     "affiliate": "CBS", "logo": "https://img.hdhomerun.com/channels/US00000.png",
+     "stream": "http://<tuner>:5004/auto/v7.1",
+     "programs": [
+       {"kind": "content", "title": "Evening News", "subtitle": "", "start": 1798164000000,
+        "stop": 1798167600000, "summary": "…", "art": "https://img.hdhomerun.com/titles/C1.jpg",
+        "genre": "News"}
+     ]},
+    {"id": "<tunarr id>", "source": "tunarr", "number": 1, "name": "Harbor Lights", "group": "TV",
+     "stream": "…", "programs": [
+       {"kind": "content", "type": "episode", "title": "The Lighthouse Keepers",
+        "subtitle": "The Long Tide", "season": 2, "episode": 3, "start": 1798164000000,
+        "stop": 1798165800000, "summary": "…", "art": "/plex/image/5922/art"}
+     ]}
+  ]
+}
+```
+
+- **Order**: the antenna's stations first, then Tunarr's, as in `groups`.
+- **`logo`**: the station's logo from SiliconDust's guide, or Tunarr's own icon
+  for a channel that has one. Absent otherwise: draw a mark of your own.
+- **`summary`**: up to about 320 characters, cut at a word.
+- **`art`**: a full address (SiliconDust's) or a path on this server
+  (`/plex/image/<key>/art`, Plex's backdrop for a program Tunarr took from
+  Plex: the show's for an episode); send the device token with the latter.
+- **`genre`**: the antenna guide's first category, when it has one.
+- A program in `GET /api/tv/live`'s `now` and `next` carries the same fields.

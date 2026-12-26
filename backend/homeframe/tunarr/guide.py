@@ -26,10 +26,45 @@ def _number(value: Any) -> int | None:
     return None
 
 
+#: The longest program description sent to the TVs (the guide's details panel shows three lines).
+SUMMARY_CHARS = 320
+
+
+def summary_of(value: Any) -> str:
+    """A program's description, cut at a word near SUMMARY_CHARS."""
+    text = " ".join(_text(value).split())
+    if len(text) <= SUMMARY_CHARS:
+        return text
+    cut = text[:SUMMARY_CHARS].rsplit(" ", 1)[0].rstrip(",;:-")
+    return f"{cut}\u2026"
+
+
+def _plex_key(item: Any) -> str:
+    """The Plex rating key Tunarr keeps for a program it took from Plex, else ""."""
+    if not isinstance(item, dict) or item.get("sourceType") not in (None, "plex"):
+        return ""
+    for ident in item.get("identifiers") or []:
+        if isinstance(ident, dict) and ident.get("type") == "plex":
+            key = _text(ident.get("id"))
+            if key.isdigit():
+                return key
+    return ""
+
+
+def art_of(program: dict[str, Any]) -> str:
+    """The program's backdrop on this server (`/plex/image/<key>/art`, the same route the
+    Plex rows use): the show's for an episode, the film's own otherwise. "" for a program
+    Tunarr did not take from Plex. The TV adds its token, like every hub picture."""
+    show = program.get("show") if isinstance(program.get("show"), dict) else None
+    key = (_plex_key(show) if show else "") or _plex_key(program)
+    return f"/plex/image/{key}/art" if key else ""
+
+
 def program_of(
     item: dict[str, Any], channel: dict[str, Any] | None = None
 ) -> dict[str, Any] | None:
-    """One guide item as {kind, title, subtitle, year, start, stop}; None when it has no times."""
+    """One guide item as {kind, title, subtitle, year, start, stop, summary, art}; None when it
+    has no times."""
     start, stop = item.get("start"), item.get("stop")
     if not isinstance(start, (int, float)) or not isinstance(stop, (int, float)) or stop <= start:
         return None
@@ -58,6 +93,12 @@ def program_of(
             if year:
                 out["year"] = year
         out["type"] = kind_of
+        summary = summary_of(program.get("summary"))
+        if summary:
+            out["summary"] = summary
+        art = art_of(program)
+        if art:
+            out["art"] = art
     elif kind == "flex":
         out["title"] = _text((channel or {}).get("guideFlexTitle"))
     elif kind == "redirect":

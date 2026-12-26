@@ -173,6 +173,15 @@ def test_a_tv_gets_both_groups_and_plays_straight_from_the_tuner(
     assert (seven["video"], seven["audio"], seven["hd"]) == ("MPEG2", "AC3", True)
     assert body["groups"][1]["id"] == "tunarr"
     assert KEY not in json.dumps(body)
+    # the guide grid: the antenna's stations first, with their logos and programs, then Tunarr's
+    grid = tv.get("/api/tv/live/guide?hours=3", headers=headers).json()
+    sources = [c["source"] for c in grid["channels"]]
+    assert sources[0] == "antenna" and sources[-1] == "tunarr"
+    assert sources == sorted(sources)  # every antenna row before the first Tunarr one
+    four = grid["channels"][0]
+    assert four["logo"].startswith("https://img.hdhomerun.com/") and four["stream"]
+    assert all(p["stop"] > grid["start"] and p["start"] < grid["end"] for p in four["programs"])
+    assert KEY not in json.dumps(grid)
 
 
 def test_a_tv_with_only_the_antenna(admin_client: AdminClient, fake) -> None:
@@ -181,6 +190,9 @@ def test_a_tv_with_only_the_antenna(admin_client: AdminClient, fake) -> None:
     body = tv.get("/api/tv/live", headers=_tv()).json()
     assert body["configured"] is False and body["channels"] == []
     assert [g["id"] for g in body["groups"]] == ["antenna"]
+    grid = tv.get("/api/tv/live/guide", headers=_tv("den2", "tv-secret-2")).json()
+    assert grid["configured"] is True and grid["end"] > grid["start"]
+    assert {c["source"] for c in grid["channels"]} == {"antenna"}
 
 
 class FakeLink:

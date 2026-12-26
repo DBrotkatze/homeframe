@@ -138,3 +138,33 @@ def test_reconnecting_keeps_the_admins_choices(tmp_path) -> None:
     assert again.guide is False and again.networks == {"CBS": "7.1"}
     assert again.tuner_count == 4 and again.model == "HDFX-4K"
     assert "DeviceAuth" not in json.dumps(config.to_public())
+
+
+def test_a_guide_item_brings_its_description_art_and_genre() -> None:
+    item = {"StartTime": 100, "EndTime": 200, "Title": "Wild Coasts", "Synopsis": "  Tide  pools. ",
+            "ImageURL": "https://img.hdhomerun.com/titles/C1.jpg", "Filter": ["Nature", "Kids"]}
+    found = guide.program_of(item)
+    assert found["summary"] == "Tide pools."
+    assert found["art"] == "https://img.hdhomerun.com/titles/C1.jpg"
+    assert found["genre"] == "Nature"
+    # only https pictures; nothing for a program with none
+    bare = guide.program_of({"StartTime": 1, "EndTime": 2, "ImageURL": "http://x.test/a.jpg"})
+    assert "art" not in bare and "summary" not in bare and "genre" not in bare
+
+
+def test_the_guide_grid_rows_have_each_stations_logo_and_programs(tmp_path) -> None:
+    service = _service(tmp_path, FakeHdhomerun())
+    asyncio.run(service.refresh())
+    at = recorded()["recorded_at"]
+    start, end = at - at % 1_800_000, at - at % 1_800_000 + 3 * 3600_000
+    rows = service.guide_rows(start, end, streams=True)
+    assert [r["number"] for r in rows][:2] == ["4.1", "4.2"]
+    first = rows[0]
+    assert first["logo"] == "https://img.hdhomerun.com/channels/US00000.png"
+    assert first["source"] == "antenna" and first["stream"] and "now" not in first
+    assert first["programs"]
+    assert all(p["stop"] > start and p["start"] < end for p in first["programs"])
+    assert any(p.get("art") for p in first["programs"])
+    # the row's channels carry the logo too, and a screen gets no stream
+    assert service.channels()[0]["logo"] == first["logo"]
+    assert all("stream" not in r for r in service.guide_rows(start, end))
