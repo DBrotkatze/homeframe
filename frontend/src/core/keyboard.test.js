@@ -14,9 +14,14 @@ import {
   attachAutoKeyboard,
   closeKeyboard,
   isKeyboardOpen,
+  loadKeyboard,
   openKeyboard,
   openKeyboardFor,
 } from './keyboard.js';
+
+// The keys load on demand (#327; keyboard-lazy.test.js covers the wait):
+// in before the first test, so every open here is the synchronous one.
+await loadKeyboard();
 
 const keyboard = () => document.querySelector('.hd-kbd');
 const keys = () => [...document.querySelectorAll('.hd-kbd__key')];

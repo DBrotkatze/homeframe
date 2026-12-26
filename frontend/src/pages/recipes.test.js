@@ -9,6 +9,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadKeyboard } from '../core/keyboard.js';
 
 import {
   createRecipesFace, OPEN_WAIT_MS, pictureAt, recipeMeta, recipesWidget, revealWhenReady, SEARCH_DEBOUNCE_MS,
@@ -42,6 +43,9 @@ function mount({ items = [summary()], recipe = full(), search, open } = {}) {
   document.body.append(face.root);
   return { face, ctx };
 }
+
+// The keys load on demand (core/keyboard.js, #327): in before any focus, so it opens at once.
+await loadKeyboard();
 
 beforeEach(() => {
   document.body.replaceChildren();

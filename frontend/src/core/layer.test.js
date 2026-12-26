@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { _resetGlass, isRefreshing } from './glass.js';
-import { _resetKeyboard, isKeyboardOpen, openKeyboardFor } from './keyboard.js';
+import { _resetKeyboard, isKeyboardOpen, loadKeyboard, openKeyboardFor } from './keyboard.js';
 import {
   _resetLayers, assertLayers, checkLayers, createLayer, layerHealth, layerOf, layers, layersMoving, SLACK_MS, whenLayersStill,
 } from './layer.js';
@@ -13,6 +13,9 @@ function anim(left) {
   const finished = new Promise((resolve) => { end = resolve; });
   return { playState: 'running', currentTime: 0, effect: { getComputedTiming: () => ({ endTime: left }) }, finished, end: () => end() };
 }
+
+// The keys load on demand (core/keyboard.js, #327): in before any focus, so it opens at once.
+await loadKeyboard();
 
 describe('the layer primitive (core/layer.js)', () => {
   let host;

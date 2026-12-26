@@ -7,8 +7,8 @@
  * mode's screen, the kitchen's recipe book and meal plan, the generic detail
  * screen, the calendar and its event editor, the music page, the media center,
  * the bedside's and the menu's rarer sheets, a task's details, a room's sheets,
- * the timer's sheet, music mode's open), only once a camera goes live (its
- * player), or only once a screen rests (the ambient and photo faces), is the
+ * the timer's sheet, music mode's open, the on-screen keyboard's keys), only
+ * once a camera goes live (its player), or only once a screen rests (the ambient and photo faces), is the
  * exception: it is a dynamic `import()` of its own chunk, so
  * the start-up bundle does not carry it. Its styles can stay out the same way
  * (`lazySheet`): music mode's and the kitchen pages' do (issue 201).

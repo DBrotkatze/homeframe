@@ -41,7 +41,8 @@ describe('the window navigation stack (window-nav.js)', () => {
   });
 
   it('Back with the keys up puts them away and stays on the page (uiqa crawl 2026-11-27)', async () => {
-    const { openKeyboard, isKeyboardOpen } = await import('../core/keyboard.js');
+    const { openKeyboard, isKeyboardOpen, loadKeyboard } = await import('../core/keyboard.js');
+    await loadKeyboard();
     nav.open(framed(nav, 'House'), { page: true });
     const recipes = framed(nav, 'Recipes');
     nav.open(recipes);

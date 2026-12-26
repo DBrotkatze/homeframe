@@ -56,6 +56,10 @@ const ADMIN_DIR = resolve(import.meta.dirname, '../../backend/homeframe/web/admi
 // commit behind its ways in (pages/music-mode/open.js), and the styles of a
 // task's details, the calendar's day, the photo sheet and the timer sheet,
 // each with its code: 273.0 KB to 268.0 KB, about 24 KB of headroom.
+// Then the on-screen keyboard's keys and both its sinks (core/keyboard-keys.js;
+// keyboard.js keeps which one is up, closing it and the focus watch, and waits
+// for the keys on a focus that beats the prefetch): 269.2 KB to 267.6 KB.
+// Its styles stay at start: 0.8 KB more was not worth a cascade change.
 const BUDGET_BYTES = 292 * 1024;
 
 // The admin's whole JS and CSS, gzipped: loaded at once by a browser on a
