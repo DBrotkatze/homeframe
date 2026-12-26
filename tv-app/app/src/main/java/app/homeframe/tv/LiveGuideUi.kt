@@ -34,6 +34,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
@@ -181,6 +182,7 @@ private fun GuideBody(guide: LiveTv.Guide, rows: List<LiveTv.GuideRow>, from: St
         for ((_, run) in sections) { if (headed) i++; repeat(run.size) { out[r++] = i++ } }
         out
     }
+    val headingPx = with(LocalDensity.current) { HEADING_H.roundToPx() }
     val list = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(0, listIndex.getOrElse(spot.row) { 0 } - 2))
     LaunchedEffect(spot.row) {
         val at = listIndex.getOrElse(spot.row) { return@LaunchedEffect }
@@ -188,7 +190,8 @@ private fun GuideBody(guide: LiveTv.Guide, rows: List<LiveTv.GuideRow>, from: St
         val first = shown.firstOrNull()?.index ?: 0
         val last = shown.lastOrNull()?.index ?: 0
         // the highlight keeps a row or two of what is around it in view
-        if (at <= first + 1 || at >= last - 1) list.animateScrollToItem(maxOf(0, at - 2))
+        // with group headings, the row two above sits just under the heading that stays at the top
+        if (at <= first + 1 || at >= last - 1) list.animateScrollToItem(maxOf(0, at - 2), if (headed) -headingPx else 0)
     }
 
     val focus = remember { FocusRequester() }
@@ -232,6 +235,8 @@ private fun GuideBody(guide: LiveTv.Guide, rows: List<LiveTv.GuideRow>, from: St
                     .focusable()) {
                     TimeHeader(guide, win, now, gridW, dpPerMs, slide, look)
                     Box(Modifier.fillMaxSize()) {
+                        // behind the rows: it shows between them and where a guide ends, never across a title
+                        NowLine(guide, now, gridW, slide, look)
                         LazyColumn(state = list, modifier = Modifier.fillMaxSize(), userScrollEnabled = false,
                             verticalArrangement = Arrangement.spacedBy(ROW_GAP), contentPadding = PaddingValues(bottom = 24.dp)) {
                             var r = 0
@@ -245,7 +250,6 @@ private fun GuideBody(guide: LiveTv.Guide, rows: List<LiveTv.GuideRow>, from: St
                                 r += run.size
                             }
                         }
-                        NowLine(guide, now, gridW, slide, look)
                     }
                 }
             }
@@ -254,6 +258,7 @@ private fun GuideBody(guide: LiveTv.Guide, rows: List<LiveTv.GuideRow>, from: St
 }
 
 private const val NOT_HERE = -2
+private val HEADING_H = 34.dp
 
 /** The top line: the guide's name, the keys that matter here, the time. */
 @Composable
@@ -350,7 +355,7 @@ private fun Details(c: LiveTv.Channel?, p: LiveTv.Program?, now: Long, look: Loo
                             T(stringResource(R.string.live_left, GuideNav.minutes(now, pr.stop).toString()), 18, look.sub)
                         }
                     }
-                    if (pr.summary.isNotBlank()) T(pr.summary, 19, look.sub, maxLines = 3,
+                    if (pr.summary.isNotBlank()) T(pr.summary, 19, look.sub, maxLines = 2,
                         modifier = Modifier.padding(top = 12.dp).widthIn(max = 980.dp))
                 }
             }
@@ -399,6 +404,11 @@ private fun TimeHeader(g: LiveTv.Guide, win: Long, now: Long, gridW: Dp, dpPerMs
         Box(Modifier.width(gridW).fillMaxHeight().clipToBounds()) {
             Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(((g.end - g.start) * dpPerMs).dp).fillMaxHeight()
                 .graphicsLayer { translationX = -slide() }) {
+                if (now in g.start until g.end) {
+                    val x = ((now - g.start) * dpPerMs).dp
+                    Box(Modifier.offset(x = x - 1.dp).width(2.dp).height(14.dp).align(Alignment.BottomStart).background(look.accent))
+                    Box(Modifier.offset(x = x - 6.dp, y = (-10).dp).size(12.dp).align(Alignment.BottomStart).clip(RoundedCornerShape(50)).background(look.accent))
+                }
                 for (m in LiveTv.halfHours(g)) {
                     val x = ((m - g.start) * dpPerMs).dp
                     Box(Modifier.offset(x = x).width(1.dp).height(12.dp).align(Alignment.BottomStart).background(look.text.copy(alpha = .3f)))
@@ -409,7 +419,7 @@ private fun TimeHeader(g: LiveTv.Guide, win: Long, now: Long, gridW: Dp, dpPerMs
     }
 }
 
-/** Now, as a line down the grid with a knob at the top; it slides with the grid and goes when now is out of view. */
+/** Now, as a line down the grid (its knob is on the time header); it slides with the grid and goes when now is out of view. */
 @Composable
 private fun NowLine(g: LiveTv.Guide, now: Long, gridW: Dp, slide: () -> Float, look: Look) {
     if (now !in g.start until g.end) return
@@ -422,7 +432,6 @@ private fun NowLine(g: LiveTv.Guide, now: Long, gridW: Dp, slide: () -> Float, l
             translationX = x
             alpha = if (x < 0f || x > gridPx) 0f else 1f
         }) {
-            Box(Modifier.align(Alignment.TopCenter).size(10.dp).clip(RoundedCornerShape(50)).background(look.accent))
             Box(Modifier.align(Alignment.TopCenter).fillMaxHeight().width(2.dp).background(look.accent.copy(alpha = .85f)))
         }
     }
@@ -431,7 +440,7 @@ private fun NowLine(g: LiveTv.Guide, now: Long, gridW: Dp, slide: () -> Float, l
 /** A group's heading (the antenna, the house's own channels), staying at the top while its rows pass under it. */
 @Composable
 private fun GroupHeading(source: String, count: Int, look: Look) {
-    Row(Modifier.fillMaxWidth().background(look.veil(.94f).copy(alpha = 1f)).padding(top = 6.dp, bottom = 6.dp),
+    Row(Modifier.fillMaxWidth().height(HEADING_H).background(look.veil(1f)),
         verticalAlignment = Alignment.CenterVertically) {
         T(stringResource(if (source == LiveTv.ANTENNA) R.string.live_group_antenna else R.string.live_group_home).uppercase(),
             15, look.accentText, FontWeight.SemiBold)
@@ -471,7 +480,7 @@ private fun GuideRowView(row: LiveTv.GuideRow, g: LiveTv.Guide, now: Long, selec
             if (row.programs.isEmpty()) {
                 val on = selected == -1
                 Box(Modifier.fillMaxSize().padding(end = CELL_GAP).clip(RoundedCornerShape(10.dp))
-                    .background(if (on) look.ink.copy(alpha = .95f) else look.text.copy(alpha = .06f)), contentAlignment = Alignment.CenterStart) {
+                    .background((if (on) look.ink.copy(alpha = .95f) else look.text.copy(alpha = .06f)).compositeOver(look.veil(1f))), contentAlignment = Alignment.CenterStart) {
                     T(c.affiliate.ifBlank { stringResource(R.string.live_no_guide) }, 17, if (on) look.onInk else look.sub,
                         modifier = Modifier.padding(start = 14.dp))
                 }
@@ -483,12 +492,14 @@ private fun GuideRowView(row: LiveTv.GuideRow, g: LiveTv.Guide, now: Long, selec
 @Composable
 private fun ProgramCell(p: LiveTv.Program, now: Long, on: Boolean, x: Dp, w: Dp, slide: () -> Float, look: Look) {
     val stage = GuideNav.whenOf(p, now)
+    // solid over the guide's ground, so the now line behind the rows never runs through a title
+    val ground = look.veil(1f)
     val fill by animateColorAsState(when {
         on -> look.ink.copy(alpha = .95f)
         stage == GuideNav.When.LIVE -> look.text.copy(alpha = .13f)
         stage == GuideNav.When.PAST -> look.text.copy(alpha = .035f)
         else -> look.text.copy(alpha = .07f)
-    }, tween(ReduceMotion.fade(look.ms(140))), label = "cell")
+    }.compositeOver(ground), tween(ReduceMotion.fade(look.ms(140))), label = "cell")
     val ink = if (on) look.onInk else if (stage == GuideNav.When.PAST) look.text.copy(alpha = .45f) else look.text
     val sub = if (on) look.onInk.copy(alpha = .7f) else if (stage == GuideNav.When.PAST) look.sub.copy(alpha = .45f) else look.sub
     val density = LocalDensity.current
