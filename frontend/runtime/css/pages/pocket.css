@@ -127,6 +127,8 @@
 .hd-win.is-pocket .hd-callegend { flex-shrink: 1; min-width: 0; max-width: 100%; }
 .hd-win.is-pocket :is(.hd-win__note, .hd-win__greet, .hd-win__track) { position: fixed; top: calc(12px + var(--hd-pk-safe-top)); max-width: calc(100% - 2 * var(--hd-pk-gutter)); }
 .hd-win.is-pocket .hd-win__note.is-low { top: auto; bottom: calc(16px + var(--hd-pk-safe-bottom)); }
+/* Placed by its top here: the window's own foot (window.css) is let go. */
+.hd-win.is-pocket .hd-win__track { bottom: auto; }
 
 /* --- more below: a fade and a chevron at the foot of the glass ---------- */
 .hd-win__cue { display: none; }

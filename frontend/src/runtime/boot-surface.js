@@ -141,6 +141,9 @@ export function createSurface(rt) {
       actions: instance.actions ?? {},
       state: states?.[instance.config?.entity_id ?? instance.config?.entity] ?? null,
       states: states ?? {},
+      // Whether those are the house's yet, or the empty map of a board drawn on
+      // `hello` before its snapshot (core/connection.js, issue 331).
+      statesReady: () => connection.statesReady !== false,
       mode: 'runtime',
       // A phone or tablet in a hand, from the same `isHeld()` predicate that
       // publishes `data-held` on the canvas. Widgets that must yield the

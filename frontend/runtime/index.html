@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <!--
@@ -21,6 +21,15 @@
       element for the theme, light ones included.
     -->
     <meta name="color-scheme" content="dark" />
+    <!--
+      And `data-theme="dark"` on the root, for the same reason one step later:
+      once the sheet has come and before the boot script has stamped the
+      screen's own theme, the sheet paints its light ground on a device that
+      prefers light (a Pi, a tablet by day; tokens/root.css), so a bedside
+      screen at night flashed pale before it went dark (issue 331). The boot
+      script (wall-boot.js) puts the remembered theme here, and core/theme.js
+      the screen's own.
+    -->
     <meta name="theme-color" content="#0b0f14" />
     <!-- Declared empty so a dev server never asks for /favicon.ico; the server swaps in the real icons (api/runtime.py root_assets). -->
     <link rel="icon" href="data:," />

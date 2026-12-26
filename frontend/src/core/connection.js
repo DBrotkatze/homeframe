@@ -116,6 +116,10 @@ export class PanelConnection {
     this.dashboard = null;
     this.profile = null;
     this.states = {};
+    // Whether `states` is a snapshot yet (the socket's or the cache's), not the
+    // empty map a board mounted on `hello` gets before the snapshot that follows
+    // it: the window face waits for it before it shows (issue 331).
+    this.statesReady = false;
     // From the panel's own screen policy, over `hello`, and cached with the board
     // so a reboot at 3am does not paint the day screen first.
     this.nightWindow = null;
@@ -224,6 +228,7 @@ export class PanelConnection {
       this.dashboard = cached.dashboard;
       this.profile = cached.profile ?? null;
       this.states = normaliseAll(cached.states);
+      this.statesReady = true;
       // The panel's asleep hours, which decide whether the cached paint is the
       // day board or the 2am one. Without them a bedroom panel that reboots at
       // 3am comes up bright and full next to somebody asleep, and stays that way
@@ -513,6 +518,7 @@ export class PanelConnection {
 
       case 'states':
         this.states = normaliseAll(message.states);
+        this.statesReady = true;
         // The snapshot writes immediately, on purpose: it arrives once per
         // (re)connect, and it is the write that guarantees a panel rebooting
         // seconds later finds SOMETHING cached. Only the per-edge churn below
