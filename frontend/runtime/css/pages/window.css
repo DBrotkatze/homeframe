@@ -184,14 +184,21 @@
    ellipsis. Cut to one line, every tile of a room read "Livin…" (issue 331).
    The icon is in the line, so a word too long to stand beside it goes whole
    to the next line rather than broken in two ("Speak-er" on six tiles across
-   800). A camera's name rides a chip over its picture and keeps one line. */
+   800). A camera's name rides a chip over its picture and keeps one line.
+   The window's own look only: a theme's layout sizes its tiles to the glass
+   (themes/window.css), and a second line pushed a tall 480 x 800 panel's last
+   row off it; a phone's and a pocket face's tiles have two lines already. */
 @media (max-width: 1024px), (max-height: 640px) {
-  .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label {
+  :where(:root:not([data-th-window='theme'])) .hd-win:not(.is-pocket, .hd-win--phone) .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
     overflow: hidden; line-height: 1.2; flex: none;
   }
-  .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label svg { display: inline-block; vertical-align: -.15em; margin-inline-end: .45em; }
-  .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label span { white-space: normal; overflow: visible; }
+  :where(:root:not([data-th-window='theme'])) .hd-win:not(.is-pocket, .hd-win--phone) .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label svg {
+    display: inline-block; vertical-align: -.15em; margin-inline-end: .45em;
+  }
+  :where(:root:not([data-th-window='theme'])) .hd-win:not(.is-pocket, .hd-win--phone) .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label span {
+    white-space: normal; overflow: visible;
+  }
 }
 /* The Pets fed tile (#136): the pets' photos, overlapping a little, where the bowl was. */
 .hd-win__tile-label.has-faces svg { display: none; }
@@ -846,7 +853,6 @@ html.hd-win-assembling .hd-backdrop { opacity: 0 !important; }
   left: 50%; transform: translateX(-50%); /* rtl-physical: centered */
   display: flex; align-items: center; gap: .8em; max-width: min(32em, 60%); padding-block: .5em; padding-inline: .5em 1.2em;
   border-radius: var(--hd-win-r-pill); border: 1px solid var(--hd-win-fg-a16); background: var(--hd-win-track);
-  box-shadow: 0 .4em 1.4em var(--hd-win-shadow-a40);
   color: inherit; font: inherit; text-align: start; cursor: pointer; animation: hd-win-drop .3s ease both;
 }
 .hd-win__track.is-leaving { animation: hd-win-lift .25s ease both; }
@@ -862,7 +868,8 @@ html.hd-win-assembling .hd-backdrop { opacity: 0 !important; }
    end of the row, under the header's side of the glass, clear of the day's
    lines, which run down the start side. */
 .hd-win__track.is-placed {
-  left: auto; inset-inline-end: calc(var(--hd-win-h) * .052); transform: none;
+  left: auto; /* rtl-physical: lets go of the centering above */
+  inset-inline-end: calc(var(--hd-win-h) * .052); transform: none;
   max-width: min(28em, 46%); animation-name: hd-win-track-in;
 }
 .hd-win__track.is-placed.is-leaving { animation-name: hd-win-track-out; }
