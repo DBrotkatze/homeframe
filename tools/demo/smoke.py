@@ -709,7 +709,10 @@ def main(site: Path, out: Path) -> int:
             checks.check(drawn, f"{device}: the board draws")
             page.wait_for_timeout(1500)
             text = page.inner_text("body")
-            checks.check("Living Room" in text or "Kitchen" in text or "Ceiling" in text,
+            # A room's own tiles leave its name off ("Speaker", not "Living Room
+            # Speaker", issue 331): the room's devices and its song say it too.
+            names = ("Living Room", "Kitchen", "Ceiling", "Speaker", "Blinds", "Morning Light")
+            checks.check(any(name in text for name in names),
                          f"{device}: the demo house's names are on the glass")
             misses = page.evaluate("() => window.__demo?.misses ?? ['no demo server']")
             checks.check(not [m for m in misses if not m.startswith("GET ")],
