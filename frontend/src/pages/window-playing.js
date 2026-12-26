@@ -19,6 +19,40 @@ import { setBackground } from '../core/picture-bg.js';
 /** The Now Playing card (#128), on demand: fetched ahead after the first paint (core/lazy.js). */
 export const nowPlayingPart = lazyPart('now playing card', () => import('./window-nowplaying.js'));
 
+/**
+ * What a state batch means for the new-song chip: `{ last, show }`, `last`
+ * being what to remember as the room's track. Nothing is news until the face
+ * is `ready` (its states are the house's, its card is in): a board drawn
+ * before its states came had no song, and the song in the states that
+ * followed came up as a new one (issue 331). The first track known after is
+ * the one playing as the board starts, not news either. `quiet()`, asked only
+ * for a new track: the chip would say what is already said, or over something.
+ */
+export function trackNews(last, key, { ready = true, quiet = () => false } = {}) {
+  if (!ready) return { last: undefined, show: false };
+  if (key === last) return { last, show: false };
+  return { last: key, show: Boolean(key) && last !== undefined && !quiet() };
+}
+
+/**
+ * Whether `node` is drawn on the glass (`root`, the face), not hidden or cut
+ * by a column that clips it. With no layout to ask (nothing has a box), as
+ * drawn.
+ */
+export function onGlass(node, root) {
+  if (!root?.getBoundingClientRect().height) return true;
+  const box = node.getBoundingClientRect();
+  if (box.width < 1 || box.height < 1) return false;
+  for (let at = node.parentElement; at && at !== root.parentElement; at = at.parentElement) {
+    const style = globalThis.getComputedStyle?.(at);
+    if (style && (style.visibility === 'hidden' || (style.opacity !== '' && Number(style.opacity) === 0))) return false;
+    if (at !== root && style && style.overflow === 'visible') continue;
+    const clip = at.getBoundingClientRect();
+    if (box.top < clip.top - 1 || box.bottom > clip.bottom + 1) return false;
+  }
+  return true;
+}
+
 /** The now-playing part of a window face: `w` is the face's shared state (pages/window.js). */
 export function installPlaying(w) {
   const { config, root } = w;
@@ -98,27 +132,63 @@ export function installPlaying(w) {
   // On demand, with its stylesheet: until both are in, the chip below says it.
   let card = null;
   let released = false;
-  if (!isPhoneFace(config)) {
-    nowPlayingPart.load().then((part) => part.cardStyles().then(() => {
-      if (!released) card = part.mountCard(w);
-    })).catch(() => {});
+  // Settled once the card is on the face, or will not be: the face is not
+  // shown before (pages/window.js, issue 331), as the card moves what is
+  // under it, and a song playing as the board starts is not news either.
+  let cardSettled = isPhoneFace(config);
+  w.playingReady = isPhoneFace(config) ? Promise.resolve() : nowPlayingPart.load().then((part) => part.cardStyles().then(() => {
+    if (!released) card = part.mountCard(w);
+  })).catch(() => {}).finally(() => {
+    cardSettled = true;
+  });
+
+  /* Whether the board already says what plays here (issue 331): the card
+   * above the tiles, the room's speaker tile (its value is the song), or the
+   * day's list, whose first line it is (window-glance.js). A chip over the
+   * header saying it again covered the clock for six seconds a song. The
+   * list's line counts only where it is on the glass: a short glass at rest
+   * shows one line, and a column cuts what does not fit. */
+  function boardSays(np) {
+    if (card?.followed && card.state?.show !== 'nothing') return true;
+    const tiles = w.pageTiles?.() ?? [];
+    if (tiles.some((t) => t.tile?.kind === 'media' && [np.here, np.source].includes(t.tile.entity) && !t.node?.hidden)) return true;
+    const line = [...(w.linesNode?.children ?? [])].find((node) => node.textContent.includes(np.title));
+    return Boolean(line) && onGlass(line, root);
+  }
+
+  /* Where the chip goes: clear of the clock and the header (issue 331; at 800
+   * wide the old place, top and center, covered the clock). Above the tiles,
+   * where the card would stand (the chip shows only while the card does not),
+   * at the row's end, clear of the day's lines; a theme's own layout fills the
+   * glass, so there at its foot (window.css). */
+  function placeTrack(chip) {
+    if (root.classList.contains('is-pocket') || document.documentElement.dataset.thWindow === 'theme') return;
+    const glass = root.getBoundingClientRect();
+    const tiles = w.tilesNode?.getBoundingClientRect();
+    if (!glass.height || !tiles?.height || tiles.top <= glass.top) return;
+    const gap = (parseFloat(globalThis.getComputedStyle?.(root)?.fontSize) || 16) * 0.8;
+    chip.style.setProperty('--hd-win-track-bottom', `${Math.round(glass.bottom - tiles.top + gap)}px`);
+    chip.classList.add('is-placed');
   }
 
   // The TVs' "now playing" chip: a new track in this room shows itself for a
-  // few seconds, and a tap opens the music. Not on the first paint (a panel
-  // booting into a song is not news), not at rest, not over an open sheet,
-  // not while the card already says it, and not on a screen whose Now
-  // Playing is switched off (#202).
+  // few seconds, and a tap opens the music. Not on the first paint with the
+  // house's states (a panel booting into a song is not news, and a board
+  // drawn before the states came had no song yet), not at rest, not over an
+  // open sheet, not while the board already says it, and not on a screen
+  // whose Now Playing is switched off (#202).
   let lastTrack;
   let trackChip = null;
   function paintNowPlaying(states) {
     card?.paint(states);
     const np = nowPlaying(states);
     const key = np ? `${np.source}|${np.title}` : null;
-    const first = lastTrack === undefined;
-    if (key === lastTrack) return;
-    lastTrack = key;
-    if (!np || first || isResting() || w.sheet || w.card || card?.followed || !nowPlayingShown()) return;
+    const news = trackNews(lastTrack, key, {
+      ready: cardSettled && w.live?.statesReady?.() !== false,
+      quiet: () => isResting() || Boolean(w.sheet || w.card) || boardSays(np) || !nowPlayingShown(),
+    });
+    lastTrack = news.last;
+    if (!news.show) return;
     clearTimeout(w.trackTimer);
     if (trackChip) (layerOf(trackChip) ?? createLayer(trackChip, { kind: 'track' })).detach({ converge: true });
     const art = el('span', { class: 'hd-win__track-art' });
@@ -134,6 +204,7 @@ export function installPlaying(w) {
       on: { click: () => { dropTrack(); w.openMedia(np.here); } },
     });
     createLayer(trackChip, { kind: 'track', host: root, maxMs: 350 }).show();
+    placeTrack(trackChip);
     w.trackTimer = setTimeout(dropTrack, 6000);
   }
   function dropTrack() {

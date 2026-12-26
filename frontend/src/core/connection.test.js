@@ -841,3 +841,20 @@ describe('back on screen (a phone out of the pocket)', () => {
     connection.close();
   });
 });
+
+describe('whether the states are the house\'s yet (issue 331)', () => {
+  it('is not on hello, which comes before its snapshot, and is once the snapshot or a cache is in', () => {
+    const { connection, socket } = connected();
+    expect(connection.statesReady).toBe(false);
+    socket.deliver({ type: 'hello', dashboard: DASHBOARD, profile: { id: 'p' } });
+    // A board mounted now is drawn on the empty map: the window face waits.
+    expect(connection.statesReady).toBe(false);
+    socket.deliver({ type: 'states', states: { 'light.kitchen': { state: 'on', attributes: {} } } });
+    expect(connection.statesReady).toBe(true);
+    // The next boot paints from the cache before the socket: those states are a snapshot too.
+    const next = new PanelConnection({ dashboardId: 'kitchen', storage });
+    expect(next.statesReady).toBe(false);
+    expect(next.loadCache()).toBe(true);
+    expect(next.statesReady).toBe(true);
+  });
+});

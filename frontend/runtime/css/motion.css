@@ -67,13 +67,18 @@
 }
 
 @keyframes hd-card-in {
-  /* Rise and fade, deliberately without a scale.
-     Scaling a card by 0.985 also scales the controls inside it, and a 44px
-     touch target measures 43px for the length of the animation — which the
-     touch-target check caught, correctly. The rise carries the effect on its
-     own; the scale was costing a guarantee to buy very little. */
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  /* A fade, deliberately without a rise or a scale.
+     Every page a screen draws is one whole-glass widget (renderer.js
+     isWindowPage) whose card is `position: fixed; inset: 0` (window.css). A
+     transform on the wrapper, even mid-entrance, makes the wrapper the fixed
+     card's containing block: for the length of the entrance the window was
+     laid out in the wrapper's zero-height box, so its clock, player and
+     tiles were drawn on top of each other at the top of the glass, then
+     jumped into place (issue 331, recorded on the demo's living room at
+     every load). Opacity makes no containing block. Before that, a scale of
+     0.985 had made a 44px touch target measure 43px. */
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Opacity only. A Pi Zero compositing twenty simultaneous transforms drops

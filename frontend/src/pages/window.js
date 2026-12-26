@@ -109,6 +109,7 @@ import { installPhone } from './window-phone-lazy.js';
 import { installPocket } from './window-pocket.js';
 import { installPhoto } from './window-photo-menu.js';
 import { installPlaying } from './window-playing.js';
+import { holdUntilLaidOut } from './window-reveal.js';
 import { installRooms } from './window-rooms.js';
 import { installTiles } from './window-tiles.js';
 import { onCloseRequest, onOpenRequest } from '../runtime/open-request.js';
@@ -352,6 +353,8 @@ function createWindowFace(ctx) {
   };
   w.setNight = setNight;
 
+  // Shown once laid out, not piece by piece (window-reveal.js, issue 331).
+  const reveal = holdUntilLaidOut(root, { waits: [w.playingReady] });
   const update = (states) => {
     w.nav.paint(states);
     w.card?.paint(states);
@@ -367,6 +370,7 @@ function createWindowFace(ctx) {
       // No clock, day or wall tiles on a phone; its now playing is the mini player.
       w.paintQuiet(states);
       w.paintPhone(states);
+      if (w.live?.statesReady?.() !== false) reveal.statesIn();
       return;
     }
     w.paintHandheld(states);
@@ -376,6 +380,7 @@ function createWindowFace(ctx) {
     w.paintQuiet(states);
     w.paintTiles(states);
     w.paintStage(states);
+    if (w.live?.statesReady?.() !== false) reveal.statesIn();
   };
 
   update(ctx.states);
@@ -489,6 +494,7 @@ function createWindowFace(ctx) {
       update(states);
     },
     destroy() {
+      reveal.release();
       // The keyboard's document listeners go with the face (window-focus.js).
       w.releaseFocus?.();
       for (const t of [...w.roomTiles, ...w.handTiles]) clearTimeout(t.gapTimer);

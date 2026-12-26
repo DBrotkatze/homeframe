@@ -179,6 +179,27 @@
 .hd-win__tile-label { display: flex; align-items: center; gap: .5em; color: var(--hd-win-fg-a75); font-weight: 400; min-width: 0; }
 .hd-win__tile-label span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hd-win__tile-label svg { width: 1.05em; height: 1.05em; flex: none; }
+/* A small glass (an 800 x 600 or 800 x 480 panel, a tablet held upright): a
+   name its tile cannot hold on one line goes on to a second, then an
+   ellipsis. Cut to one line, every tile of a room read "Livin…" (issue 331).
+   The icon is in the line, so a word too long to stand beside it goes whole
+   to the next line rather than broken in two ("Speak-er" on six tiles across
+   800). A camera's name rides a chip over its picture and keeps one line.
+   The window's own look only: a theme's layout sizes its tiles to the glass
+   (themes/window.css), and a second line pushed a tall 480 x 800 panel's last
+   row off it; a phone's and a pocket face's tiles have two lines already. */
+@media (max-width: 1024px), (max-height: 640px) {
+  :where(:root:not([data-th-window='theme'])) .hd-win:not(.is-pocket, .hd-win--phone) .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    overflow: hidden; line-height: 1.2; flex: none;
+  }
+  :where(:root:not([data-th-window='theme'])) .hd-win:not(.is-pocket, .hd-win--phone) .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label svg {
+    display: inline-block; vertical-align: -.15em; margin-inline-end: .45em;
+  }
+  :where(:root:not([data-th-window='theme'])) .hd-win:not(.is-pocket, .hd-win--phone) .hd-win__tile:not(.hd-win__tile--camera) .hd-win__tile-label span {
+    white-space: normal; overflow: visible;
+  }
+}
 /* The Pets fed tile (#136): the pets' photos, overlapping a little, where the bowl was. */
 .hd-win__tile-label.has-faces svg { display: none; }
 .hd-win__tile-faces { display: inline-flex; flex: none; }
@@ -287,6 +308,13 @@
    face is dim and warm, so using the bedside panel never lights the room. */
 html.hd-win-night, html.hd-win-night body { background: var(--hd-win-night-ground); }
 html.hd-win-night .hd-backdrop { opacity: 0; }
+/* The first face of a page, held unseen until it is laid out, then faded in
+   once (pages/window-reveal.js, issue 331): its boxes are laid out and its
+   fonts load, but nothing of it is drawn piece by piece. The room's photo
+   waits with it, so the glass is the page's own ground until then: dark,
+   black at night. */
+.hd-win.is-assembling { opacity: 0; }
+html.hd-win-assembling .hd-backdrop { opacity: 0 !important; }
 .hd-win.is-night { color: var(--hd-win-night-ink-a82); }
 .hd-win.is-night::before { background: linear-gradient(180deg, var(--hd-win-night-shade-a55), var(--hd-win-shadow-a80)); }
 .hd-win.is-night .hd-win__time small,
@@ -814,11 +842,17 @@ html.hd-win-night .hd-backdrop { opacity: 0; }
 .hd-win__hour small { font-size: .75em; color: var(--hd-win-wet-a85); }
 .hd-win.is-night .hd-win__hours, .hd-win.is-night .hd-win__hour span { color: var(--hd-win-night-ink-a60); }
 
-/* The now-playing chip, the TVs' way: a new track in this room, for a few seconds. */
+/* The now-playing chip, the TVs' way: a new track in this room, for a few seconds.
+   Only where the board does not already say it (window-playing.js). Solid, in
+   the theme's own surface: at 82% it let the header's words show through it
+   in five themes. At the foot of the glass, or just above the tiles where the
+   page sets `--hd-win-track-bottom`: at the top it covered the clock and the
+   header on an 800-wide glass (issue 331). */
 .hd-win__track {
-  position: absolute; z-index: 5; top: calc(var(--hd-win-h) * .05); left: 50%; transform: translateX(-50%); /* rtl-physical: centered */
+  position: absolute; z-index: 5; top: auto; bottom: var(--hd-win-track-bottom, calc(var(--hd-win-h) * .03));
+  left: 50%; transform: translateX(-50%); /* rtl-physical: centered */
   display: flex; align-items: center; gap: .8em; max-width: min(32em, 60%); padding-block: .5em; padding-inline: .5em 1.2em;
-  border-radius: var(--hd-win-r-pill); border: 1px solid var(--hd-win-fg-a16); background: var(--hd-win-track-a82);
+  border-radius: var(--hd-win-r-pill); border: 1px solid var(--hd-win-fg-a16); background: var(--hd-win-track);
   color: inherit; font: inherit; text-align: start; cursor: pointer; animation: hd-win-drop .3s ease both;
 }
 .hd-win__track.is-leaving { animation: hd-win-lift .25s ease both; }
@@ -827,9 +861,21 @@ html.hd-win-night .hd-backdrop { opacity: 0; }
 .hd-win__track-text b, .hd-win__track-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hd-win__track-text b { font-weight: 500; }
 .hd-win__track-text span { font-size: .85em; color: var(--hd-win-fg-a65); }
-@keyframes hd-win-drop { from { opacity: 0; transform: translate(-50%, -.8em); } }
-@keyframes hd-win-lift { to { opacity: 0; transform: translate(-50%, -.8em); } }
-.hd-win.is-night .hd-win__track { background: var(--hd-win-night-track-a85); border-color: var(--hd-win-glow-a14); }
+/* Up from below, and back down: it stands at the foot of the glass. */
+@keyframes hd-win-drop { from { opacity: 0; transform: translate(-50%, .8em); } }
+@keyframes hd-win-lift { to { opacity: 0; transform: translate(-50%, .8em); } }
+/* Placed by the page above the tiles (window-playing.js placeTrack): at the
+   end of the row, under the header's side of the glass, clear of the day's
+   lines, which run down the start side. */
+.hd-win__track.is-placed {
+  left: auto; /* rtl-physical: lets go of the centering above */
+  inset-inline-end: calc(var(--hd-win-h) * .052); transform: none;
+  max-width: min(28em, 46%); animation-name: hd-win-track-in;
+}
+.hd-win__track.is-placed.is-leaving { animation-name: hd-win-track-out; }
+@keyframes hd-win-track-in { from { opacity: 0; transform: translateY(.8em); } }
+@keyframes hd-win-track-out { to { opacity: 0; transform: translateY(.8em); } }
+.hd-win.is-night .hd-win__track { background: var(--hd-win-night-track); border-color: var(--hd-win-glow-a14); }
 .hd-win.is-night .hd-win__track-art { filter: brightness(.45); }
 
 /* Every room, one row each: what it plays, play/pause, its volume, and the one

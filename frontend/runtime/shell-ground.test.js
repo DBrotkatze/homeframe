@@ -43,6 +43,16 @@ describe('the shell before its style sheet', () => {
     expect(sheet).toBeGreaterThan(meta);
   });
 
+  it('is dark once the sheet has come too, before the boot script stamps the theme (issue 331)', () => {
+    // Without a theme on the root the sheet paints its light ground on a
+    // device that prefers light (tokens/root.css), and a bedside screen at
+    // night flashed pale before it went dark.
+    expect(shell).toMatch(/<html lang="en" data-theme="dark">/);
+    const demo = uncommented(read('../demo/app/index.html'));
+    expect(demo).toMatch(/<html lang="en" data-theme="dark">/);
+    expect([...demo.matchAll(/<meta\s+name="color-scheme"\s+content="([^"]*)"/g)].map((m) => m[1])).toEqual(['dark']);
+  });
+
   it('is overridden for every theme once the page runs', () => {
     // The two places that stamp the theme also stamp the scheme, light or
     // dark: a light theme's form controls and scrollbars never see the meta.

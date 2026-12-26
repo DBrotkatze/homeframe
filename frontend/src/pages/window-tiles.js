@@ -25,6 +25,7 @@ import { clockText, remainingSeconds, setPointText } from './window-sheet-values
 import { onHaAway } from '../core/health.js';
 import { awayReason, awayWords, houseGate, tileNeedsHouse } from './window-away.js';
 import { customTile } from './window-custom.js';
+import { tileNames } from './window-names.js';
 import { deviceSheetsPart } from './window-open.js';
 import { installPages } from './window-pages.js';
 import { namedPagesOf, sortOntoPages } from '../core/named-pages.js';
@@ -323,7 +324,8 @@ export function tileButton(tile, onClick, extraClass = null, say = null, onHold 
     pointercancel: letGo,
     contextmenu: (e) => { e.preventDefault(); if (!held) grab(); },
   } : {};
-  const label = el('div', { class: 'hd-win__tile-label', children: [glyph(iconName), el('span', { text: tile.label ?? '', attrs: { ...NAME } })] });
+  const name = el('span', { text: tile.label ?? '', attrs: { ...NAME } });
+  const label = el('div', { class: 'hd-win__tile-label', children: [glyph(iconName), name] });
   const value = el('div', { class: 'hd-win__tile-value' });
   const bar = el('div', { class: 'hd-win__tile-bar' });
   const why = awayReason();
@@ -344,7 +346,7 @@ export function tileButton(tile, onClick, extraClass = null, say = null, onHold 
   });
   // A small tile has room for two words; the sentence is its description.
   gate = houseGate(node, { reason: why, needs: tileNeedsHouse(tile), own: true, short: tile.size === 's' });
-  return { tile, node, value, bar, label, gate };
+  return { tile, node, value, bar, label, name, gate };
 }
 
 /** The tiles part of a window face: `w` is the face's shared state (pages/window.js). */
@@ -448,6 +450,26 @@ export function installTiles(w) {
   for (const section of w.sections) for (const page of section.pages) markOdd(page);
   markOdd(w.handTiles);
 
+  /* On a room's own board its tiles say "TV" and "Lights", not "Living Room
+   * TV" (window-names.js, issue 331). The rooms come with the hello, after a
+   * cached first paint, and a remount for the same board keeps this face: so
+   * named again whenever the areas it was named from change. */
+  let namedFrom;
+  function nameTiles() {
+    const registry = w.live?.registry ?? null;
+    if (registry === namedFrom) return;
+    namedFrom = registry;
+    const areaOf = (id) => registry?.[id]?.area_name ?? null;
+    for (const list of [w.roomTiles, w.handTiles]) {
+      const named = list.filter((t) => t.name);
+      const names = tileNames(named.map((t) => t.tile), areaOf);
+      named.forEach((t, index) => {
+        if (t.name.textContent !== names[index]) t.name.textContent = names[index];
+      });
+    }
+  }
+  nameTiles();
+
 
   function paintHandheld(states) {
     const entity = idOf(config.handheld);
@@ -462,6 +484,7 @@ export function installTiles(w) {
   }
 
   function paintTiles(states) {
+    nameTiles();
     // Only the page on the glass: a camera on page two takes no pictures while nobody can see it.
     const shown = w.pageTiles();
     applyRules(shown, states);
