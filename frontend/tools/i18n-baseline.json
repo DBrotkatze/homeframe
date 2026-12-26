@@ -121,7 +121,7 @@
   "src/core/connection.js": 4,
   "src/core/covers.js": 2,
   "src/core/format.js": 9,
-  "src/core/keyboard.js": 3,
+  "src/core/keyboard-keys.js": 3,
   "src/core/music-mode.js": 2,
   "src/core/player.js": 2,
   "src/core/snapshot.js": 1,
