@@ -11,6 +11,7 @@
  */
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../../../src/core/i18n.js';
+import { scrollBehavior } from '../../../src/core/motion.js';
 
 type ButtonState = 'idle' | 'loading' | 'error' | 'success';
 
@@ -194,14 +195,27 @@ export function ChipButton({
  * A form that opens under the row it edits (a screen's settings, an install, a
  * profile): the one box, a heading and a hint, then its fields.
  */
-export function RowForm({ title, hint, inset = false, children, ...rest }: {
+export function RowForm({ title, hint, inset = false, reveal = false, children, ...rest }: {
   title: ReactNode;
   hint?: ReactNode;
   inset?: boolean;
+  /** Opened by a button somewhere else on the page (Add a chore, Edit): brought
+   *  into view and its first field focused when it opens, so the press visibly
+   *  did something (#331). */
+  reveal?: boolean;
   children: ReactNode;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, 'title'>) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!reveal) return;
+    const form = box.current;
+    if (!form) return;
+    form.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() });
+    const first = form.querySelector<HTMLElement>('input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)');
+    first?.focus({ preventScroll: true });
+  }, [reveal]);
   return (
-    <div className={`hda-surface${inset ? ' hda-surface--inset' : ''} grid grid-cols-1 gap-lg`} {...rest}>
+    <div ref={box} className={`hda-surface${inset ? ' hda-surface--inset' : ''}${reveal ? ' hda-surface--reveal' : ''} grid grid-cols-1 gap-lg`} {...rest}>
       <div className="grid gap-2xs">
         <h3 className="hda-h3">{title}</h3>
         {hint ? <p className="hda-section__hint max-w-(--measure)">{hint}</p> : null}

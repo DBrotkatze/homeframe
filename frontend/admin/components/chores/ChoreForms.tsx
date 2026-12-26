@@ -187,7 +187,7 @@ export function ChoreForm({ initial, people, isNew, saving, onSave, onCancel, pe
     { value: 'sensor', label: t('admin.chores.house.made.sensor') },
   ];
   return (
-    <RowForm title={isNew ? 'A new chore' : `Chore · ${initial.name}`} hint="Who does it, how often, by when, and what it is worth.">
+    <RowForm reveal title={isNew ? 'A new chore' : `Chore · ${initial.name}`} hint="Who does it, how often, by when, and what it is worth.">
       <div className={FIELD_FLOW}>
         <Field label="Chore"><Input value={draft.name} placeholder="Feed the cat" maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
         <PersonSelect label="For" value={draft.assignee} people={people} anyone
@@ -232,7 +232,7 @@ export function RoutineForm({ initial, people, isNew, saving, onSave, onCancel }
     && steps.every((s) => s.length <= 60) && scheduleOk(draft.schedule) && windowOk(draft.window);
   const homework = draft.kind === 'homework';
   return (
-    <RowForm
+    <RowForm reveal
       title={homework ? (isNew ? t('admin.chores.homework.new') : t('admin.chores.homework.edit', { name: initial.name })) : isNew ? 'A new routine' : `Routine · ${initial.name}`}
       hint={homework ? t('admin.chores.homework.hint') : 'A checklist in order — getting ready, bedtime. Points come once, when the last step is ticked.'}
     >
@@ -269,7 +269,7 @@ export function RewardForm({ initial, people, isNew, saving, onSave, onCancel }:
     ...draft, people: draft.people.includes(id) ? draft.people.filter((p) => p !== id) : [...draft.people, id],
   });
   return (
-    <RowForm title={isNew ? 'A new reward' : `Reward · ${initial.name}`} hint="What points buy. Spending always needs a grown-up: their phone, or their PIN on a wall.">
+    <RowForm reveal title={isNew ? 'A new reward' : `Reward · ${initial.name}`} hint="What points buy. Spending always needs a grown-up: their phone, or their PIN on a wall.">
       <div className={FIELD_FLOW}>
         <Field label="Reward"><Input value={draft.name} placeholder="Pick the film" maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
         <PointsField label="Costs" min={1} value={draft.cost} onChange={(cost) => setDraft({ ...draft, cost })} />
