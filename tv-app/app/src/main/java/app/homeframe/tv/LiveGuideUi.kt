@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -250,6 +251,10 @@ private fun GuideBody(guide: LiveTv.Guide, rows: List<LiveTv.GuideRow>, from: St
                                 r += run.size
                             }
                         }
+                        // a row half under the heading fades out, rather than showing cut in two
+                        val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0 } }
+                        if (scrolled) Box(Modifier.fillMaxWidth().padding(top = if (headed) HEADING_H else 0.dp).height(40.dp)
+                            .background(Brush.verticalGradient(listOf(look.veil(1f), look.veil(1f).copy(alpha = 0f)))))
                     }
                 }
             }
@@ -504,11 +509,21 @@ private fun ProgramCell(p: LiveTv.Program, now: Long, on: Boolean, x: Dp, w: Dp,
     val sub = if (on) look.onInk.copy(alpha = .7f) else if (stage == GuideNav.When.PAST) look.sub.copy(alpha = .45f) else look.sub
     val density = LocalDensity.current
     val xPx = with(density) { x.toPx() }; val wPx = with(density) { w.toPx() }
-    val keepPx = with(density) { 120.dp.toPx() }
+    val hidePx = with(density) { 64.dp.toPx() }
+    val fadePx = with(density) { 36.dp.toPx() }
     Box(Modifier.offset(x = x).width(w.coerceAtLeast(6.dp)).fillMaxHeight().clip(RoundedCornerShape(10.dp)).background(fill)) {
-        if (w > 36.dp) Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp)
-            // a program that began before the window keeps its title in view at the window's edge
-            .graphicsLayer { translationX = (slide() - xPx).coerceIn(0f, maxOf(0f, wPx - keepPx)) },
+        Column(Modifier.fillMaxHeight()
+            // a program that began before the window keeps its title in view, from the window's edge
+            // (laid out narrower there, so it ends in an ellipsis rather than under the next program):
+            // read in layout and drawing, so the grid's slide never recomposes a cell
+            .layout { m, c ->
+                val shift = (slide() - xPx).coerceIn(0f, c.maxWidth.toFloat()).toInt()
+                val placed = m.measure(c.copy(minWidth = 0, maxWidth = (c.maxWidth - shift).coerceAtLeast(0)))
+                layout(c.maxWidth, placed.height) { placed.placeRelative(shift, 0) }
+            }
+            // too little of it in view for words: none, rather than a few cut letters
+            .graphicsLayer { alpha = ((wPx - (slide() - xPx).coerceAtLeast(0f) - hidePx) / fadePx).coerceIn(0f, 1f) }
+            .padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.Center) {
             val title = when {
                 p.title.isNotBlank() -> p.title
