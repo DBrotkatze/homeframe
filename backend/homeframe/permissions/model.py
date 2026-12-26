@@ -115,6 +115,11 @@ DEFAULT_VOICE: dict[str, tuple[str, ...]] = {
 #: The profiles whose tablets get the scoped assistant.
 VOICE_PROFILES: tuple[str, ...] = tuple(DEFAULT_VOICE)
 
+#: The guest board's audience on the trusted Wi-Fi (permissions/service.py VISITORS).
+VISITORS_KEY = "visitors"
+#: Their profile until an admin picks one (#331): a visitor is a guest.
+VISITORS_DEFAULT = "guest"
+
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _SCREEN_KEY = re.compile(r"^(panel|tv):[a-z0-9][a-z0-9_-]{0,63}$|^visitors$")
 _PERSON_KEY = re.compile(r"^[a-z0-9][a-z0-9_-]{0,96}$")
@@ -363,7 +368,19 @@ class PermissionsConfig(BaseModel):
             if value.unknown_voice is not None and not key.startswith("panel:"):
                 raise ValueError("Unknown voices are a tablet's option")
         # Adult is the default: not stored, so the record stays the list of choices.
-        return {key: value for key, value in values.items() if not value.is_default}
+        # The visitors are the exception: their default is Guest (VISITORS_DEFAULT),
+        # so an admin's Adult for them is a choice and is kept.
+        return {key: value for key, value in values.items()
+                if key == VISITORS_KEY or not value.is_default}
+
+    @model_validator(mode="after")
+    def _visitors_start_as_guests(self) -> PermissionsConfig:
+        """Visitors on the Wi-Fi (the guest board) are Guests until an admin
+        picks otherwise (#331). A record from before this, which never stored a
+        choice for them, reads as Guest too: the safe side of not knowing."""
+        if VISITORS_KEY not in self.screens:
+            self.screens[VISITORS_KEY] = Assignment(profile=VISITORS_DEFAULT)
+        return self
 
     @field_validator("people")
     @classmethod

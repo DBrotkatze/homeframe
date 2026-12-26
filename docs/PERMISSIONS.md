@@ -132,7 +132,7 @@ Today the one place a shared screen knows who it is, is their voice
 | A wall, tablet or e-ink screen (its own sign-in key) | the screen's |
 | A TV (Homeframe for TV) | the TV's |
 | A person signed in on a phone or a browser | the person's (an account linked to nobody: Admin for an admin account, Adult otherwise) |
-| Visitors on your Wi-Fi seeing the guest board without signing in | the profile you give **Visitors on your Wi-Fi** (Adult until you choose) |
+| Visitors on your Wi-Fi seeing the guest board without signing in | the profile you give **Visitors on your Wi-Fi** (Guest until you choose) |
 | Home Assistant, rules, the automation API | none: they are the house's own configuration and keep their own scopes ([AUTOMATION-API.md](AUTOMATION-API.md)) |
 
 A **Guest** profile can end. Pick its last day when you assign it; once that
@@ -872,7 +872,8 @@ Temporary grants are their own record, `permission_grants`:
 }
 ```
 
-An install with no record is every screen and person Adult.
+An install with no record is every screen and person Adult, and the visitors on
+your Wi-Fi Guest.
 
 ## Defaults chosen for now
 
@@ -880,11 +881,11 @@ These are the defaults for now; the owner may revisit them.
 
 | Question | For now |
 | --- | --- |
-| Visitors on your Wi-Fi (the guest board, not signed in) | **Adult**, as before, until you give them a profile |
+| Visitors on your Wi-Fi (the guest board, not signed in) | **Guest** until you give them a profile (#331). They switch what is on the guest board, unless Guest is given rooms; never a lock, the alarm, a garage door, a gate or a door. A house that never chose reads as Guest too. The guest board's setting and the Permissions page warn when the board has a lock, the alarm or a garage door that the visitors' profile could open |
 | A Guest past its last day | Can do **nothing** until an admin changes its profile; it does not become Adult |
 | Scripts and scenes on Kid and Guest | Only the ones an admin approved, and only while each one's check against Home Assistant says it touches no lock, alarm, garage door or door |
 | Kid and Guest tablets' voice | **Scoped**: lights in the room, timers, weather, the time, adding songs; a grown-up's voice off |
-| Homeframe for TV | Enforced on the server, and served only what it may use (#66); a restricted TV always goes through the server, with no Home Assistant token (#113) |
+| Homeframe for TV | Enforced on the server, and served only what it may use (#66); a restricted TV always goes through the server, with no Home Assistant token (#113). Any TV, Adult too, only secures: it may lock, close the garage and arm the alarm, never unlock, open or disarm (#331); **Who can do what** says "Lock and close only" |
 | What a profile can see | Unchanged beyond Guest's cameras |
 | "Screen settings" | The tablet's volume levels only |
 | Admin and Adult on a screen | The same |

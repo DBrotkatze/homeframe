@@ -21,7 +21,7 @@ import {
   type PermissionsView, type ProfileId, type ProfileOptions, type SceneStatus, type SentenceAutomation, type VoiceCategory, type VoiceOptions,
 } from '../api';
 import { isolate } from '../../src/core/format.js';
-import { formatLocale, t } from '../../src/core/i18n.js';
+import { formatList, formatLocale, t } from '../../src/core/i18n.js';
 import { StatusLine, useAction } from './action';
 import { Section } from './Shell';
 import { Button, Check, Empty, EmptyState, Field, FieldGroup, Input, Note, Select, Status, Table } from './ui/ad';
@@ -71,10 +71,11 @@ function tidy(a: Assignment): Assignment {
 const isDefault = (a: Assignment) => a.profile === 'adult' && (!a.music || a.music === 'full') && !a.play_next
   && !a.rooms?.length && !a.unknown_voice;
 
-/** A config the server and this page can compare: no stored Adult. */
+/** A config the server and this page can compare: no stored Adult, except the
+ *  visitors', whose default is Guest, so their Adult is a choice (#331). */
 function clean(config: PermissionsConfig): PermissionsConfig {
   const keep = (rows: PermissionsConfig['screens']) => Object.fromEntries(
-    Object.entries(rows).filter(([, a]) => !isDefault(a)).map(([key, a]) => [key, tidy(a)]),
+    Object.entries(rows).filter(([key, a]) => key === 'visitors' || !isDefault(a)).map(([key, a]) => [key, tidy(a)]),
   );
   // A person with no override left is not stored (#150); a server before
   // overrides is sent none.
@@ -83,6 +84,10 @@ function clean(config: PermissionsConfig): PermissionsConfig {
   };
   return { ...config, screens: keep(config.screens), people: keep(config.people), ...overrides };
 }
+
+/** Whether this profile may unlock or open a lock, the alarm or a garage door (#331). */
+const opensGuarded = (profile: ProfileId, draft: PermissionsConfig) =>
+  profile === 'adult' || profile === 'admin' || (profile === 'simple' && draft.simple_locks);
 
 const MUSIC: MusicLevel[] = ['full', 'queue', 'none'];
 const INTERCOM: IntercomLevel[] = ['everyone', 'rooms', 'none'];
@@ -156,6 +161,13 @@ function Screens({ view, draft, setDraft, onPreview }: {
                     {screen.kind === 'visitors' ? t('admin.permissions.visitorsHint')
                       : screen.room ? roomName(screen.room) || screen.room : t('admin.permissions.noRoom')}
                   </span>
+                  {screen.kind === 'visitors' && screen.board_id && screen.guarded?.length ? (
+                    <span className={`block text-sm ${opensGuarded(now.profile, draft) ? 'text-alert' : 'text-ink-2'}`} data-guarded>
+                      {t(opensGuarded(now.profile, draft) ? 'admin.permissions.guarded.open' : 'admin.permissions.guarded.safe', {
+                        things: formatList(screen.guarded.map((thing) => isolate(thing.name))),
+                      })}
+                    </span>
+                  ) : null}
                 </td>
                 <td>
                   <ProfileSelect id={`permissions-screen-${screen.key}`} value={now.profile}

@@ -125,6 +125,8 @@ export interface PermissionScreen {
   kind: 'panel' | 'tv' | 'visitors';
   room: string | null;
   board_id: string | null;
+  /** The visitors only: locks, the alarm, garage doors, gates and doors on the guest board (#331). */
+  guarded?: { id: string; name: string }[];
 }
 
 export interface PermissionPerson {
@@ -141,8 +143,8 @@ export type MatrixCapability = 'lights' | 'climate' | 'cameras' | 'locks' | 'ala
 
 /** One cell: what the server's check would decide now. */
 export interface MatrixCell {
-  /** all, some or none; music: full, queue or none. */
-  level: 'all' | 'some' | 'none' | 'full' | 'queue';
+  /** all, some or none; music: full, queue or none; a TV's locks and alarm: secure (#331). */
+  level: 'all' | 'some' | 'none' | 'full' | 'queue' | 'secure';
   /** Room-scoped columns: the rooms (null: every room). */
   rooms?: string[] | null;
   /** Things a grant names. */

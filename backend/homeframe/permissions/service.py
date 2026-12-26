@@ -394,13 +394,19 @@ class Permissions:
             key = str(screen["key"])
             assignment = self.screen_assignment(key)
             policies = self.screen_policies(key)
+            row_cells = cells(policies, admin=False, facts=self.facts,
+                              grants=self.live_grants(key))
+            if key.startswith("tv:"):
+                # A TV only ever secures (#331, `tv_opens`): lock, close, arm.
+                for column in ("locks", "alarm"):
+                    if row_cells[column]["level"] == "all":
+                        row_cells[column]["level"] = "secure"
             rows.append({
                 "key": key, "kind": screen.get("kind") or key.partition(":")[0],
                 "name": screen.get("name") or key, "profile": assignment.profile,
                 "room": screen.get("room"), "unknown_voice": assignment.unknown_voice,
                 "ended": any(p.ended for p in policies),
-                "cells": cells(policies, admin=False, facts=self.facts,
-                               grants=self.live_grants(key)),
+                "cells": row_cells,
             })
         return rows
 
@@ -496,8 +502,53 @@ class Permissions:
                 return stored
         return Assignment(profile="admin" if admin else "adult")
 
+    def visitors_guarded(self) -> dict[str, Any]:
+        """The locks, alarm panels, garage doors, gates and doors on the guest
+        board (and the boards its rules lead to), for the admin's warning
+        (#331): `things` by id and name, and `can_open`, whether the visitors'
+        profile would let them use those (Adult, Admin, or Simple with locks)."""
+        from homeframe.models.dashboard import collect_entity_ids
+        from homeframe.rules.presence import guest_reach
+
+        access = getattr(self._ctx, "access", None)
+        dashboards = getattr(self._ctx, "dashboards", None)
+        things: list[dict[str, str]] = []
+        if access is not None and dashboards is not None:
+            seen: set[str] = set()
+            for board_id in sorted(guest_reach(access, dashboards)):
+                board = dashboards.get_published(board_id)
+                if board is None:
+                    continue
+                for entity_id in sorted(collect_entity_ids(board)):
+                    if entity_id in seen or "." not in entity_id:
+                        continue
+                    seen.add(entity_id)
+                    fact = self.facts(entity_id)
+                    if entity_id.partition(".")[0] in ("scene", "script", "automation"):
+                        continue
+                    if is_sensitive(entity_id, fact):
+                        things.append({"id": entity_id,
+                                       "name": fact.name if fact is not None and fact.name
+                                       else entity_id})
+        policies = self.screen_policies(VISITORS)
+        can_open = not policies or all(policy.sensitive for policy in policies)
+        return {"things": things[:50], "can_open": bool(things) and can_open,
+                "profile": self.screen_assignment(VISITORS).profile}
+
     def screen_policies(self, key: str) -> list[Policy]:
-        policy = self._policy(self.screen_assignment(key), self.screen_room(key), grants_of=key)
+        assignment = self.screen_assignment(key)
+        policy = self._policy(assignment, self.screen_room(key), grants_of=key)
+        if (policy is not None and key == VISITORS and assignment.profile == "guest"
+                and policy.rooms is not None and not policy.rooms):
+            # A Guest's rooms are the screen's own, and the visitors have no
+            # room: their reach is the guest board itself (the connection is
+            # scoped to its things, api/panel_ws). Unless Guest was given
+            # rooms, that board's lights and the like work for them; the hard
+            # rule (no locks, alarm, garage or doors), the settings and the
+            # cameras hold as for any Guest (#331).
+            config = self.get().options.get("guest")
+            if config is None or config.rooms is None:
+                policy = replace(policy, rooms=None)
         return [policy] if policy is not None else []
 
     def person_policies(self, person_id: str | None, *, admin: bool = False,
@@ -573,6 +624,15 @@ class Permissions:
         self, caller: str, domain: str, service: str, refs: set[str], other_targets: bool
     ) -> Refusal | None:
         """`ServiceCaller`'s check: None to go ahead, else why not (written down)."""
+        if (caller or "").startswith("tv:"):
+            # A TV only ever secures (#331): it may lock, close and arm, and
+            # never unlock, open or disarm, whatever its profile. The app has
+            # never offered more; this holds it on the server too.
+            refusal = tv_opens(domain, service, refs, other_targets, facts=self.facts,
+                               profile=self.screen_assignment(caller).profile)
+            if refusal is not None:
+                self._write_down(caller, refusal, f"{domain}.{service}", sorted(refs))
+                return refusal
         policies = self.policies_for(caller)
         if not policies:
             return None
@@ -1039,6 +1099,36 @@ def _without(value: Any, gone: Any, depth: int = 0) -> Any:
             kept.append(_without(item, gone, depth + 1))
         return kept
     return value
+
+
+#: What a TV may do to a lock, the alarm, a garage door, a gate or a door
+#: (#331): make it safe. Anything else aimed at one is refused.
+TV_SECURING: frozenset[tuple[str, str]] = frozenset({
+    ("lock", "lock"),
+    ("cover", "close_cover"),
+    ("cover", "stop_cover"),
+    ("alarm_control_panel", "alarm_arm_away"),
+    ("alarm_control_panel", "alarm_arm_home"),
+    ("alarm_control_panel", "alarm_arm_night"),
+    ("alarm_control_panel", "alarm_arm_vacation"),
+    ("alarm_control_panel", "alarm_arm_custom_bypass"),
+})
+
+
+def tv_opens(domain: str, service: str, refs: set[str], other_targets: bool, *,
+             facts: Any, profile: str = "adult") -> Refusal | None:
+    """The refusal for a TV's call that would unlock, open or disarm something
+    guarded (#331); None for one that only secures or touches nothing guarded."""
+    domain, service = domain.lower(), service.lower()
+    touches = (domain in SENSITIVE_DOMAINS or "garage" in f"{domain}.{service}"
+               or any(is_sensitive(ref, facts(ref)) for ref in refs - {"all"}))
+    if (domain, service) in TV_SECURING:
+        return None
+    if not touches and not (domain == "cover" and other_targets):
+        # An area's covers could take in the garage door: only closing them.
+        return None
+    return Refusal(profile=profile, reason="ask_adult" if profile == "kid" else "not_here",
+                   why="sensitive")
 
 
 def _salvaged(raw: Any) -> PermissionsConfig:

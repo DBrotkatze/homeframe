@@ -367,7 +367,8 @@ def test_the_matrix_says_what_the_check_does(house, ha) -> None:
     assert kitchen["cells"]["locks"]["things"] == ["lock.front_door"]
     assert len(kitchen["cells"]["locks"]["grants"]) == 1
     assert kitchen["cells"]["alarm"]["level"] == "none"
-    assert rows["visitors"]["cells"]["locks"]["level"] == "all"
+    # The visitors are Guests until chosen (#331): never the locks.
+    assert rows["visitors"]["cells"]["locks"]["level"] == "none"
     # The check agrees with the cells.
     assert funnel(admin, "user:sam", "fan", "turn_on", "fan.bedroom") == "ok"
     assert funnel(admin, "panel:kitchen", "lock", "unlock", "lock.front_door") == "ok"
@@ -384,7 +385,7 @@ def test_the_matrix_previews_a_change_without_saving_it(house) -> None:
     rows = {row["key"]: row for row in preview.json()["rows"]}
     assert rows["panel:kitchen"]["profile"] == "kid"
     assert rows["panel:kitchen"]["cells"]["locks"]["level"] == "none"
-    assert admin.get("/api/permissions").json()["config"]["screens"] == {}
+    assert admin.get("/api/permissions").json()["config"]["screens"] == current["screens"]
     assert ctx_of(admin).permissions.policies_for("panel:kitchen") == []
     actions = [e["action"] for e in ctx_of(admin).audit.tail(200)]
     assert "permissions.update" not in actions

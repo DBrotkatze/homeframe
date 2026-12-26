@@ -77,8 +77,15 @@ def _screens(ctx: AppContext) -> list[dict[str, Any]]:
     except Exception:  # noqa: BLE001 - no TVs is no TVs
         log.debug("permissions_no_tvs")
     guest_board = ctx.access.get().guest_dashboard_id
-    out.append({"key": VISITORS, "name": "Visitors on your Wi-Fi", "kind": "visitors",
-                "room": None, "board_id": guest_board})
+    visitors: dict[str, Any] = {"key": VISITORS, "name": "Visitors on your Wi-Fi",
+                                "kind": "visitors", "room": None, "board_id": guest_board}
+    try:
+        # Locks, the alarm or a garage door on the guest board (#331).
+        guarded = ctx.permissions.visitors_guarded()
+        visitors["guarded"] = guarded["things"]
+    except Exception:  # noqa: BLE001 - the page is drawn without the warning
+        log.exception("permissions_visitors_guarded_failed")
+    out.append(visitors)
     return out
 
 

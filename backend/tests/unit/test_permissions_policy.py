@@ -101,7 +101,9 @@ def test_only_a_guest_ends() -> None:
 def test_adult_assignments_are_not_stored() -> None:
     config = PermissionsConfig(screens={"panel:x": {"profile": "adult"},
                                         "panel:y": {"profile": "kid"}})
-    assert list(config.screens) == ["panel:y"]
+    # ... and the visitors are Guests until chosen (#331).
+    assert list(config.screens) == ["panel:y", "visitors"]
+    assert config.screens["visitors"].profile == "guest"
     assert config.restricts_anything
 
 

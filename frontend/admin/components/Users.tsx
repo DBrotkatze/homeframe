@@ -34,7 +34,7 @@ import { Button, Chip, Field, Input, Note, Select, Status, Table } from './ui/ad
 import { Section } from './Shell';
 import { EntityName, EntityPicker } from './EntityPicker';
 import { isolate } from '../../src/core/format.js';
-import { t } from '../../src/core/i18n.js';
+import { formatList, t } from '../../src/core/i18n.js';
 import { sentence } from '../lib/sentence';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
@@ -449,7 +449,7 @@ function GuestAccess({ boards }: { boards: DashboardSummary[] }) {
       const saved = await api.saveAccess({ guest_dashboard_id: choice || null });
       // The PUT answers with the record alone; the derived signal only the GET
       // carries is still what it was a moment ago.
-      setAccess((current) => ({ ...saved, local_network_configured: current?.local_network_configured ?? saved.local_network_configured ?? false }));
+      setAccess((current) => ({ ...current, ...saved, local_network_configured: current?.local_network_configured ?? saved.local_network_configured ?? false }));
       setStatus({
         tone: 'ok',
         message: saved.guest_dashboard_id
@@ -476,6 +476,14 @@ function GuestAccess({ boards }: { boards: DashboardSummary[] }) {
           <a href="#/settings/network">Set home network</a>
         </Note>
       )}
+      {access?.guest_dashboard_id && access.guarded?.length ? (
+        <Note tone={access.guarded_open ? 'alert' : 'default'}>
+          {t(access.guarded_open ? 'admin.permissions.guarded.open' : 'admin.permissions.guarded.safe', {
+            things: formatList(access.guarded.map((thing) => isolate(thing.name))),
+          })}{' '}
+          {access.guarded_open ? <a href="#/people/permissions">{t('admin.permissions.guarded.fix')}</a> : null}
+        </Note>
+      ) : null}
       <div className="hda-fields hda-fields--pair">
         <Field label="Guest board">
           <Select

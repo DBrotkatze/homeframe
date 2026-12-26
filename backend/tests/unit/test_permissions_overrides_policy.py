@@ -63,7 +63,11 @@ def test_a_person_with_no_override_is_not_stored() -> None:
     assert config.overrides == {"sam": {"lights": "allow", "music": "deny"}}
     assert config.overrides_of("mia") == {} and config.overrides_of(None) == {}
     assert config.restricts_anything is True
-    assert PermissionsConfig(overrides={"sam": {"lights": "allow"}}).restricts_anything is False
+    # The visitors are Guests until chosen (#331); with them Adult, an allow
+    # alone restricts nobody.
+    assert PermissionsConfig(overrides={"sam": {"lights": "allow"}}).restricts_anything is True
+    assert PermissionsConfig(screens={"visitors": {"profile": "adult"}},
+                             overrides={"sam": {"lights": "allow"}}).restricts_anything is False
 
 
 @pytest.mark.parametrize("profile", ["admin", "adult"])

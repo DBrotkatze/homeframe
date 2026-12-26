@@ -94,7 +94,8 @@ def test_the_record_keeps_a_party_screen_and_checks_the_limit() -> None:
         "screens": {"panel:living": {"profile": "adult", "music": "queue"},
                     "panel:hall": {"profile": "adult", "music": "full"}},
     })
-    assert set(config.screens) == {"panel:living"}
+    # The visitors are kept too: they are Guests until chosen (#331).
+    assert set(config.screens) == {"panel:living", "visitors"}
     assert config.restricts_anything
     assert config.guest_queue_limit == 3 and config.guest_badges is False
     with pytest.raises(ValidationError):
