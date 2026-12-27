@@ -37,6 +37,8 @@ export function clockParts(now) {
  * The time as this house writes it, in pieces: `digits` ("4:05", "16:05"),
  * and `period` ("PM"), empty on a 24-hour clock. A face sets the meridiem
  * smaller than the digits, so the digits can be as big as the glass allows.
+ * `before`: the language writes the period ahead of the digits (Korean
+ * "오후 4:05", Chinese and Japanese "下午4:05").
  */
 export function timeParts(now) {
   const twelve = clockIsTwelveHour();
@@ -47,7 +49,9 @@ export function timeParts(now) {
     .map((part) => part.value)
     .join('')
     .trim();
-  return { digits, period };
+  const first = parts.findIndex((part) => part.type === 'dayPeriod');
+  const before = first >= 0 && first < parts.findIndex((part) => part.type === 'hour');
+  return { digits, period, before };
 }
 
 /** "Thursday, December 24", in the screen's language, on the house's calendar. */

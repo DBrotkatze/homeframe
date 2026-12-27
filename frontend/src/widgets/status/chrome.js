@@ -7,6 +7,7 @@ import { runAction } from '../../core/actions.js';
 import { NAME, el } from '../../core/dom.js';
 import { formatState, formatTime, friendlyName, isUnavailable } from '../../core/format.js';
 import { formatLocale } from '../../core/i18n.js';
+import { splitClock } from '../../pages/window-day.js';
 
 /**
  * Paint the time into the chrome clock.
@@ -16,16 +17,16 @@ import { formatLocale } from '../../core/i18n.js';
  * one — is set small and dim: "6:42" is the datum, "PM" is its qualifier.
  */
 export function paintClock(node, now = new Date()) {
-  const text = formatTime(now);
-  const meridiem = text.match(/^(.*\d)\s*([AP]\.?M\.?)$/i);
-  node.replaceChildren(
-    ...(meridiem
-      ? [
-          el('span', { text: meridiem[1] }),
-          el('span', { class: 'hd-summary__clock-suffix', text: ` ${meridiem[2]}` }),
-        ]
-      : [el('span', { text })]),
-  );
+  // splitClock (pages/window-day.js): any language's marker, on the side the
+  // language writes it — Arabic "م" after the digits, Korean "오후" before.
+  const [digits, mark, before] = splitClock(formatTime(now));
+  const time = el('span', { text: digits });
+  if (!mark) {
+    node.replaceChildren(time);
+    return;
+  }
+  const small = el('span', { class: ['hd-summary__clock-suffix', before && 'is-before'], text: before ? `${mark} ` : ` ${mark}` });
+  node.replaceChildren(...(before ? [small, time] : [time, small]));
 }
 
 /**

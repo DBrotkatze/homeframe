@@ -46,16 +46,48 @@ export function isNightFor(config = {}, states = {}, now = new Date()) {
 }
 
 /**
- * "5:40 PM" -> ["5:40", "PM"]; a 24-hour clock has no suffix. Any word after
- * the digits is the suffix, not only a Latin one: Arabic writes "5:40 م", and
- * left whole the "م" was set at the digits' size on the bedside boards.
- * A marker before the digits (Korean "오후 5:40") stays part of the time.
+ * "5:40 PM" -> ["5:40", "PM", false]; a 24-hour clock has no marker. Any word
+ * after the digits is the marker, not only a Latin one: Arabic writes
+ * "5:40 م", and left whole the "م" was set at the digits' size on the bedside
+ * boards. A word before the digits is a marker too, and the third value says
+ * so: Korean "오후 5:40" -> ["5:40", "오후", true], Chinese and Japanese
+ * "下午5:40" -> ["5:40", "下午", true]. A caller sets the marker small on the
+ * side it was written on.
  */
 export function splitClock(text) {
-  const latin = /^(.*?)(\s*[AaPp]\.?\s?[Mm]\.?)$/.exec(text ?? '');
-  if (latin) return [latin[1].trim(), latin[2].replace(/\./g, '').trim().toUpperCase()];
-  const word = /^(.*\p{Nd})[\s\u200e\u200f\u061c]+(\p{L}[\p{L}\p{M}.]*)$/u.exec(text ?? '');
-  return word ? [word[1].trim(), word[2]] : [text ?? '', ''];
+  const clock = text ?? '';
+  const latin = /^(.*?)(\s*[AaPp]\.?\s?[Mm]\.?)$/.exec(clock);
+  if (latin) return [latin[1].trim(), latin[2].replace(/\./g, '').trim().toUpperCase(), false];
+  const after = /^(.*\p{Nd})[\s\u200e\u200f\u061c]+(\p{L}[\p{L}\p{M}.]*)$/u.exec(clock);
+  if (after) return [after[1].trim(), after[2], false];
+  const before = /^(\p{L}[\p{L}\p{M}.]*)[\s\u200e\u200f\u061c]*(\p{Nd}.*)$/u.exec(clock);
+  if (before) return [before[2].trim(), before[1], true];
+  return [clock, '', false];
+}
+
+/**
+ * Put a clock's small marker on the side the language writes it: before the
+ * digits node when `before`, else after it. Moves the node only when it is on
+ * the wrong side, so a minute's repaint touches nothing it need not.
+ */
+export function placeMarker(marker, digits, before) {
+  if (!marker || !digits?.parentNode) return;
+  marker.classList.toggle('is-before', Boolean(before));
+  const isBefore = digits.previousElementSibling === marker;
+  if (isBefore !== Boolean(before)) digits.parentNode.insertBefore(marker, before ? digits : digits.nextSibling);
+}
+
+/**
+ * The digits and their marker as nodes, in the order the language writes
+ * them: `[digits, marker]` or `[marker, digits]`, or the digits alone on a
+ * 24-hour clock. `make(text)` builds the marker's node.
+ */
+export function clockNodes(text, make) {
+  const [digits, mark, before] = splitClock(text);
+  if (!mark) return [digits];
+  const node = make(mark);
+  node.classList?.toggle('is-before', before);
+  return before ? [node, digits] : [digits, node];
 }
 
 /** "54°, partly cloudy · rain from 8 PM" from the weather state and its hourly forecast. */

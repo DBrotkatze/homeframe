@@ -150,6 +150,28 @@ html.hd-win-night.hd-bedside:not(.hd-rest-window) .hd-backdrop { opacity: .4; tr
   .hd-alarm-form:not(.is-voice) { grid-template-columns: auto minmax(0, 1fr); column-gap: 2.4em; }
   .hd-alarm-form__time { align-self: center; }
 }
+/* A short landscape glass (a 5-inch 800 x 480 bedside, a 7-inch 1024 x 600): the label and Save sat
+   below the fold, reached by scrolling a sheet that a sleepy thumb does not
+   know scrolls. A slimmer time column gives the days a wider column, so the
+   seven days take one or two rows instead of four, and the spacing tightens;
+   every control keeps the full touch height. */
+@media (orientation: landscape) and (min-width: 760px) and (max-height: 640px) {
+  .hd-alarm-form:not(.is-voice) { column-gap: 1.6em; }
+  .hd-alarm-form__rest { gap: .8em; }
+  .hd-alarm-form__group { gap: .3em; }
+  .hd-alarm-form__time { gap: .5em; }
+  .hd-alarm-form__col { gap: .15em; }
+  .hd-alarm-form__step { width: calc(var(--hd-touch-min, 48px) * 1.25); height: var(--hd-touch-min, 48px); }
+  .hd-alarm-form__digits { font-size: 3.2em; line-height: 1; }
+  .hd-alarm-form__colon { font-size: 2.8em; }
+  .hd-alarm-form__half { gap: .4em; margin-inline-start: .5em; }
+  .hd-alarm-form__half .hd-win__chip { min-width: 3.2em; padding: 0 .8em; }
+  .hd-alarm-form__quarters { grid-template-columns: repeat(4, minmax(0, 3.4em)); gap: .4em; }
+  .hd-alarm-form__rest .hd-win__chips { gap: .35em; margin-top: 0; }
+  .hd-alarm-form__days .hd-win__chip { min-width: var(--hd-touch-min, 48px); padding: 0 .4em; }
+  .hd-alarm-form__shortcuts .hd-win__chip { padding: 0 .9em; }
+  .hd-alarm-form__end { margin-top: 0; }
+}
 /* A phone: a little smaller, so the hour, the minutes and AM/PM sit on one line. */
 @media (max-width: 440px) {
   .hd-alarm-form__digits { font-size: 3em; }
@@ -178,6 +200,7 @@ html.hd-win-night.hd-bedside:not(.hd-rest-window) .hd-backdrop { opacity: .4; tr
 @keyframes hd-alarm-in { from { opacity: 0; } to { opacity: 1; } }
 .hd-alarm-ring__time { font-size: min(24vh, 16vw); font-weight: 200; line-height: .9; letter-spacing: -.03em; }
 .hd-alarm-ring__time small { font-size: .25em; margin-inline-start: .2em; color: var(--hd-win-alarm-ink-a70); }
+.hd-alarm-ring__time small.is-before { margin-inline: 0 .2em; }
 .hd-alarm-ring__label { font-size: min(5vh, 3.4vw); color: var(--hd-win-alarm-ink-a80); }
 .hd-alarm-ring__actions { display: flex; gap: 3vw; width: min(100%, 1100px); margin-top: 2vh; }
 .hd-alarm-ring__btn {

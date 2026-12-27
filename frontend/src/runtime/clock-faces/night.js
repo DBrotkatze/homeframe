@@ -18,6 +18,7 @@ export function build() {
       const time = timeParts(now);
       setText(digits, time.digits);
       setText(period, time.period);
+      period.classList.toggle('is-before', time.before);
     },
     turning: digits,
   };

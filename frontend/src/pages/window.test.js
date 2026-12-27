@@ -26,18 +26,18 @@ beforeEach(() => pinClock('2026-10-28T14:00:00'));
 
 describe('the glance', () => {
   it('splits a 12-hour clock into time and suffix, and leaves a 24-hour clock whole', () => {
-    expect(splitClock('5:40 PM')).toEqual(['5:40', 'PM']);
-    expect(splitClock('5:40 p.m.')).toEqual(['5:40', 'PM']);
-    expect(splitClock('17:40')).toEqual(['17:40', '']);
+    expect(splitClock('5:40 PM')).toEqual(['5:40', 'PM', false]);
+    expect(splitClock('5:40 p.m.')).toEqual(['5:40', 'PM', false]);
+    expect(splitClock('17:40')).toEqual(['17:40', '', false]);
   });
 
   it('sets a non-Latin meridiem after the digits as the suffix too', () => {
-    expect(splitClock('5:40 م')).toEqual(['5:40', 'م']);
-    expect(splitClock('5:40\u00a0ص')).toEqual(['5:40', 'ص']);
-    expect(splitClock('٥:٤٠ م')).toEqual(['٥:٤٠', 'م']);
-    // A marker before the digits stays with the time; a 24-hour clock has none.
-    expect(splitClock('오후 5:40')).toEqual(['오후 5:40', '']);
-    expect(splitClock('17:40')).toEqual(['17:40', '']);
+    expect(splitClock('5:40 م')).toEqual(['5:40', 'م', false]);
+    expect(splitClock('5:40\u00a0ص')).toEqual(['5:40', 'ص', false]);
+    expect(splitClock('٥:٤٠ م')).toEqual(['٥:٤٠', 'م', false]);
+    // A marker before the digits is split too, and flagged as coming first.
+    expect(splitClock('오후 5:40')).toEqual(['5:40', '오후', true]);
+    expect(splitClock('17:40')).toEqual(['17:40', '', false]);
   });
 
   it('says the weather and the next rain in one line', () => {

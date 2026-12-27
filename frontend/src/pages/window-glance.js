@@ -16,7 +16,7 @@ import { pictureFor } from '../widgets/people.js';
 import { extras, glyph, idOf, idsOf } from './window-common.js';
 import {
   briefLeaveLine, briefNames, dayWeatherLine, hourStrip, isMorningFor, joinNames, leaveByLine, nextEventLines,
-  countdownLines, personBriefLines, roomBriefLines, splitClock, todayLines, trashLine, tripLine, weatherLine, withBriefEvents,
+  countdownLines, personBriefLines, placeMarker, roomBriefLines, splitClock, todayLines, trashLine, tripLine, weatherLine, withBriefEvents,
 } from './window-day.js';
 import { faceCircle, lineWords } from './window-parts.js';
 import { contactName } from './window-sheet-values.js';
@@ -40,10 +40,11 @@ export function installGlance(w) {
 
   function paintClock() {
     const now = new Date();
-    const [time, ampm] = splitClock(formatTime(now));
+    const [time, ampm, before] = splitClock(formatTime(now));
     const turned = timeNode.textContent !== time;
     setText(timeNode, time);
     setText(ampmNode, ampm);
+    placeMarker(ampmNode, timeNode, before);
     // The new minute into every buffer of the wall's swapchain (core/motion.js
     // settleRepaint): painted into one, the Pi 5 presented old and new digits
     // in turn, "11:00 11:01 11:00 11:01", until something else repainted the

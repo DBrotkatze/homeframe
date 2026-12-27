@@ -32,6 +32,7 @@ import { onAlerts, sinceText, visibleAlerts } from '../core/alerts.js';
 import { NAME, el, icon as iconEl, resolvePicture, safeUrl, setText } from '../core/dom.js';
 import { loadIgnored } from '../core/ignored.js';
 import { formatState, friendlyName, isUnavailable, formatTime, firstChars, isolate } from '../core/format.js';
+import { clockNodes } from '../pages/window-day.js';
 import { everyMinute } from '../core/minute.js';
 import { settleRepaint } from '../core/motion.js';
 import { ICONS, iconForEntity } from '../core/icons.js';
@@ -216,16 +217,11 @@ export class AmbientScreen {
 
     // The meridiem set small beside the digits. As one string it rendered at
     // the full display size, and the P of PM leant into the date below.
-    const clock = formatTime(now);
-    const meridiem = clock.match(/^(.*?)\s*(AM|PM)$/i);
-    if (meridiem) {
-      this._refs.time.replaceChildren(
-        meridiem[1],
-        el('span', { class: 'hd-ambient__ampm', text: meridiem[2].toLowerCase() }),
-      );
-    } else {
-      setText(this._refs.time, clock);
-    }
+    // splitClock (window-day.js), so any language's marker is set small, on
+    // the side it writes it: Arabic "م" after, Korean "오후" before.
+    this._refs.time.replaceChildren(
+      ...clockNodes(formatTime(now), (mark) => el('span', { class: 'hd-ambient__ampm', text: mark.toLowerCase() })),
+    );
     setText(
       this._refs.date,
       now.toLocaleDateString(formatLocale(), { weekday: 'long', month: 'long', day: 'numeric' }),

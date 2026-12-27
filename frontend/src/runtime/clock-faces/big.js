@@ -17,6 +17,7 @@ export function build() {
       const time = timeParts(now);
       setText(digits, time.digits);
       setText(period, time.period);
+      period.classList.toggle('is-before', time.before);
       setText(date, dateLine(now));
     },
     /** The node whose text turns each minute (core/motion.js settleRepaint). */
