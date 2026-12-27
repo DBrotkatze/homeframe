@@ -4,7 +4,11 @@
  *
  * A heuristic, on purpose: a string literal (or a JSX text run) that reads as
  * words a person sees, at least two words with a capital first ("Turn off",
- * "Nothing playing"), outside comments, tests and the catalogs themselves.
+ * "Nothing playing"), outside comments, tests and the catalogs themselves. One
+ * word counts too where it can only be a label: a JSX text run ("<b>Save</b>"),
+ * a UI prop's value (`label: 'Apps'`, `aria-label="Close"`) or the screens'
+ * label helpers (`chip('Back')`, `label('Volume')`, `setText(node, 'Off')`),
+ * a capital then lowercase, and not a product's name (#332).
  * Code-looking strings (class names, ids, selectors, URLs, units) do not match.
  * It is the same heuristic on both sides of the ratchet, so what it misses
  * it misses in the baseline too; what matters is that a file's count only
@@ -59,6 +63,29 @@ function stripComments(src) {
  *  `widgetWords`). */
 const NAMED_NEXT = /^\s*,\s*(?:labelKey|displayNameKey|descriptionKey)\s*:/;
 
+/** One word a person reads: "Volume", "Off", "Cancel…", "Name:" (a capital, then lowercase). */
+const ONE_WORD = /^[A-Z][a-z’']+[.:…!?]?$/;
+/** Names that stay the same in every language: products and services, not words. */
+const NAMES = new Set([
+  'Homeframe', 'Plex', 'Spotify', 'Sonos', 'Tunarr', 'Kroger', 'Jellyfin', 'Emby', 'Frigate', 'Immich',
+  'Authelia', 'Google', 'Apple', 'Android', 'Netflix', 'Hulu', 'Roku', 'Chromecast', 'Shield', 'Alexa',
+  'Siri', 'Gemini', 'Mealie', 'Grocy', 'Todoist', 'Zigbee', 'Matter', 'Thread', 'Bluetooth', 'Ecobee',
+  'Nest', 'Hue', 'Ring', 'Wyze', 'Unifi', 'Pi', 'Mac', 'Windows', 'Linux', 'Docker', 'Proxmox', 'Chrome',
+  'Chromium', 'Safari', 'Firefox', 'Fire', 'Kodi', 'Twitch', 'Vimeo', 'Wikipedia', 'Telegram', 'Discord',
+  'Slack', 'Signal', 'Pushover', 'Ntfy', 'Gotify', 'Mqtt', 'Esphome', 'Kasa', 'Tapo', 'Govee', 'Lutron',
+  'Ikea', 'Aqara', 'Tuya', 'Shelly', 'Tesla', 'Rivian', 'Audible', 'Pandora', 'Tidal', 'Deezer',
+  'Overseerr', 'Geist', 'Fredoka', 'Newsreader', 'Aa',
+]);
+/** Where a single word is a label, not data: a UI prop's value (`label: 'Apps'`,
+ *  `aria-label="Close"`, `{ text: 'Off' }`), or the screens' own label helpers
+ *  (`chip('Back', …)`, `label('Volume')`, `setText(node, 'Off')`). */
+const UI_BEFORE = /(?:(?:^|[\s{,(])(?:label|title|text|placeholder|alt|caption|hint|heading|ariaLabel|aria-label|'aria-label'|"aria-label")\s*[:=]\s*\{?\s*|\b(?:chip|label)\(\s*|\bsetText\([\w.?$[\]]+,\s*)$/;
+
+/** Whether a literal's text is one UI word, judged by what precedes it in the code. */
+function oneUiWord(word, before) {
+  return ONE_WORD.test(word) && !NAMES.has(word.replace(/[.:…!?]$/, '')) && UI_BEFORE.test(before);
+}
+
 /** The hard-coded sentences in one file's source. */
 export function sentencesIn(src, { jsx = false } = {}) {
   const code = stripComments(src);
@@ -68,7 +95,8 @@ export function sentencesIn(src, { jsx = false } = {}) {
     const s = m[1] ?? m[2] ?? m[3] ?? '';
     // A template's words between its ${…} parts count too.
     const plain = s.replace(/\$\{[^}]*\}/g, ' ');
-    if (WORDS.test(plain) && !CODE.test(plain) && !NAMED_NEXT.test(code.slice(literal.lastIndex))) {
+    if (NAMED_NEXT.test(code.slice(literal.lastIndex))) continue;
+    if ((WORDS.test(plain) && !CODE.test(plain)) || oneUiWord(s, code.slice(Math.max(0, m.index - 60), m.index))) {
       found.push(s.slice(0, 80));
     }
   }
@@ -77,7 +105,9 @@ export function sentencesIn(src, { jsx = false } = {}) {
     const text = />([^<>{}]*[A-Za-z][^<>{}]*)</g;
     for (let m; (m = text.exec(code));) {
       const s = m[1].replace(/\s+/g, ' ').trim();
-      if (WORDS.test(s)) found.push(s.slice(0, 80));
+      // One word after an arrow's > is a type (`() => Promise<void>`), not text.
+      const typed = code[m.index - 1] === '=';
+      if (WORDS.test(s) || (!typed && ONE_WORD.test(s) && !NAMES.has(s.replace(/[.:…!?]$/, '')))) found.push(s.slice(0, 80));
     }
   }
   return found;

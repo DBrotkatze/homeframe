@@ -1,0 +1,16 @@
+{
+  "liveTv.title": "放送中",
+  "liveTv.none": "チャンネルなし",
+  "liveTv.nothing": "放送なし",
+  "liveTv.break": "休止中",
+  "liveTv.next": "{time}から: {title}",
+  "liveTv.watchOn": "{tv}で見る",
+  "liveTv.noTvs": "映す先のHomeframe TVがまだありません。",
+  "liveTv.starting": "{tv}に映しています…",
+  "liveTv.started": "{channel}を{tv}に映しました。",
+  "liveTv.failed": "{tv}に映せませんでした。テレビの電源を確認してください。",
+  "liveTv.empty": "チャンネルがまだありません。",
+  "liveTv.group.antenna": "アンテナ",
+  "liveTv.group.tunarr": "マイチャンネル",
+  "liveTv.unit": "{count, plural, other {チャンネル}}"
+}

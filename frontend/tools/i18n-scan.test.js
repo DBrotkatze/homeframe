@@ -24,6 +24,26 @@ describe('the scanner', () => {
     expect(sentencesIn('<p>Choose a room first</p>', { jsx: true })).toEqual(['Choose a room first']);
   });
 
+  it('counts one word where it can only be a label, and not one that is code or a name (#332)', () => {
+    const src = `
+      const volume = chips([label('Volume'), chip('−', down, { label: 'Quieter' })]);
+      setText(big.value, 'Off');
+      el('button', { attrs: { 'aria-label': 'Up' } });
+      const kind = 'light';                        // data
+      const mode = { state: 'Heat' };              // not a UI prop
+      el('b', { text: 'idle' });                   // lowercase: an id
+      el('b', { title: 'Homeframe' });             // a product's name
+      el('b', { text: 'OK' });                     // no lowercase
+    `;
+    expect(sentencesIn(src)).toEqual(['Volume', 'Quieter', 'Off', 'Up']);
+    const tsx = `
+      <Field label="Name"><th>For</th><Check label="On" /></Field>
+      const save: () => Promise<void> = go;
+      <span>Plex</span>
+    `;
+    expect(sentencesIn(tsx, { jsx: true })).toEqual(['Name', 'On', 'For']);
+  });
+
   it('passes over a widget’s English that names its catalog id', () => {
     const src = `
       const w = { displayName: 'Status strip',

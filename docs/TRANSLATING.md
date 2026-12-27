@@ -114,6 +114,8 @@ The admin's English catalog is a folder, `frontend/src/i18n/en/admin/`, with one
 
 `frontend/tools/i18n-scan.test.js` counts the English sentences each screen, boot page (`frontend/runtime`) and admin file still holds outside a catalog (`frontend/tools/i18n-scan.js`) and compares them with `frontend/tools/i18n-baseline.json`. New words go through `t()`.
 
+A sentence is two or more words with a capital first ("Turn off"). One word counts too where it can only be a label (#332): a JSX text run (`<th>Points</th>`), the value of a UI prop (`label`, `title`, `text`, `placeholder`, `alt`, `caption`, `hint`, `heading`, `aria-label`), or the screens' label helpers (`chip('Back')`, `label('Volume')`, `setText(node, 'Off')`). It must be a capital then lowercase letters, so ids (`'idle'`) and `OK` are not counted, and product names (Plex, Homeframe; `NAMES` in the scanner) are left out.
+
 The baseline is exact, in both directions:
 
 - A count above its baseline fails: put the words through `t()`.

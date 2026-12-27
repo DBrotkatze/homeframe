@@ -97,5 +97,6 @@
   "calendar.meal": "{slot, select, breakfast {朝食} lunch {昼食} side {副菜} other {夕食}}: {meal}",
   "calendar.feed.stale": "{name}を今は読み込めません。{when}時点の内容を表示しています",
   "calendar.feed.never": "{name}を今は読み込めません",
-  "calendar.shift": "{name}: {shift}"
+  "calendar.shift": "{name}: {shift}",
+  "calendar.yesterday": "昨日"
 }

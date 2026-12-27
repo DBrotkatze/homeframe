@@ -6,6 +6,8 @@ import { formatTime } from '../core/format.js';
 import { tileValue } from './window-tiles.js';
 import { liveGroups, liveTile, liveProgress, liveTargets, liveTvSheet, startLive } from './window-live-tv.js';
 import { tileNeedsHouse } from './window-away.js';
+import { getLocale, registerCatalog, registerCatalogLoaders, setLocale } from '../core/i18n.js';
+import germanLiveTv from '../i18n/de/livetv.json';
 import { ANTENNA_CHANNELS, LIVE_CHANNELS, liveChannels, liveTvChannels, liveWatch, withLiveTile } from '../../demo/shim/live.js';
 
 /* The On TV now tile and its sheet (#310): Tunarr's channels, what is on, and
@@ -49,6 +51,25 @@ describe('the On TV now tile', () => {
       clearInterval(w.liveTimer);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('says its words again when its catalog arrives after the first read (#332)', async () => {
+    const was = getLocale();
+    await setLocale('de');
+    try {
+      // A catalog that arrives after the read, as livetv.json did on a German wall.
+      registerCatalogLoaders({ '../i18n/de/late-livetv.json': async () => ({ 'liveTv.unit': '{count, plural, other {Kanäle}}' }) });
+      const paintTiles = vi.fn();
+      const w = { live: { states: {} }, liveIo: { channels: async () => liveChannels(new Date()) } };
+      await startLive(w, paintTiles);
+      await vi.waitFor(() => expect(w.liveTv.tile).toEqual({ value: '4', unit: ' Kanäle', on: true }));
+      expect(paintTiles).toHaveBeenCalled();
+      clearInterval(w.liveTimer);
+      w.liveWordsStop();
+    } finally {
+      registerCatalog('de', { 'liveTv.unit': germanLiveTv['liveTv.unit'] });
+      await setLocale(was);
     }
   });
 

@@ -10,5 +10,20 @@
   "sports.tile.tbd": "Zeit offen",
   "sports.tile.later": "Nächstes: {day}",
   "sports.tile.none": "Bald keine Spiele",
-  "sports.tile.noTeams": "Noch keine Teams"
+  "sports.tile.noTeams": "Noch keine Teams",
+  "sports.tile.network": "{network} {channel}",
+  "sports.tile.round": "{round} · {rest}",
+  "sports.watch.title": "Spiel ansehen",
+  "sports.watch.label": "Auf dem TV ansehen",
+  "sports.watch.on": "{app} auf {tv}",
+  "sports.watch.looking": "Suche nach TVs…",
+  "sports.watch.hint": "Öffnet die App auf diesem TV. Dort findest du das Spiel.",
+  "sports.watch.noApp": "Kein TV hier hat {apps}, die Apps, die dieses Spiel zeigen.",
+  "sports.watch.noCarrier": "Auf {network}. Keine TV-App hier zeigt es.",
+  "sports.watch.unknown": "Wo es läuft, ist noch nicht bekannt.",
+  "sports.watch.notNow": "Dieses Spiel läuft noch nicht.",
+  "sports.watch.opening": "{app} wird auf {tv} geöffnet…",
+  "sports.watch.opened": "{app} öffnet sich auf {tv}.",
+  "sports.watch.failed": "TV nicht erreichbar. Versuch es noch einmal.",
+  "sports.watch.next": "Nächstes Team"
 }

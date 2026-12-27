@@ -97,5 +97,6 @@
   "calendar.meal": "{slot, select, breakfast {早餐} lunch {午餐} side {配菜} other {晚餐}}：{meal}",
   "calendar.feed.stale": "暂时无法读取{name}，显示的是{when}时的内容",
   "calendar.feed.never": "暂时无法读取{name}",
-  "calendar.shift": "{name}：{shift}"
+  "calendar.shift": "{name}：{shift}",
+  "calendar.yesterday": "昨天"
 }

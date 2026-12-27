@@ -45,5 +45,6 @@
   "wallWatch.audioSwitching": "音声を切り替え中…",
   "wallWatch.audioFailed": "音声を切り替えできませんでした。",
   "wallWatch.audioOnly": "この画面では、この映画の音声トラックのうち{name}のみ再生できます。他の音声で聞くには、テレビで再生してください。",
-  "wallWatch.picturesUnshown": "この画面では画像字幕（{names}）を表示できません。表示するには、テレビで再生してください。"
+  "wallWatch.picturesUnshown": "この画面では画像字幕（{names}）を表示できません。表示するには、テレビで再生してください。",
+  "wallWatch.skip": "次の動画（あと{count}件）"
 }

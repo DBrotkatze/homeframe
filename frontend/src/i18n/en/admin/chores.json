@@ -1,4 +1,7 @@
 {
+  "admin.chores.window.between": "{start}–{end}",
+  "admin.chores.window.by": "by {time}",
+  "admin.chores.window.from": "from {time}",
   "admin.chores.repeats.label": "Repeats",
   "admin.chores.repeats.option": "{count, plural, =1 {Every week} =2 {Every other week} other {Every # weeks}}",
   "admin.chores.repeats.suffix": "{count, plural, =2 {, every other week} other {, every # weeks}}",

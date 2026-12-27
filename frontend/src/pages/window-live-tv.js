@@ -10,7 +10,7 @@
 
 import { el, setText } from '../core/dom.js';
 import { formatTime } from '../core/format.js';
-import { registerCatalog, registerCatalogLoaders, t as tr } from '../core/i18n.js';
+import { loadCatalogs, onWords, registerCatalog, registerCatalogLoaders, t as tr } from '../core/i18n.js';
 import { chip, chips, label, row, rowLevel, rowName, rowOpen, rows, sheetNote } from './window-parts.js';
 import { getJson, postJson } from '../runtime/api.js';
 import words from '../i18n/en/livetv.json';
@@ -60,6 +60,20 @@ export function startLive(w, paintTiles) {
     paintTiles(w.live.states);
     w.paintLive?.();
   }
+  /* The tile's words are made at a read, so a screen whose livetv.json arrived
+   * after it said "7 channels" in English until the next read, a minute later
+   * (a German wall, #332). Its catalog arriving (or a new language's) says them again. */
+  function retile() {
+    if (!w.liveTv) return;
+    const tile = liveTile(w.liveTv);
+    if (JSON.stringify(tile) === JSON.stringify(w.liveTv.tile)) return;
+    w.liveTv.tile = tile;
+    paintTiles(w.live.states);
+    w.paintLive?.();
+  }
+  w.liveWordsStop?.();
+  w.liveWordsStop = onWords(retile);
+  loadCatalogs().then(retile, () => {});
   clearInterval(w.liveTimer);
   w.liveTimer = setInterval(refresh, REFRESH_MS);
   return refresh();

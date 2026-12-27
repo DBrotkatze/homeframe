@@ -893,5 +893,18 @@
   "window.climate.now": "Jetzt {temp}°",
   "window.climate.thermostat": "Thermostat {temp}°",
   "window.climate.setTo": "auf {temp}°",
-  "window.climate.nowSmall": "jetzt {temp}°"
+  "window.climate.nowSmall": "jetzt {temp}°",
+  "window.remote.tv": "TV",
+  "window.remote.roomTv": "TV {room}",
+  "window.remote.apps": "Apps",
+  "window.remote.volume": "Lautstärke",
+  "window.remote.quieter": "Leiser",
+  "window.remote.louder": "Lauter",
+  "window.remote.up": "Hoch",
+  "window.remote.down": "Runter",
+  "window.remote.left": "Links",
+  "window.remote.right": "Rechts",
+  "window.remote.ok": "OK",
+  "window.remote.back": "Zurück",
+  "window.remote.home": "Start"
 }

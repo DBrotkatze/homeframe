@@ -769,6 +769,7 @@ export function installTiles(w) {
     clearInterval(w.petsTimer);
     clearInterval(w.energyTimer);
     clearInterval(w.liveTimer);
+    w.liveWordsStop?.();
     w.stopPages?.();
     clearTimeout(armedTimer);
     globalThis.removeEventListener?.(POWER_EVENT, onPower);

@@ -141,5 +141,12 @@
   "music.room.joinUnseen": "{room}的扬声器看不到其他扬声器。通常重启该扬声器即可解决。",
   "music.listen.title": "同步收听",
   "music.listen.with": "与{room}同步收听",
-  "music.listen.failed": "该房间无法同步收听"
+  "music.listen.failed": "该房间无法同步收听",
+  "music.youtube.kind": "YouTube",
+  "music.youtube.fromLink": "来自链接",
+  "music.youtube.looking": "正在查找链接…",
+  "music.youtube.untitled": "YouTube Music",
+  "music.youtube.notALink": "这不是 YouTube 歌曲、专辑或播放列表的链接。",
+  "music.youtube.none": "要在音箱上播放 YouTube 链接，需要在 Music Assistant 中使用 YouTube Music。",
+  "music.youtube.failed": "Music Assistant 没有响应。请重试。"
 }

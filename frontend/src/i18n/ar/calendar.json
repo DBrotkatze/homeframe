@@ -97,5 +97,6 @@
   "calendar.meal": "{slot, select, breakfast {الفطور} lunch {الغداء} side {طبق جانبي} other {العشاء}}: {meal}",
   "calendar.feed.stale": "تعذّرت قراءة {name} الآن؛ يُعرض ما كان فيه عند {when}",
   "calendar.feed.never": "تعذّرت قراءة {name} الآن",
-  "calendar.shift": "{name}: {shift}"
+  "calendar.shift": "{name}: {shift}",
+  "calendar.yesterday": "أمس"
 }
