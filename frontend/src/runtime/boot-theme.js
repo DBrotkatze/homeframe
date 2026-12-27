@@ -234,6 +234,7 @@ export function wireTheme(rt) {
     if (languageOf(name) !== languageOf(getLocale())) return;
     mountGate.run('words', () => {
       if (!connection.dashboard) return;
+      renderer.newWords?.();
       renderer.mount(
         connection.dashboard, connection.profile, connection.states,
         renderer.pageId ?? pageId,
@@ -249,6 +250,7 @@ export function wireTheme(rt) {
       if (!connection.dashboard) return;
       mountGate.run(reason, () => {
         if (!connection.dashboard) return;
+        renderer.newWords?.();
         renderer.mount(
           connection.dashboard, connection.profile, connection.states,
           renderer.pageId ?? pageId,

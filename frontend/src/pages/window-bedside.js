@@ -28,7 +28,7 @@ import {
   alarmById, getAlarms, getLocalSnoozes, localTime, nextRing, onAlarms, onLocalSnoozes, rawNextOccurrence, ringsOn, serverNow,
 } from '../core/alarms.js';
 import { el, setText } from '../core/dom.js';
-import { formatTime, isolate } from '../core/format.js';
+import { formatTime } from '../core/format.js';
 import { getSleepSound, onSleepSound, setSleepSound } from '../core/sleep-sound.js';
 import { hasVolume, volumePart, wallSoundPart } from './window-menu.js';
 import { chip } from './window-parts.js';
@@ -71,7 +71,7 @@ export function nextAlarmLine(state, panelId, now = new Date(), local = getLocal
   const snoozed = mine ? null : state.ringing.find((ring) => here(ring) && Number(ring.snoozed_until) > serverNow(now.getTime()));
   if (mine || snoozed) {
     const until = new Date(mine ? mine.until : localTime(snoozed.snoozed_until));
-    return { text: `Snoozed until ${formatTime(until)}`, kind: 'snoozed' };
+    return { text: t('window.bedside.snoozed', { time: formatTime(until) }), kind: 'snoozed' };
   }
   // The server's next ring; with the server away past it, the alarm's own rule (#217).
   const next = nextRing(panelId, state, now.getTime());
@@ -84,11 +84,13 @@ export function nextAlarmLine(state, panelId, now = new Date(), local = getLocal
     .filter(Boolean)
     .sort((a, b) => a - b)[0];
   if (skipped && (!nextAt || skipped < nextAt)) {
-    return { text: nextAt ? `Alarm skipped · next ${whenText(nextAt, now)}` : 'Alarm skipped', kind: 'skipped' };
+    return { text: nextAt ? t('window.bedside.skippedNext', { when: whenText(nextAt, now) }) : t('window.bedside.skipped'), kind: 'skipped' };
   }
-  if (!next) return { text: 'No alarm', kind: 'none' };
+  if (!next) return { text: t('window.bedside.none'), kind: 'none' };
   const label = alarmById(next.alarm_id, state)?.label;
-  return { text: [`Alarm ${whenText(nextAt, now)}`, isolate(label)].filter(Boolean).join(' · '), kind: 'next' };
+  const when = whenText(nextAt, now);
+  const text = label ? t('window.bedside.nextLabel', { when, label }) : t('window.bedside.next', { when });
+  return { text, kind: 'next' };
 }
 
 /** The bedside part of a window face: `w` is the face's shared state (pages/window.js). */
@@ -110,7 +112,7 @@ export function installBedside(w) {
     children: [lineText],
     on: { click: () => openAlarms(line) },
   });
-  const button = chip('Alarms', () => openAlarms(button), { iconName: 'clockOutline' });
+  const button = chip(t('window.bedside.alarms'), () => openAlarms(button), { iconName: 'clockOutline' });
   button.classList.add('hd-win__alarms-btn');
   // Beside it, the sleep sounds: what the button says is what is playing.
   const sleepButton = chip(t('window.sleep.title'), () => openSheet(({ sleepSheet }) => sleepSheet(w), sleepButton), { iconName: 'sleep' });
@@ -170,7 +172,7 @@ export function installBedside(w) {
     if (!w.changed('alarm', `${kind}|${text}`)) return;
     setText(lineText, text);
     line.dataset.kind = kind;
-    line.setAttribute('aria-label', `${text}. Open the alarms`);
+    line.setAttribute('aria-label', t('window.bedside.openAlarms', { line: text }));
   }
 
   /* The bedside's own sheets are code on demand (`bedsideSheets`), in memory

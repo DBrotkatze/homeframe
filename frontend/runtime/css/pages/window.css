@@ -115,8 +115,8 @@
    the tiles: the lines run down a column that wraps, and a line with no room
    left goes whole into a column of its own on the inline-start side, outside
    the clip. Nothing changes while they fit. Not a theme's own window, which
-   lays its glance out itself (themes/window.css), nor the bedside's, whose
-   glance carries its alarm row (alarms.css). */
+   lays its glance out itself (themes/window.css), nor an upright bedside's,
+   which has the height for its alarm row and every line. */
 .hd-win__top { min-height: 0; }
 :where(:root:not([data-th-window='theme']) .hd-win:not(.hd-win--bedside)) .hd-win__glance { display: flex; flex-direction: column; min-height: 0; }
 /* Beside the status row the glance is as tall as the top; upright it is the
@@ -126,6 +126,14 @@
 }
 :where(:root:not([data-th-window='theme']) .hd-win:not(.hd-win--bedside)) .hd-win__lines { display: flex; flex-flow: column wrap-reverse; align-content: flex-start; min-height: 0; clip-path: inset(-2em 0); }
 :where(:root:not([data-th-window='theme']) .hd-win:not(.hd-win--bedside)) .hd-win__line { flex: none; width: 100%; }
+/* A bedside sideways, its alarm row in the same column: on an 800 x 480 panel
+   its last lines (a birthday, the swimming bag) ran on under the tiles in
+   Artifact, Bloom and Cinema (#332). The same clipped column of lines. */
+@media (orientation: landscape) {
+  :where(:root:not([data-th-window='theme']) .hd-win.hd-win--bedside) .hd-win__glance { display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
+  :where(:root:not([data-th-window='theme']) .hd-win.hd-win--bedside) .hd-win__lines { display: flex; flex-flow: column wrap-reverse; align-content: flex-start; min-height: 0; clip-path: inset(-2em 0); }
+  :where(:root:not([data-th-window='theme']) .hd-win.hd-win--bedside) .hd-win__line { flex: none; width: 100%; }
+}
 
 /* The row may give up a line, and shrinks before it pushes the clock or runs off the glass:
    six faces, the status and the menu were 700 px on an 800 px glass (#208). */

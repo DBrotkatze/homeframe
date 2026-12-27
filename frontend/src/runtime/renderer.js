@@ -145,6 +145,14 @@ export class DashboardRenderer {
      * Widgets are filtered by it — see `showsInPhase`.
      */
     this.phase = null;
+    /**
+     * Counts the words the board was drawn in: a catalog arriving after the
+     * first paint, or the screen's language switching (`newWords`). A widget
+     * draws its fixed words once, when it is built, so a redraw that reused it
+     * left them English: the bedside's Alarms and Sleep sounds, the strip's
+     * "All secure" on a German screen whose words came late (#332).
+     */
+    this.wordsTurn = 0;
 
     /** widgetId → { instance, widget, element, entityIds } */
     this.mounted = new Map();
@@ -200,10 +208,15 @@ export class DashboardRenderer {
     try {
       // The whole board, not only its revision: a board edited in place
       // (a cached copy) must still rebuild.
-      return JSON.stringify([dashboard ?? null, profile ?? null, this.phase]);
+      return JSON.stringify([dashboard ?? null, profile ?? null, this.phase, this.wordsTurn]);
     } catch {
       return null;
     }
+  }
+
+  /** New words to say (a catalog arrived, the language changed): the next mount builds afresh. */
+  newWords() {
+    this.wordsTurn += 1;
   }
 
   /** The phase moved without changing the page (see `phaseShape`): the kept
@@ -703,7 +716,7 @@ export class DashboardRenderer {
         }),
       );
     }
-    this.mounted.set(instance.id, { instance, widget, element, entityIds, ctx, wrapper, arrange: this._arrange });
+    this.mounted.set(instance.id, { instance, widget, element, entityIds, ctx, wrapper, arrange: this._arrange, wordsTurn: this.wordsTurn });
 
     for (const entityId of entityIds) {
       if (!this.entityIndex.has(entityId)) this.entityIndex.set(entityId, new Set());
@@ -727,6 +740,7 @@ export class DashboardRenderer {
     // The board's arrangement of its tiles (#121, core/arrange.js) is read at
     // render time from the board, not the instance: a new one rebuilds.
     if (prior.arrange !== this._arrange) return false;
+    if (prior.wordsTurn !== this.wordsTurn) return false;
     return this._renderIdentity(prior.instance) === this._renderIdentity(instance);
   }
 
