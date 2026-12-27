@@ -1,5 +1,5 @@
 {
- "total": 2189,
+ "total": 2188,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 10,
@@ -14,7 +14,7 @@
   "admin/components/Alerts.tsx": 39,
   "admin/components/Appearance.tsx": 1,
   "admin/components/Backup.tsx": 28,
-  "admin/components/BoardEditor.tsx": 33,
+  "admin/components/BoardEditor.tsx": 32,
   "admin/components/Boards.tsx": 18,
   "admin/components/brief/BriefSensors.tsx": 4,
   "admin/components/brief/MorningBrief.tsx": 1,
