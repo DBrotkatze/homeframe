@@ -25,7 +25,7 @@ const MA = {
 
 function feature(over: Partial<FeatureInfo>): FeatureInfo {
   return {
-    id: 'music_mode', name: 'Whole-house music', tier: 'optional', maturity: 'stable', maturity_note: '',
+    id: 'music_mode', name: 'Whole-home music', tier: 'optional', maturity: 'stable', maturity_note: '',
     summary: 'One queue in any rooms.',
     devices: ['wall'], where: 'Household → Music', help: 'music-assistant', enabled: false,
     state: 'unavailable', builds_on: [],
@@ -75,10 +75,10 @@ describe('Features', () => {
     const setup = document.getElementById('features-setup')!;
     expect(within(setup).getByText('Needs something')).toBeTruthy();
     const off = document.getElementById('features-off')!;
-    expect(within(off).getByRole('listitem', { name: 'Whole-house music' })).toBeTruthy();
+    expect(within(off).getByRole('listitem', { name: 'Whole-home music' })).toBeTruthy();
     // Off and ready to turn on says so; off and not set up says nothing more.
     expect(within(screen.getByRole('listitem', { name: 'Tablet as a voice assistant' })).getByText('Ready')).toBeTruthy();
-    expect(within(screen.getByRole('listitem', { name: 'Whole-house music' })).queryByText('Off')).toBeNull();
+    expect(within(screen.getByRole('listitem', { name: 'Whole-home music' })).queryByText('Off')).toBeNull();
   });
 
   it('marks a recommended feature that is off', () => {
@@ -89,12 +89,12 @@ describe('Features', () => {
 
   it('turns a feature on and says what it still needs', async () => {
     render(<Features />);
-    const music = screen.getByRole('listitem', { name: 'Whole-house music' });
+    const music = screen.getByRole('listitem', { name: 'Whole-home music' });
     fireEvent.click(within(music).getByRole('switch'));
     await waitFor(() => expect(mocks.switchFeature).toHaveBeenCalledWith('music_mode', true));
-    expect(await screen.findByText('Whole-house music is on. Set up Music Assistant below so it can work.')).toBeTruthy();
+    expect(await screen.findByText('Whole-home music is on. Set up Music Assistant below so it can work.')).toBeTruthy();
     // The walk-through: only what it still needs, with its connection form in place.
-    const walk = within(music).getByRole('region', { name: 'Set up what Whole-house music needs' });
+    const walk = within(music).getByRole('region', { name: 'Set up what Whole-home music needs' });
     expect(within(walk).getByText('Needs Music Assistant to play.')).toBeTruthy();
     expect(within(walk).getByText('the Music Assistant form')).toBeTruthy();
   });
@@ -115,7 +115,7 @@ describe('Features', () => {
     fireEvent.click(badge);
     expect(note.hidden).toBe(true);
     // A stable feature has none.
-    const music = screen.getByRole('listitem', { name: 'Whole-house music' });
+    const music = screen.getByRole('listitem', { name: 'Whole-home music' });
     expect(within(music).queryByRole('button', { name: /Beta/ })).toBeNull();
   });
 
@@ -123,17 +123,17 @@ describe('Features', () => {
     render(<Features />);
     fireEvent.change(screen.getByLabelText('Find a feature'), { target: { value: 'forecast' } });
     expect(screen.getByRole('listitem', { name: 'Weather' })).toBeTruthy();
-    expect(screen.queryByRole('listitem', { name: 'Whole-house music' })).toBeNull();
+    expect(screen.queryByRole('listitem', { name: 'Whole-home music' })).toBeNull();
   });
 
   it('keeps a row switched on where it was, with its walk-through open', async () => {
     render(<Features />);
-    const music = screen.getByRole('listitem', { name: 'Whole-house music' });
+    const music = screen.getByRole('listitem', { name: 'Whole-home music' });
     fireEvent.click(within(music).getByRole('switch'));
     await waitFor(() => expect(mocks.switchFeature).toHaveBeenCalled());
     _setFeatures({ ...CATALOG, features: CATALOG.features.map((f) => (f.id === 'music_mode' ? { ...f, enabled: true } : f)) });
     const off = document.getElementById('features-off')!;
-    expect(await within(off).findByRole('region', { name: 'Set up what Whole-house music needs' })).toBeTruthy();
+    expect(await within(off).findByRole('region', { name: 'Set up what Whole-home music needs' })).toBeTruthy();
   });
 });
 
@@ -155,7 +155,7 @@ describe('Connections, by dependency', () => {
       'Developer mode (wireless debugging)', 'Music Assistant', 'A Raspberry Pi behind a screen', 'Bermuda (Bluetooth room presence)',
     ]);
     const ma = items[1]!;
-    expect(ma.textContent).toContain('Used by Whole-house music.');
+    expect(ma.textContent).toContain('Used by Whole-home music.');
     expect(within(ma).getByRole('button', { name: 'Set up' })).toBeTruthy();
     // Set up in Home Assistant: no form here, the article says how.
     const bermuda = items[3]!;
@@ -188,8 +188,8 @@ describe('a page whose feature is off', () => {
   it('says so, with the switch, instead of its controls', () => {
     render(<FeatureGate feature="music_mode"><p>the music page</p></FeatureGate>);
     expect(screen.queryByText('the music page')).toBeNull();
-    expect(screen.getByText('Whole-house music is off')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Turn on Whole-house music' })).toBeTruthy();
+    expect(screen.getByText('Whole-home music is off')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Turn on Whole-home music' })).toBeTruthy();
   });
 
   it('says a beta feature is beta before it is turned on', () => {
