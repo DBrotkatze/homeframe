@@ -41,5 +41,8 @@
   "admin.people.wake.clear": "Remove the clock",
   "admin.people.wake.saved": "The screens in {name}'s room show their clock.",
   "admin.people.wake.cleared": "{name} has no OK-to-wake clock.",
-  "admin.people.shift.line": "Shift rotation: {rotation}"
+  "admin.people.shift.line": "Shift rotation: {rotation}",
+  "admin.people.role.label": "Role",
+  "admin.people.role.permissions": "What they may do: Permissions",
+  "admin.people.advanced": "Advanced: {name}'s calendars, brief, messages, chores and more"
 }

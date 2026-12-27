@@ -143,7 +143,7 @@ describe('People', () => {
     mocked.updatePerson?.mockResolvedValue({ ...blank, kid: true, profile: 'kid' });
     render(<People />);
     const row = await screen.findByRole('listitem', { name: 'Sam' });
-    fireEvent.click(within(row).getByRole('checkbox', { name: 'Kid' }));
+    fireEvent.change(within(row).getByRole('combobox', { name: 'Role' }), { target: { value: 'kid' } });
     await waitFor(() => expect(mocked.updatePerson).toHaveBeenCalledWith(
       'person_sam', { kid: true, entity_id: 'person.sam' }));
     expect(await screen.findByText(/has the Kid profile now/)).toBeTruthy();

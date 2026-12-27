@@ -424,7 +424,8 @@ The audit action is `control.guarded`; its detail carries `by` (`pin`,
 With the house's **voice ID** set (Scoped voice → **The house's voice ID**), an
 Adult tablet can hold a voice it does not recognize to a **cautious profile**
 (Kid or Guest) instead of the screen's own Adult. Choose it per tablet under
-**Screens**: **Unknown voices: as Kid** or **as Guest**. Off unless chosen; with
+**Who can do what**, by choosing the tablet's name: **Unknown voices: as Kid**
+or **as Guest**. Off unless chosen; with
 no voice ID it changes nothing.
 
 When it is on, the tablet's voice goes through the [scoped assistant](#voice),
@@ -453,9 +454,11 @@ something the server would not do. Choose a name to read each cell as a
 sentence ("Mia can turn lights on and off in Bedroom.", "The screen can use
 Front Door Lock. Given until 9:00 PM.") and where it applies.
 
-It edits what decides it: the row's profile, a person's own rooms, a person's
-[overrides](#one-persons-overrides), and **Give for a while** per cell (a
-temporary grant). A change not yet saved is shown as
+It is the page's one list of people and screens, a line each. It edits what
+decides it: the row's profile, and under its name a Guest's last day, its
+music, an Adult tablet's unknown voices and **Preview**, a person's own rooms,
+a person's [overrides](#one-persons-overrides), and **Give for a while** per
+cell (a temporary grant). A change not yet saved is shown as
 it would be: the server works the table out for the unsaved copy without
 saving anything (`POST /api/permissions/matrix`).
 

@@ -14,6 +14,7 @@
  * Every word is in the admin catalog under `admin.frame.*`.
  */
 
+import { NIGHT_HOME } from '../../lib/night';
 import { useEffect, useState } from 'react';
 
 import { api, type FrameAction, type FrameSettings, type FrameState, type PanelInfo } from '../../api';
@@ -266,6 +267,7 @@ function FrameForm({ panel, settings, onChanged }: {
       </FieldGroup>
 
       <FieldGroup legend={t('admin.frame.night.legend')}>
+        <p className="m-0 text-sm"><a href={NIGHT_HOME} data-night-home="">{t('admin.nightHome.allNight')}</a></p>
         <Field label={t('admin.frame.night.label')} as="div">
           <Segmented label={t('admin.frame.night.label')} value={draft.night} options={nights()} onChange={(night) => set({ night })} />
         </Field>

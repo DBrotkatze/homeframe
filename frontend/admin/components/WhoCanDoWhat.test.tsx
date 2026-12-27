@@ -245,11 +245,37 @@ describe('Who can do what', () => {
 
   it('holds an Adult tablet’s unknown voices to a cautious profile, and says it needs voice ID', async () => {
     render(<Permissions />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Hall' }));
     const select = await screen.findByRole('combobox', { name: 'Unknown voices on Hall' });
     fireEvent.change(select, { target: { value: 'guest' } });
     expect(screen.getByText(/Needs the house’s voice ID/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocked.savePermissions).toHaveBeenCalledOnce());
     expect(mocked.savePermissions.mock.lastCall?.[0].screens['panel:hall']).toEqual({ profile: 'adult', unknown_voice: 'guest' });
+  });
+
+  it('is one section with a line each, the rest of a row on tap (#332)', async () => {
+    const base = view({ screens: { visitors: { profile: 'guest' } } });
+    mocked.getPermissions.mockResolvedValue({
+      ...base,
+      screens: base.screens.map((s) => (s.key === 'visitors'
+        ? { ...s, board_id: 'guest', guarded: [{ id: 'lock.front_door', name: 'Front door' }] } : s)),
+      matrix: { ...base.matrix!, rows: base.matrix!.rows.map((r) => (r.key === 'visitors' ? { ...r, profile: 'guest' as const } : r)) },
+    });
+    render(<Permissions />);
+    await screen.findByRole('button', { name: 'Mia' });
+    // No second list of screens or people under the matrix.
+    expect(screen.queryByRole('heading', { name: 'Screens' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'People' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Music for Mia' })).toBeNull();
+    // The visitors' warning stays on their line, Guest by default.
+    const visitors = document.querySelector('[data-row="visitors"]') as HTMLElement;
+    expect(within(visitors).getByText(/Front door/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mia' }));
+    const music = await screen.findByRole('combobox', { name: 'Music for Mia' });
+    fireEvent.change(music, { target: { value: 'none' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocked.savePermissions).toHaveBeenCalledOnce());
+    expect(mocked.savePermissions.mock.lastCall?.[0].people.person_mia).toMatchObject({ profile: 'kid', music: 'none' });
   });
 });

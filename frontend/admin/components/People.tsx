@@ -29,7 +29,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api, ApiError, type PersonInfo } from '../api';
 import { confirmDialog } from './ui/confirm';
-import { Button, Check, Chip, Field, FileButton, Input, SavedTick, Select, Status, useSavedTick } from './ui/ad';
+import { Advanced, Button, Chip, Field, FileButton, Input, SavedTick, Select, Status, useSavedTick } from './ui/ad';
 import { showUndo } from './ui/UndoToast';
 import { Section } from './Shell';
 import { PersonBrief } from './PersonBrief';
@@ -423,10 +423,14 @@ function PersonRow({
     || Boolean(local.calendar) || Boolean(local.calendars?.length) || !local.in_ha
     || Boolean(local.brief?.travel_time || local.brief?.sleep_duration || local.brief?.everywhere);
 
+  // Up front: the face, the name and the role (#332). Everything else about a
+  // person is under Advanced, one fold per person, so a household of six
+  // reads as six lines rather than a page of forms.
+  const roleId = `person-role-${person.id}`;
   return (
     <li aria-label={local.name} className={`grid min-w-0 gap-sm border-b border-rule py-md last:border-b-0${local.in_ha || local.local ? '' : ' is-orphan'}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-md max-[720px]:grid-cols-1">
-        <div className="flex min-w-0 items-center gap-md">
+        <div className="flex min-w-0 flex-wrap items-end gap-md">
           <Avatar person={local} size={56} />
           <div className="grid min-w-0 gap-2xs">
             <Field label="Name on screens" className="max-w-72">
@@ -439,28 +443,20 @@ function PersonRow({
               />
             </Field>
             <SavedTick show={nameTick} />
-            <div className="flex flex-wrap items-center gap-sm text-xs">
-              <span className="hda-dim">{photoLine(local)}</span>
-              {local.local ? <Chip tone="accent">kid profile</Chip>
-                : !local.in_ha && <Chip tone="warn">not in Home Assistant</Chip>}
-              <Check label="Kid" checked={Boolean(local.kid)} onChange={(event) => void setKid(event.target.checked)} />
-              <PersonColour person={local} onSaved={onSaved} onStatus={onStatus} />
-              {local.in_ha && (
-                <label className="flex items-center gap-2xs">
-                  <span>Text on their phone</span>
-                  <Select
-                    className="hda-input--sm"
-                    value={local.text_size ?? ''}
-                    onChange={(event) => void setTextSize(event.target.value as '' | 'standard' | 'large' | 'larger')}
-                  >
-                    <option value="">Standard</option>
-                    <option value="large">Large</option>
-                    <option value="larger">Larger</option>
-                  </Select>
-                </label>
-              )}
-            </div>
           </div>
+          <Field label={t('admin.people.role.label')} htmlFor={roleId}>
+            <Select
+              id={roleId}
+              className="hda-input--sm"
+              value={local.kid ? 'kid' : 'adult'}
+              onChange={(event) => void setKid(event.target.value === 'kid')}
+            >
+              <option value="adult">{t('admin.permissions.profile.adult')}</option>
+              <option value="kid">{t('admin.permissions.profile.kid')}</option>
+            </Select>
+          </Field>
+          {local.local ? <Chip tone="accent">kid profile</Chip>
+            : !local.in_ha && <Chip tone="warn">not in Home Assistant</Chip>}
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2xs max-[720px]:justify-start">
@@ -477,25 +473,8 @@ function PersonRow({
               Frame
             </Button>
           )}
-          {local.has_photo && (
-            <Button size="tiny" disabled={busy} onClick={removePhoto}>
-              Remove photo
-            </Button>
-          )}
-          {stored && (
-            <Button size="tiny" variant="danger" disabled={busy} onClick={() => void forget()}>
-              Forget
-            </Button>
-          )}
         </div>
       </div>
-
-      {local.in_ha && <PersonLooking person={local} onSaved={onSaved} onStatus={onStatus} />}
-      {local.in_ha && <PersonBrief person={local} onSaved={onSaved} onStatus={onStatus} />}
-      {local.in_ha && <PersonDelivery person={local} onSaved={onSaved} onStatus={onStatus} />}
-      {(local.in_ha || local.local) && <PersonShifts person={local} onSaved={onSaved} onStatus={onStatus} />}
-      {(local.in_ha || local.local) && (local.kid || local.wake) && <PersonWake person={local} onSaved={onSaved} onStatus={onStatus} />}
-      {(local.in_ha || local.local) && <PersonChoreHistory id={local.id} name={local.name} />}
 
       {!local.in_ha && !local.local && (
         <p className="hda-field__hint">
@@ -504,6 +483,52 @@ function PersonRow({
       )}
 
       {framing && local.has_photo && <Framer person={local} onChange={pushCrop} />}
+
+      <Advanced summary={t('admin.people.advanced', { name: local.name })}>
+        <div className="grid gap-sm">
+          <div className="flex flex-wrap items-center gap-sm text-xs">
+            <span className="hda-dim">{photoLine(local)}</span>
+            <PersonColour person={local} onSaved={onSaved} onStatus={onStatus} />
+            {local.in_ha && (
+              <label className="flex items-center gap-2xs">
+                <span>Text on their phone</span>
+                <Select
+                  className="hda-input--sm"
+                  value={local.text_size ?? ''}
+                  onChange={(event) => void setTextSize(event.target.value as '' | 'standard' | 'large' | 'larger')}
+                >
+                  <option value="">Standard</option>
+                  <option value="large">Large</option>
+                  <option value="larger">Larger</option>
+                </Select>
+              </label>
+            )}
+            <a className="hda-btn hda-btn--sm" href="#/people/permissions">{t('admin.people.role.permissions')}</a>
+          </div>
+
+          {local.in_ha && <PersonLooking person={local} onSaved={onSaved} onStatus={onStatus} />}
+          {local.in_ha && <PersonBrief person={local} onSaved={onSaved} onStatus={onStatus} />}
+          {local.in_ha && <PersonDelivery person={local} onSaved={onSaved} onStatus={onStatus} />}
+          {(local.in_ha || local.local) && <PersonShifts person={local} onSaved={onSaved} onStatus={onStatus} />}
+          {(local.in_ha || local.local) && (local.kid || local.wake) && <PersonWake person={local} onSaved={onSaved} onStatus={onStatus} />}
+          {(local.in_ha || local.local) && <PersonChoreHistory id={local.id} name={local.name} />}
+
+          {(local.has_photo || stored) && (
+            <div className="flex flex-wrap items-center gap-2xs">
+              {local.has_photo && (
+                <Button size="tiny" disabled={busy} onClick={removePhoto}>
+                  Remove photo
+                </Button>
+              )}
+              {stored && (
+                <Button size="tiny" variant="danger" disabled={busy} onClick={() => void forget()}>
+                  Forget
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </Advanced>
     </li>
   );
 }

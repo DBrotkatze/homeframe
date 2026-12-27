@@ -117,7 +117,7 @@ export function SettingsSection({
       return <Screens dashboards={dashboards} tab={tab} route={route} go={go} onProfilesChanged={onProfilesChanged} />;
     case 'rooms':
       // A room's blinds' travel limits are a fact about its hardware.
-      return <><Rooms /><CoverLimits /></>;
+      return <><Rooms focus={route[0]} drawer={route[1]} /><CoverLimits /></>;
     case 'people':
       return tab === 'where' ? <><DependencyBadge feature="room_presence" /><Where /></>
         : tab === 'accounts' ? <Users dashboards={dashboards} />
