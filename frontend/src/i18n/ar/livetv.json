@@ -1,0 +1,16 @@
+{
+  "liveTv.title": "يُعرض الآن على التلفاز",
+  "liveTv.none": "لا قنوات",
+  "liveTv.unit": "{count, plural, zero {قناة} one {قناة} two {قناتان} few {قنوات} many {قناة} other {قناة}}",
+  "liveTv.nothing": "لا شيء يُعرض",
+  "liveTv.break": "استراحة",
+  "liveTv.next": "التالي في {time}: {title}",
+  "liveTv.watchOn": "المشاهدة على {tv}",
+  "liveTv.noTvs": "لا يوجد بعد تلفاز Homeframe لتشغيلها عليه.",
+  "liveTv.starting": "جارٍ التشغيل على {tv}…",
+  "liveTv.started": "{channel} تُعرض على {tv}.",
+  "liveTv.failed": "لم يستجب {tv}. تحقّق من أن التلفاز يعمل.",
+  "liveTv.empty": "لا قنوات بعد.",
+  "liveTv.group.antenna": "الهوائي",
+  "liveTv.group.tunarr": "قنواتك"
+}
