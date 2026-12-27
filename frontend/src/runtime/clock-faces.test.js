@@ -82,9 +82,9 @@ describe('the house’s clock', () => {
 
   it('writes 12 or 24 hours as the house says, the meridiem apart', () => {
     setClockFormat({ hour12: true, zone: 'America/New_York' });
-    expect(timeParts(instant)).toEqual({ digits: '1:05', period: 'PM' });
+    expect(timeParts(instant)).toEqual({ digits: '1:05', period: 'PM', before: false });
     setClockFormat({ hour12: false, zone: 'America/New_York' });
-    expect(timeParts(instant)).toEqual({ digits: '13:05', period: '' });
+    expect(timeParts(instant)).toEqual({ digits: '13:05', period: '', before: false });
   });
 });
 
