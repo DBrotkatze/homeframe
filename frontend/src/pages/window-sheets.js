@@ -295,9 +295,9 @@ export function tvSheet(live, id, { room = null } = {}) {
   let drawnSources = null;
   const remote = room ? createRemote(live, room, null) : null;
   const volume = chips([
-    label('Volume'),
-    chip('−', () => call(live, 'media_player', 'volume_down', id), { label: 'Quieter' }),
-    chip('+', () => call(live, 'media_player', 'volume_up', id), { label: 'Louder' }),
+    label(t('window.remote.volume')),
+    chip('−', () => call(live, 'media_player', 'volume_down', id), { label: t('window.remote.quieter') }),
+    chip('+', () => call(live, 'media_player', 'volume_up', id), { label: t('window.remote.louder') }),
   ], 'hd-win__tv-volume');
   /* One answer to "is it on, what is on": the TV box's own when it can say
    * (asleep, home screen, the app), else Home Assistant's. The sheet said Off on
@@ -317,10 +317,10 @@ export function tvSheet(live, id, { room = null } = {}) {
     const b = box();
     const off = isOff();
     const showing = b && !off
-      ? (b.screensaver ? t('window.media.photos') : b.home ? t('window.media.home') : b.foreground_label || 'On')
-      : (a.media_title || appLabel(a.app_name || a.app_id) || a.source || 'On');
-    setText(big.value, off ? 'Off' : isolate(showing));
-    setText(big.caption, off ? '' : [playerPhase(s) === 'playing' ? 'Playing' : playerPhase(s) === 'paused' ? 'Paused' : '', isolate(a.source)].filter(Boolean).join(' · '));
+      ? (b.screensaver ? t('window.media.photos') : b.home ? t('window.media.home') : b.foreground_label || t('window.state.on'))
+      : (a.media_title || appLabel(a.app_name || a.app_id) || a.source || t('window.state.on'));
+    setText(big.value, off ? t('window.state.off') : isolate(showing));
+    setText(big.caption, off ? '' : [playerPhase(s) === 'playing' ? t('window.state.playing') : playerPhase(s) === 'paused' ? t('window.state.paused') : '', isolate(a.source)].filter(Boolean).join(' · '));
     setText(power.querySelector('span'), t(off ? 'window.sheet.turnOn' : 'window.sheet.turnOff'));
     const sig = JSON.stringify([off, a.source_list, a.source]);
     if (sig !== drawnSources) {
@@ -337,8 +337,8 @@ export function tvSheet(live, id, { room = null } = {}) {
     ? el('section', { class: 'hd-win__tv-keys', children: [remote.parts.pad, remote.parts.nav] })
     : null;
   // A room's TV is that room's TV ("Living room TV"), not its box's name ("Living Room ADB").
-  const title = room ? `${room.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())} TV` : friendlyName(st(), {}, id);
-  const body = [big.root, chips([power]), sources, ...(remote ? [label('Apps'), remote.parts.apps] : []), volume];
+  const title = room ? t('window.remote.roomTv', { room: room.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()) }) : friendlyName(st(), {}, id);
+  const body = [big.root, chips([power]), sources, ...(remote ? [label(t('window.remote.apps')), remote.parts.apps] : []), volume];
   return {
     title,
     icon: 'mediaPlayer',

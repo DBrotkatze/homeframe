@@ -433,35 +433,35 @@ export function createRemote(live, room, volumeEntity, wanted = null) {
     children: DPAD.flat().map((key) => (key
       ? el('button', {
           class: ['hd-win__dpad-key', `is-${key}`],
-          attrs: { type: 'button', 'data-control': '', 'aria-label': { up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'OK' }[key] ?? key },
-          children: key === 'ok' ? [el('span', { text: 'OK' })] : [glyph(key === 'up' ? 'chevronUp' : key === 'down' ? 'chevronDown' : 'chevronLeft')],
+          attrs: { type: 'button', 'data-control': '', 'aria-label': t(`window.remote.${key}`) },
+          children: key === 'ok' ? [el('span', { text: t('window.remote.ok') })] : [glyph(key === 'up' ? 'chevronUp' : key === 'down' ? 'chevronDown' : 'chevronLeft')],
           on: { click: () => press(key) },
         })
       : el('span'))),
   });
   const volume = volumeEntity
     ? chips([
-        label('Volume'),
-        chip('−', () => live.callService?.('media_player', 'volume_down', { target: { entity_id: volumeEntity } }), { label: 'Quieter' }),
-        chip('+', () => live.callService?.('media_player', 'volume_up', { target: { entity_id: volumeEntity } }), { label: 'Louder' }),
+        label(t('window.remote.volume')),
+        chip('−', () => live.callService?.('media_player', 'volume_down', { target: { entity_id: volumeEntity } }), { label: t('window.remote.quieter') }),
+        chip('+', () => live.callService?.('media_player', 'volume_up', { target: { entity_id: volumeEntity } }), { label: t('window.remote.louder') }),
       ], 'hd-win__tv-volume')
     : null;
   const nav = chips([
-    chip('Back', () => press('back')),
-    chip('Home', () => press('home')),
+    chip(t('window.remote.back'), () => press('back')),
+    chip(t('window.remote.home'), () => press('home')),
     chip('', () => press('playpause'), { iconName: 'play', label: t('window.media.playPause') }),
   ], 'hd-win__tv-nav');
   const root = el('section', {
     class: 'hd-win__tv',
-    children: [label('TV'), status, pad, nav, apps, ...(volume ? [volume] : [])],
+    children: [label(t('window.remote.tv')), status, pad, nav, apps, ...(volume ? [volume] : [])],
   });
   let last = null;
   const paint = () => {
     status.textContent = !last ? t('window.media.unreachable')
-      : !last.online || last.asleep ? 'Off'
+      : !last.online || last.asleep ? t('window.state.off')
       : last.screensaver ? t('window.media.photos')
       : last.home ? t('window.media.home')
-      : last.foreground_label || 'On';
+      : last.foreground_label || t('window.state.on');
     // The board's own pick, in its order, when it names them: the TV lists
     // every package it has, utilities included.
     const list = Array.isArray(wanted) && wanted.length

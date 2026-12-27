@@ -43,9 +43,9 @@ export function clockWords(hhmm: string): string {
 
 /** "by 6:00 PM", "3:00 PM–6:00 PM", "" — the due window in a table cell. */
 export function windowWords(window: DueWindow): string {
-  if (window.start && window.end) return `${clockWords(window.start)}–${clockWords(window.end)}`;
-  if (window.end) return `by ${clockWords(window.end)}`;
-  if (window.start) return `from ${clockWords(window.start)}`;
+  if (window.start && window.end) return t('admin.chores.window.between', { start: clockWords(window.start), end: clockWords(window.end) });
+  if (window.end) return t('admin.chores.window.by', { time: clockWords(window.end) });
+  if (window.start) return t('admin.chores.window.from', { time: clockWords(window.start) });
   return '';
 }
 
