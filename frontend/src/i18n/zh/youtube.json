@@ -26,5 +26,16 @@
   "youtube.searchKey": "YouTube 不接受该 API 密钥。请在管理后台的“设置”中检查。",
   "youtube.searchNoKey": "搜索需要 YouTube API 密钥，请在管理后台的“设置”中填写。",
   "youtube.searchUnreachable": "YouTube 没有响应搜索。请检查服务器的网络连接。",
-  "youtube.failed": "操作未成功，请重试。"
+  "youtube.failed": "操作未成功，请重试。",
+  "youtube.kinds": "搜索类型",
+  "youtube.videos": "视频",
+  "youtube.playlists": "播放列表",
+  "youtube.playlist": "播放列表",
+  "youtube.untitledList": "YouTube 播放列表",
+  "youtube.how": "已在那里播放",
+  "youtube.playNow": "立即播放",
+  "youtube.playNext": "下一个播放",
+  "youtube.addToQueue": "加入队列",
+  "youtube.queuedNext": "即将在{name}上播放。",
+  "youtube.queuedLast": "已加入{name}的队列。"
 }

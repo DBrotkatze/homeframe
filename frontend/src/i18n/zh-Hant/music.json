@@ -141,5 +141,12 @@
   "music.room.joinUnseen": "{room}的喇叭看不到其他喇叭。通常重新啟動該喇叭即可解決。",
   "music.listen.title": "同步收聽",
   "music.listen.with": "與{room}同步收聽",
-  "music.listen.failed": "該房間無法同步收聽"
+  "music.listen.failed": "該房間無法同步收聽",
+  "music.youtube.kind": "YouTube",
+  "music.youtube.fromLink": "來自連結",
+  "music.youtube.looking": "正在查找連結…",
+  "music.youtube.untitled": "YouTube Music",
+  "music.youtube.notALink": "這不是 YouTube 歌曲、專輯或播放清單的連結。",
+  "music.youtube.none": "要在喇叭上播放 YouTube 連結，需要在 Music Assistant 中使用 YouTube Music。",
+  "music.youtube.failed": "Music Assistant 沒有回應。請再試一次。"
 }

@@ -45,5 +45,6 @@
   "wallWatch.audioSwitching": "正在切换音轨…",
   "wallWatch.audioFailed": "无法切换音轨。",
   "wallWatch.audioOnly": "此屏幕只能播放这部影片的一条音轨：{name}。如需收听其他音轨，请在电视上播放。",
-  "wallWatch.picturesUnshown": "此屏幕无法显示图像字幕（{names}）。如需查看，请在电视上播放。"
+  "wallWatch.picturesUnshown": "此屏幕无法显示图像字幕（{names}）。如需查看，请在电视上播放。",
+  "wallWatch.skip": "下一个视频（接下来 {count} 个）"
 }

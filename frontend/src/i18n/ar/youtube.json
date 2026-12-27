@@ -26,5 +26,16 @@
   "youtube.searchKey": "لم يقبل YouTube مفتاح API. تحقّق منه في لوحة الإدارة ضمن الإعدادات.",
   "youtube.searchNoKey": "البحث يحتاج إلى مفتاح YouTube API يُضبط في لوحة الإدارة ضمن الإعدادات.",
   "youtube.searchUnreachable": "لم يستجب YouTube للبحث. تحقّق من اتصال الخادم بالإنترنت.",
-  "youtube.failed": "لم ينجح ذلك. حاول مرة أخرى."
+  "youtube.failed": "لم ينجح ذلك. حاول مرة أخرى.",
+  "youtube.kinds": "ما الذي تبحث عنه",
+  "youtube.videos": "مقاطع الفيديو",
+  "youtube.playlists": "قوائم التشغيل",
+  "youtube.playlist": "قائمة تشغيل",
+  "youtube.untitledList": "قائمة تشغيل YouTube",
+  "youtube.how": "قيد التشغيل هناك بالفعل",
+  "youtube.playNow": "شغّل الآن",
+  "youtube.playNext": "شغّل التالي",
+  "youtube.addToQueue": "أضف إلى قائمة الانتظار",
+  "youtube.queuedNext": "التالي على {name}.",
+  "youtube.queuedLast": "أُضيف إلى قائمة انتظار {name}."
 }

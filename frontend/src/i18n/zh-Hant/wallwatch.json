@@ -45,5 +45,6 @@
   "wallWatch.audioSwitching": "正在切換音訊…",
   "wallWatch.audioFailed": "無法切換音訊。",
   "wallWatch.audioOnly": "這個螢幕只能播放這部影片的其中一個音軌：{name}。若要聽其他音軌，請改用電視播放。",
-  "wallWatch.picturesUnshown": "這個螢幕無法顯示圖像字幕（{names}）。若要查看，請改用電視播放。"
+  "wallWatch.picturesUnshown": "這個螢幕無法顯示圖像字幕（{names}）。若要查看，請改用電視播放。",
+  "wallWatch.skip": "下一部影片（接下來 {count} 部）"
 }

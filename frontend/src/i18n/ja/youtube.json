@@ -26,5 +26,16 @@
   "youtube.searchKey": "YouTubeがAPIキーを受け付けませんでした。管理画面の設定で確認してください。",
   "youtube.searchNoKey": "検索には、管理画面の設定で登録するYouTube APIキーが必要です。",
   "youtube.searchUnreachable": "YouTubeから検索の応答がありません。サーバーのインターネット接続を確認してください。",
-  "youtube.failed": "うまくいきませんでした。もう一度お試しください。"
+  "youtube.failed": "うまくいきませんでした。もう一度お試しください。",
+  "youtube.kinds": "検索の種類",
+  "youtube.videos": "動画",
+  "youtube.playlists": "プレイリスト",
+  "youtube.playlist": "プレイリスト",
+  "youtube.untitledList": "YouTubeプレイリスト",
+  "youtube.how": "すでにそこで再生中",
+  "youtube.playNow": "今すぐ再生",
+  "youtube.playNext": "次に再生",
+  "youtube.addToQueue": "キューに追加",
+  "youtube.queuedNext": "{name}で次に再生します。",
+  "youtube.queuedLast": "{name}のキューに追加しました。"
 }

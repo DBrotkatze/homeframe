@@ -141,5 +141,12 @@
   "music.room.joinUnseen": "لا يرى مكبر الصوت في {room} المكبرات الأخرى. غالبًا ما تحل إعادة تشغيل المكبر المشكلة.",
   "music.listen.title": "الاستماع معًا",
   "music.listen.with": "الاستماع مع {room}",
-  "music.listen.failed": "تعذر على هذه الغرفة الاستماع معًا"
+  "music.listen.failed": "تعذر على هذه الغرفة الاستماع معًا",
+  "music.youtube.kind": "YouTube",
+  "music.youtube.fromLink": "من الرابط",
+  "music.youtube.looking": "جارٍ البحث عن الرابط…",
+  "music.youtube.untitled": "YouTube Music",
+  "music.youtube.notALink": "هذا ليس رابطًا لأغنية أو ألبوم أو قائمة تشغيل على YouTube.",
+  "music.youtube.none": "تشغيل روابط YouTube على مكبرات الصوت يحتاج إلى YouTube Music في Music Assistant.",
+  "music.youtube.failed": "لم يستجب Music Assistant. حاول مرة أخرى."
 }

@@ -26,5 +26,16 @@
   "youtube.searchKey": "YouTube 不接受這個 API 金鑰。請在管理後台的設定中檢查。",
   "youtube.searchNoKey": "搜尋需要 YouTube API 金鑰，請在管理後台的設定中設定。",
   "youtube.searchUnreachable": "YouTube 沒有回應搜尋。請檢查伺服器的網路連線。",
-  "youtube.failed": "未能完成，請再試一次。"
+  "youtube.failed": "未能完成，請再試一次。",
+  "youtube.kinds": "搜尋類型",
+  "youtube.videos": "影片",
+  "youtube.playlists": "播放清單",
+  "youtube.playlist": "播放清單",
+  "youtube.untitledList": "YouTube 播放清單",
+  "youtube.how": "已在那裡播放",
+  "youtube.playNow": "立即播放",
+  "youtube.playNext": "下一個播放",
+  "youtube.addToQueue": "加入佇列",
+  "youtube.queuedNext": "即將在{name}上播放。",
+  "youtube.queuedLast": "已加入{name}的佇列。"
 }

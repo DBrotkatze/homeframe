@@ -1,0 +1,16 @@
+{
+  "liveTv.title": "正在播出",
+  "liveTv.none": "沒有頻道",
+  "liveTv.nothing": "無節目",
+  "liveTv.break": "休息",
+  "liveTv.next": "{time} 播出：{title}",
+  "liveTv.watchOn": "在{tv}上觀看",
+  "liveTv.noTvs": "還沒有可播放的 Homeframe 電視。",
+  "liveTv.starting": "正在{tv}上播放…",
+  "liveTv.started": "{channel}正在{tv}上播放。",
+  "liveTv.failed": "{tv}沒有接收。請檢查電視是否已開機。",
+  "liveTv.empty": "還沒有頻道。",
+  "liveTv.group.antenna": "天線",
+  "liveTv.group.tunarr": "你的頻道",
+  "liveTv.unit": "{count, plural, other {頻道}}"
+}
