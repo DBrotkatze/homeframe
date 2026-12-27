@@ -954,7 +954,7 @@
   flex-wrap: wrap; row-gap: .15em; overflow: visible;
 }
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-row {
-  order: 9; flex: 1 0 100%; width: auto; max-width: 100%; margin-top: 0; flex-wrap: nowrap; min-width: 0;
+  order: 9; flex: 1 0 100%; width: auto; max-width: 100%; margin-top: 0; flex-wrap: wrap; row-gap: 0; min-width: 0;
 }
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm {
   flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15em;
@@ -963,8 +963,8 @@
 /* Where the line and the buttons do not fit side by side (an 800x480 bedside,
    the house's chips beside the glance), the line kept the row and ellipsized
    down to one glyph before the Alarms button. There the buttons go, together,
-   onto a line under it and the line reads whole; with room, one line as before. */
-:root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-row { flex-wrap: wrap; row-gap: 0; }
+   onto a line under it (the row wraps: its rule above) and the line reads
+   whole; with room, one line as before. */
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-btns {
   display: flex; flex-wrap: nowrap; align-items: center; gap: .8em;
 }
