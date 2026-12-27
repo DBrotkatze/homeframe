@@ -464,6 +464,8 @@ The shopping list on the kitchen screen, with check-off and add, grouped by aisl
 - **Turn it on:** Boards → To-do tile
 - **Needs:**
   - Homeframe's own lists (`homeframe_lists`) or to-do and shopping lists in Home Assistant (`ha_todo`). Missing: The menu leaves Shopping list out.
+- **Better with:**
+  - Kroger cart (`kroger`): Sends what is left to buy to your Kroger cart. Missing: The list stays on the screens and phones only.
 
 ### Morning brief (`morning_brief`)
 
@@ -909,6 +911,7 @@ Pick a film on a tablet and it starts on the room's TV, turning the TV on first.
   - Developer mode (wireless debugging) (`adb_debugging`): Wakes a Homeframe TV. Missing: The TV must already be on.
   - A universal remote hub (Harmony or similar) (`universal_remote`): Turns the whole TV setup on. Missing: Only the box is woken.
   - Plex in Home Assistant (`ha_plex`): TVs without the Homeframe app. Missing: Only Homeframe TVs.
+  - Watch targets for other TVs (`watch_targets`): Starts a title on a TV without the Homeframe app. Missing: Only Homeframe TVs.
 - **House-specific today:** Other TVs than Homeframe's cannot yet be set up in the admin; library names come from Plex when a room names none.
 
 ### Media center tile (`media_center`)
@@ -1166,6 +1169,8 @@ Home Assistant, screens and TVs find Homeframe by itself, and keep finding it af
 | Tunarr (`tunarr`) | service | A server that makes 24/7 live TV channels out of your Plex, Jellyfin or Emby library. | `live_tv` | [tunarr](help/tunarr.md) |
 | Immich (`immich`) | service | A self-hosted photo library, like Google Photos on your own server. | `photos`, `frames`, `kids_drawings` | [immich](help/immich.md) |
 | Mealie (`mealie`) | service | A self-hosted recipe manager and meal planner. | `meal_plan`, `recipes` | [mealie](help/mealie.md) |
+| Kroger cart (`kroger`) | service | Your own Kroger account (and the stores Kroger runs under other names), reached through a free Kroger developer app of your own. | `todo_lists` | [grocery-cart](help/grocery-cart.md) |
+| Watch targets for other TVs (`watch_targets`) | service | For a TV that does not run the Homeframe app, the chain that starts a title on it - the remote hub's activity, the app, then the Plex player - written once against your own Home Assistant entities. | `watch_on_tv` | [plex](help/plex.md) |
 | Voice assistant speakers (`assist_satellite`) | ha_integration | Home Assistant voice speakers in your rooms, such as the Home Assistant Voice Preview Edition or an ESPHome satellite. | `intercom`, `voice_search` | [voice-satellites](help/voice-satellites.md) |
 | Speech recognition and voice (Wyoming) (`voice_pipeline`) | service | The parts that turn speech into text and text into speech for Home Assistant's voice assistant, such as Whisper, Piper or Kokoro, connected over Wyoming. | `tablet_voice`, `voice_search` | [voice-pipeline](help/voice-pipeline.md) |
 | ESPHome (`esphome`) | ha_integration | Home Assistant's integration for small home-made devices, which also lets a tablet act as a voice speaker and powers some e-ink displays. | `eink_displays`, `esp_touchscreens`, `tablet_speaker`, `tablet_voice` | [esphome](help/esphome.md) |

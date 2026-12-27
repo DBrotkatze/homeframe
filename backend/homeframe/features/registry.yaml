@@ -691,6 +691,30 @@ dependencies:
       configured: {method: service_record, record: mealie}
       working: {method: server_check, check: mealie_about}
 
+  - id: kroger
+    name: Kroger cart
+    kind: service
+    core: false
+    what_it_is: Your own Kroger account (and the stores Kroger runs under other names), reached through a free Kroger developer app of your own.
+    why_you_might_want_it: Send what is still on the shopping list to your Kroger cart at your store, then check out in Kroger's app.
+    setup_link: help:grocery-cart
+    help_article: grocery-cart
+    detect:
+      configured: {method: service_record, record: kroger}
+      working: {method: server_check, check: kroger_signed_in}
+
+  - id: watch_targets
+    name: Watch targets for other TVs
+    kind: service
+    core: false
+    what_it_is: For a TV that does not run the Homeframe app, the chain that starts a title on it - the remote hub's activity, the app, then the Plex player - written once against your own Home Assistant entities.
+    why_you_might_want_it: "\"Watch on TV\" on a TV without the Homeframe app, turning the whole TV setup on first."
+    setup_link: help:plex
+    help_article: plex
+    detect:
+      configured: {method: service_record, record: watch_targets}
+      working: {method: server_check, check: watch_targets_set}
+
   # --- Voice ----------------------------------------------------------------
 
   - id: assist_satellite
@@ -1565,6 +1589,11 @@ features:
         required: true
         user_explanation: Homeframe keeps a shopping list and a to-do list of its own; Home Assistant's lists work too.
         when_missing: The menu leaves Shopping list out.
+      - id: kroger
+        required: false
+        adds: Sends what is left to buy to your Kroger cart.
+        user_explanation: Set up Kroger under Settings → Connections.
+        when_missing: The list stays on the screens and phones only.
 
   - id: morning_brief
     name: Morning brief
@@ -2475,6 +2504,11 @@ features:
         required: false
         adds: TVs without the Homeframe app.
         user_explanation: Add Plex to Home Assistant for other TVs.
+        when_missing: Only Homeframe TVs.
+      - id: watch_targets
+        required: false
+        adds: Starts a title on a TV without the Homeframe app.
+        user_explanation: A watch target names the TV's remote activity, app and Plex player.
         when_missing: Only Homeframe TVs.
     house_specific: Other TVs than Homeframe's cannot yet be set up in the admin; library names come from Plex when a room names none.
 

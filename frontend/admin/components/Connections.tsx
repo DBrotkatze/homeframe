@@ -38,6 +38,7 @@ export { Homedocs } from './connections/Homedocs';
 export { Hdhomerun } from './connections/Hdhomerun';
 export { MusicAssistant } from './connections/MusicAssistant';
 export { WatchTargets } from './connections/WatchTargets';
+export { Kroger } from './connections/Kroger';
 export { Mqtt } from './connections/Mqtt';
 export { Immich } from './connections/Immich';
 export { ApiTokens } from './connections/ApiTokens';

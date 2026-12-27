@@ -316,3 +316,25 @@ async def test_a_side_read_leaves_the_cameras_error_alone(monkeypatch) -> None:
     assert client.last_error == "Frigate returned 502"
     await client._request("GET", "/api/config")
     assert client.last_error is None
+
+
+def test_kroger_and_watch_targets_read_from_their_own_records() -> None:
+    # Both have a form on Settings → Connections (#332): the catalog says when
+    # they are set up, so their forms are not folded away under More connections.
+    def kroger(enabled: bool, client_id: str, connected: bool) -> SimpleNamespace:
+        settings = SimpleNamespace(enabled=enabled, client_id=client_id)
+        return SimpleNamespace(
+            settings=lambda: settings,
+            public=lambda: {"enabled": enabled, "connected": connected},
+        )
+
+    def targets(*names: str) -> SimpleNamespace:
+        return SimpleNamespace(list=lambda: list(names))
+
+    # Not set up reads as every service's does ("found", nobody saw one).
+    assert state(fake_ctx(_kroger=kroger(False, "", False)), "kroger").state == "found"
+    # Set up but not signed in: no cart can be filled yet.
+    assert state(fake_ctx(_kroger=kroger(True, "app", False)), "kroger").state == "not_working"
+    assert state(fake_ctx(_kroger=kroger(True, "app", True)), "kroger").state == "working"
+    assert state(fake_ctx(watch_targets=targets()), "watch_targets").state == "found"
+    assert state(fake_ctx(watch_targets=targets("living_room")), "watch_targets").state == "working"

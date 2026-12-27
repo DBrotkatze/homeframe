@@ -56,9 +56,9 @@ export const CONNECTION_FORMS: ConnectionEntry[] = [
   { section: 'connection-homedocs', deps: ['homedocs'], Form: Homedocs },
   { section: 'connection-immich', deps: ['immich'], Form: Immich },
   { section: 'connection-mealie', deps: ['mealie'], Form: Mealie },
-  { section: 'connection-kroger', deps: [], Form: Kroger },
+  { section: 'connection-kroger', deps: ['kroger'], Form: Kroger },
   { section: 'connection-music', deps: ['music_assistant', 'ha_music_assistant'], Form: MusicAssistant },
-  { section: 'connection-watch', deps: [], Form: WatchTargets },
+  { section: 'connection-watch', deps: ['watch_targets'], Form: WatchTargets },
   { section: 'connection-mqtt', deps: ['mqtt_broker', 'frigate_events_mqtt'], Form: Mqtt },
 ];
 

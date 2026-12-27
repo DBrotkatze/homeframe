@@ -192,6 +192,13 @@ def _record_configured(ctx: Any, record: str) -> Answer:
         from homeframe.hdhomerun.service import hdhomerun_of
 
         return hdhomerun_of(ctx).config.is_configured
+    if record == "kroger":
+        from homeframe.groceries.kroger import kroger_of
+
+        settings = kroger_of(ctx).settings()
+        return bool(settings.enabled and settings.client_id)
+    if record == "watch_targets":
+        return bool(ctx.watch_targets.list())
     if record == "proxy_signin":
         settings = ctx.proxy_signin.get()
         return bool(getattr(settings, "enabled", False))
@@ -600,10 +607,20 @@ _SERVER_CHECKS: dict[str, Callable[[Probe], Answer]] = {
     "tunarr_guide_read": lambda probe: _tunarr_guide_read(probe),
     "homedocs_read": lambda probe: _homedocs_read(probe),
     "hdhomerun_lineup_read": lambda probe: _hdhomerun_lineup_read(probe),
+    "kroger_signed_in": lambda probe: _kroger_signed_in(probe),
+    "watch_targets_set": lambda probe: bool(probe.ctx.watch_targets.list()),
     "allowed_hosts_has_ipv4": lambda probe: any(
         host.replace(".", "").isdigit() for host in probe.ctx.settings.allowed_hosts_list
     ),
 }
+
+
+def _kroger_signed_in(probe: Probe) -> Answer:
+    """Kroger is set up and signed in (groceries/kroger.py): a cart can be filled."""
+    from homeframe.groceries.kroger import kroger_of
+
+    public = kroger_of(probe.ctx).public()
+    return bool(public["enabled"] and public["connected"])
 
 
 def _tunarr_guide_read(probe: Probe) -> Answer:
