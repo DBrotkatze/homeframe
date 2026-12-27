@@ -10,7 +10,7 @@ It is not a replacement for the Home Assistant app: it reads no location and no 
 
 ## What to install, and where
 
-1. In Homeframe, give the person an account under **Rooms & people → Accounts**, with a home board (and an away board if you like).
+1. In Homeframe, give the person an account under **People → Accounts**, with a home board (and an away board if you like).
 2. Install the Homeframe app on the phone. To get it from your own server, open **Screens → Add a screen → Download the app** and scan its QR code with the phone's camera (or open the link on the phone), then install the file. Android asks you to allow installs from the browser the first time. On its first screen, choose **As my personal app** (a phone offers it first).
 3. The app finds your server and shows a code. In the Homeframe admin, open **Screens → Add a screen → Enter the code on the screen**, type it, choose **Someone's own app** and whose it is, and pair.
 4. Allow notifications if you want messages to you as notifications.

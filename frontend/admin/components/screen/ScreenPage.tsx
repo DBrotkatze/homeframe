@@ -396,6 +396,21 @@ const TEXT_SIZES: Array<{ value: TextSize; label: string }> = [
   { value: 'large', label: 'Large' },
   { value: 'larger', label: 'Larger' },
 ];
+/** A short side this small (CSS px) reads small from across a room: 800×480, 1024×600 (#332). */
+const SMALL_SHORT_SIDE = 600;
+
+/**
+ * Whether to suggest Large text: a wall or tablet whose page last said it is
+ * small, still on standard text. A phone follows its own text-size setting,
+ * so it is never asked.
+ */
+export function suggestsLargeText(panel: Pick<PanelInfo, 'text_size' | 'form' | 'browser_report'>): { width: number; height: number } | null {
+  if ((panel.text_size ?? 'standard') !== 'standard' || panel.form === 'phone') return null;
+  const viewport = panel.browser_report?.viewport;
+  if (!viewport?.w || !viewport?.h) return null;
+  return Math.min(viewport.w, viewport.h) <= SMALL_SHORT_SIDE ? { width: viewport.w, height: viewport.h } : null;
+}
+
 const TEXT_SIZE_SAID: Record<TextSize, string> = {
   standard: 'its standard text', large: 'large text', larger: 'larger text',
 };
@@ -592,6 +607,21 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
                 );
               }}
             />
+            {(() => {
+              const small = suggestsLargeText(panel);
+              return small ? (
+                <div className="hda-note flex flex-wrap items-center gap-sm text-sm" data-suggest="large-text">
+                  <span className="min-w-0 flex-[1_1_16rem]">{t('admin.screen.textSize.suggest', { width: small.width, height: small.height })}</span>
+                  <Button size="sm" onClick={() => {
+                    void onSave(
+                      { text_size: 'large' },
+                      (next) => `${isolate(next.name)} draws ${TEXT_SIZE_SAID[next.text_size ?? 'standard']} now.`,
+                      { text_size: 'standard' },
+                    );
+                  }}>{t('admin.screen.textSize.useLarge')}</Button>
+                </div>
+              ) : null;
+            })()}
             <p className="hda-frow__from">
               Bigger words, the same layout: what no longer fits is left out rather than cut off. A person’s own
               text size (under People) wins on their phone, and a phone follows its own text-size setting too.

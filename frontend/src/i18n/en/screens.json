@@ -522,7 +522,7 @@
   "chores.allDone": "All done",
   "chores.tapSpend": "Tap again to spend {cost}",
   "chores.due": "{count} to do",
-  "chores.none": "No chores yet. They are set up in the admin, under Rooms & people.",
+  "chores.none": "No chores yet. They are set up in the admin, under Household → Chores.",
   "chores.everythingDone": "Everything done today",
   "chores.nothingToday": "Nothing to do today",
   "chores.spendPoints": "Spend points",

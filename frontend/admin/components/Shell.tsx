@@ -294,6 +294,20 @@ export interface ShellProps {
   children: React.ReactNode;
 }
 
+type NavigatorLike = Pick<Navigator, 'platform' | 'userAgent'> & { userAgentData?: { platform?: string } };
+const thisNavigator = (): NavigatorLike | undefined => (typeof navigator === 'undefined' ? undefined : navigator);
+
+/** A Mac, iPhone or iPad: where the shortcut is ⌘K rather than Ctrl K. */
+export function onApple(nav: NavigatorLike | undefined = thisNavigator()): boolean {
+  if (!nav) return false;
+  return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform || nav.platform || nav.userAgent || '');
+}
+
+/** The jump palette's key as this computer writes it: "⌘K" on Apple's, "Ctrl K" elsewhere. */
+export function jumpKeys(nav: NavigatorLike | undefined = thisNavigator()): string {
+  return t(onApple(nav) ? 'admin.nav.jump.keyMac' : 'admin.nav.jump.keyOther');
+}
+
 export function Shell({
   section,
   onSection,
@@ -357,7 +371,7 @@ export function Shell({
           {/* The key is drawn, not written (data-keys, primitives.css): its letter would be
               visible text the name lacks (WCAG 2.5.3, axe label-content-name-mismatch);
               aria-keyshortcuts says it instead. */}
-          <kbd className="hda-kbd hda-kbd--drawn" data-keys="⌘K" aria-hidden="true" />
+          <kbd className="hda-kbd hda-kbd--drawn" data-keys={jumpKeys()} aria-hidden="true" />
         </button>
         <ul className="hda-rail__list">
           {areas.map((entry) => (
@@ -525,11 +539,14 @@ export function JumpPalette({
   };
 
   // Rows, with a group label wherever the group changes.
-  const rows: Array<{ kind: 'group'; label: string } | { kind: 'item'; index: number; target: JumpTarget }> = [];
+  // A group's key is its first item's index: one group name can come back
+  // (Settings is a section and a group of extra targets), and a repeated key
+  // left headings of rows already filtered away on the page.
+  const rows: Array<{ kind: 'group'; label: string; at: number } | { kind: 'item'; index: number; target: JumpTarget }> = [];
   let lastGroup: string | null = null;
   matches.forEach((target, index) => {
     if (target.group !== lastGroup) {
-      rows.push({ kind: 'group', label: target.group });
+      rows.push({ kind: 'group', label: target.group, at: index });
       lastGroup = target.group;
     }
     rows.push({ kind: 'item', index, target });
@@ -557,7 +574,7 @@ export function JumpPalette({
           ) : null}
           {rows.map((row) =>
             row.kind === 'group' ? (
-              <li key={`g-${row.label}`} className="hda-palette__group" role="presentation">{row.label}</li>
+              <li key={`g-${row.at}`} className="hda-palette__group" role="presentation">{row.label}</li>
             ) : (
               <li
                 key={`i-${row.index}`}

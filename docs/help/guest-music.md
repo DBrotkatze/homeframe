@@ -30,7 +30,7 @@ the screen says where the song landed, for example **Added · 3rd in line**.
   (the living room tablet everyone walks past), or to give a Guest full control.
 - When a screen and a person both apply, the stricter one wins.
 
-Set it under **Rooms & people → Permissions**, in the **Music** column for
+Set it under **People → Permissions**, in the **Music** column for
 each screen and person, or for a whole profile under **Profile options**.
 
 ## Play next

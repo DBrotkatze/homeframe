@@ -22,7 +22,7 @@ GitHub page, with which screen it was.
    and press **Save name**.
 4. Check the album wherever photos are chosen, beside the photo albums: a
    screensaver (**Design → Screensavers**), a Frame's page, or a room's photos
-   (**Setup → Rooms**). Only the screens that show the album show the drawings.
+   (**Rooms**). Only the screens that show the album show the drawings.
 
 To make it an album of photos again, clear the name and save.
 

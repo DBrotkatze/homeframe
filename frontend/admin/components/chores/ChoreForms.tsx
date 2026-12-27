@@ -13,6 +13,7 @@ import { blankTrigger, HouseFields, TriggerFields, triggerOk } from './HouseForm
 import { StepPictures } from './StepPictures';
 import { Button, Check, Field, FIELD_FLOW, Input, RowForm, Segmented, Select, Textarea } from '../ui/ad';
 import { formatLocale, t } from '../../../src/core/i18n.js';
+import { formatTime } from '../../../src/core/format.js';
 
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -29,11 +30,22 @@ export function scheduleWords(schedule: Schedule): string {
   return `On ${new Date(y!, m! - 1, d!).toLocaleDateString(formatLocale(), { day: 'numeric', month: 'short' })}`;
 }
 
-/** "by 18:00", "15:00–18:00", "" — the due window in a table cell. */
+/**
+ * A saved "18:00" as this house writes a time: "6:00 PM" on a 12-hour clock,
+ * "18:00" on a 24-hour one (Design → Look's clock setting, else the
+ * language's), so the chores read like every other time in the admin.
+ */
+export function clockWords(hhmm: string): string {
+  const [hours, minutes] = hhmm.split(':').map(Number);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return hhmm;
+  return formatTime(new Date(2000, 0, 1, hours!, minutes!)) || hhmm;
+}
+
+/** "by 6:00 PM", "3:00 PM–6:00 PM", "" — the due window in a table cell. */
 export function windowWords(window: DueWindow): string {
-  if (window.start && window.end) return `${window.start}–${window.end}`;
-  if (window.end) return `by ${window.end}`;
-  if (window.start) return `from ${window.start}`;
+  if (window.start && window.end) return `${clockWords(window.start)}–${clockWords(window.end)}`;
+  if (window.end) return `by ${clockWords(window.end)}`;
+  if (window.start) return `from ${clockWords(window.start)}`;
   return '';
 }
 

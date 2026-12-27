@@ -2,7 +2,7 @@
 #
 # Home Assistant, Frigate, Immich and MQTT already exist on your network; this
 # file brings up only what is ours. Everything else is set in the admin
-# (Setup) once it is running: open http://<this machine>:8080 and follow the
+# (Settings) once it is running: open http://<this machine>:8080 and follow the
 # guided setup. docs/INSTALL.md has the details.
 #
 # Why host networking. Screens, tablets and TVs live on your home network, and
@@ -25,7 +25,7 @@ services:
     network_mode: host
     volumes:
       # The whole system state: boards, screens, settings and the encrypted
-      # secret store. Back this up (Setup → Backup makes a copy you can keep).
+      # secret store. Back this up (Settings → Backups makes a copy you can keep).
       - homeframe-data:/data
     environment:
       HOMEFRAME_DATA_DIR: /data
@@ -67,7 +67,7 @@ services:
 
   # Optional HTTPS (`docker compose --profile tls up`): set HOMEFRAME_HOSTNAME in
   # .env. deploy/Caddyfile says how to use a real name or a LAN-only cert.
-  # Behind it, set Setup → Network → Reverse proxy address to 127.0.0.1.
+  # Behind it, set Settings → Network & sign-in → Reverse proxy address to 127.0.0.1.
   reverse-proxy:
     image: caddy:2.8.4-alpine
     container_name: homeframe-caddy

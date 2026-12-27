@@ -104,6 +104,22 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/**
+ * Settings → System's way to the house's language (#332): it is set with the
+ * rest of the house's look (Design → Look), and somebody looking for it under
+ * Settings finds the door here rather than nothing.
+ */
+export function LanguageShortcut() {
+  return (
+    <Section
+      id="language-shortcut"
+      title={t('admin.language.title')}
+      hint={t('admin.language.where.hint')}
+      actions={<a className="hda-btn hda-btn--sm" href="#/design/look/language">{t('admin.language.where.open')}</a>}
+    />
+  );
+}
+
 export function HouseAppearance() {
   const [saved, setSaved] = useState<AppearanceSettings | null>(null);
   const [settings, setSettings] = useState<AppearanceSettings | null>(null);

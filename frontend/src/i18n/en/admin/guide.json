@@ -114,10 +114,19 @@
   "admin.guide.stepName.pictures": "Pictures",
   "admin.guide.stepName.screen": "First screen",
   "admin.guide.stepName.done": "Done",
-  "admin.guide.adds.frigate": "Cameras: live camera views on the screens.",
+  "admin.guide.adds.frigate": "Cameras: Home Assistant’s cameras already show on the screens without it. Frigate adds its own cameras, what they spot, and who is at the door.",
   "admin.guide.adds.immich": "Photos: your Immich albums on every screen.",
   "admin.guide.adds.media": "What to watch: recently added, search and requests.",
   "admin.guide.adds.music": "Music: what is playing, and the controls for it.",
   "admin.guide.adds.mqtt": "Each screen shows up in Home Assistant as a device you can automate.",
-  "admin.guide.adds.mealie": "Recipes: search the library and read a recipe on a wall."
+  "admin.guide.adds.mealie": "Recipes: search the library and read a recipe on a wall.",
+  "admin.guide.ha.signIn": "Enter your Home Assistant address (or press {find}), then press {signIn}. Home Assistant asks you to sign in there and brings you back here.",
+  "admin.guide.savedAsYouGo": "Your place is saved as you go.",
+  "admin.guide.stepOptional": "optional",
+  "admin.guide.done.optional": "Optional",
+  "admin.guide.backToSetup": "Back to setup",
+  "admin.guide.screen.introBack": "What is your first screen? Each opens the page that adds it, with a link back here. This step finishes once the screen has connected.",
+  "admin.guide.screen.connected": "{name} is connected.",
+  "admin.guide.screen.waiting": "No screen has connected yet. This page checks every few seconds; Skip if you will add one later.",
+  "admin.guide.screen.nextWaits": "Next opens once a screen has connected"
 }

@@ -53,7 +53,7 @@ vi.mock('../ui/confirm', () => ({ confirmDialog: mocks.confirmDialog }));
 // The console and the set-up guides have their own tests; here they only need to be there.
 vi.mock('../PanelConsole', () => ({ PanelConsole: () => <p>the console</p> }));
 
-import { ScreenPage } from './ScreenPage';
+import { ScreenPage, suggestsLargeText } from './ScreenPage';
 import { choose } from '../menu.testutil';
 import { statusScreen, WithHouseStatus } from '../../lib/houseStatus.testutil';
 
@@ -389,5 +389,22 @@ describe('its diagnostics', () => {
     page();
     expect(await screen.findByText(/There is no screen here/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Screens' })).toBeTruthy();
+  });
+});
+
+describe('small wall screens are offered Large text (#332)', () => {
+  const report = (w: number, h: number) => ({
+    screensaver: null, face: null, dashboard_id: null, page_id: null, active: null, idle_ms: null,
+    viewport: { w, h, dpr: 1 }, reported_at: '2026-12-27T00:00:00Z',
+  });
+  it('suggests it for an 800×480 or 1024×600 wall still on standard text', () => {
+    expect(suggestsLargeText({ text_size: 'standard', browser_report: report(800, 480) })).toEqual({ width: 800, height: 480 });
+    expect(suggestsLargeText({ browser_report: report(1024, 600) })).toEqual({ width: 1024, height: 600 });
+  });
+  it('never for a big screen, one already on large text, a phone, or one that has not said its size', () => {
+    expect(suggestsLargeText({ text_size: 'standard', browser_report: report(1920, 1080) })).toBeNull();
+    expect(suggestsLargeText({ text_size: 'large', browser_report: report(800, 480) })).toBeNull();
+    expect(suggestsLargeText({ text_size: 'standard', form: 'phone', browser_report: report(393, 852) })).toBeNull();
+    expect(suggestsLargeText({ text_size: 'standard', browser_report: null })).toBeNull();
   });
 });

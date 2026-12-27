@@ -124,5 +124,9 @@
   "admin.automation.requests.deny": "Turn down",
   "admin.automation.requests.denyNamed": "Turn down what {name} asks",
   "admin.automation.requests.approved": "Approved what “{name}” asked.",
-  "admin.automation.requests.denied": "Turned down what “{name}” asked."
+  "admin.automation.requests.denied": "Turned down what “{name}” asked.",
+  "admin.automation.alerts.loading": "Loading the alert rules…",
+  "admin.automation.alerts.liveLoading": "Checking what the walls show…",
+  "admin.automation.alerts.itsName": "Its name",
+  "admin.automation.alerts.itsNameTitle": "The name of what changed"
 }

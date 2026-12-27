@@ -9,6 +9,7 @@
  */
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { openMenu } from './components/menu.testutil';
 import { describe, expect, it, vi } from 'vitest';
 
 import { statusScreen, WithHouseStatus } from './lib/houseStatus.testutil';
@@ -161,7 +162,9 @@ describe('the dashboards list', () => {
     expect(within(row).queryByRole('button', { name: 'Kitchen' })).toBeNull();
     expect(within(row).queryByRole('button', { name: 'Open' })).toBeNull();
     expect(within(row).queryByRole('button', { name: 'View as panel' })).toBeNull();
-    expect(within(row).getByRole('button', { name: 'Delete' })).toBeTruthy();
+    openMenu(row);
+    expect(screen.getByRole('menuitem', { name: 'Delete board' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Share…' })).toBeNull();
     expect(onOpen).not.toHaveBeenCalled();
   });
 

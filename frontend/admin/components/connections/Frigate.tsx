@@ -123,7 +123,7 @@ export function Frigate({ onConnected }: { onConnected?: () => void } = {}) {
     <Section
       id="connection-frigate"
       title="Frigate"
-      hint="Optional — needed only for camera widgets. Saving tests the address and counts the cameras."
+      hint="Optional: Home Assistant’s cameras show without it. Frigate adds its own cameras, what they spot, and faces. Saving tests the address and counts the cameras."
       actions={<StateChip state={state} detail={detail} />}
     >
       <div className="hda-fields">

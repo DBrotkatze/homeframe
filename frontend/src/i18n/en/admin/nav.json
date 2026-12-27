@@ -71,5 +71,7 @@
   "admin.nav.ha.notConnected": "Home Assistant: not connected",
   "admin.nav.phoneAreas": "Areas on a phone",
   "admin.nav.moreAreas": "More areas",
-  "admin.nav.more": "More"
+  "admin.nav.more": "More",
+  "admin.nav.jump.keyMac": "⌘K",
+  "admin.nav.jump.keyOther": "Ctrl K"
 }

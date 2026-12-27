@@ -22,7 +22,7 @@ import { FeatureGate } from './features/FeatureGate';
 import { DependencyBadge } from './features/DependencyBadge';
 import { ConnectionsOverview } from './features/ConnectionsOverview';
 import { SECTIONS } from './Shell';
-import { HouseAppearance } from './HouseAppearance';
+import { HouseAppearance, LanguageShortcut } from './HouseAppearance';
 import { ThemeGallery } from './themes/ThemeGallery';
 import { Ignored } from './Ignored';
 import { Integrations } from './Integrations';
@@ -135,7 +135,7 @@ export function SettingsSection({
       return tab === 'templates' ? <Templates route={route} go={go} />
         : tab === 'gallery' ? <CommunityGallery route={route} go={go} />
         : tab === 'tiles' ? <CustomTiles />
-        : tab === 'look' ? <HouseAppearance />
+        : tab === 'look' ? <><HouseAppearance /><FocusSection id={route[1]} /></>
         : tab === 'pictures' ? <><Pictures /><FocusSection id={route[1]} /></>
         : tab === 'screensavers' ? <Screensavers />
         : null;
@@ -166,7 +166,7 @@ export function SettingsSection({
           </>
         );
       }
-      if (tab === 'system') return <><UpdateCentre /><RunSetupAgain /><ScreenSoftware /><TvApp /><HouseholdReport /><ReportProblem /><About /></>;
+      if (tab === 'system') return <><UpdateCentre /><RunSetupAgain /><LanguageShortcut /><ScreenSoftware /><TvApp /><HouseholdReport /><ReportProblem /><About /></>;
       if (tab === 'activity') return <><Activity /><MessageHistory /></>;
       if (tab === 'integrations') return <><ApiAndAssistants /><VoiceRealtime /></>;
       if (tab === 'moments') return <Moments />;

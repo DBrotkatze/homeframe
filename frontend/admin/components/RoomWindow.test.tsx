@@ -7,7 +7,11 @@ vi.mock('../api', async (importOriginal) => {
   return { ...real, api: { ...real.api, ...mocks } };
 });
 
-import { RoomWindow } from './RoomWindow';
+import { RoomWindow, panelShows } from './RoomWindow';
+import { registerCatalog } from '../../src/core/i18n.js';
+import adminWords from '../../src/i18n/en/admin';
+
+registerCatalog('en', adminWords);
 
 const PLAN = {
   room: { id: 'kitchen', name: 'Kitchen' },
@@ -82,5 +86,18 @@ describe('a room’s window in the admin', () => {
       assign: true,
       template: 'kids',
     }));
+  });
+});
+
+describe("what each of the room's screens shows (#332)", () => {
+  const panel = (patch: object) => ({ id: 'wall', name: 'Wall', dashboard_id: null, ...patch });
+  it('a screen that follows its room shows the room’s board, not "nothing yet"', () => {
+    expect(panelShows(panel({ board: 'kitchen-window' }), 'kitchen-window')).toBe('shows this board');
+  });
+  it('says another board, or nothing, from what the server serves it', () => {
+    expect(panelShows(panel({ dashboard_id: 'hall', board: 'hall' }), 'kitchen-window')).toBe('shows another board');
+    expect(panelShows(panel({ board: null }), 'kitchen-window')).toBe('shows nothing yet');
+    // An older server without `board`: its own pick, as before.
+    expect(panelShows(panel({ dashboard_id: 'kitchen-window' }), 'kitchen-window')).toBe('shows this board');
   });
 });

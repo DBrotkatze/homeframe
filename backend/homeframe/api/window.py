@@ -639,7 +639,7 @@ async def compose_board(
     dashboard = Dashboard(
         **settings,
         id=board_id,
-        name=name or f"{inputs['name']} (window)",
+        name=name or _board_name(previous, inputs["name"]),
         background=background,
         pages=[
             Page(
@@ -668,6 +668,24 @@ async def compose_board(
         )
     return dashboard, config
 
+def _board_name(previous: Dashboard | None, room_name: str) -> str:
+    """The room's board's name, "<Room> board". A name somebody gave it in the
+    board editor stands; one this made, now or before ("Kitchen (window)"),
+    follows the room's name."""
+    made = f"{room_name} board"
+    if previous is None or not previous.name:
+        return made
+    if previous.name.endswith((" (window)", " board")):
+        return made
+    return previous.name
+
+
+#: What a new room board is drawn for when none of the room's screens has a
+#: board yet: the wall screen most houses start with, never the first profile
+#: by id (that was the iPad, 1024x1366: a wall board labeled as a tablet).
+_WALL_PROFILE = "pi-15in-1080p"
+
+
 def _profile_for(ctx: AppContext, room_id: str) -> str:
     for panel in _room_panels(ctx, room_id):
         entry = ctx.presence.choose_for_panel(panel).entry_id
@@ -677,7 +695,9 @@ def _profile_for(ctx: AppContext, room_id: str) -> str:
     profiles = ctx.profiles.list()
     if not profiles:
         raise HTTPException(status.HTTP_409_CONFLICT, "No device profile exists")
-    return profiles[0].id
+    walls = [p for p in profiles if p.device_class not in ("phone", "tablet", "tv")]
+    preferred = next((p for p in profiles if p.id == _WALL_PROFILE), None)
+    return (preferred or (walls[0] if walls else profiles[0])).id
 
 
 def _household_albums() -> str:

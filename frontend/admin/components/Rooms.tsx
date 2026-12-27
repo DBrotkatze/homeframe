@@ -32,6 +32,7 @@ import { Section } from './Shell';
 import { RoomPhotosEditor } from './RoomPhotos';
 import { EntityName, EntityPicker } from './EntityPicker';
 import { RoomWindow } from './RoomWindow';
+import { RowMenu } from './RowMenu';
 import { StarterBoard } from './StarterBoard';
 import { t } from '../../src/core/i18n.js';
 import { isolate } from '../../src/core/format.js';
@@ -177,10 +178,12 @@ function RoomRow({
           >
             {open ? 'Close' : 'Sensors'}
           </Button>
-          <Button
-            size="tiny"
-            variant="danger"
-            onClick={async () => {
+          {/* Delete is kept apart from the everyday buttons, behind More… as
+              on the other pages' rows, so it is never pressed for Sensors. */}
+          <RowMenu name={room.name} actions={[{
+            label: t('admin.roomWindow.deleteRoom'),
+            danger: true,
+            onSelect: async () => {
               if (!(await confirmDialog({
                 title: `Delete ${isolate(room.name)}?`,
                 body: `Its board is kept, so another room can use it. Rules about ${isolate(room.name)} stop working. The room is kept for 7 days under Settings → Activity.`,
@@ -195,10 +198,8 @@ function RoomRow({
                 // delete must not vanish from the list anyway.
                 onStatus({ tone: 'error', message: (error as ApiError).message });
               }
-            }}
-          >
-            Delete
-          </Button>
+            },
+          }]} />
       </>}
     >
 

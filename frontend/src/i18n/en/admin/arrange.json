@@ -119,7 +119,7 @@
   "admin.arrange.rule.whoHome": "Someone is home",
   "admin.arrange.rule.whoRoom": "Someone is in this room",
   "admin.arrange.rule.room": "Which room",
-  "admin.arrange.rule.noSensors": "This board’s room has no occupancy sensor yet. Add one under Rooms & people → Rooms.",
+  "admin.arrange.rule.noSensors": "This board’s room has no occupancy sensor yet. Add one under Rooms.",
   "admin.arrange.rule.entity": "And this entity",
   "admin.arrange.rule.compare": "Compare",
   "admin.arrange.rule.is": "is",

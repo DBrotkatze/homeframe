@@ -400,7 +400,8 @@ describe('the summary', () => {
     const row = (label: string) => within(summary).getByText(label).closest('li')!;
     expect(row('Home Assistant').textContent).toMatch(/Connected/);
     expect(row('MQTT').textContent).toMatch(/Connected/);
-    expect(row('Frigate').textContent).toMatch(/Skipped/);
+    // Passed over, it is still one to do: optional, never "skipped" (#332).
+    expect(row('Frigate').textContent).toMatch(/Optional/);
     expect(within(row('Frigate')).getByRole('link', { name: 'Set up later' }).getAttribute('href')).toBe('#/settings');
     // Marked done but never connected: passed over, so not "Connected".
     expect(row('Immich').textContent).toMatch(/Not set up/);
@@ -481,5 +482,58 @@ describe('without Home Assistant', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, connect it' }));
     await waitFor(() => expect(mocked.setStandaloneMode).toHaveBeenCalledWith('full'));
     expect(button('Next').disabled).toBe(true);
+  });
+});
+
+describe('first-time review (#332)', () => {
+  it('Home Assistant: signing in leads, and the token steps wait inside the token option', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'ha' }));
+    render(<SetupGuide />);
+    await waitFor(() => expect(mocked.getHaConnection).toHaveBeenCalled());
+    expect(screen.getByText(/then press/).textContent).toMatch(/Sign in with Home Assistant/);
+    expect(screen.queryByText('How do I get a token?')).toBeNull();
+    fireEvent.click(within(haSection()).getByRole('button', { name: 'Use a long-lived token instead' }));
+    expect(within(haSection()).getByText('How do I get a token?')).toBeTruthy();
+  });
+
+  it('one title says where you are, counting only the steps this house is asked', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'ha' }));
+    render(<SetupGuide />);
+    // With Home Assistant, Calendars & weather is not one of its steps: 9, not 10.
+    expect(await screen.findByRole('heading', { level: 2, name: 'Step 2 of 9' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Guided setup' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Calendars & weather/ })).toBeNull();
+  });
+
+  it('a step passed over says optional in the step list, not skipped', async () => {
+    mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'pictures', steps: { rooms: { state: 'skipped', at: 'x' } } }));
+    render(<SetupGuide />);
+    const steps = await screen.findByRole('navigation', { name: 'Setup steps' });
+    const rooms = within(steps).getByRole('button', { name: /Rooms/ });
+    expect(rooms.textContent).toMatch(/optional/);
+    expect(rooms.textContent).not.toMatch(/skipped/);
+  });
+
+  it('First screen finishes only once a screen has connected, and its cards keep a way back', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      mocked.getSetupProgress.mockResolvedValue(progress({ current_step: 'screen' }));
+      render(<SetupGuide />);
+      await screen.findByText(/No screen has connected yet/);
+      expect(button('Next').disabled).toBe(true);
+      expect(button('Skip').disabled).toBe(false);
+      fireEvent.click(screen.getByRole('link', { name: /A wall screen/ }));
+      expect(window.sessionStorage.getItem('homeframe.guide.return')).toBe('1');
+      expect(mocked.saveSetupProgress).not.toHaveBeenCalledWith(expect.objectContaining({ current_step: 'done' }));
+
+      mocked.listPanels.mockResolvedValue({ panels: [{ id: 'hall', name: 'Hall', online: true, last_seen: 'x' }] });
+      await vi.advanceTimersByTimeAsync(5500);
+      expect(await screen.findByText('Hall is connected.')).toBeTruthy();
+      await waitFor(() => expect(button('Next').disabled).toBe(false));
+    } finally {
+      vi.useRealTimers();
+      window.sessionStorage.clear();
+      window.location.hash = '';
+    }
   });
 });
