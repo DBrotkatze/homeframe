@@ -15,21 +15,33 @@ import { api, ApiError } from '../../api';
 import type { FeatureInfo, Tier } from '../../api/features';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
-import { ChipButton, Empty, Input, Status, Switch } from '../ui/ad';
+import { Chip, Empty, Input, Status, Switch } from '../ui/ad';
 import { BetaBadge, BetaNote } from './BetaBadge';
 import { inSentence, NeedLine } from './DependencyBadge';
 import { TurnOn } from './TurnOn';
 import { hiddenStandalone, isStandalone, refreshFeatures, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
 
-type Filter = 'all' | 'on' | 'off';
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
-const TIER_TITLE: Record<Tier, { title: string; hint: string }> = {
-  core: { title: 'Always on', hint: 'What every Homeframe does. Nothing to turn on.' },
-  recommended: { title: 'Recommended', hint: 'Most homes want these. Each needs only what most homes have.' },
-  optional: { title: 'Optional', hint: 'Turn on what fits your home. Each says what it needs first.' },
-};
+/** The page's three groups (#332): what works, what is on and waits on
+ * something, and what is off. A first-time visitor sees at once what they
+ * already have and what is left to do. */
+export type Group = 'working' | 'setup' | 'off';
+const GROUPS: Group[] = ['working', 'setup', 'off'];
+
+const TIER_ORDER: Record<Tier, number> = { recommended: 0, optional: 1, core: 2 };
+
+export function groupOf(feature: Pick<FeatureInfo, 'enabled' | 'state'>): Group {
+  if (!feature.enabled) return 'off';
+  return feature.state === 'ready' ? 'working' : 'setup';
+}
+
+/** Within a group: a problem before a missing piece, then recommended, optional, always on. */
+export function groupOrder(a: FeatureInfo, b: FeatureInfo): number {
+  const broken = (feature: FeatureInfo) => (feature.state === 'problem' ? 0 : 1);
+  return broken(a) - broken(b) || TIER_ORDER[a.tier] - TIER_ORDER[b.tier];
+}
 
 /** Three answers, none of them amber for an optional extra the house does not
  * use: it works, it needs something first, or something it needs is broken. */
@@ -42,8 +54,10 @@ const READY_OFF = { word: 'Ready', tone: 'ok' };
 /** Off and not set up: the house chose not to use it, so nothing to fix. */
 const offWord = () => ({ word: t('admin.features.off'), tone: 'idle' });
 
-function FeatureRow({ feature, onStatus, focused, standalone = false }: {
+function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: {
   feature: FeatureInfo; onStatus: (status: Feedback) => void; focused: boolean;
+  /** Before the switch flips: the row stays where it is until the page is opened again. */
+  onFlip?: (id: string) => void;
   /** A house without Home Assistant: a feature that works with less says what is left. */
   standalone?: boolean;
 }) {
@@ -71,6 +85,7 @@ function FeatureRow({ feature, onStatus, focused, standalone = false }: {
 
   async function flip(next: boolean) {
     setBusy(true);
+    onFlip?.(feature.id);
     onStatus({ tone: 'busy', message: next ? `Turning on ${feature.name}…` : `Turning off ${feature.name}…` });
     try {
       await api.switchFeature(feature.id, next);
@@ -99,6 +114,7 @@ function FeatureRow({ feature, onStatus, focused, standalone = false }: {
           <span className="hda-feature__title">
             <span className="hda-feature__name">{feature.name}</span>
             <BetaBadge feature={feature} open={betaOpen} onToggle={() => setBetaOpen((current) => !current)} />
+            {!feature.enabled && feature.tier === 'recommended' ? <Chip tone="accent">{t('admin.features.recommended')}</Chip> : null}
           </span>
           <span className="hda-feature__summary">{feature.summary}</span>
           {standalone && feature.standalone === 'limited' && feature.standalone_note ? (
@@ -108,7 +124,8 @@ function FeatureRow({ feature, onStatus, focused, standalone = false }: {
           ) : null}
           <BetaNote feature={feature} open={betaOpen} />
         </div>
-        {feature.tier !== 'core' || feature.state !== 'ready' ? (
+        {/* The group's own word ("Working" under Working, "Off" under Off) is not said again. */}
+        {(feature.enabled ? feature.state !== 'ready' : feature.state === 'ready') ? (
           <span className={`hda-depstate hda-depstate--${state.tone}`}>{state.word}</span>
         ) : null}
         {feature.needs.length > 0 ? (
@@ -161,23 +178,24 @@ function FeatureRow({ feature, onStatus, focused, standalone = false }: {
 /** `focus`: a feature's id from its link (`#/features/<id>`, as Home writes it). */
 export function Features({ focus }: { focus?: string } = {}) {
   const catalog = useFeatures();
-  const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Feedback>(null);
+  // A row switched on this visit keeps its group, so it does not jump away
+  // from under the pointer with its walk-through open.
+  const [kept, setKept] = useState<Record<string, Group>>({});
+  const keep = (id: string) => setKept((current) => {
+    const feature = catalog?.features.find((entry) => entry.id === id);
+    return current[id] || !feature ? current : { ...current, [id]: groupOf(feature) };
+  });
+  const placed = (feature: FeatureInfo) => kept[feature.id] ?? groupOf(feature);
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return (catalog?.features ?? []).filter((feature) => (
       !hiddenStandalone(catalog, feature)
-      && (filter === 'all' || (filter === 'on') === feature.enabled)
       && (!needle || `${feature.name} ${feature.summary}`.toLowerCase().includes(needle))
     ));
-  }, [catalog, filter, query]);
-
-  const counts = useMemo(() => {
-    const optional = (catalog?.features ?? []).filter((f) => f.tier !== 'core' && !hiddenStandalone(catalog, f));
-    return { on: optional.filter((f) => f.enabled).length, total: optional.length };
-  }, [catalog]);
+  }, [catalog, query]);
 
   return (
     <>
@@ -186,13 +204,6 @@ export function Features({ focus }: { focus?: string } = {}) {
         {catalog === null ? <Empty nothingToDo>Loading…</Empty> : (
           <>
             <div className="hda-feature__tools">
-              <div className="hda-chips" role="group" aria-label="Show">
-                {(['all', 'on', 'off'] as Filter[]).map((value) => (
-                  <ChipButton key={value} pressed={filter === value} tone={filter === value ? 'accent' : 'idle'} onClick={() => setFilter(value)}>
-                    {value === 'all' ? 'All' : value === 'on' ? `On (${counts.on})` : `Off (${counts.total - counts.on})`}
-                  </ChipButton>
-                ))}
-              </div>
               <Input
                 type="search"
                 className="hda-feature__search"
@@ -204,18 +215,23 @@ export function Features({ focus }: { focus?: string } = {}) {
             </div>
             <Status status={status} />
             {shown.length === 0 ? (
-              <Empty nothingToDo>No feature matches. Try another word, or show all.</Empty>
+              <Empty nothingToDo>{t('admin.features.noMatch')}</Empty>
             ) : null}
           </>
         )}
       </div>
-      {catalog !== null && (['recommended', 'optional', 'core'] as Tier[]).map((tier) => {
-        const list = shown.filter((feature) => feature.tier === tier);
+      {catalog !== null && GROUPS.map((group) => {
+        const list = shown.filter((feature) => placed(feature) === group).sort(groupOrder);
         if (!list.length) return null;
         return (
-          <Section key={tier} id={`features-${tier}`} title={TIER_TITLE[tier].title} hint={TIER_TITLE[tier].hint}>
+          <Section
+            key={group}
+            id={`features-${group}`}
+            title={t(`admin.features.group.${group}`, { count: list.length })}
+            hint={t(`admin.features.group.${group}.hint`)}
+          >
             <ul className="hda-features">
-              {list.map((feature) => <FeatureRow key={feature.id} feature={feature} onStatus={setStatus} focused={feature.id === focus} standalone={isStandalone(catalog)} />)}
+              {list.map((feature) => <FeatureRow key={feature.id} feature={feature} onStatus={setStatus} onFlip={keep} focused={feature.id === focus} standalone={isStandalone(catalog)} />)}
             </ul>
           </Section>
         );

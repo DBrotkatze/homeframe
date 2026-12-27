@@ -12,15 +12,13 @@ import { Account } from './Account';
 import { Alarms } from './Alarms';
 import { CalendarFeed } from './CalendarFeed';
 import { AuditTrail, Backup, DashboardTransfer } from './Backup';
-import { ApiTokens, FrigateAndCameras, HaHooks, Hdhomerun, HomeAssistant, Homedocs, Immich, Mealie, Mqtt, MusicAssistant, Overseerr, Plex, Tunarr, WatchTargets } from './Connections';
-import { Kroger } from './connections/Kroger';
+import { ConnectionsPage } from './connections/ConnectionsPage';
 import { CoverLimits } from './CoverLimits';
 import { Groups } from './Groups';
 import { Home } from './Home';
 import { Features } from './features/Features';
 import { FeatureGate } from './features/FeatureGate';
 import { DependencyBadge } from './features/DependencyBadge';
-import { ConnectionsOverview } from './features/ConnectionsOverview';
 import { SECTIONS } from './Shell';
 import { HouseAppearance, LanguageShortcut } from './HouseAppearance';
 import { ThemeGallery } from './themes/ThemeGallery';
@@ -174,28 +172,7 @@ export function SettingsSection({
         // What a household does not need day to day: kept, folded out of the way.
         return <><Ignored /><Profiles onChanged={onProfilesChanged} /><AuditTrail /></>;
       }
-      return (
-        <>
-          {/* `#/settings/connection-immich`: the Integrations page's "Fix it". */}
-          <FocusSection id={route[0]} />
-          <ConnectionsOverview />
-          <HomeAssistant />
-          <ApiTokens />
-          <HaHooks />
-          <FrigateAndCameras />
-          <Overseerr />
-          <Plex />
-          <Hdhomerun />
-          <Tunarr />
-          <Homedocs />
-          <Immich />
-          <Mealie />
-          <Kroger />
-          <MusicAssistant />
-          <WatchTargets />
-          <Mqtt />
-        </>
-      );
+      return <ConnectionsPage focus={route[0]} />;
     case 'account':
       return <Account />;
     default:

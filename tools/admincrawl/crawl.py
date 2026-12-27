@@ -74,7 +74,7 @@ SHOTS = (
     "/design/themes", "/design/themes/edit/linen-custom",
     "/design/templates", "/design/templates/import", "/design/templates/share/board/kitchen",
     "/design/gallery", "/design/gallery/harbor", "/people/permissions", "/household/inbox",
-    "/household/records",
+    "/household/records", "/settings",
 )
 
 ROUTES = [
@@ -118,7 +118,7 @@ RTL_STATES = {"seeded-rtl"}
 RTL_ROUTES = ["/home", "/screens", "/design", "/design/look", "/people", "/household/brief", "/settings/sources"]
 RTL_VIEWS = [(1440, 900, "light"), (390, 844, "light")]
 SOLO_SHOTS = {"/settings/guide@ha", "/settings/guide@sources", "/home", "/features", "/settings/sources"}
-FIRSTRUN_SHOTS = {"/settings/guide@have", "/settings/guide@screen", "/settings/guide@done", "/home", "/rooms"}
+FIRSTRUN_SHOTS = {"/settings/guide@have", "/settings/guide@screen", "/settings/guide@done", "/home", "/rooms", "/features"}
 
 # (width, height, scheme): the phone and the desk in each theme, and the narrowest phone.
 VIEWS = [(1440, 900, "light"), (390, 844, "light"), (768, 1024, "dark"), (320, 640, "dark")]
