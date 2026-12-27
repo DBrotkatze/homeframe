@@ -16,6 +16,7 @@
  * glass sleeps, when it wakes, how it rests.
  */
 
+import { NIGHT_HOME } from '../lib/night';
 import { useCallback, useEffect, useState } from 'react';
 
 import { api } from '../api';
@@ -173,6 +174,8 @@ export function ScreenPolicyEditor({
       hint={t('admin.screen.night.hint')}
       data-testid="screen-policy-editor"
     >
+      {/* Every board's and screen's night, together (#332). */}
+      <p className="m-0 text-sm"><a href={NIGHT_HOME} data-night-home="">{t('admin.nightHome.allNight')}</a></p>
 
       <div className={FIELD_FLOW}>
         <ScreensaverPicker value={screensaver} onChange={setScreensaver} />

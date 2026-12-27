@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   api, ApiError,
-  type Assignment, type DashboardSummary, type GrantCapability, type Hours, type IntercomLevel, type MusicLevel, type PermissionScreen, type PermissionsConfig,
+  type Assignment, type DashboardSummary, type GrantCapability, type Hours, type IntercomLevel, type MatrixRow, type MusicLevel, type PermissionScreen, type PermissionsConfig,
   type PermissionsView, type ProfileId, type ProfileOptions, type SceneStatus, type SentenceAutomation, type VoiceCategory, type VoiceOptions,
 } from '../api';
 import { isolate } from '../../src/core/format.js';
@@ -281,6 +281,113 @@ function People({ view, draft, setDraft }: {
         </Table>
       )}
     </Section>
+  );
+}
+
+/**
+ * One row's own settings, opened under its line in Who can do what (#332):
+ * what the Screens and People tables used to hold. A Guest's last day, music,
+ * an Adult tablet's unknown voices, and a screen's preview. The same fields,
+ * ids and rules as those tables, which are only drawn now for a server that
+ * sends no matrix.
+ */
+function RowSettings({ view, draft, setDraft, row, profile, onPreview }: {
+  view: PermissionsView; draft: PermissionsConfig; setDraft: (next: PermissionsConfig) => void;
+  row: MatrixRow; profile: ProfileId; onPreview: (screen: PermissionScreen) => void;
+}) {
+  if (row.kind === 'person') {
+    const id = row.key.replace(/^person:/, '');
+    const person = view.people.find((entry) => entry.id === id);
+    const now = draft.people[id] ?? { profile };
+    return (
+      <div className="grid gap-xs" data-row-settings={row.key}>
+        {person ? (
+          <p className="m-0 text-sm text-ink-2">
+            {person.accounts.length
+              ? t('admin.permissions.signsInAs', { accounts: person.accounts.map(isolate).join(', ') })
+              : person.kid ? t('admin.permissions.kidNoSignIn') : t('admin.permissions.noAccount')}
+          </p>
+        ) : null}
+        <Field label={t('admin.permissions.col.music')} htmlFor={`permissions-person-music-${id}`}>
+          <MusicSelect id={`permissions-person-music-${id}`} value={now.music}
+            fallback={profileMusic(view, draft, now.profile)}
+            label={t('admin.permissions.musicFor', { name: row.name })}
+            onChange={(music) => setDraft({ ...draft, people: { ...draft.people, [id]: tidy({ ...now, music }) } })} />
+        </Field>
+      </div>
+    );
+  }
+  const screen = view.screens.find((entry) => entry.key === row.key);
+  if (!screen) return null;
+  const now = draft.screens[screen.key] ?? { profile };
+  const name = screen.kind === 'visitors' ? t('admin.permissions.visitors') : screen.name;
+  const change = (next: Partial<Assignment>) =>
+    setDraft({ ...draft, screens: { ...draft.screens, [screen.key]: tidy({ ...now, ...next }) } });
+  const ended = now.profile === 'guest' && now.expires && now.expires < view.today;
+  const music = now.music ?? profileMusic(view, draft, now.profile);
+  return (
+    <div className="grid gap-xs" data-row-settings={row.key}>
+      <p className="m-0 text-sm text-ink-2">
+        {screen.kind === 'visitors' ? t('admin.permissions.visitorsHint')
+          : screen.room ? view.rooms.find((r) => r.id === screen.room)?.name ?? screen.room : t('admin.permissions.noRoom')}
+      </p>
+      <div className="flex flex-wrap items-end gap-sm">
+        {now.profile === 'guest' ? (
+          <Field label={t('admin.permissions.col.ends')} htmlFor={`permissions-screen-ends-${screen.key}`}>
+            <Input id={`permissions-screen-ends-${screen.key}`} type="date" size="sm" value={now.expires ?? ''} min={view.today}
+              aria-label={t('admin.permissions.lastDayFor', { name: screen.name })}
+              onChange={(event) => change({ profile: 'guest', expires: event.target.value || null })} />
+          </Field>
+        ) : null}
+        <Field label={t('admin.permissions.col.music')} htmlFor={`permissions-screen-music-${screen.key}`}>
+          <MusicSelect id={`permissions-screen-music-${screen.key}`} value={now.music}
+            fallback={profileMusic(view, draft, now.profile)}
+            label={t('admin.permissions.musicFor', { name })}
+            onChange={(level) => change({ music: level, play_next: level === 'full' || level === 'none' ? false : now.play_next })} />
+        </Field>
+        {screen.kind === 'panel' && (now.profile === 'adult' || now.profile === 'admin') ? (
+          <Field label={t('admin.permissions.unknownVoice.labelFor', { name })} htmlFor={`permissions-screen-unknown-${screen.key}`}>
+            <Select id={`permissions-screen-unknown-${screen.key}`}
+              value={now.unknown_voice ?? ''}
+              onChange={(event) => change({ unknown_voice: (event.target.value || null) as Assignment['unknown_voice'] })}>
+              <option value="">{t('admin.permissions.unknownVoice.off')}</option>
+              <option value="kid">{t('admin.permissions.unknownVoice.as', { profile: profileName('kid') })}</option>
+              <option value="guest">{t('admin.permissions.unknownVoice.as', { profile: profileName('guest') })}</option>
+            </Select>
+          </Field>
+        ) : null}
+        <Button size="sm" disabled={!screen.board_id || now.profile === 'adult' || now.profile === 'admin'}
+          aria-label={t('admin.permissions.previewNamed', { name: screen.name })}
+          onClick={() => onPreview(screen)}>
+          {t('admin.permissions.preview')}
+        </Button>
+      </div>
+      {ended ? <span className="text-sm text-alert">{t('admin.permissions.ended')}</span> : null}
+      {music === 'queue' ? (
+        <Check id={`permissions-screen-next-${screen.key}`} label={t('admin.permissions.playNext')}
+          aria-label={t('admin.permissions.playNextFor', { name })}
+          checked={Boolean(now.play_next)}
+          onChange={(event) => change({ play_next: event.target.checked })} />
+      ) : null}
+      {now.unknown_voice && !draft.voice_speaker_entity ? (
+        <span className="text-sm text-alert">{t('admin.permissions.unknownVoice.needsId')}</span>
+      ) : null}
+    </div>
+  );
+}
+
+/** The visitors' line under their profile (#331): what on the guest board this profile could open. */
+function guardedNote(view: PermissionsView, draft: PermissionsConfig, row: MatrixRow, profile: ProfileId) {
+  if (row.kind !== 'visitors') return null;
+  const screen = view.screens.find((entry) => entry.key === row.key);
+  if (!screen?.board_id || !screen.guarded?.length) return null;
+  const open = opensGuarded(profile, draft);
+  return (
+    <span className={`block text-sm font-normal ${open ? 'text-alert' : 'text-ink-2'}`} data-guarded>
+      {t(open ? 'admin.permissions.guarded.open' : 'admin.permissions.guarded.safe', {
+        things: formatList(screen.guarded.map((thing) => isolate(thing.name))),
+      })}
+    </span>
   );
 }
 
@@ -652,6 +759,10 @@ export function Permissions({ dashboards = [] }: { dashboards?: DashboardSummary
   const restricted = [...Object.values(draft.screens), ...Object.values(draft.people)]
     .some((a) => RESTRICTED.includes(a.profile));
   const chosenBoard = previewBoard || boards[0]?.id || '';
+  const openPreview = (screen: PermissionScreen) => screen.board_id && setPreview({
+    board: screen.board_id, name: screen.name, as: screen.key,
+    label: t('admin.permissions.previewAs', { profile: profileName((draft.screens[screen.key] ?? { profile: 'adult' }).profile) }),
+  });
 
   return (
     <>
@@ -660,17 +771,25 @@ export function Permissions({ dashboards = [] }: { dashboards?: DashboardSummary
         {!restricted ? <Note>{t('admin.permissions.allAdult')}</Note> : null}
         <StatusLine status={status} />
       </Section>
-      <WhoCanDoWhat view={view} draft={draft} setDraft={setDraft} dirty={dirty} onGive={giveFrom} />
+      {/* One section, one line per person and screen; details on tap (#332). */}
+      <WhoCanDoWhat view={view} draft={draft} setDraft={setDraft} dirty={dirty} onGive={giveFrom}
+        extras={{
+          note: (row, profile) => guardedNote(view, draft, row, profile),
+          details: (row, profile) => (
+            <RowSettings view={view} draft={draft} setDraft={setDraft} row={row} profile={profile} onPreview={openPreview} />
+          ),
+        }} />
+      {/* A server that sends no matrix: the two tables, as before. */}
+      {view.matrix ? null : (
+        <>
+          <Screens view={view} draft={draft} setDraft={setDraft} onPreview={openPreview} />
+          <People view={view} draft={draft} setDraft={setDraft} />
+        </>
+      )}
       {view.grants ? (
         <TemporaryAccess view={view} ask={ask}
           setView={(next) => { setView(next); setDraft((d) => (d && !dirty ? next.config : d)); }} />
       ) : null}
-      <Screens view={view} draft={draft} setDraft={setDraft}
-        onPreview={(screen) => screen.board_id && setPreview({
-          board: screen.board_id, name: screen.name, as: screen.key,
-          label: t('admin.permissions.previewAs', { profile: profileName((draft.screens[screen.key] ?? { profile: 'adult' }).profile) }),
-        })} />
-      <People view={view} draft={draft} setDraft={setDraft} />
       <Section id="permissions-options" title={t('admin.permissions.options.title')} hint={t('admin.permissions.options.hint')}>
         {RESTRICTED.map((profile) => <Options key={profile} view={view} draft={draft} setDraft={setDraft} profile={profile} />)}
         {boards.length ? (

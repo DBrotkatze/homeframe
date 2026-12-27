@@ -1,5 +1,5 @@
 {
- "total": 2168,
+ "total": 2162,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 10,
@@ -14,7 +14,7 @@
   "admin/components/Alerts.tsx": 39,
   "admin/components/Appearance.tsx": 1,
   "admin/components/Backup.tsx": 28,
-  "admin/components/BoardEditor.tsx": 32,
+  "admin/components/BoardEditor.tsx": 31,
   "admin/components/Boards.tsx": 18,
   "admin/components/brief/BriefSensors.tsx": 4,
   "admin/components/brief/MorningBrief.tsx": 1,
@@ -44,7 +44,7 @@
   "admin/components/FullyDevice.tsx": 10,
   "admin/components/Groups.tsx": 19,
   "admin/components/help/HelpSheet.tsx": 7,
-  "admin/components/HouseAppearance.tsx": 17,
+  "admin/components/HouseAppearance.tsx": 12,
   "admin/components/HouseTrips.tsx": 15,
   "admin/components/Ignored.tsx": 14,
   "admin/components/MusicMode.tsx": 1,

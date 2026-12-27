@@ -22,6 +22,7 @@ import { DEVICE_DOMAINS, kindsFor } from '../../src/core/device-tiles.js';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 import { EntityPicker } from './EntityPicker';
+import { DevicePreview, StageStrip, type Stage } from './ui/DevicePreview';
 
 /** `kind`, `kinds`: a device picked from the list (`device:<entity>`), the kind of tile it is and the ones it could be. */
 type Pick = { key: string; label: string; kind?: string; kinds?: string[] };
@@ -84,6 +85,8 @@ export function RoomWindow({ roomId, onDirty }: {
   const [templates, setTemplates] = useState<BoardTemplate[]>([]);
   /** The template the current pick came from; its settings go with the publish. */
   const [template, setTemplate] = useState<string | null>(null);
+  /** The preview's stage (#332): the board at any hour, as in the board editor. */
+  const [stage, setStage] = useState<Stage>('day');
   useEffect(() => {
     api.windowTemplates().then(({ templates: list }) => setTemplates(list)).catch(() => undefined);
   }, []);
@@ -161,7 +164,8 @@ export function RoomWindow({ roomId, onDirty }: {
   }
 
   return (
-    <div className="flex flex-col gap-sm">
+    <div className="grid items-start gap-lg min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)]">
+    <div className="flex min-w-0 flex-col gap-sm">
       <Note>
         {plan.exists
           ? `${isolate(plan.room.name)}'s board, as it is now.`
@@ -336,6 +340,27 @@ export function RoomWindow({ roomId, onDirty }: {
         </Button>
       </div>
       <Status status={status} />
+    </div>
+      {/* The board beside its tiles (#332), as the board editor shows it, and
+          one button over to it for everything else about the board. */}
+      {plan.exists ? (
+        <aside className="grid min-w-0 content-start gap-xs" aria-label={t('admin.roomWindow.preview.label')} data-room-preview="">
+          <DevicePreview
+            key={`room-preview-${read}`}
+            boardId={plan.board_id}
+            kind="wall"
+            stage={stage}
+            title={t('admin.roomWindow.preview.title', { name: plan.room.name })}
+          />
+          <StageStrip value={stage} onChange={setStage} label={t('admin.roomWindow.preview.stage', { name: plan.room.name })} />
+          <p className="hda-apply m-0">{t(dirty ? 'admin.roomWindow.preview.unpublished' : 'admin.roomWindow.preview.hint')}</p>
+          <div>
+            <a className="hda-btn hda-btn--sm" href={`#/design/board/${encodeURIComponent(plan.board_id)}`} data-to-design="">
+              {t('admin.roomWindow.preview.toDesign')}
+            </a>
+          </div>
+        </aside>
+      ) : null}
     </div>
   );
 }

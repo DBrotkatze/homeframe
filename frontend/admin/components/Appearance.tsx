@@ -38,6 +38,7 @@ import type {
 import { EntityListPicker, EntityPicker } from './EntityPicker';
 import { t } from '../../src/core/i18n.js';
 import { PresenceRules } from './PresenceRules';
+import { NIGHT_HOME, nightSummary } from '../lib/night';
 import { Section } from './Shell';
 import { Button, Check, Field, Input, Select } from './ui/ad';
 
@@ -78,9 +79,9 @@ const GRADIENTS: { value: string; name: string }[] = [
 ];
 
 const NIGHT_MODES: { value: NightMode; label: string; hint: string }[] = [
-  { value: 'auto', label: 'admin.appearance.night.auto', hint: 'admin.appearance.night.autoHint' },
-  { value: 'day', label: 'admin.appearance.night.day', hint: 'admin.appearance.night.dayHint' },
-  { value: 'night', label: 'admin.appearance.night.night', hint: 'admin.appearance.night.nightHint' },
+  { value: 'auto', label: 'admin.appearance.night.auto', hint: 'admin.appearance.dark.autoHint' },
+  { value: 'day', label: 'admin.appearance.dark.day', hint: 'admin.appearance.dark.dayHint' },
+  { value: 'night', label: 'admin.appearance.dark.night', hint: 'admin.appearance.dark.nightHint' },
 ];
 
 const EMPTY: Background = { kind: 'solid', value: '', blur: 0, dim: 0 };
@@ -106,69 +107,90 @@ const PHASE_CHOICES: { value: Phase; label: string; hint: string }[] = [
   {
     value: 'night',
     label: 'admin.appearance.phase.night',
-    hint: 'admin.appearance.phase.nightHint',
+    hint: 'admin.appearance.phase.nightHours',
   },
 ];
 
 const PHASE_ORDER: Phase[] = ['day', 'evening', 'night'];
 
 /**
- * Which phases this board may resolve to.
- *
- * Refuses to empty the set rather than letting it happen and correcting it
- * later: a board with no phases has no appearance at all, and the backend
- * validator would reject the save anyway — much further from the click.
+ * Day, evening and night: one section (#332). When the board goes darker
+ * (the sun, or pinned either way), which looks it may use, and in plain
+ * words what that adds up to. The set refuses to empty rather than letting it
+ * happen and correcting it later: a board with no phases has no appearance at
+ * all, and the backend validator would reject the save anyway.
  */
 function Phases({
   phases,
+  nightMode,
   onChange,
 }: {
   phases: Phase[];
-  onChange: (phases: Phase[]) => void;
+  nightMode: NightMode | undefined;
+  onChange: (patch: Partial<Dashboard>) => void;
 }) {
+  const nightModeName = useId();
   const current = phases.length ? phases : (['day', 'evening'] as Phase[]);
   const toggle = (phase: Phase) => {
     const next = current.includes(phase)
       ? current.filter((candidate) => candidate !== phase)
       : [...current, phase];
     if (!next.length) return;
-    onChange(PHASE_ORDER.filter((candidate) => next.includes(candidate)));
+    onChange({ phases: PHASE_ORDER.filter((candidate) => next.includes(candidate)) });
   };
 
   return (
     <Section
       className="hda-section--pane"
+      id="board-night"
       title={t('admin.appearance.phases.title')}
-      hint={
-        current.length === 1
-          ? t('admin.appearance.phases.pinned')
-          : t('admin.appearance.phases.pick')
-      }
+      hint={t('admin.appearance.phases.hint')}
+      actions={<a className="hda-btn hda-btn--sm" href={NIGHT_HOME}>{t('admin.appearance.phases.allNight')}</a>}
     >
-      <ul className={CHOICES}>
-        {PHASE_CHOICES.map((choice) => {
-          const on = current.includes(choice.value);
-          return (
-            <li key={choice.value}>
-              <Check
-                checked={on}
-                onChange={() => toggle(choice.value)}
-                label={
-                  <>
-                    <b>{t(choice.label)}</b>
-                    <span className="font-normal text-ink-2"> — {t(choice.hint)}</span>
-                  </>
-                }
-              />
+      <p className="m-0 text-sm" data-night-summary="">{nightSummary(nightMode, current)}</p>
+      <fieldset className="m-0 grid gap-xs border-0 p-0">
+        <legend className="mb-2xs p-0 text-sm font-semibold">{t('admin.appearance.dark.title')}</legend>
+        <ul className={CHOICES} role="radiogroup" aria-label={t('admin.appearance.dark.title')}>
+          {NIGHT_MODES.map((mode) => (
+            <li key={mode.value}>
+              <label className="hda-check [&_input]:mt-0.5 [&_input]:mb-0 [&_input]:size-4 [&_input]:flex-none [&_input]:cursor-pointer [&_input]:accent-accent [&_input:focus-visible]:rounded-full [&_input:focus-visible]:[box-shadow:var(--ring-offset)] [&_input:focus-visible]:outline-none">
+                <input
+                  type="radio"
+                  name={nightModeName}
+                  checked={(nightMode ?? 'auto') === mode.value}
+                  onChange={() => onChange({ night_mode: mode.value })}
+                />
+                <span>
+                  <b>{t(mode.label)}</b>
+                  <span className="font-normal text-ink-2"> — {t(mode.hint)}</span>
+                </span>
+              </label>
             </li>
-          );
-        })}
-      </ul>
-      {current.includes('night') ? null : (
-        <p className="m-0 text-xs text-ink-2">
-          {t('admin.appearance.phases.noNight')}
-        </p>
-      )}
+          ))}
+        </ul>
+      </fieldset>
+      <fieldset className="m-0 grid gap-xs border-0 p-0">
+        <legend className="mb-2xs p-0 text-sm font-semibold">{t('admin.appearance.phases.looks')}</legend>
+        <ul className={CHOICES}>
+          {PHASE_CHOICES.map((choice) => {
+            const on = current.includes(choice.value);
+            return (
+              <li key={choice.value}>
+                <Check
+                  checked={on}
+                  onChange={() => toggle(choice.value)}
+                  label={
+                    <>
+                      <b>{t(choice.label)}</b>
+                      <span className="font-normal text-ink-2"> — {t(choice.hint)}</span>
+                    </>
+                  }
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </fieldset>
     </Section>
   );
 }
@@ -689,9 +711,6 @@ export function Appearance({
   /** A Done button, for a host that shows this beside something else. */
   onClose?: () => void;
 }) {
-  const nightModeName = useId();
-
-
   const background = dashboard.background ?? EMPTY;
   const night = background.night_variant ?? null;
   // One `ambient` for every section that edits it. Read separately, two
@@ -713,33 +732,10 @@ export function Appearance({
         ) : null}
       </header>
 
-      <Section className="hda-section--pane" title={t('admin.appearance.dayNight.title')}>
-        <ul className={CHOICES} role="radiogroup" aria-label={t('admin.appearance.dayNight.title')}>
-          {NIGHT_MODES.map((mode) => {
-            const current = (dashboard.night_mode ?? 'auto') === mode.value;
-            return (
-              <li key={mode.value}>
-                <label className="hda-check [&_input]:mt-0.5 [&_input]:mb-0 [&_input]:size-4 [&_input]:flex-none [&_input]:cursor-pointer [&_input]:accent-accent [&_input:focus-visible]:rounded-full [&_input:focus-visible]:[box-shadow:var(--ring-offset)] [&_input:focus-visible]:outline-none">
-                  <input
-                    type="radio"
-                    name={nightModeName}
-                    checked={current}
-                    onChange={() => onChange({ night_mode: mode.value })}
-                  />
-                  <span>
-                    <b>{t(mode.label)}</b>
-                    <span className="font-normal text-ink-2"> — {t(mode.hint)}</span>
-                  </span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-      </Section>
-
       <Phases
         phases={dashboard.phases ?? ['day', 'evening']}
-        onChange={(phases) => onChange({ phases })}
+        nightMode={dashboard.night_mode}
+        onChange={onChange}
       />
 
       {/* Only where the board can actually reach night. Offering a night face

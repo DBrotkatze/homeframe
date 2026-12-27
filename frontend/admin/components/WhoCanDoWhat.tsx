@@ -24,7 +24,7 @@
  * shows what it would reach before sending it back.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import {
   api, ApiError,
@@ -160,9 +160,15 @@ function whereWords(row: MatrixRow): string {
   return t('admin.permissions.matrix.where.screen');
 }
 
-function Row({ view, row, draft, setDraft, onGive, open, onOpen }: {
+/** What the page adds to a row (#332): a line under its profile, and its own settings at the top of its details. */
+export interface RowExtras {
+  note?: (row: MatrixRow, profile: ProfileId) => ReactNode;
+  details?: (row: MatrixRow, profile: ProfileId) => ReactNode;
+}
+
+function Row({ view, row, draft, setDraft, onGive, open, onOpen, extras }: {
   view: PermissionsView; row: MatrixRow; draft: PermissionsConfig; setDraft: (next: PermissionsConfig) => void;
-  onGive: (to: string, capability: GrantCapability) => void; open: boolean; onOpen: () => void;
+  onGive: (to: string, capability: GrantCapability) => void; open: boolean; onOpen: () => void; extras?: RowExtras;
 }) {
   const person = row.kind === 'person';
   const id = row.key.replace(/[^a-z0-9_-]/gi, '-');
@@ -203,6 +209,7 @@ function Row({ view, row, draft, setDraft, onGive, open, onOpen }: {
               ))}
             </Select>
           </span>
+          {extras?.note?.(row, profile)}
           {row.ended ? <span className="block text-sm text-alert">{t('admin.permissions.ended')}</span> : null}
           {Object.keys(overrides).length
             ? <span className="block text-sm text-ink-2" data-has-overrides>{t('admin.permissions.overrides.has')}</span> : null}
@@ -226,6 +233,7 @@ function Row({ view, row, draft, setDraft, onGive, open, onOpen }: {
         <tr id={`matrix-${id}-why`}>
           <td colSpan={CAPABILITIES.length + 1}>
             <div className="grid gap-sm">
+              {extras?.details?.(row, profile)}
               <p className="text-sm text-ink-2">{whereWords(row)}</p>
               <ul className="m-0 grid list-none gap-xs p-0" aria-label={t('admin.permissions.matrix.whyFor', { name })}>
                 {CAPABILITIES.map((capability) => {
@@ -276,9 +284,11 @@ function Row({ view, row, draft, setDraft, onGive, open, onOpen }: {
  * The matrix. `matrix` is the server's answer for the saved record, or for
  * the draft when it differs (previewed without saving).
  */
-export function WhoCanDoWhat({ view, draft, setDraft, dirty, onGive }: {
+export function WhoCanDoWhat({ view, draft, setDraft, dirty, onGive, extras }: {
   view: PermissionsView; draft: PermissionsConfig; setDraft: (next: PermissionsConfig) => void; dirty: boolean;
   onGive: (to: string, capability: GrantCapability) => void;
+  /** The page's own per-row additions: each row's line and details (#332). */
+  extras?: RowExtras;
 }) {
   const [preview, setPreview] = useState<Matrix | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -313,7 +323,7 @@ export function WhoCanDoWhat({ view, draft, setDraft, dirty, onGive }: {
         <tbody>
           {matrix.rows.map((row) => (
             <Row key={row.key} view={view} row={row} draft={draft} setDraft={setDraft} onGive={onGive}
-              open={open === row.key} onOpen={() => setOpen(open === row.key ? null : row.key)} />
+              open={open === row.key} onOpen={() => setOpen(open === row.key ? null : row.key)} extras={extras} />
           ))}
         </tbody>
       </Table>

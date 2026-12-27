@@ -20,7 +20,7 @@
 
 import { RESTORED_EVENT, showUndo } from './ui/UndoToast';
 import { goTo } from '../lib/utils';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { confirmDialog } from './ui/confirm';
 import { api, ApiError, type DashboardSummary, type RoomInfo } from '../api';
@@ -50,6 +50,7 @@ function RoomRow({
   onSaved,
   onDeleted,
   onStatus,
+  showTiles,
 }: {
   room: RoomInfo;
   /** Window boards, for the room's board picker. */
@@ -60,9 +61,17 @@ function RoomRow({
   onSaved: (next: RoomInfo) => void;
   onDeleted: (id: string) => void;
   onStatus: (status: Feedback) => void;
+  /** Opened at its tiles from the board editor's button (`#/rooms/<id>/tiles`, #332). */
+  showTiles?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [windowOpen, setWindowOpen] = useState(false);
+  const [windowOpen, setWindowOpen] = useState(Boolean(showTiles));
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showTiles) return;
+    setWindowOpen(true);
+    rowRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [showTiles]);
   const [windowDirty, setWindowDirty] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   // A room with no board: its starter board, offered from Home Assistant.
@@ -219,7 +228,9 @@ function RoomRow({
 
       {windowOpen && (
         <RowDrawer>
-          <RoomWindow roomId={room.id} onDirty={setWindowDirty} />
+          <div ref={rowRef} className="scroll-mt-md">
+            <RoomWindow roomId={room.id} onDirty={setWindowDirty} />
+          </div>
         </RowDrawer>
       )}
 
@@ -437,7 +448,11 @@ function RoomWhere({
   );
 }
 
-export function Rooms() {
+export function Rooms({ focus, drawer }: {
+  /** A room to open (`#/rooms/<id>/tiles`): the board editor's button over to its tiles (#332). */
+  focus?: string;
+  drawer?: string;
+} = {}) {
   const [rooms, setRooms] = useState<RoomInfo[] | null>(null);
   const [boards, setBoards] = useState<DashboardSummary[]>([]);
   const [status, setStatus] = useState<Feedback>(null);
@@ -521,6 +536,7 @@ export function Rooms() {
                 setRooms((current) => (current ?? []).filter((item) => item.id !== id))
               }
               onStatus={setStatus}
+              showTiles={drawer === 'tiles' && focus === room.id}
             />
           ))}
         </NamedList>

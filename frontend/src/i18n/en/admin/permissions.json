@@ -158,7 +158,7 @@
   "admin.permissions.voice.minScore": "Lowest match score that counts",
   "admin.permissions.voice.minScoreHint": "For a voice ID that writes how sure it was. A voice matched below this counts as nobody. Use the same scale as your voice ID (for example 0.75 out of 1). 0 counts every match.",
   "admin.permissions.matrix.title": "Who can do what",
-  "admin.permissions.matrix.hint": "Every person and every screen, as Homeframe’s server decides it right now. Choose a name to see why, change their profile or rooms, or give them something for a while.",
+  "admin.permissions.matrix.hint": "Every person and every screen, one line each, as Homeframe’s server decides it right now. Choose a name for the details: why, their music, a guest’s last day, their own rooms, or something for a while.",
   "admin.permissions.matrix.who": "Who",
   "admin.permissions.matrix.profileFor": "{name}’s profile",
   "admin.permissions.matrix.previewing": "Showing your unsaved changes. Save to make them real.",

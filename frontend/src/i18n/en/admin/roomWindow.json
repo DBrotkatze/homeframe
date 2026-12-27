@@ -8,5 +8,13 @@
   "admin.roomWindow.shows.this": "shows this board",
   "admin.roomWindow.shows.other": "shows another board",
   "admin.roomWindow.shows.nothing": "shows nothing yet",
-  "admin.roomWindow.deleteRoom": "Delete room"
+  "admin.roomWindow.deleteRoom": "Delete room",
+  "admin.roomWindow.preview.label": "Preview",
+  "admin.roomWindow.preview.title": "{name}'s board, as the screens show it now",
+  "admin.roomWindow.preview.stage": "Show {name}'s board at",
+  "admin.roomWindow.preview.hint": "As the screens show it now.",
+  "admin.roomWindow.preview.unpublished": "As the screens show it now. Publish to see your changes here.",
+  "admin.roomWindow.preview.toDesign": "Look and layout in Design",
+  "admin.roomWindow.toRooms": "Tiles and scenes in Rooms",
+  "admin.roomWindow.toRoomsNote": "What the board shows (its tiles, scenes and speakers) is picked for its room under Rooms. Everything else about this board is here."
 }

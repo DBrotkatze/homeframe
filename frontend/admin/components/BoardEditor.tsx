@@ -126,6 +126,16 @@ export function BoardEditor({
     }
   }, [boardId]);
   useEffect(() => { void loadProposal(); }, [loadProposal]);
+  /** The room whose board this is, for the one button over to its tiles in Rooms (#332). */
+  const [roomId, setRoomId] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    // Through a promise, so a missing or failing read only leaves the button on Rooms.
+    Promise.resolve().then(() => api.listRooms())
+      .then(({ rooms }) => { if (live) setRoomId(rooms.find((room) => room.board_id === boardId)?.id ?? null); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [boardId]);
   /** What a tile's rule can name, read when Arrange mode first opens. */
   const [named, setNamed] = useState<ArrangeContext | null>(null);
   useEffect(() => {
@@ -576,10 +586,12 @@ export function BoardEditor({
             </>
           ) : (
             <>
-              <p className={`hda-note ${NOTE}`}>
-                What the board shows (its tiles, scenes and speakers) is picked for its room under
-                Rooms → Tiles &amp; scenes. Everything else about this board is here.
-              </p>
+              <div className={`hda-note ${NOTE} flex flex-wrap items-center gap-sm`} data-to-rooms="">
+                <span className="min-w-0 flex-[1_1_20rem]">{t('admin.roomWindow.toRoomsNote')}</span>
+                <a className="hda-btn hda-btn--sm" href={roomId ? `#/rooms/${encodeURIComponent(roomId)}/tiles` : '#/rooms'}>
+                  {t('admin.roomWindow.toRooms')}
+                </a>
+              </div>
               <Appearance dashboard={editor.dashboard} onChange={(patch) => editor.setMeta(patch)} />
             </>
           )}

@@ -27,6 +27,7 @@ import { horizonError, HouseTrips } from './HouseTrips';
 import { Button, Check, Field, Input, Segmented, Select, Status } from './ui/ad';
 import { choiceFor, languageChoices } from './languages';
 import { LanguageCoverage } from './LanguageCoverage';
+import { NightOverview } from './NightOverview';
 import { Section } from './Shell';
 import { applyHouseLanguage } from '../../src/core/locale.js';
 import { t } from '../../src/core/i18n.js';
@@ -295,32 +296,33 @@ export function HouseAppearance() {
         />
       </Section>
 
+      {/* The one home for night (#332): the house's own settings, then every
+          board's and every screen's night in a line each, linked to where it
+          is changed. The board editor and each screen's night form link here. */}
       <Section
         id="night"
-        title="Night"
-        hint="After dark a screen changes to a large soft clock, nothing brighter than about 70%, and only the controls anyone needs at night."
+        title={t('admin.nightHome.title')}
+        hint={t('admin.nightHome.hint')}
       >
         <Check
-          label="Hide camera feeds at night"
+          label={t('admin.nightHome.hideCameras')}
           checked={settings.night_hide_cameras}
           onChange={(event) => patch({ night_hide_cameras: event.target.checked })}
         />
-        <p className="hda-field__hint">
-          A lit camera tile is the brightest thing on a dark screen, and nobody checks the
-          driveway from bed.
-        </p>
+        <p className="hda-field__hint">{t('admin.nightHome.hideCamerasHint')}</p>
         <Field
           as="div"
-          label="The house's sleep state"
-          hint="One Home Assistant entity that says whether the house is asleep, such as a helper reading awake / drowsy / asleep. A new room window takes it as its night, the e-ink faces and the TVs' bedtime dim follow it, and the morning brief waits while it reads asleep. None: they go by their clocks."
+          label={t('admin.nightHome.sleep')}
+          hint={t('admin.nightHome.sleepHint')}
         >
           <EntityPicker
-            label="Sleep state"
+            label={t('admin.nightHome.sleepPicker')}
             domains={['input_select', 'select', 'sensor', 'binary_sensor', 'input_boolean']}
             value={settings.sleep_entity ?? null}
             onChange={(id) => patch({ sleep_entity: id })}
           />
         </Field>
+        <NightOverview />
       </Section>
 
       <Section
