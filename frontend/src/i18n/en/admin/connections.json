@@ -12,5 +12,7 @@
   "admin.connections.where.device": "On the device itself",
   "admin.connections.where.network": "On your network",
   "admin.connections.more": "More connections ({count})",
+  "admin.connections.moreHint": "Optional: they make a feature that is on better, or nothing uses them yet. None is set up.",
+  "admin.connections.optionalFor": "Optional for {names}.",
   "admin.connections.working": "Working ({count})"
 }

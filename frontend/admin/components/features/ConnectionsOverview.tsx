@@ -4,11 +4,12 @@
  * features it serves and where it is set up: a form on this page, another
  * admin page (a screen is added from Screens, a calendar link from Calendars
  * & weather), Home Assistant, or the device or network itself. A connection
- * nothing uses and nobody set up is left out (#332): the forms for those are
- * folded away under "More connections".
+ * nothing needs and nobody set up is left out (#332), and so is one only a
+ * feature's optional need names (Kroger for Lists): those wait under "More
+ * connections" with the forms nobody uses.
  */
 
-import type { DependencyState as DepState } from '../../api/features';
+import type { DependencyState as DepState, FeatureCatalog, FeatureInfo } from '../../api/features';
 import { goTo } from '../../lib/utils';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
@@ -18,9 +19,38 @@ import { DependencyState } from './DependencyBadge';
 import { useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
 
-/** Set up or used: a connection somebody relies on, or that is waiting on them. */
-export function depInUse(dep: Pick<DepState, 'state' | 'used_by'>): boolean {
-  return (dep.used_by?.length ?? 0) > 0 || dep.state === 'working' || dep.state === 'configured' || dep.state === 'not_working';
+type DepUse = Pick<DepState, 'id' | 'state' | 'used_by'>;
+
+function setUp(dep: Pick<DepState, 'state'>): boolean {
+  return dep.state === 'working' || dep.state === 'configured' || dep.state === 'not_working';
+}
+
+/** Only better-with: every feature that is on and uses it lists it as an
+ * optional need (Kroger for Lists). A feature the catalog does not list counts
+ * as needing it, so nothing is folded away on a guess. */
+export function optionalOnly(dep: DepUse, features: readonly FeatureInfo[] = []): boolean {
+  const usedBy = dep.used_by ?? [];
+  if (!usedBy.length) return false;
+  return usedBy.every((id) => {
+    const needs = features.find((feature) => feature.id === id)?.needs.filter((need) => need.ids.includes(dep.id));
+    return !!needs?.length && needs.every((need) => !need.required);
+  });
+}
+
+/** Set up or needed: a connection somebody relies on, or that is waiting on
+ * them. One only a feature's optional need names, that nobody set up, is not
+ * (#332): it waits under "More connections" instead of "Not set up" on every
+ * house. */
+export function depInUse(dep: DepUse, features?: readonly FeatureInfo[]): boolean {
+  return setUp(dep) || ((dep.used_by?.length ?? 0) > 0 && !optionalOnly(dep, features));
+}
+
+/** Not set up, and only an optional need of a feature that is on names it. */
+export function optionalConnections(catalog: FeatureCatalog | null): DepState[] {
+  if (!catalog) return [];
+  return catalog.dependencies
+    .filter((dep) => !dep.core && !setUp(dep) && optionalOnly(dep, catalog.features))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** Another admin page where it is set up: Homeframe's own sources, a screen, the network. */
@@ -51,6 +81,46 @@ export function whereSetUp(dep: Pick<DepState, 'id' | 'kind'>): DepWhere {
   return null;
 }
 
+/** One dependency: its state, the features that use it, where it is set up. */
+export function DepRow({ dep, names, optional = false }: {
+  dep: DepState; names: ReadonlyMap<string, string>;
+  /** Under "More connections": only a feature's optional need names it. */
+  optional?: boolean;
+}) {
+  const form = CONNECTION_FOR[dep.id];
+  const usedBy = (dep.used_by ?? []).map((id) => names.get(id) ?? id);
+  const where = form ? null : whereSetUp(dep);
+  const label = dep.state === 'working' ? t('admin.connections.open') : t('admin.connections.setUp');
+  return (
+    <li className="hda-dep">
+      <div className="hda-dep__lead">
+        <strong>{dep.name}</strong>
+        <DependencyState dep={dep} />
+      </div>
+      <p className="hda-dep__used">
+        {optional && usedBy.length
+          ? t('admin.connections.optionalFor', { names: usedBy.join(', ') })
+          : usedBy.length
+          ? (usedBy.length > 4
+            ? t('admin.connections.usedByMore', { names: usedBy.slice(0, 4).join(', '), count: usedBy.length - 4 })
+            : t('admin.connections.usedBy', { names: usedBy.join(', ') }))
+          : t('admin.connections.usedByNone')}
+        {dep.message ? ` ${dep.message}` : ''}
+      </p>
+      <div className="hda-dep__act">
+        {form ? (
+          <Button size="sm" onClick={() => goTo(form.section)}>{label}</Button>
+        ) : where && 'href' in where ? (
+          <a className="hda-btn hda-btn--sm" href={where.href}>{label}</a>
+        ) : where ? (
+          <span className="hda-dep__where">{where.words}</span>
+        ) : null}
+        {dep.help ? <HelpLink article={dep.help}>{t('admin.connections.how')}</HelpLink> : null}
+      </div>
+    </li>
+  );
+}
+
 export function ConnectionsOverview() {
   const catalog = useFeatures();
   if (!catalog) return null;
@@ -58,40 +128,9 @@ export function ConnectionsOverview() {
   // What is in use (a feature that is on relies on it, or it is set up); worst first.
   const rank = { not_working: 0, found: 1, missing: 2, configured: 3, working: 4 } as const;
   const shown = catalog.dependencies
-    .filter((dep) => !dep.core && depInUse(dep))
+    .filter((dep) => !dep.core && depInUse(dep, catalog.features))
     .sort((a, b) => rank[a.state] - rank[b.state] || a.name.localeCompare(b.name));
-  const item = (dep: DepState) => {
-    const form = CONNECTION_FOR[dep.id];
-    const usedBy = (dep.used_by ?? []).map((id) => names.get(id) ?? id);
-    const where = form ? null : whereSetUp(dep);
-    const label = dep.state === 'working' ? t('admin.connections.open') : t('admin.connections.setUp');
-    return (
-      <li key={dep.id} className="hda-dep">
-        <div className="hda-dep__lead">
-          <strong>{dep.name}</strong>
-          <DependencyState dep={dep} />
-        </div>
-        <p className="hda-dep__used">
-          {usedBy.length
-            ? (usedBy.length > 4
-              ? t('admin.connections.usedByMore', { names: usedBy.slice(0, 4).join(', '), count: usedBy.length - 4 })
-              : t('admin.connections.usedBy', { names: usedBy.join(', ') }))
-            : t('admin.connections.usedByNone')}
-          {dep.message ? ` ${dep.message}` : ''}
-        </p>
-        <div className="hda-dep__act">
-          {form ? (
-            <Button size="sm" onClick={() => goTo(form.section)}>{label}</Button>
-          ) : where && 'href' in where ? (
-            <a className="hda-btn hda-btn--sm" href={where.href}>{label}</a>
-          ) : where ? (
-            <span className="hda-dep__where">{where.words}</span>
-          ) : null}
-          {dep.help ? <HelpLink article={dep.help}>{t('admin.connections.how')}</HelpLink> : null}
-        </div>
-      </li>
-    );
-  };
+  const item = (dep: DepState) => <DepRow key={dep.id} dep={dep} names={names} />;
   const working = shown.filter((dep) => dep.state === 'working');
   const todo = shown.filter((dep) => dep.state !== 'working');
   return (

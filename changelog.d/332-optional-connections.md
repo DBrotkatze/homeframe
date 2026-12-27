@@ -1,0 +1,1 @@
+- **Optional connections folded away (#332):** Settings no longer says "Not set up" for a service only a feature's optional extra uses, like Kroger for Lists, on every house. Those wait under a closed "More connections", each marked "Optional for" the feature it helps. Once one is set up, or a feature that is on needs it, it is back in the main list.
