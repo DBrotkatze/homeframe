@@ -31,7 +31,24 @@ def get_access(
     # say "set HOMEFRAME_TRUSTED_LOCAL_CIDRS" instead of a guest board that
     # silently never serves.
     body["local_network_configured"] = bool(ctx.settings.trusted_local_networks)
+    body.update(_guarded(ctx))
     return body
+
+
+def _guarded(ctx: AppContext) -> dict:
+    """What the guest board holds that guards the house (#331): its locks,
+    alarm, garage doors, gates and doors (`guarded`), whether the visitors'
+    profile lets them use those (`guarded_open`) and that profile."""
+    permissions = getattr(ctx, "permissions", None)
+    if permissions is None:
+        return {}
+    try:
+        found = permissions.visitors_guarded()
+    except Exception:  # noqa: BLE001 - the page is drawn without the warning
+        log.exception("access_guarded_failed")
+        return {}
+    return {"guarded": found["things"], "guarded_open": found["can_open"],
+            "visitors_profile": found["profile"]}
 
 
 @router.put("")
@@ -59,4 +76,4 @@ def put_access(
         detail={"guest_dashboard_id": saved.guest_dashboard_id},
         request=request,
     )
-    return saved.model_dump(mode="json")
+    return {**saved.model_dump(mode="json"), **_guarded(ctx)}

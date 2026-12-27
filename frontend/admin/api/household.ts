@@ -438,6 +438,8 @@ export interface PhotoCrop {
 
 export interface PersonInfo {
   id: string;
+  /** After ticking or unticking Kid: the profile they have now (#331, Permissions). */
+  profile?: 'admin' | 'adult' | 'kid' | 'guest' | 'simple';
   /** Their color on the screens (#rrggbb), or null for one picked from their name. */
   colour?: string | null;
   /** Moved on by each save; sent back so a save from an older copy is refused (api/http.ts `ifRevision`). */

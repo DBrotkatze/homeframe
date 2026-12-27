@@ -49,7 +49,13 @@ def test_an_install_with_no_overrides_is_as_it_was(house, ha) -> None:
         "lights", "switches", "fans", "covers", "climate", "media", "lists", "calendars",
         "vacuums", "cameras", "music"]
     permissions = ctx_of(admin).permissions
-    # Nobody is restricted, so no caller is even resolved (the free path).
+    # The visitors start as Guests (#331): restricted, so callers are resolved.
+    assert permissions.get().restricts_anything is True
+    assert permissions.policies_for("user:sam") == []
+    # With them Adult too, nobody is restricted, so no caller is even resolved
+    # (the free path).
+    assign(admin, screens={"visitors": {"profile": "adult"}})
+    page = admin.get("/api/permissions").json()
     assert permissions.get().restricts_anything is False
     assert permissions.policies_for("user:sam") == []
     rows = {row["key"]: row for row in page["matrix"]["rows"]}

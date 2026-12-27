@@ -521,6 +521,40 @@ def gates(page: Page, state: str) -> list[str]:
             failures += arrange_gates(page)
         except Exception as error:  # noqa: BLE001 - a step that could not be done is a failure
             failures.append(f"arrange: the walk stopped: {str(error).splitlines()[0][:200]}")
+        try:
+            failures += editor_route_gates(page)
+        except Exception as error:  # noqa: BLE001 - a step that could not be done is a failure
+            failures.append(f"editor-route: the walk stopped: {str(error).splitlines()[0][:200]}")
+    return failures
+
+
+def editor_route_gates(page: Page) -> list[str]:
+    """The board editor the page is in has its own address (#331): Back closes
+    it, Forward and the address itself (a bookmark, a shared link) open it again."""
+    failures: list[str] = []
+    name = page.locator('input[aria-label="Board name"]')
+    name.wait_for(timeout=10000)
+    address = page.evaluate("() => window.location.hash")
+    if not address.startswith("#/design/board/"):
+        return [f"editor-route: the open editor's address is {address!r}, not #/design/board/<id>"]
+    page.go_back()
+    page.wait_for_timeout(800)
+    if name.count():
+        failures.append("editor-route: Back left the board editor open")
+    page.go_forward()
+    try:
+        name.wait_for(timeout=10000)
+    except Exception:  # noqa: BLE001 - said as a finding
+        failures.append("editor-route: Forward did not open the board editor again")
+    open_route(page, "/home")
+    if name.count():
+        failures.append("editor-route: going to Home left the board editor open")
+    open_route(page, address.removeprefix("#"))
+    try:
+        name.wait_for(timeout=10000)
+    except Exception:  # noqa: BLE001 - said as a finding
+        failures.append(f"editor-route: opening {address} straight away did not open the editor")
+    page.screenshot(path=str(OUT_DIR[0] / "seeded-board-editor-by-address-light.png"))
     return failures
 
 

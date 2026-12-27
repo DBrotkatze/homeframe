@@ -39,6 +39,7 @@ import { PersonShifts } from './PersonShifts';
 import { PersonWake } from './PersonWake';
 import { PersonChoreHistory } from './chores/History';
 import { isolate } from '../../src/core/format.js';
+import { t } from '../../src/core/i18n.js';
 import { withBase } from '../lib/base';
 import { AddPerson, PersonColour } from './standalone/AddPerson';
 
@@ -361,10 +362,20 @@ function PersonRow({
   }
 
   // Chores: a kid is picked by their face on a wall and never approves a spend.
+  // ... and the Kid profile with it (#331): the server sets or clears it, and
+  // says what profile they have now, so the tick and Permissions agree.
   async function setKid(kid: boolean) {
     try {
       const saved = await api.updatePerson(person.id, { kid, ...(local.in_ha ? { entity_id: local.entity_id } : {}) });
       onSaved(saved);
+      if (saved.profile) {
+        const name = isolate(local.name);
+        const id = saved.profile === 'kid' && kid ? 'on'
+          : saved.profile === 'adult' && !kid ? 'off' : 'kept';
+        onStatus({ tone: 'ok', message: t(`admin.people.kidProfile.${id}`, {
+          name, profile: t(`admin.permissions.profile.${saved.profile}`),
+        }) });
+      }
     } catch (error) {
       onStatus({ tone: 'error', message: (error as ApiError).message });
     }

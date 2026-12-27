@@ -315,6 +315,11 @@ export interface AccessConfig {
   /** Whether HOMEFRAME_TRUSTED_LOCAL_CIDRS is set, so home/away can classify at all. */
   local_network_configured: boolean;
   schema_version?: number;
+  /** Locks, the alarm, garage doors, gates and doors on the guest board (#331). */
+  guarded?: { id: string; name: string }[];
+  /** Whether the visitors' profile lets them unlock or open those. */
+  guarded_open?: boolean;
+  visitors_profile?: string;
 }
 
 export interface DiscoveredHa {

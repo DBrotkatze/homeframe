@@ -169,7 +169,7 @@ export function UnlockForm({ initial, people, suggestions, saving, onSave, onCan
   const refused = Boolean(draft.entity_id && allowed && !allowed.has(draft.entity_id));
   const ok = Boolean(draft.person && draft.entity_id) && !refused;
   return (
-    <RowForm title={t('admin.chores.house.unlocks.form')} hint={t('admin.chores.house.unlocks.form.hint')}>
+    <RowForm reveal title={t('admin.chores.house.unlocks.form')} hint={t('admin.chores.house.unlocks.form.hint')}>
       <div className={FIELD_FLOW}>
         <Field label={t('admin.chores.house.unlocks.person')}>
           <Select value={draft.person} onChange={(event) => setDraft({ ...draft, person: event.target.value })}>
@@ -196,7 +196,7 @@ export function PetForm({ initial, saving, onSave, onCancel }: {
 }) {
   const [draft, setDraft] = useState(initial);
   return (
-    <RowForm title={t('admin.chores.house.pets.form')} hint={t('admin.chores.house.pets.form.hint')}>
+    <RowForm reveal title={t('admin.chores.house.pets.form')} hint={t('admin.chores.house.pets.form.hint')}>
       <div className={FIELD_FLOW}>
         <Field label={t('admin.chores.house.pets.name')}>
           <Input value={draft.name} placeholder="Biscuit" maxLength={40} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />

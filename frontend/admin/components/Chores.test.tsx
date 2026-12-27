@@ -151,6 +151,23 @@ describe('Chores & rewards', () => {
     }));
   });
 
+  it('brings the new chore form into view and puts the cursor in it (#331)', async () => {
+    const scrolled = vi.fn();
+    const before = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrolled;
+    try {
+      render(<Chores />);
+      await screen.findByText('Dishes');
+      fireEvent.click(screen.getByRole('button', { name: 'Add a chore' }));
+      const name = screen.getByLabelText('Chore');
+      await waitFor(() => expect(document.activeElement).toBe(name));
+      expect(scrolled).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+      expect(name.closest('.hda-surface--reveal')).toBeTruthy();
+    } finally {
+      Element.prototype.scrollIntoView = before;
+    }
+  });
+
   it('sets a chore for every other week from the week it starts', async () => {
     render(<Chores />);
     await screen.findByText('Dishes');

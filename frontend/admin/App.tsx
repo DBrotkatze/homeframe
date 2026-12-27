@@ -36,6 +36,19 @@ setPersonalDevice();
   if (pinned) void pinLocale(pinned);
 }
 
+/** A board's editor's own address (#331). */
+export function boardHash(id: string): string {
+  return `#/design/board/${encodeURIComponent(id)}`;
+}
+
+function safeDecode(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
 export function App() {
   const [ready, setReady] = useState(false);
   /** Signed in, signed out, or a fresh install with nobody to sign in as. */
@@ -187,14 +200,38 @@ export function App() {
       /* the last list stands; Device profiles says its own errors */
     }
   };
-  const openBoard = async (id: string) => {
-    try {
-      setCurrent(await api.getDashboard(id));
-    } catch (cause) {
-      setSection('design');
-      setError(`Could not open the board: ${(cause as Error).message}`);
+  // Each board's editor has its own address, `#/design/board/<id>` (#331):
+  // Back, a bookmark and a shared link open it, and leaving the address closes it.
+  const openBoard = (id: string) => { window.location.hash = boardHash(id); };
+  const editingId = section === 'design' && route[0] === 'board' && route[1]
+    ? safeDecode(route[1]) : null;
+  const shown = useRef<Dashboard | null>(null);
+  shown.current = current;
+  useEffect(() => {
+    if (!ready) return;
+    if (!editingId) {
+      // Away from a board's address: out of its editor, and the list read again.
+      if (shown.current) {
+        setCurrent(null);
+        void refreshBoards();
+      }
+      return;
     }
-  };
+    if (shown.current?.id === editingId) return;
+    let live = true;
+    api.getDashboard(editingId).then((board) => {
+      if (live) setCurrent(board);
+    }).catch((cause: Error) => {
+      if (!live) return;
+      setCurrent(null);
+      setError(`Could not open the board: ${cause.message}`);
+      // Back to the list in place, so Back does not land on the broken address again.
+      window.location.replace('#/design');
+    });
+    return () => { live = false; };
+    // refreshBoards is a fresh closure every render; the address is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingId, ready]);
 
   if (authed === 'first-run') return <FirstRun />;
   if (authed === false) return <SignInNotice />;
@@ -229,7 +266,7 @@ export function App() {
   // The editor is a drill-down, not a section: it needs the whole width for its
   // canvas, so the rail stands aside while it is open — the same reasoning as the
   // panel's chrome standing down for a full-screen camera.
-  if (current) {
+  if (current && editingId) {
     return (
       <>
         {/* The editor is its own return tree, so the dialog host has to ride
@@ -244,8 +281,9 @@ export function App() {
             // Out first: a failed list read must not keep somebody in the editor.
             setCurrent(null);
             void refreshBoards();
+            window.location.hash = '#/design';
           }}
-          onOpen={(id) => void openBoard(id)}
+          onOpen={(id) => openBoard(id)}
         />
       </>
     );

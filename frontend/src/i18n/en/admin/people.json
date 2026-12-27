@@ -1,4 +1,7 @@
 {
+  "admin.people.kidProfile.on": "{name} has the Kid profile now: no locks, alarm or garage, and only what Kid allows. Change it under People, Permissions.",
+  "admin.people.kidProfile.kept": "{name} keeps the {profile} profile. Change it under People, Permissions.",
+  "admin.people.kidProfile.off": "{name} is back to the Adult profile.",
   "admin.people.shift.none": "none",
   "admin.people.shift.part": "{label} {days}",
   "admin.people.shift.summary": "{steps}, from {from}",

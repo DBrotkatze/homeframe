@@ -324,7 +324,12 @@ def add_person(
         colour=colour.lower(),
     ))
     chores_of(ctx).refresh()
-    return {**_person_out(person, name=name, entity_id=""), "in_ha": False}
+    out = {**_person_out(person, name=name, entity_id=""), "in_ha": False}
+    if person.kid:
+        profile = _follow_kid(ctx, person, _user)
+        if profile is not None:
+            out["profile"] = profile
+    return out
 
 
 # --- pets (#157) ----------------------------------------------------------------------
@@ -495,14 +500,44 @@ def update_person(
     if payload.text_size is not None:
         person.text_size = payload.text_size or None
     person = ctx.people.save(person, edit=edit)
+    profile = _follow_kid(ctx, person, _user) if payload.kid is not None else None
     if renamed:
         background.add_task(_tvs_follow)
     if text_size_moved:
         _reload_their_screens(ctx, person.entity_id, person.text_size)
     if payload.where is not None and ctx.where is not None:
         ctx.where.reload()
-    return _person_out(person, name=person.display_name or person.entity_id,
-                       entity_id=person.entity_id)
+    out = _person_out(person, name=person.display_name or person.entity_id,
+                      entity_id=person.entity_id)
+    if profile is not None:
+        out["profile"] = profile
+    return out
+
+
+def _follow_kid(ctx: AppContext, person: Person, actor: User) -> str | None:
+    """Ticking Kid gives them the Kid profile, unticking takes it away (#331,
+    permissions/service.py `follow_kid`): their profile after, or None when
+    the permissions could not be read."""
+    permissions = getattr(ctx, "permissions", None)
+    if permissions is None:
+        return None
+    admin = False
+    for user_id in ctx.users.list_ids():
+        account = ctx.users.get(user_id)
+        if (account is not None and account.role == "admin" and account.person_entity_id
+                and person_id_for(account.person_entity_id) == person.id):
+            admin = True
+    before = permissions.person_assignment(person.id, admin=admin).profile
+    try:
+        after = permissions.follow_kid(person.id, person.kid, admin=admin)
+    except Exception:  # noqa: BLE001 - the tick is saved; the page says the profile it has
+        log.exception("people_kid_profile_failed", person=person.id)
+        return before
+    if after != before:
+        ctx.audit.record(actor=actor.id, action="permissions.update",
+                         target=f"person:{person.id}",
+                         detail={"people": {person.id: {"profile": after}}, "via": "kid"})
+    return after
 
 
 async def _tvs_follow() -> None:

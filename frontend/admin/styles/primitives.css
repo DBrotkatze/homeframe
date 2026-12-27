@@ -87,6 +87,10 @@
 }
 .hda-surface--tight { padding: var(--space-md); border-radius: var(--radius-sm); }
 .hda-surface--inset { background: var(--color-paper-3); border-color: transparent; }
+/* A form a button brings into view (RowForm `reveal`, #331) stops clear of the
+   phone's sticky top bar, not under it. */
+.hda-surface--reveal { scroll-margin-block-start: var(--space-lg); }
+@media (max-width: 767px) { .hda-surface--reveal { scroll-margin-block-start: calc(56px + var(--space-md)); } }
 
 /* --- button: 40px, chip radius, eight states --------------------------------- */
 .hda-btn {

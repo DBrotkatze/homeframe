@@ -527,8 +527,13 @@ def test_a_kid_screens_todo_call_is_a_panel_call_not_an_accounts(house, ha) -> N
 
 
 def test_a_house_that_never_chose_is_as_it_was(house, ha) -> None:
+    """Every screen and person Adult, as before profiles. The visitors on the
+    Wi-Fi are the one exception: they start as Guests (#331), and that changes
+    nothing for the walls."""
     admin, token = house
-    assert ctx_of(admin).permissions.get().restricts_anything is False
+    config = ctx_of(admin).permissions.get()
+    assert config.screens["visitors"].profile == "guest"
+    assert {key for key in config.screens} == {"visitors"} and config.people == {}
     with without_session(admin) as anon, anon.websocket_connect(
             f"/ws/panel?dashboard_id=kitchen&token={token}") as ws:
         hello = hello_of(ws)

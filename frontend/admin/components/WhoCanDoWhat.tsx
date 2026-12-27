@@ -71,6 +71,8 @@ export function cellLabel(view: PermissionsView, capability: MatrixCapability, c
       : t('admin.permissions.matrix.yes')) + suffix;
   }
   if (cell.level === 'none') return t('admin.permissions.matrix.no');
+  // A TV only ever secures (#331): locks it, closes the garage, arms the alarm.
+  if (cell.level === 'secure') return t(`admin.permissions.matrix.secure.${capability}`);
   if (cell.rooms?.length) return roomWords(view, cell.rooms) + suffix;
   if (cell.things?.length) return thingWords(view, cell.things) + suffix;
   return t('admin.permissions.matrix.some') + suffix;
