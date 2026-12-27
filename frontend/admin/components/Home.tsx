@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 
 import { api, type Integration, type IntegrationsView, type LiveAlert, type SetupProgress, type StatusScreen } from '../api';
-import type { AttentionItem, FeatureInfo } from '../api/features';
+import type { AttentionItem, FeatureCatalog, FeatureInfo } from '../api/features';
 import type { HaPlace, MovedPort } from '../api/system';
 import { useFeatures } from './features/useFeatures';
 import { setupStep, skippedSteps } from '../lib/setupSteps';
@@ -62,6 +62,14 @@ export interface HouseState {
   haPlace?: HaPlace | null;
   /** This browser's time zone (`America/Chicago`). */
   browserZone?: string;
+}
+
+/** What a new house's "next" list may suggest beyond the to-do rows (#332). */
+export interface NextFacts {
+  /** How many people the household has, when it was read. */
+  people?: number;
+  /** The feature catalog, for whether a calendar is on and has anything to show. */
+  catalog?: FeatureCatalog | null;
 }
 
 /** UTC by any of its names, so UTC and Etc/UTC are one zone. */
@@ -222,6 +230,53 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
   return list.sort((a, b) => RANK[a.tone] - RANK[b.tone]);
 }
 
+/** How long after the guided setup a house still counts as new. */
+const NEW_FOR_MS = 14 * 24 * 3600 * 1000;
+
+/**
+ * A house in its first days (#332): no screen yet, the guided setup under
+ * way, or finished within two weeks. Its Home leads with what to do next
+ * rather than telling a newcomer three times that all is well.
+ */
+export function isNewHouse(state: Pick<HouseState, 'screens' | 'setup'>, now = Date.now()): boolean {
+  if (state.screens.length === 0) return true;
+  const setup = state.setup;
+  if (setup?.started_at && !setup.finished_at) return true;
+  const finished = setup?.finished_at ? Date.parse(setup.finished_at) : NaN;
+  return Number.isFinite(finished) && now - finished < NEW_FOR_MS;
+}
+
+/** The calendar sources: a link, an account, or Home Assistant's calendars. */
+const CALENDAR_DEPS = ['calendar_links', 'calendar_accounts', 'ha_calendar'];
+
+/** The longest "next" list: a short one is read, a long one is a chore. */
+const NEXT_MAX = 4;
+
+/**
+ * A new house's next steps: its to-do rows (setup to finish, a screen to set
+ * up, recommended features), then what most homes do in their first week
+ * that nothing else asks for yet. Short: four at most.
+ */
+export function nextSteps(todo: Concern[], facts: NextFacts): Concern[] {
+  const list = [...todo];
+  if (facts.people !== undefined && facts.people <= 1) {
+    list.push({
+      key: 'next-people', tone: 'idle', title: t('admin.home.next.people.title'),
+      detail: t('admin.home.next.people.detail'), href: '#/people',
+    });
+  }
+  const catalog = facts.catalog;
+  const calendarOn = catalog?.features.some((feature) => feature.id === 'calendar' && feature.enabled);
+  const calendarFed = catalog?.dependencies.some((dep) => CALENDAR_DEPS.includes(dep.id) && dep.state === 'working');
+  if (catalog && calendarOn && !calendarFed) {
+    list.push({
+      key: 'next-calendar', tone: 'idle', title: t('admin.home.next.calendar.title'),
+      detail: t('admin.home.next.calendar.detail'), href: '#/settings/sources',
+    });
+  }
+  return list.slice(0, NEXT_MAX);
+}
+
 /** This browser's own time zone, or nothing when it does not say. */
 function browserZone(): string | undefined {
   try {
@@ -240,6 +295,8 @@ export function Home() {
   const [services, setServices] = useState<IntegrationsView | null>(null);
   // Features of what "What do you have?" was answered without: not nagged about.
   const [declined, setDeclined] = useState<Set<string>>(new Set());
+  // For a new house's "next" list: whether anybody but the first account lives here.
+  const [people, setPeople] = useState<number | undefined>(undefined);
   useEffect(() => {
     Promise.resolve().then(api.getHave).then((list) => {
       if (!list?.saved) return;
@@ -251,7 +308,7 @@ export function Home() {
     let live = true;
     const load = async () => {
       // Each read stands alone: one service down must not blank the others.
-      const [alerts, tvHealth, setup, ports, integrations, place] = await Promise.allSettled([
+      const [alerts, tvHealth, setup, ports, integrations, place, household] = await Promise.allSettled([
         api.liveAlerts(), tvHub.health(),
         // Light, so a failed read is simply no row rather than an "unread".
         Promise.resolve().then(api.getSetupProgress),
@@ -259,6 +316,7 @@ export function Home() {
         // A failed read is no banner and no rows: the others still say what they know.
         Promise.resolve().then(() => api.integrations()),
         Promise.resolve().then(() => api.haPlace()),
+        Promise.resolve().then(() => api.listPeople()),
       ]);
       if (!live) return;
       // The first account made by signing in through Home Assistant never saw the
@@ -268,6 +326,7 @@ export function Home() {
         return;
       }
       setServices(integrations.status === 'fulfilled' ? integrations.value ?? null : null);
+      setPeople(household.status === 'fulfilled' && household.value ? household.value.people.length : undefined);
       setState({
         alerts: alerts.status === 'fulfilled' ? alerts.value.alerts : [],
         checkin: tvHealth.status === 'fulfilled' ? tvHealth.value.checkin : null,
@@ -303,26 +362,36 @@ export function Home() {
   const problems = list.filter((item) => item.tone !== 'idle').length;
   const { counts } = house;
   const noScreens = house.screens.length === 0;
+  // A new house with nothing wrong (#332): what to do next, instead of
+  // "Everything's working", "Home Assistant connected" and "Nothing needs
+  // attention" all at once. The band still says how Home Assistant is.
+  const next = problems === 0 && isNewHouse({ screens: house.screens, setup: state.setup })
+    ? nextSteps(list, { people, catalog: features })
+    : [];
+  const nextMode = next.length > 0 && !state.unread?.length;
+  const shown = nextMode ? next : list;
 
   return (
     <>
-      <div className="hda-home-status">
-        <p className="hda-home-status__head">
-          {problems === 0 ? t('admin.home.allWorking') : t('admin.home.problems', { count: problems })}
-        </p>
-        <p className="hda-home-status__facts">
-          {counts.total > 0 ? (
-            <StatusWord tone={counts.attention ? 'warn' : 'ok'}>
-              {t('admin.home.screensWorking', { working: counts.working, total: counts.total })}
-            </StatusWord>
-          ) : null}
-          {house.ha.configured ? (
-            <StatusWord tone={house.ha.connected ? 'ok' : 'alert'}>
-              {t(house.ha.connected ? 'admin.home.haConnected' : 'admin.home.haNotConnected')}
-            </StatusWord>
-          ) : null}
-        </p>
-      </div>
+      {nextMode ? null : (
+        <div className="hda-home-status">
+          <p className="hda-home-status__head">
+            {problems === 0 ? t('admin.home.allWorking') : t('admin.home.problems', { count: problems })}
+          </p>
+          <p className="hda-home-status__facts">
+            {counts.total > 0 ? (
+              <StatusWord tone={counts.attention ? 'warn' : 'ok'}>
+                {t('admin.home.screensWorking', { working: counts.working, total: counts.total })}
+              </StatusWord>
+            ) : null}
+            {house.ha.configured ? (
+              <StatusWord tone={house.ha.connected ? 'ok' : 'alert'}>
+                {t(house.ha.connected ? 'admin.home.haConnected' : 'admin.home.haNotConnected')}
+              </StatusWord>
+            ) : null}
+          </p>
+        </div>
+      )}
       <IntegrationsBanner view={services} />
       {noScreens ? (
         <EmptyState
@@ -332,20 +401,22 @@ export function Home() {
           {t('admin.home.firstScreen.body')}
         </EmptyState>
       ) : null}
-      <Section title={t('admin.home.needsAttention')}>
+      <Section title={t(nextMode ? 'admin.home.next.heading' : 'admin.home.needsAttention')}>
         {state.unread?.length ? (
           <Status status={{ tone: 'error', message: t('admin.home.unread', { what: state.unread.join(', ') }) }} />
         ) : null}
-        {list.length === 0 && !state.unread?.length ? (
+        {shown.length === 0 && !state.unread?.length ? (
           <p className="hda-empty" data-nothing-to-do="">{t('admin.home.nothing')}</p>
         ) : (
-          <ul className="m-0 flex list-none flex-col p-0">
-            {list.map((item) => {
+          <ul className="m-0 flex list-none flex-col p-0" data-next-steps={nextMode ? '' : undefined}>
+            {shown.map((item) => {
               const body = (
                 <>
-                  <Chip tone={item.tone} className="mt-0.5 w-22 shrink-0 justify-center">
-                    {t(`admin.home.tone.${item.tone}`)}
-                  </Chip>
+                  {nextMode ? null : (
+                    <Chip tone={item.tone} className="mt-0.5 w-22 shrink-0 justify-center">
+                      {t(`admin.home.tone.${item.tone}`)}
+                    </Chip>
+                  )}
                   <span className="min-w-0">
                     <span className="block font-semibold">{item.title}</span>
                     <span className="block text-sm text-ink-2">{item.detail}</span>

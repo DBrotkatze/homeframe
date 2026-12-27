@@ -5,7 +5,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { Integration, StatusScreen } from '../api';
-import { concerns, opensGuide, type HouseState } from './Home';
+import type { FeatureCatalog } from '../api/features';
+import { concerns, isNewHouse, nextSteps, opensGuide, type Concern, type HouseState } from './Home';
 
 const NOW = Date.UTC(2026, 9, 29, 15, 0, 0);
 const BASE: HouseState = { haConnected: true, screens: [], alerts: [], checkin: null };
@@ -228,5 +229,39 @@ describe("Home Assistant's place left at onboarding's default (#296)", () => {
     expect(concerns({ ...BASE, haPlace: { ...LEFT, ha_time_zone: 'Europe/Amsterdam' }, browserZone: 'Europe/Amsterdam' }, NOW)).toEqual([]);
     expect(concerns({ ...BASE, haPlace: { ...LEFT, ha_time_zone: 'America/Denver', default_zone: false }, browserZone: 'America/New_York' }, NOW)).toEqual([]);
     expect(concerns({ ...BASE, haPlace: null, browserZone: 'America/New_York' }, NOW)).toEqual([]);
+  });
+});
+
+describe("a new house's next list (#332)", () => {
+  const DAY = 24 * 3600 * 1000;
+  const working = screen({ state: 'working' });
+  const setup = { current_step: 'done' as const, steps: {}, started_at: 'x', updated_at: 'x', finished_at: null };
+
+  it('is a house with no screen, a setup under way, or one finished in the last two weeks', () => {
+    expect(isNewHouse({ screens: [] }, NOW)).toBe(true);
+    expect(isNewHouse({ screens: [working], setup }, NOW)).toBe(true);
+    expect(isNewHouse({ screens: [working], setup: { ...setup, finished_at: new Date(NOW - 3 * DAY).toISOString() } }, NOW)).toBe(true);
+    expect(isNewHouse({ screens: [working], setup: { ...setup, finished_at: new Date(NOW - 30 * DAY).toISOString() } }, NOW)).toBe(false);
+    // An install older than the guide, with screens: not new.
+    expect(isNewHouse({ screens: [working], setup: null }, NOW)).toBe(false);
+  });
+
+  const todo: Concern = { key: 'setup', tone: 'idle', title: 'Finish setting up', detail: '', href: '#/settings/guide' };
+  const catalog = (calendar: boolean, fed: boolean) => ({
+    migrated: 'fresh', attention: [],
+    features: [{ id: 'calendar', enabled: calendar }],
+    dependencies: [{ id: 'calendar_links', state: fed ? 'working' : 'missing' }],
+  }) as unknown as FeatureCatalog;
+
+  it('adds the household and a calendar after the to-do rows, only when they are missing', () => {
+    expect(nextSteps([todo], { people: 1, catalog: catalog(true, false) }).map((c) => c.key)).toEqual(['setup', 'next-people', 'next-calendar']);
+    expect(nextSteps([todo], { people: 3, catalog: catalog(true, true) }).map((c) => c.key)).toEqual(['setup']);
+    // A calendar that is off is not suggested; people not read are not either.
+    expect(nextSteps([], { catalog: catalog(false, false) })).toEqual([]);
+  });
+
+  it('is short', () => {
+    const many = [1, 2, 3, 4, 5].map((n) => ({ ...todo, key: `t${n}` }));
+    expect(nextSteps(many, { people: 1 })).toHaveLength(4);
   });
 });
