@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { runtimeCssFiles } from '../../tools/runtime-css.mjs';
 import { resetAlarms, setAlarms } from '../core/alarms.js';
 import { _resetClockFormat, setClockFormat } from '../core/format.js';
 import { getLocale, registerCatalog, setLocale } from '../core/i18n.js';
@@ -357,5 +359,14 @@ describe('the sheet and the form in the house\'s language (#332)', () => {
   it('keeps the English as it was', () => {
     expect([halfName(false), halfName(true)]).toEqual(['AM', 'PM']);
     expect(daysSummary([0, 2, 4])).toBe('Mon, Wed, Fri');
+  });
+});
+
+describe('the form\'s clock right to left', () => {
+  it('keeps the hour left of the minutes and the quarter hours in order, the AM/PM pair before the digits', () => {
+    const css = readFileSync(runtimeCssFiles().find((file) => file.endsWith('/pages/alarms.css')), 'utf8');
+    expect(css).toMatch(/:root\[dir='rtl'\] \.hd-alarm-form__clock \{ flex-direction: row-reverse; \}/);
+    expect(css).toMatch(/:root\[dir='rtl'\] \.hd-alarm-form__quarters \{ direction: ltr; \}/);
+    expect(css).toMatch(/:root\[dir='rtl'\] \.hd-alarm-form__half \{ order: -1; \}/);
   });
 });
