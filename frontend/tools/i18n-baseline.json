@@ -1,5 +1,5 @@
 {
- "total": 2179,
+ "total": 2168,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 10,
@@ -36,10 +36,9 @@
   "admin/components/connections/WatchTargets.tsx": 6,
   "admin/components/CoverLimits.tsx": 10,
   "admin/components/EntityPicker.tsx": 2,
-  "admin/components/features/ConnectionsOverview.tsx": 6,
   "admin/components/features/DependencyBadge.tsx": 8,
   "admin/components/features/FeatureGate.tsx": 3,
-  "admin/components/features/Features.tsx": 17,
+  "admin/components/features/Features.tsx": 12,
   "admin/components/features/TurnOn.tsx": 4,
   "admin/components/FoundOnNetwork.tsx": 16,
   "admin/components/FullyDevice.tsx": 10,

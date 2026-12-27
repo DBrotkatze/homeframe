@@ -59,13 +59,32 @@ describe('Features', () => {
     _setFeatures(CATALOG);
   });
 
-  it('lists features by tier, core with no switch', () => {
+  it('groups features as Working, Needs setup and Off, core with no switch (#332)', () => {
+    _setFeatures({ ...CATALOG, features: [...CATALOG.features, feature({ id: 'chores', name: 'Chores', enabled: true, needs: [] })] });
     render(<Features />);
-    expect(screen.getByRole('heading', { name: 'Recommended' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Optional' })).toBeTruthy();
+    const headings = screen.getAllByRole('heading').map((heading) => heading.textContent);
+    expect(headings).toEqual(['Working (2)', 'Needs setup (1)', 'Off (2)']);
+    const working = document.getElementById('features-working')!;
+    expect(within(working).getByRole('listitem', { name: 'Weather' })).toBeTruthy();
+    // Recommended before always on; the group's own word is not said again.
+    expect(within(working).getAllByRole('listitem').map((item) => item.getAttribute('aria-label'))).toEqual(['Weather', 'Boards']);
+    expect(within(working).queryByText('Working')).toBeNull();
     const boards = screen.getByRole('listitem', { name: 'Boards' });
     expect(within(boards).queryByRole('switch')).toBeNull();
     expect(within(boards).getByText('Always on')).toBeTruthy();
+    const setup = document.getElementById('features-setup')!;
+    expect(within(setup).getByText('Needs something')).toBeTruthy();
+    const off = document.getElementById('features-off')!;
+    expect(within(off).getByRole('listitem', { name: 'Whole-house music' })).toBeTruthy();
+    // Off and ready to turn on says so; off and not set up says nothing more.
+    expect(within(screen.getByRole('listitem', { name: 'Tablet as a voice assistant' })).getByText('Ready')).toBeTruthy();
+    expect(within(screen.getByRole('listitem', { name: 'Whole-house music' })).queryByText('Off')).toBeNull();
+  });
+
+  it('marks a recommended feature that is off', () => {
+    _setFeatures({ ...CATALOG, features: [feature({ id: 'chores', name: 'Chores', tier: 'recommended' })] });
+    render(<Features />);
+    expect(within(screen.getByRole('listitem', { name: 'Chores' })).getByText('Recommended')).toBeTruthy();
   });
 
   it('turns a feature on and says what it still needs', async () => {
@@ -100,33 +119,58 @@ describe('Features', () => {
     expect(within(music).queryByRole('button', { name: /Beta/ })).toBeNull();
   });
 
-  it('filters by on and off, and by name', () => {
+  it('finds a feature by name or summary', () => {
     render(<Features />);
-    fireEvent.click(screen.getByRole('button', { name: /^Off/ }));
-    expect(screen.queryByRole('listitem', { name: 'Weather' })).toBeNull();
-    expect(screen.getByRole('listitem', { name: 'Whole-house music' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     fireEvent.change(screen.getByLabelText('Find a feature'), { target: { value: 'forecast' } });
     expect(screen.getByRole('listitem', { name: 'Weather' })).toBeTruthy();
     expect(screen.queryByRole('listitem', { name: 'Whole-house music' })).toBeNull();
+  });
+
+  it('keeps a row switched on where it was, with its walk-through open', async () => {
+    render(<Features />);
+    const music = screen.getByRole('listitem', { name: 'Whole-house music' });
+    fireEvent.click(within(music).getByRole('switch'));
+    await waitFor(() => expect(mocks.switchFeature).toHaveBeenCalled());
+    _setFeatures({ ...CATALOG, features: CATALOG.features.map((f) => (f.id === 'music_mode' ? { ...f, enabled: true } : f)) });
+    const off = document.getElementById('features-off')!;
+    expect(await within(off).findByRole('region', { name: 'Set up what Whole-house music needs' })).toBeTruthy();
   });
 });
 
 describe('Connections, by dependency', () => {
   beforeEach(() => _setFeatures({ ...CATALOG, dependencies: [
     { ...MA, used_by: ['music_mode'] },
-    { ...MA, id: 'bermuda', name: 'Bermuda', state: 'working' as const, help: 'bermuda', used_by: ['room_presence'] },
+    { ...MA, id: 'bermuda', name: 'Bermuda', kind: 'ha_integration', state: 'working' as const, help: 'bermuda', used_by: ['room_presence'] },
+    { ...MA, id: 'raspberry_pi', name: 'A Raspberry Pi behind a screen', kind: 'hardware', state: 'working' as const, help: '', used_by: ['pi_screens'] },
+    { ...MA, id: 'adb_debugging', name: 'Developer mode', kind: 'device_app', state: 'missing' as const, help: '', used_by: ['tv_app'] },
+    // Nothing uses it and it is not set up: left out.
+    { ...MA, id: 'mealie', name: 'Mealie', state: 'missing' as const, used_by: [] },
   ] }));
 
   it('lists what features use, worst first, with where each is set up', () => {
     render(<ConnectionsOverview />);
     const items = screen.getAllByRole('listitem');
-    expect(items[0]!.textContent).toContain('Music Assistant');
-    expect(items[0]!.textContent).toContain('Used by Whole-house music.');
-    expect(within(items[0]!).getByRole('button', { name: 'Set up' })).toBeTruthy();
+    // Not set up before working.
+    expect(items.map((item) => item.querySelector('strong')!.textContent)).toEqual([
+      'Developer mode', 'Music Assistant', 'A Raspberry Pi behind a screen', 'Bermuda',
+    ]);
+    const ma = items[1]!;
+    expect(ma.textContent).toContain('Used by Whole-house music.');
+    expect(within(ma).getByRole('button', { name: 'Set up' })).toBeTruthy();
     // Set up in Home Assistant: no form here, the article says how.
-    expect(within(items[1]!).getByText('In Home Assistant')).toBeTruthy();
-    expect(within(items[1]!).getByRole('link', { name: 'How' })).toBeTruthy();
+    const bermuda = items[3]!;
+    expect(within(bermuda).getByText('In Home Assistant')).toBeTruthy();
+    expect(within(bermuda).getByRole('link', { name: 'How' })).toBeTruthy();
+  });
+
+  it('never says a Raspberry Pi or a device setting is in Home Assistant (#332)', () => {
+    render(<ConnectionsOverview />);
+    const pi = screen.getByText('A Raspberry Pi behind a screen').closest('li')!;
+    expect(within(pi).queryByText('In Home Assistant')).toBeNull();
+    expect(within(pi).getByRole('link', { name: 'Open' }).getAttribute('href')).toBe('#/screens/add/pi');
+    const adb = screen.getByText('Developer mode').closest('li')!;
+    expect(within(adb).getByText('On the device itself')).toBeTruthy();
+    expect(screen.queryByText('Mealie')).toBeNull();
   });
 });
 
