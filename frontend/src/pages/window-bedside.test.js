@@ -188,6 +188,18 @@ describe('the bedside clock has a scrim behind it', () => {
   });
 });
 
+describe("the bedside's day lines on a short glass", () => {
+  // On an 800 x 480 panel the photo themes' bedside ran its last lines under
+  // the tiles (#332): its lines wrap into a clipped column like any face's.
+  const css = readFileSync(runtimeCssFiles().find((file) => file.endsWith('/pages/window.css')), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  it('gives a bedside held sideways the clipped column of lines too', () => {
+    const landscape = css.match(/@media \(orientation: landscape\) \{((?:[^{}]*\{[^}]*\})*?[^{}]*\.hd-win\.hd-win--bedside\) \.hd-win__lines \{[^}]*\}[^]*?)\n\}/);
+    expect(landscape).not.toBeNull();
+    expect(landscape[1]).toMatch(/\.hd-win\.hd-win--bedside\) \.hd-win__lines \{[^}]*wrap-reverse[^}]*clip-path/);
+    expect(landscape[1]).toMatch(/\.hd-win\.hd-win--bedside\) \.hd-win__glance \{[^}]*min-height: 0[^}]*align-self: stretch/);
+  });
+});
+
 describe('the alarm line beside the Alarms button', () => {
   const css = resolveWindowTokens(readFileSync(runtimeCssFiles().find((file) => file.endsWith('/alarms.css')), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
   const block = (selector) => {
