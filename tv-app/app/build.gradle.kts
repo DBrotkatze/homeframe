@@ -212,11 +212,6 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-rtsp:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-ui:$media3")
-    // Software audio for what TVs can't decode (TrueHD, DTS) on Live TV: Players.kt. Jellyfin's
-    // prebuilt FFmpeg extension is GPL-3.0, so it is left out unless the build asks for it
-    // (-PffmpegAudio=true or ffmpegAudio=true in gradle.properties); its version follows media3's.
-    if (providers.gradleProperty("ffmpegAudio").orNull == "true")
-        implementation("org.jellyfin.media3:media3-ffmpeg-decoder:$media3+1")
     implementation("androidx.security:security-crypto:1.1.0")
     // Installs the APK's baseline profile (src/main/baseline-prof.txt + the Compose libraries' own)
     // so ART compiles the UI code ahead of time; without it a sideloaded build ran interpreted /
