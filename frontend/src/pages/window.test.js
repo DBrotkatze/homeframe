@@ -31,6 +31,15 @@ describe('the glance', () => {
     expect(splitClock('17:40')).toEqual(['17:40', '']);
   });
 
+  it('sets a non-Latin meridiem after the digits as the suffix too', () => {
+    expect(splitClock('5:40 م')).toEqual(['5:40', 'م']);
+    expect(splitClock('5:40\u00a0ص')).toEqual(['5:40', 'ص']);
+    expect(splitClock('٥:٤٠ م')).toEqual(['٥:٤٠', 'م']);
+    // A marker before the digits stays with the time; a 24-hour clock has none.
+    expect(splitClock('오후 5:40')).toEqual(['오후 5:40', '']);
+    expect(splitClock('17:40')).toEqual(['17:40', '']);
+  });
+
   it('says the weather and the next rain in one line', () => {
     const now = new Date('2026-10-27T17:40:00');
     const state = { state: 'partlycloudy', attributes: { temperature: 54.2 } };
