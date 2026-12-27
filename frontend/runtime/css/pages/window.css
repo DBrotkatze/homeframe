@@ -223,7 +223,11 @@
 .hd-win__tile-value { font-size: calc(2.05em / var(--hd-text-scale, 1)); letter-spacing: -.02em; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   /* No wider than its tile: as wide as its text, the ellipsis never came and
      the tile's edge cut a song title mid-letter ("A long song titl", crawl). */
-  max-width: 100%; min-width: 0; }
+  max-width: 100%; min-width: 0;
+  /* Room for the descenders inside the clip, the layout unchanged: at a line
+     height of 1.05 the box that clips the ellipsis cut the g's and y's of
+     "Morning Light" (#332). */
+  padding-block-end: .22em; margin-block-end: -.22em; }
 .hd-win__tile-value small { font-size: .5em; color: var(--hd-win-fg-a72); margin-inline-start: .1em; }
 /* A small tile's value a size down, so it says as much in half the width (#121). */
 .hd-win__tile--size-s .hd-win__tile-value { font-size: calc(1.6em / var(--hd-text-scale, 1)); }
