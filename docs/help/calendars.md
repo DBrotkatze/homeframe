@@ -57,4 +57,4 @@ Every `calendar` entity in Home Assistant. Editing is offered only where Home As
 
 - **"No calendars selected"**: pick at least one on the tile.
 - **No edit buttons**: the calendar is read-only in Home Assistant, or the board does not allow edits.
-- **Private events showing**: add words to hide under Look → Calendar.
+- **Private events showing**: add words to hide under Design → Look → Calendar.

@@ -272,7 +272,7 @@ export function BoardEditor({
       setDraftSaved((n) => n + 1);
       setValidation(await api.validate(editor.dashboard.id));
     } catch (cause) {
-      setStatus({ tone: 'error', message: `Validate failed: ${(cause as Error).message}` });
+      setStatus({ tone: 'error', message: t('admin.board.checkFailed', { error: (cause as Error).message }) });
     } finally {
       setBusy(null);
     }
@@ -421,7 +421,7 @@ export function BoardEditor({
             state={busy === 'validate' ? 'loading' : 'idle'}
             disabled={busy !== null && busy !== 'validate'}
           >
-            {busy === 'validate' ? 'Validating…' : 'Validate'}
+            {busy === 'validate' ? t('admin.board.checking') : t('admin.board.check')}
           </Button>
           <Button
             size="sm"

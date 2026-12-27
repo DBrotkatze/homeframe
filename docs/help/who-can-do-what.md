@@ -1,6 +1,6 @@
 # Who can do what, one person at a time
 
-**Rooms & people → Permissions → Who can do what** shows every person and every
+**People → Permissions → Who can do what** shows every person and every
 screen against what they can do, as the server decides it right now. Profiles
 (Adult, Kid, Guest, Simple) do most of the work. This page is for the cases a
 profile does not cover: one person who needs a little more or a little less.

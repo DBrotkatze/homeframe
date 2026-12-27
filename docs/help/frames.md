@@ -104,7 +104,7 @@ month, spread among the photos, and the filters above leave them alone:
 
 ### A room's photos, and "Same as"
 
-**Setup → Rooms**, a room's row, **Photos in this room → Change**: give the
+**Rooms**, a room's row, **Photos in this room → Change**: give the
 room albums and rules of its own, and every screen in it shows them, on its
 Frame or when it rests: the kitchen the family, the bedroom the two of you,
 the living room the trips. A TV in the room shows them too, by the same rules
@@ -236,7 +236,7 @@ in Immich (nothing else there is changed), and a Homeframe album keeps a copy.
   whose brightness follows a sensor, the sensor's level stands.
 - **When the room is empty**: off after a few minutes with nobody in the room,
   back the moment somebody walks in. It uses the room's presence sensors
-  (**Rooms & people → Rooms**).
+  (**Rooms**).
 - **Brightness**: a Raspberry Pi with a backlight Homeframe can set dims the
   backlight itself. An HDMI monitor can only be powered on and off, so there the
   Frame draws the dim over the photos; the Frame's page says which.

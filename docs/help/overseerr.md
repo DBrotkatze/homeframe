@@ -53,7 +53,7 @@ never talks to Seerr: Homeframe searches it and sends the request, and only for
 a title one of its searches showed. Without Seerr connected, the section is not
 there.
 
-A TV with the **Kid** or **Guest** profile (Rooms & people → Permissions)
+A TV with the **Kid** or **Guest** profile (People → Permissions)
 shows the section but cannot request: OK says "Ask an adult" (Kid) or "Not
 available on this screen" (Guest). Every request and refusal is in Settings →
 Activity.

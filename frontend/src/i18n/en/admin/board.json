@@ -24,5 +24,8 @@
   "admin.board.proposal.review": "Review",
   "admin.board.proposal.publish": "Publish",
   "admin.board.proposal.discard": "Discard",
-  "admin.board.proposal.publishTitle": "Publish the assistant’s changes to every screen showing {name}?"
+  "admin.board.proposal.publishTitle": "Publish the assistant’s changes to every screen showing {name}?",
+  "admin.board.check": "Check for problems",
+  "admin.board.checking": "Checking…",
+  "admin.board.checkFailed": "Could not check the board: {error}"
 }

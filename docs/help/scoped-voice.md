@@ -22,7 +22,7 @@ available on this screen" on a Guest one, and the refusal is listed under
 
 ## Choosing what they may ask
 
-In Homeframe: **Rooms & people → Permissions → Profile options**. Kid and Guest
+In Homeframe: **People → Permissions → Profile options**. Kid and Guest
 each have a **Voice** section: the voice assistant on or off, a checkbox per
 category (lights, fans, blinds and heating in the room; timers; weather; the
 time; adding songs; shopping lists and notes; messages to the household), and, for Kid, whether a

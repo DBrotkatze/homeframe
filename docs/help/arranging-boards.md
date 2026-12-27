@@ -79,7 +79,7 @@ Homeframe draws one board on very different screens: a 15-inch wall, an upright 
 ## Common problems
 
 - **A tile I arranged went back to normal after I changed the room's tiles**: arrangements follow a tile by what it is (its light, camera or speaker), not by its name. A tile that now points at a different device is a new tile. Settings for tiles a board no longer has are kept, in case the tile comes back; Arrange mode lists them and can forget them.
-- **"Someone is in this room" is grayed out**: the board's room has no presence sensor. Add one under Rooms & people → Rooms, or set up [room presence](room-presence.md).
+- **"Someone is in this room" is grayed out**: the board's room has no presence sensor. Add one under Rooms, or set up [room presence](room-presence.md).
 - **I changed the arrangement and my phone (or TV) did not follow**: that shape has its own arrangement. Choose it under **Arrange for** and change it there, or remove its arrangement to have it follow all screens again.
 - **A rule never shows its tile**: check the entity's state in Home Assistant (Developer tools → States). The state is matched without regard to case, so `On` and `on` are the same.
 

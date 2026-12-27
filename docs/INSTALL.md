@@ -92,7 +92,7 @@ name or IP address.
 
 When the guide reaches **First screen** it gives every room a starter
 **board** — what that room's screens show, built from what Home Assistant has
-in it. Change any of them later under **Rooms & people → Rooms → Window**.
+in it. Change any of them later under **Rooms → a room → Tiles & scenes**.
 
 ## Ports
 
