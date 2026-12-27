@@ -878,6 +878,46 @@
   :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__time { font-size: min(calc(5.6em / var(--hd-text-scale, 1)), calc(37vw / 3.1)); }
 }
 
+/* An 800 x 480 panel (#332). The hero (Paper, Playroom) centered a glance taller
+   than the glass: Playroom's dial ran off the top and the day's lines under the
+   player at the foot. Its glance starts at the top and is never taller than its
+   rows: a smaller dial, two lines of the day on one line each (one beside a
+   bedside's alarm row), no hours, and a tile value that fits "Morning Light". */
+@media (max-height: 560px) {
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__glance {
+    align-self: start; max-height: 100%; overflow: hidden;
+  }
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__dial {
+    width: min(100%, calc(var(--hd-win-h) * .25)); margin-bottom: .25em;
+  }
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__line:nth-child(n+3),
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__line:nth-child(n+2),
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__hours { display: none; }
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__lines { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__line { min-width: 0; }
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__line > span {
+    display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__tile-value { font-size: calc(1.5em / var(--hd-text-scale, 1)); }
+}
+/* A narrow landscape glass (800 px): the strip's glance (Clear, Linen, Mono) had
+   room for the time and half the date ("Saturday, December 2"). The date and the
+   day's first line stack beside the time, the line ending in an ellipsis if need be. */
+@media (max-width: 900px) and (orientation: landscape) {
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__glance {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .7em; row-gap: 0; align-items: center;
+  }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__glance > :first-child { grid-row: span 2; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) :is(.hd-win__date, .hd-win__lines) {
+    grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .9em;
+  }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__line:first-child { flex: 0 1 auto; min-width: 0; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__line:nth-child(n+2) { display: none; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__line:first-child > span {
+    display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+}
+
 /* --- the bedside's alarm row and the window's own pages on a theme window ---- */
 /* The strip layouts (grid, dense, roomy) fold the glance into one nowrap line that
    clips what does not fit: on a bedside face that clipped the alarm row (the line

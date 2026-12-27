@@ -201,6 +201,8 @@ describe('the room sheet', () => {
         ],
         scenes: [{ entity: 'scene.kitchen_relax', label: 'Relax' }],
       },
+      // The lights' area: the room comes off their names by it (window-names.js, #332).
+      registry: { 'light.kitchen_bar': { area_name: 'Kitchen' }, 'light.kitchen_pendant': { area_name: 'Kitchen' } },
       callService: (domain, service, opts) => calls.push([domain, service, opts]),
       api: {},
     };

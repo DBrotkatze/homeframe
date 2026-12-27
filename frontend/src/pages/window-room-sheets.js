@@ -16,7 +16,7 @@ import { dimTargets, gestureTargets } from '../core/levels.js';
 import { createSlider } from '../core/slider.js';
 import { chip, chips, label as caption, optimistic, row, rowLevel, rowName, rowOpen, rows, section as partSection, stateWords, switchButton } from './window-parts.js';
 import { tileValue } from './window-tiles.js';
-import { ownName } from './window-names.js';
+import { ownName, withoutRoom } from './window-names.js';
 
 /** A member Home Assistant cannot reach, in the household's words. */
 const NOT_RESPONDING = () => t('window.room.notResponding');
@@ -30,14 +30,15 @@ export function roomSheets(w) {
 
   // "Kitchen Lights" reads "Lights" in a kitchen section, but on the phone, where a
   // section holds every room's lights, stripping left four rows called "Lights"
-  // (2026-10-28): the room comes off only when every member in the section shares it.
-  const ROOM_PREFIX = /^(Kitchen|Bedroom|Office|Living Room)\s+/i;
+  // (2026-10-28): the room comes off only when every member in the section is in
+  // the one Home Assistant area, the way a room's board names its tiles
+  // (window-names.js, #332), never by a list of room names.
   function sharedRoom(ids) {
-    const rooms = ids.map((id) => (friendlyName(w.live.states?.[id], {}, id).match(ROOM_PREFIX)?.[1] ?? '').toLowerCase());
-    return rooms.length && rooms[0] && rooms.every((r) => r === rooms[0]);
+    const rooms = ids.map((id) => w.live?.registry?.[id]?.area_name ?? null);
+    return rooms.length && rooms[0] && rooms.every((r) => r === rooms[0]) ? rooms[0] : null;
   }
 
-  function memberRow(id, domain, stripRoom = true, back = openSheet) {
+  function memberRow(id, domain, room = null, back = openSheet) {
     const name = rowName();
     const level = rowLevel();
     const meter = el('i');
@@ -61,7 +62,7 @@ export function roomSheets(w) {
         // "Light Group" on the tablet (2026-10-28).
         const isGroup = Array.isArray(st?.attributes?.entity_id);
         const full = friendlyName(st, {}, id);
-        const own = stripRoom ? full.replace(ROOM_PREFIX, '') : full.replace(/\s+light\s+group$/i, ' Lights');
+        const own = room ? withoutRoom(full, room) : full.replace(/\s+light\s+group$/i, ' Lights');
         setText(name, isGroup && /^(light\s+)?group$/i.test(own) ? (domain === 'light' ? 'All lights' : 'All blinds') : own);
         // A device Home Assistant cannot reach is said to be so, never "Off"
         // or "0%" (UI-STANDARDS ERR-9): the bedroom's fan light read "Off" and

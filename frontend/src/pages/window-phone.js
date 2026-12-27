@@ -52,6 +52,7 @@ import { locksSheet } from './window-sheets.js';
 import { setPointText } from './window-sheet-values.js';
 import { paintTileFaces, tileButton, tileValue } from './window-tiles.js';
 import { decide, tileKeys } from '../core/arrange.js';
+import { tileNames } from './window-names.js';
 import { isPhoneFace } from './window-phone-lazy.js';
 import sheetUrl from './window-phone.css?url';
 import { lazySheet } from '../core/lazy.js';
@@ -475,16 +476,37 @@ export function installPhone(w, doc = globalThis.document) {
   /* Each board tile's key (core/arrange.js), for the icon a screen changed (#307):
    * the phone's grid wears it as the wall's row does (#313). */
   const keys = tileKeys(config.tiles ?? []);
+  /* On a room's own board the grid says "TV" and "Lights", as the wall's
+   * tiles do (window-names.js, #332): named from the whole board, so a page
+   * of the grid names a tile as the wall does, and again when the areas come. */
+  let namedFrom;
+  let quickNames = new Map();
+  function quickName(tile) {
+    const registry = w.live?.registry ?? null;
+    if (registry !== namedFrom) {
+      namedFrom = registry;
+      const pool = [...new Set([...(config.tiles ?? []), ...quickTiles(config)])];
+      const names = tileNames(pool, (id) => registry?.[id]?.area_name ?? null);
+      quickNames = new Map(pool.map((each, at) => [each, names[at]]));
+    }
+    return quickNames.get(tile) ?? tile.label ?? '';
+  }
   /** One tile of the Quick grid, its painter added to `into`. */
   function quickTile(tile, into) {
     const at = (config.tiles ?? []).indexOf(tile);
     const key = tile.key ?? (at >= 0 ? keys[at] : null);
     const icon = key ? w.live?.dashboard?.tile_icons?.[key] : null;
-    const { node, value, gate, label } = tileButton(icon ? { ...tile, icon } : tile, () => w.activate(tile), 'hd-ph__tile', sayAway,
+    const { node, value, gate, label, name } = tileButton(icon ? { ...tile, icon } : tile, () => w.activate(tile), 'hd-ph__tile', sayAway,
       // A light tile's tap switches its lights; press and hold, their brightness (#332).
       tile.kind === 'light' ? () => w.openSheet({ tile }) : null);
+    const rename = () => {
+      const said = quickName(tile);
+      if (name && name.textContent !== said) name.textContent = said;
+    };
+    rename();
     into.push((states) => {
       gate.paint();
+      rename();
       // "Only show when..." (#121), as the wall decides it; undecided keeps what it showed.
       if (tile.when) {
         const said = decide(tile.when, states);
