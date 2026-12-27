@@ -182,6 +182,8 @@
   "admin.screen.night.until": "until",
   "admin.screen.night.bothTimes": "Give both times, or neither.",
   "admin.screen.night.atNight": "At night",
+  "admin.screen.night.boardNightOff": "Its board, {board}, has Night off, so at night this screen keeps its usual look instead of the night screen.",
+  "admin.screen.night.boardNightOffFix": "Turn Night on for the board",
   "admin.screen.night.follows": "Night follows",
   "admin.screen.night.followsHint": "Goes dark when this says the house is asleep, whatever the clock says, and wakes early when somebody gets up. Otherwise the window above decides.",
   "admin.screen.night.signal": "Sleep signal",

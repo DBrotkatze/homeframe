@@ -311,7 +311,7 @@ export function WhoCanDoWhat({ view, draft, setDraft, dirty, onGive, extras }: {
   return (
     <Section id="permissions-matrix" title={t('admin.permissions.matrix.title')} hint={t('admin.permissions.matrix.hint')}>
       {dirty ? <Note>{t(preview ? 'admin.permissions.matrix.previewing' : 'admin.permissions.matrix.unsaved')}</Note> : null}
-      <Table aria-label={t('admin.permissions.matrix.title')}>
+      <Table className="hda-table--matrix" aria-label={t('admin.permissions.matrix.title')}>
         <thead>
           <tr>
             <th scope="col">{t('admin.permissions.matrix.who')}</th>

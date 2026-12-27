@@ -67,7 +67,8 @@ export function StayOpenRow({ panel, onSave, onHouseSaved }: {
     <div className="hda-frow">
       <span className="hda-frow__label">{t('admin.screen.stayOpen.label')}</span>
       <div className="hda-frow__control">
-        <div role="group" aria-label={t('admin.screen.stayOpen.label')}>
+        {/* One box per line's worth, spaced: inline they ran into each other ("Cameras☐Calendar") on a phone (#332). */}
+        <div role="group" className="flex flex-wrap gap-x-md" aria-label={t('admin.screen.stayOpen.label')}>
           {STAY_OPEN.map((feature) => (
             <Check
               key={feature}

@@ -278,7 +278,10 @@
   font-size: var(--text-base);
   cursor: pointer;
 }
+/* Never squeezed by a label that wraps: at 390 px a long label shrank its box
+   beside a short one's (#332). */
 .hda-check input {
+  flex: none;
   width: 18px;
   height: 18px;
   margin: 0;
@@ -464,6 +467,13 @@ button.hda-chip[aria-pressed='true'] { background: var(--color-accent); color: v
 .hda-table:not([data-cards]) .hda-table__hug { width: 1%; white-space: nowrap; }
 .hda-table:not([data-cards]) td.hda-table__toggle { width: 1%; padding-inline-end: var(--space-2xs); }
 .hda-table td.hda-table__toggle .hda-check { min-height: 0; }
+/* The permissions matrix (#332): eight short columns beside the names. Its
+   column names wrap and its cells sit closer, so a desk-wide page keeps one
+   line per person instead of falling back to cards. */
+.hda-table--matrix:not([data-cards]) > thead th { white-space: normal; vertical-align: bottom; }
+.hda-table--matrix:not([data-cards]) > thead th,
+.hda-table--matrix:not([data-cards]) > tbody > tr > td { padding-inline: var(--space-xs); }
+.hda-table--matrix:not([data-cards]) > tbody > tr > th { vertical-align: middle; padding-block: var(--space-xs); }
 /* Cards (set by <Table> when its columns do not fit): each row a card — the
    first cell across the top, then each cell under its column's name, as many
    to a line as fit, the actions last. */

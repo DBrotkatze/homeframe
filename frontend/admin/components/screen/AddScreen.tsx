@@ -43,7 +43,7 @@ import { isolate } from '../../../src/core/format.js';
 import { t } from '../../../src/core/i18n.js';
 import { AdoptKiosk } from './AdoptKiosk';
 import { OwnedDevices } from './OwnedDevices';
-import { BackToSetup } from '../guide/BackToSetup';
+import { BackToSetup, fromGuide } from '../guide/BackToSetup';
 
 type Kind = 'pi' | 'pc' | 'tablet' | 'tv' | 'kiosk' | 'owned' | 'phone' | 'eink' | 'esp' | 'browser';
 
@@ -124,8 +124,11 @@ export function AddScreen({ arg }: { arg?: string }) {
 
   return (
     <>
-      <BackToSetup />
-      <a className="hda-back" href="#/screens/add"><ArrowLeft className="hda-flip-rtl" aria-hidden="true" />All kinds of screen</a>
+      {/* One way back (#332): to the guide that sent them here, which lists the
+          kinds of screen too, else to the list of kinds. */}
+      {fromGuide()
+        ? <BackToSetup />
+        : <a className="hda-back" href="#/screens/add"><ArrowLeft className="hda-flip-rtl" aria-hidden="true" />All kinds of screen</a>}
       {kind === 'adopt' ? <PairByCode focus adopting={adopting ?? undefined} /> : null}
       {kind === 'pi' ? <AddPi focus prefill={handed('pi')} /> : null}
       {kind === 'pc' ? <AddPc focus /> : null}

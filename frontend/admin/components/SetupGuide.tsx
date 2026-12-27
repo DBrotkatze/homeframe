@@ -77,6 +77,9 @@ export function plainError(cause: unknown): string {
 
 // --- the steps' bodies -----------------------------------------------------
 
+/** The steps whose form brings its own titled section, named as the step is. */
+const OWN_TITLE = new Set<string>(['ha', 'connections', 'pictures']);
+
 function Welcome() {
   return (
     <div className="grid gap-sm">
@@ -665,7 +668,10 @@ export function SetupGuide() {
 
       <div className="grid gap-md">
         <h3 className="hda-h3 focus-visible:outline-none" ref={heading} tabIndex={-1}>
-          {current.label}
+          {/* A step whose form is a titled section of its own (Home Assistant, a
+              connection, Pictures) says its name once, in that section (#332):
+              this heading stays for the focus and the screen reader. */}
+          <span className={OWN_TITLE.has(current.group) ? 'hda-sr-only' : undefined}>{current.label}</span>
           {inGroup.length > 1 ? (
             <span className="hda-dim hda-small font-normal">
               {' '}{t('admin.guide.position', { position: inGroup.indexOf(current) + 1, total: inGroup.length })}

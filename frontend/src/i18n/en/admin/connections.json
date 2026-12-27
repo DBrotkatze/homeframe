@@ -11,5 +11,6 @@
   "admin.connections.where.ha": "In Home Assistant",
   "admin.connections.where.device": "On the device itself",
   "admin.connections.where.network": "On your network",
-  "admin.connections.more": "More connections ({count})"
+  "admin.connections.more": "More connections ({count})",
+  "admin.connections.working": "Working ({count})"
 }
