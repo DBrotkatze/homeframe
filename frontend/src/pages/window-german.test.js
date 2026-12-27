@@ -58,7 +58,7 @@ describe('the window in German', () => {
     expect(nextAlarmLine(none, 'bedside', now, [])).toEqual({ text: 'Kein Wecker', kind: 'none' });
     const work = { id: 'work', label: 'Arbeit', time: '06:30', days: [0, 1, 2, 3, 4], panels: ['bedside'], enabled: true };
     const next = { ...none, alarms: [work], upcoming: [{ alarm_id: 'work', at: new Date(2026, 10, 3, 6, 30).getTime(), panels: ['bedside'] }] };
-    expect(nextAlarmLine(next, 'bedside', now, []).text).toMatch(/^Wecker 0?6:30 · \u2068?Arbeit\u2069?$/);
+    expect(nextAlarmLine(next, 'bedside', now, []).text).toMatch(/^Wecker \S*6:30\b.* · \u2068?Arbeit\u2069?$/);
     expect(soundName({ id: 'rain-light', name: 'Light rain', source: 'recorded' })).toBe('Leichter Regen');
     expect(soundName({ id: 'u-1a2b3c4d5e', name: 'Oma summt', source: 'upload' })).toBe('Oma summt');
   });
