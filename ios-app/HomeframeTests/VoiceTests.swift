@@ -1011,6 +1011,21 @@ final class VoiceSatelliteTests: XCTestCase {
         XCTAssertTrue(pageSaid("mic:'host',aec:false"))
     }
 
+    func testAMicrophoneThatWillNotOpenIsNoEchoCancelledSound() async {
+        // Voice processing would be on, but tap to talk's microphone does not open:
+        // the page must not let the person talk over an answer it cannot hear past.
+        microphone.cancelsEcho = true
+        microphone.opens = false
+        let voice = connected()
+        var served = on
+        served.realtime = true
+        voice.follow(served)
+        voice.talk()
+        await eventually("the page is told") { self.pageSaid("homeframe-realtime") }
+        XCTAssertTrue(pageSaid("mic:'host',aec:false"))
+        XCTAssertFalse(pageSaid("aec:true"))
+    }
+
     func testTheStartScript() {
         XCTAssertEqual(RealtimeHandOver.startScript(aec: true),
                        "(function(){window.dispatchEvent(new CustomEvent('homeframe-realtime',"
