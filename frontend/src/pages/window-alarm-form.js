@@ -243,6 +243,8 @@ function timePicker(draft) {
       paint();
     });
     node.dataset.minute = String(minute);
+    // ":15" has no letter to take a direction from: right to left it read "15:".
+    node.querySelector('span')?.setAttribute('dir', 'ltr');
     return node;
   });
 

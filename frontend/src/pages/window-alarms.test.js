@@ -353,6 +353,7 @@ describe('the sheet and the form in the house\'s language (#332)', () => {
     const { root } = sheet();
     click(root, '[data-add]');
     expect([...root.querySelectorAll('[data-half]')].map((n) => n.textContent)).toEqual(['ص', 'م']);
+    expect([...root.querySelectorAll('[data-minute] span')].map((n) => n.getAttribute('dir'))).toEqual(['ltr', 'ltr', 'ltr', 'ltr']);
     expect(root.querySelector('[data-save]').textContent).toBe('إضافة منبّه');
   });
 
