@@ -502,6 +502,19 @@ describe('a page change reconciles instead of demolishing', () => {
     expect(renderer.stats.reused).toBe(1);
   });
 
+  it('rebuilds the window when new words arrive, even on the same board and page (#332)', () => {
+    const container = document.createElement('div');
+    const renderer = makeRenderer(container);
+    renderer.mount(twoPages(), PROFILE, {}, 'one');
+    const before = shown(container, 'w1');
+    renderer.mount(twoPages(), PROFILE, {}, 'one');
+    expect(shown(container, 'w1'), 'the same words: the page is kept').toBe(before);
+    renderer.newWords();
+    renderer.mount(twoPages(), PROFILE, {}, 'one');
+    expect(shown(container, 'w1'), 'its fixed words are drawn again').not.toBe(before);
+    expect(log).toContain('destroyed:light.a');
+  });
+
   it('rebuilds rather than reuses when the config changed under it', () => {
     const container = document.createElement('div');
     const renderer = makeRenderer(container);
