@@ -19,11 +19,6 @@ class PlayersTest {
             Players.TS_FLAGS and androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory.FLAG_ENABLE_HDMV_DTS_AUDIO_STREAMS)
     }
 
-    @Test fun `the plain build has no FFmpeg decoder, and says so`() {
-        // unit tests run the default build (no -PffmpegAudio=true)
-        assertFalse(Players.softwareAudio)
-    }
-
     @Test fun `a picture with no sound it can play is said so`() {
         val v = androidx.media3.common.C.TRACK_TYPE_VIDEO; val a = androidx.media3.common.C.TRACK_TYPE_AUDIO
         assertFalse(Players.soundless(listOf(v to true, a to true)))

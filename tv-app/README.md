@@ -41,8 +41,14 @@ key take it (docs/RELEASING.md, "Rotating the app key").
 
 ### Sound the TV can't decode (optional FFmpeg audio)
 
-Movies on a Tunarr channel keep their own soundtrack, often DTS or E-AC3, which
-many TVs can't decode, so those channels play silent. Every player in the app
+Movies on a Tunarr channel keep their own soundtrack, often TrueHD, DTS or E-AC3,
+which many TVs can't decode, so those channels play silent. The server converts
+that sound to AC-3 by default (docs/LIVE-TV-API.md, "Sound conversion"), and with
+it on, the default build plays every channel with sound (antenna MPEG-2 and
+Tunarr H.264 with AC-3, checked on a TV). The app meets other sound only when
+conversion is off, past its 4 at once, or on a server without ffmpeg; then a
+channel with nothing it can play says "This channel's sound isn't supported on
+this TV" (also ATSC 3.0's AC-4 on most TVs). Every player in the app
 asks Media3 for an extension audio decoder after the TV's own decoders and
 passthrough (`Players.kt`); a build with `-PffmpegAudio=true` (or
 `ffmpegAudio=true` in `gradle.properties`) adds Jellyfin's prebuilt FFmpeg

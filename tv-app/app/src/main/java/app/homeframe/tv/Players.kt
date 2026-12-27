@@ -18,18 +18,15 @@ import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 /**
  * Every player in the app starts here. Movies on a Tunarr channel keep their own sound (Tunarr's
  * direct mode passes it through), and most library movies carry TrueHD, DTS or E-AC3, which a
- * TV's own decoders often can't play: Live TV came up silent. With the FFmpeg audio decoder in
- * the build, Media3 still prefers the TV's decoder or passthrough to the receiver, and falls back
- * to FFmpeg only for a format neither can play.
+ * TV's own decoders often can't play: Live TV came up silent. The server now converts a Tunarr
+ * channel's sound to AC-3 (docs/LIVE-TV-API.md, "Sound conversion"), so a TV sees TrueHD or DTS
+ * only when that is off, busy (more than 4 at once) or has no ffmpeg. For those, a build with the
+ * optional FFmpeg audio decoder (-PffmpegAudio=true, GPL: tv-app/README.md) still prefers the TV's
+ * decoder or passthrough to the receiver, and falls back to FFmpeg only for a format neither can
+ * play; without it, the extension mode below finds nothing and changes nothing.
  */
 @OptIn(UnstableApi::class)
 object Players {
-    /** Where Media3 looks for its FFmpeg extension (present only in builds that include it). */
-    const val FFMPEG_CLASS = "androidx.media3.decoder.ffmpeg.FfmpegLibrary"
-
-    /** This build can decode audio the TV can't (TrueHD, DTS) in software. */
-    val softwareAudio: Boolean by lazy { runCatching { Class.forName(FFMPEG_CLASS) }.isSuccess }
-
     @OptIn(UnstableApi::class)
     fun renderers(ctx: Context): DefaultRenderersFactory = DefaultRenderersFactory(ctx)
         .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
