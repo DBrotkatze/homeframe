@@ -22,9 +22,17 @@
 import { el, icon as iconEl, NAME, setText } from '../core/dom.js';
 import { formatTime, isolate } from '../core/format.js';
 import { ICONS } from '../core/icons.js';
+import { formatDate, formatList, formatLocale, t } from '../core/i18n.js';
 import { chip, chips, confirmChip, label } from './window-parts.js';
 
-export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** Monday (0) to Sunday (6), short, in the house's language: 1 Jan 2024 was a Monday. */
+export const dayName = (day) => formatDate(new Date(2024, 0, 1 + day), { weekday: 'short' });
+/** "AM" or "PM" in the house's language ("ص"/"م", "午前"/"午後"). */
+export function halfName(pm) {
+  const parts = new Intl.DateTimeFormat(formatLocale(), { hour: 'numeric', hour12: true }).formatToParts(new Date(2024, 0, 1, pm ? 12 : 0));
+  return parts.find((part) => part.type === 'dayPeriod')?.value ?? (pm ? 'PM' : 'AM');
+}
+const DAYS = [0, 1, 2, 3, 4, 5, 6];
 const WEEKDAYS = [0, 1, 2, 3, 4];
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 const QUARTERS = [0, 15, 30, 45];
@@ -73,11 +81,11 @@ export function alarmBody(draft, before = null) {
 /** "Weekdays", "Every day", "Once", "Weekends", else the days by name. */
 export function daysSummary(days = []) {
   const set = sortedDays(days);
-  if (!set.length) return 'Once';
-  if (set.length === 7) return 'Every day';
-  if (set.join() === WEEKDAYS.join()) return 'Weekdays';
-  if (set.join() === '5,6') return 'Weekends';
-  return set.map((d) => DAY_NAMES[d]).join(', ');
+  if (!set.length) return t('window.alarms.once');
+  if (set.length === 7) return t('window.alarms.everyDay');
+  if (set.join() === WEEKDAYS.join()) return t('window.alarms.weekdays');
+  if (set.join() === '5,6') return t('window.alarms.weekends');
+  return formatList(set.map(dayName), { type: 'unit', style: 'short' });
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -210,13 +218,13 @@ function timePicker(draft) {
     children: [up, value, down],
   });
   const hours = column('time-hour',
-    step(1, 'An hour later', (t, by) => stepHour(t, by, hour12)),
+    step(1, t('window.alarms.hourLater'), (t, by) => stepHour(t, by, hour12)),
     hourValue,
-    step(-1, 'An hour earlier', (t, by) => stepHour(t, by, hour12)));
+    step(-1, t('window.alarms.hourEarlier'), (t, by) => stepHour(t, by, hour12)));
   const minutes = column('time-minute',
-    step(1, 'A minute later', stepMinute),
+    step(1, t('window.alarms.minuteLater'), stepMinute),
     minuteValue,
-    step(-1, 'A minute earlier', stepMinute));
+    step(-1, t('window.alarms.minuteEarlier'), stepMinute));
 
   const half = (text, pm) => {
     const node = chip(text, () => {
@@ -226,8 +234,8 @@ function timePicker(draft) {
     node.dataset.half = pm ? 'pm' : 'am';
     return node;
   };
-  const am = hour12 ? half('AM', false) : null;
-  const pm = hour12 ? half('PM', true) : null;
+  const am = hour12 ? half(halfName(false), false) : null;
+  const pm = hour12 ? half(halfName(true), true) : null;
   const quarters = QUARTERS.map((minute) => {
     const node = chip(`:${pad(minute)}`, () => {
       const [hh] = parts(draft.time);
@@ -240,7 +248,7 @@ function timePicker(draft) {
 
   const root = el('div', {
     class: 'hd-alarm-form__time',
-    attrs: { role: 'group', 'aria-label': 'Time' },
+    attrs: { role: 'group', 'aria-label': t('window.alarms.time') },
     children: [
       el('div', {
         class: 'hd-alarm-form__clock',
@@ -262,7 +270,7 @@ function timePicker(draft) {
     if (am) setOn(am, hh < 12);
     if (pm) setOn(pm, hh >= 12);
     for (const node of quarters) setOn(node, Number(node.dataset.minute) === mm);
-    root.setAttribute('aria-label', `Time ${timeText(draft.time)}`);
+    root.setAttribute('aria-label', t('window.alarms.timeIs', { time: timeText(draft.time) }));
   }
   paint();
   return { root, stop: () => holds.forEach((hold) => hold.end()) };
@@ -278,19 +286,19 @@ export function alarmForm({ draft, before = null, onSave, onDelete, onCancel }) 
   const voice = draft.source === 'voice';
   let picker = null;
 
-  const remove = draft.id ? confirmChip('Delete', 'Tap again to delete', onDelete) : null;
+  const remove = draft.id ? confirmChip(t('window.alarms.delete'), t('window.alarms.tapDelete'), onDelete) : null;
   remove?.setAttribute('data-delete', '');
 
   if (voice) {
     // Home Assistant owns it (alarms/voice_bridge.py): said, and deletable.
-    const back = chip('Back', onCancel);
+    const back = chip(t('window.alarms.back'), onCancel);
     root.classList.add('is-voice');
     root.replaceChildren(
       el('div', { class: 'hd-alarm-form__fixed', text: timeText(draft.time) }),
       el('div', { class: 'hd-alarm-form__note', text: [daysSummary(draft.days), isolate(draft.label)].filter(Boolean).join(' · ') }),
       el('div', {
         class: 'hd-alarm-form__note',
-        text: 'Set by voice in Home Assistant. Delete it here, or set it again by voice to change it.',
+        text: t('window.alarms.voiceNote'),
       }),
       chips([back, remove], 'hd-alarm-form__end'),
     );
@@ -299,7 +307,7 @@ export function alarmForm({ draft, before = null, onSave, onDelete, onCancel }) 
 
   picker = timePicker(draft);
 
-  const dayChips = DAY_NAMES.map((name, day) => toggleChip(name, () => {
+  const dayChips = DAYS.map((day) => toggleChip(dayName(day), () => {
     draft.days = toggled(draft.days, day);
     paintDays();
   }, { day: String(day) }));
@@ -307,27 +315,31 @@ export function alarmForm({ draft, before = null, onSave, onDelete, onCancel }) 
     draft.days = [...days];
     paintDays();
   }, { days: key });
-  const shortcuts = [shortcut('Weekdays', WEEKDAYS, 'weekdays'), shortcut('Every day', EVERY_DAY, 'every'), shortcut('Once', [], 'once')];
+  const shortcuts = [
+    shortcut(t('window.alarms.weekdays'), WEEKDAYS, 'weekdays'),
+    shortcut(t('window.alarms.everyDay'), EVERY_DAY, 'every'),
+    shortcut(t('window.alarms.once'), [], 'once'),
+  ];
   function paintDays() {
     dayChips.forEach((node, day) => setOn(node, draft.days.includes(day)));
-    const summary = daysSummary(draft.days);
-    setOn(shortcuts[0], summary === 'Weekdays');
-    setOn(shortcuts[1], summary === 'Every day');
-    setOn(shortcuts[2], summary === 'Once');
+    const set = sortedDays(draft.days).join();
+    setOn(shortcuts[0], set === WEEKDAYS.join());
+    setOn(shortcuts[1], set === EVERY_DAY.join());
+    setOn(shortcuts[2], set === '');
   }
   paintDays();
 
   const name = el('input', {
     class: 'hd-alarm-form__input',
-    attrs: { type: 'text', placeholder: 'Work, gym…', maxlength: '40', 'aria-label': 'Label', enterkeyhint: 'done', ...NAME },
+    attrs: { type: 'text', placeholder: t('window.alarms.labelHint'), maxlength: '40', 'aria-label': t('window.alarms.label'), enterkeyhint: 'done', ...NAME },
   });
   name.value = draft.label ?? '';
   name.addEventListener('input', () => { draft.label = name.value; });
   name.addEventListener('keydown', (event) => { if (event.key === 'Enter') name.blur(); });
 
-  const save = chip(draft.id ? 'Save' : 'Add alarm', () => onSave(alarmBody(draft, before)), { solid: true });
+  const save = chip(draft.id ? t('window.alarms.save') : t('window.alarms.add'), () => onSave(alarmBody(draft, before)), { solid: true });
   save.dataset.save = '';
-  const cancel = chip('Cancel', onCancel);
+  const cancel = chip(t('window.alarms.cancel'), onCancel);
 
   const group = (title, ...children) => el('div', { class: 'hd-alarm-form__group', children: [label(title), ...children.filter(Boolean)] });
   root.replaceChildren(
@@ -335,8 +347,8 @@ export function alarmForm({ draft, before = null, onSave, onDelete, onCancel }) 
     el('div', {
       class: 'hd-alarm-form__rest',
       children: [
-        group('Days', chips(dayChips, 'hd-alarm-form__days'), chips(shortcuts, 'hd-alarm-form__shortcuts')),
-        group('Label', name),
+        group(t('window.alarms.days'), chips(dayChips, 'hd-alarm-form__days'), chips(shortcuts, 'hd-alarm-form__shortcuts')),
+        group(t('window.alarms.label'), name),
         chips([save, cancel, remove], 'hd-alarm-form__end'),
       ],
     }),

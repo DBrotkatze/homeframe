@@ -3,10 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { resetAlarms, setAlarms } from '../core/alarms.js';
 import { _resetClockFormat, setClockFormat } from '../core/format.js';
+import { getLocale, registerCatalog, setLocale } from '../core/i18n.js';
+import arabic from '../i18n/ar/screens.json';
+import german from '../i18n/de/screens.json';
 import {
-  alarmBody, daysSummary, draftOf, newDraft, setHalf, shiftTime, stepHour, stepMinute, usesHour12,
+  alarmBody, dayName, daysSummary, draftOf, halfName, newDraft, setHalf, shiftTime, stepHour, stepMinute, usesHour12,
 } from './window-alarm-form.js';
-import { ADMIN_HINT, alarmsSheet } from './window-alarms.js';
+import { adminHint, alarmsSheet } from './window-alarms.js';
 
 const WORK = {
   id: 'work', label: 'Work', time: '06:30', days: [0, 1, 2, 3, 4], enabled: true, person: 'alex', panels: ['bedside'],
@@ -102,7 +105,7 @@ describe('the Alarms sheet', () => {
     expect(rows[1].querySelector('.hd-alarms__details').textContent).toBe('Weekdays · Work');
     expect(rows[0].classList.contains('is-off')).toBe(true);
     expect(rows[0].querySelector('.hd-win__switch').classList.contains('is-on')).toBe(false);
-    expect(root.querySelector('.hd-alarms__hint').textContent).toBe(ADMIN_HINT);
+    expect(root.querySelector('.hd-alarms__hint').textContent).toBe(adminHint());
     expect(root.querySelector('[data-add]')).not.toBeNull();
   });
 
@@ -296,5 +299,63 @@ describe('the Alarms sheet', () => {
     click(root, '[data-alarm="work"] .hd-alarms__open');
     setAlarms(reply([{ ...WORK, id: 'gym' }], 6));
     expect(root.querySelector('.hd-alarm-form')).toBeNull();
+  });
+});
+
+describe('the sheet and the form in the house\'s language (#332)', () => {
+  let was = getLocale();
+  afterEach(async () => { await setLocale(was); });
+  const into = async (tag, words) => {
+    was = getLocale();
+    registerCatalog(tag, words);
+    await setLocale(tag);
+  };
+
+  it('says the list in German: days, the switch, Skip next, the empty list and where the rest is set', async () => {
+    await into('de', german);
+    expect(daysSummary([0, 1, 2, 3, 4])).toBe('Werktags');
+    // The joint is the language's (ICU's: "Mo und Mi" or "Mo, Mi" by version).
+    expect(daysSummary([0, 2])).toMatch(/^Mo\b.*\bMi$/);
+    setAlarms(reply());
+    const { root, built } = sheet();
+    expect(built.title).toBe('Wecker');
+    expect(root.querySelector('.hd-alarms__details').textContent).toBe('Werktags · Work');
+    expect(root.querySelector('.hd-alarms__skip').textContent).toBe('Nächsten überspringen');
+    expect(root.querySelector('.hd-win__switch').getAttribute('aria-label')).toMatch(/^\u2068?Work\u2069? ein oder aus$/);
+    expect(root.querySelector('.hd-alarms__hint').textContent).toBe('Töne, Wecklicht und mehr findest du in der Verwaltung unter Wecker');
+    expect(root.querySelector('[data-add]').textContent).toBe('Neuer Wecker');
+    setAlarms(reply([], 3));
+    expect(root.querySelector('.hd-alarms__empty').textContent).toBe('Noch keine Wecker');
+  });
+
+  it('says the form in German: the day chips by the language\'s own names, the shortcuts, Save and Cancel', async () => {
+    await into('de', german);
+    setAlarms(reply());
+    const { root } = sheet();
+    click(root, '.hd-alarms__open');
+    expect([...root.querySelectorAll('[data-day]')].map((n) => n.textContent)).toEqual(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+    expect([...root.querySelectorAll('[data-days]')].map((n) => n.textContent)).toEqual(['Werktags', 'Jeden Tag', 'Einmal']);
+    expect(root.querySelector('[data-days="weekdays"]').getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('[data-save]').textContent).toBe('Speichern');
+    expect(root.querySelector('.hd-alarm-form__input').getAttribute('placeholder')).toBe('Arbeit, Sport…');
+    expect(root.querySelector('[data-step="1"]').getAttribute('aria-label')).toBe('Eine Stunde später');
+    expect(root.textContent).not.toMatch(/\b(Days|Label|Cancel|Delete|Weekdays)\b/);
+  });
+
+  it('gives an Arabic 12-hour house its own AM and PM, and Arabic words', async () => {
+    await into('ar', arabic);
+    setClockFormat({ hour12: true });
+    expect([halfName(false), halfName(true)]).toEqual(['ص', 'م']);
+    expect(dayName(0)).toBe('الاثنين');
+    setAlarms(reply());
+    const { root } = sheet();
+    click(root, '[data-add]');
+    expect([...root.querySelectorAll('[data-half]')].map((n) => n.textContent)).toEqual(['ص', 'م']);
+    expect(root.querySelector('[data-save]').textContent).toBe('إضافة منبّه');
+  });
+
+  it('keeps the English as it was', () => {
+    expect([halfName(false), halfName(true)]).toEqual(['AM', 'PM']);
+    expect(daysSummary([0, 2, 4])).toBe('Mon, Wed, Fri');
   });
 });

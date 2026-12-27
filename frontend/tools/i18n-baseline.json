@@ -1,5 +1,5 @@
 {
- "total": 2736,
+ "total": 2714,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 11,
@@ -163,8 +163,6 @@
   "src/pages/music/room-chip.js": 1,
   "src/pages/music/search.js": 4,
   "src/pages/recipes.js": 18,
-  "src/pages/window-alarm-form.js": 13,
-  "src/pages/window-alarms.js": 9,
   "src/pages/window-attention.js": 6,
   "src/pages/window-calendar.js": 5,
   "src/pages/window-chores.js": 4,

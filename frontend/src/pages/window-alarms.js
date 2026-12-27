@@ -16,10 +16,12 @@
 import { alarmById, getAlarms, onAlarms, setAlarms } from '../core/alarms.js';
 import { el } from '../core/dom.js';
 import { isolate } from '../core/format.js';
+import { t } from '../core/i18n.js';
 import { alarmForm, daysSummary, draftOf, newDraft, timeText } from './window-alarm-form.js';
 import { chip, chips, switchButton } from './window-parts.js';
 
-export const ADMIN_HINT = 'Sounds, wake lights and more are in the admin under Alarms';
+/** Where the rest of an alarm is set: under the list. */
+export const adminHint = () => t('window.alarms.adminHint');
 
 /**
  * The sheet, as window-open.js `openBuilt` takes it. `w` is the window face's
@@ -31,7 +33,7 @@ export function alarmsSheet(w) {
   const body = el('div', { class: 'hd-alarms' });
   let form = null;
 
-  const said = (error) => w.showNote?.(error?.message || 'That did not go through', 'warning');
+  const said = (error) => w.showNote?.(error?.message || t('window.note.failed'), 'warning');
 
   async function send(request) {
     try {
@@ -46,16 +48,16 @@ export function alarmsSheet(w) {
 
   function alarmRow(alarm) {
     const voice = alarm.source === 'voice';
-    const toggle = switchButton(`${isolate(alarm.label) || 'Alarm'} on or off`, () => {
+    const toggle = switchButton(t('window.alarms.onOff', { name: alarm.label || t('window.alarms.unnamed') }), () => {
       const enabled = alarm.enabled === false;
       toggle.classList.toggle('is-on', enabled);
       send(() => live.api.alarmUpdate(alarm.id, { enabled }));
     });
     toggle.classList.toggle('is-on', alarm.enabled !== false);
-    const details = [daysSummary(alarm.days), isolate(alarm.label), voice ? 'Set by voice' : null].filter(Boolean).join(' · ');
+    const details = [daysSummary(alarm.days), isolate(alarm.label), voice ? t('window.alarms.byVoice') : null].filter(Boolean).join(' · ');
     // A voice alarm follows Home Assistant's helper: snooze, dismiss or delete only.
     const skip = !voice && alarm.enabled !== false && alarm.days?.length
-      ? chip(alarm.skip_next ? 'Skipping next' : 'Skip next', () => send(() => live.api.alarmAction(alarm.id, 'skip-next')))
+      ? chip(alarm.skip_next ? t('window.alarms.skipping') : t('window.alarms.skipNext'), () => send(() => live.api.alarmAction(alarm.id, 'skip-next')))
       : null;
     if (skip) {
       skip.classList.add('hd-alarms__skip');
@@ -69,7 +71,7 @@ export function alarmsSheet(w) {
       children: [
         el('button', {
           class: 'hd-alarms__open',
-          attrs: { type: 'button', 'data-control': '', 'aria-label': `Change the ${timeText(alarm.time)} alarm` },
+          attrs: { type: 'button', 'data-control': '', 'aria-label': t('window.alarms.change', { time: timeText(alarm.time) }) },
           children: [
             el('b', { class: 'hd-alarms__time', text: timeText(alarm.time) }),
             el('span', { class: 'hd-alarms__details', text: details }),
@@ -86,14 +88,14 @@ export function alarmsSheet(w) {
     form?.stop();
     form = null;
     const alarms = getAlarms().alarms.slice().sort((a, b) => String(a.time).localeCompare(String(b.time)));
-    const add = chip('Add alarm', () => openForm(newDraft()), { solid: true });
+    const add = chip(t('window.alarms.add'), () => openForm(newDraft()), { solid: true });
     add.dataset.add = '';
     body.replaceChildren(
       alarms.length
         ? el('div', { class: 'hd-alarms__list', children: alarms.map(alarmRow) })
-        : el('div', { class: 'hd-alarms__empty', text: 'No alarms yet' }),
+        : el('div', { class: 'hd-alarms__empty', text: t('window.alarms.empty') }),
       chips([add], 'hd-alarms__actions'),
-      el('div', { class: 'hd-alarms__hint', text: ADMIN_HINT }),
+      el('div', { class: 'hd-alarms__hint', text: adminHint() }),
     );
   }
 
@@ -131,7 +133,7 @@ export function alarmsSheet(w) {
   paintList();
 
   const built = {
-    title: 'Alarms',
+    title: t('window.bedside.alarms'),
     icon: 'clockOutline',
     sections: [body],
     // The form's time and days sit side by side on a landscape tablet.
