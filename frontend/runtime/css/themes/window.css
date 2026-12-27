@@ -929,9 +929,12 @@
   :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__line:first-child > span {
     display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  /* Mono's clock is monospaced: from 10 to 12 o'clock "11:21" left the date
-     "Saturday, December …" (#332). A step smaller here. */
+  /* From 10 to 12 o'clock a two-digit hour left Mono's and Clear's date at
+     "Saturday, December …" (#332): Mono's clock is monospaced, and Clear's pill
+     and avatars are wider. Their clock a step smaller here, and Clear's date. */
   :root[data-th-window='theme'][data-th-layout='dense'] .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__time { font-size: calc(2.15em / var(--hd-text-scale, 1)); }
+  :root[data-th-window='theme'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__time { font-size: calc(2.05em / var(--hd-text-scale, 1)); }
+  :root[data-th-window='theme'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__date { font-size: .85em; }
   /* A song's title in a narrow column (Linen's three, Mono's four): "Morning Li…"
      and "Morning…" (#332). Words, not a number, so it takes two lines at the
      same size before it ends in an ellipsis. */
