@@ -172,15 +172,19 @@ describe('the bedside photo at night', () => {
 });
 
 describe('the bedside clock has a scrim behind it', () => {
-  const css = readFileSync(runtimeCssFiles().find((file) => file.endsWith('/alarms.css')), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const rule = css.match(/\.hd-win--bedside \.hd-win__glance::before \{([^}]*)\}/);
+  // The glance's shared shade (window.css), not a bedside one of its own (#332).
+  const css = readFileSync(runtimeCssFiles().find((file) => file.endsWith('/pages/window.css')), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = css.match(/(?:^|\n)\.hd-win__glance::before \{([^}]*)\}/);
+  const bedside = readFileSync(runtimeCssFiles().find((file) => file.endsWith('/alarms.css')), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('shades the glance with a floor that reads over a bright photo', () => {
+  it('shades the glance evenly, with a floor that reads over a white photo', () => {
     expect(rule).not.toBeNull();
-    expect(rule[1]).toMatch(/radial-gradient/);
-    const floors = [...rule[1].matchAll(/max\(\.(\d+)/g)].map((m) => Number(`.${m[1]}`));
-    expect(floors.length).toBeGreaterThan(1);
-    for (const floor of floors) expect(floor).toBeGreaterThanOrEqual(0.5);
+    const background = rule[1].match(/(?:^|;)\s*background:([^;]*)/)[1];
+    // Even under every word: no gradient fading toward the ends of the lines.
+    expect(background).not.toMatch(/gradient/);
+    const floors = [...background.matchAll(/max\(\.(\d+)/g)].map((m) => Number(`.${m[1]}`));
+    expect(floors).toEqual([0.6]);
+    expect(bedside).not.toMatch(/\.hd-win__glance::before/);
   });
 });
 
