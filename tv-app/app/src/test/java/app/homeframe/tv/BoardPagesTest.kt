@@ -40,4 +40,10 @@ class BoardPagesTest {
         assertEquals(listOf("live_tv", "plex", "apps"), HomeRows.order(listOf("live_tv")))
         assertEquals(listOf("apps", "plex", "live_tv"), HomeRows.order(listOf("apps", "apps", "weather", "plex")))
     }
+
+    @Test fun `every one of the six row orders can be picked`() {
+        assertEquals(6, HomeRows.ORDERS.distinct().size)
+        assertEquals(HomeRows.USUAL, HomeRows.ORDERS.first())
+        for (o in HomeRows.ORDERS) assertEquals(o, HomeRows.order(o))
+    }
 }

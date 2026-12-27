@@ -92,6 +92,10 @@ object HomeRows {
     const val LIVE = "live_tv"
     const val APPS = "apps"
     val USUAL = listOf(PLEX, LIVE, APPS)
+    /** Every order a TV can pick, the usual one first: the same six as the admin's (TvEditor.tsx ROW_ORDERS). */
+    val ORDERS = listOf(
+        USUAL, listOf(LIVE, PLEX, APPS), listOf(PLEX, APPS, LIVE),
+        listOf(LIVE, APPS, PLEX), listOf(APPS, PLEX, LIVE), listOf(APPS, LIVE, PLEX))
 
     fun order(picked: List<String>): List<String> {
         val known = picked.filter { it in USUAL }.distinct()
