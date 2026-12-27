@@ -45,10 +45,17 @@ export function isNightFor(config = {}, states = {}, now = new Date()) {
   return from > until ? hhmm >= from || hhmm < until : hhmm >= from && hhmm < until;
 }
 
-/** "5:40 PM" -> ["5:40", "PM"]; a 24-hour clock has no suffix. */
+/**
+ * "5:40 PM" -> ["5:40", "PM"]; a 24-hour clock has no suffix. Any word after
+ * the digits is the suffix, not only a Latin one: Arabic writes "5:40 م", and
+ * left whole the "م" was set at the digits' size on the bedside boards.
+ * A marker before the digits (Korean "오후 5:40") stays part of the time.
+ */
 export function splitClock(text) {
-  const match = /^(.*?)(\s*[AaPp]\.?\s?[Mm]\.?)$/.exec(text ?? '');
-  return match ? [match[1].trim(), match[2].replace(/\./g, '').trim().toUpperCase()] : [text ?? '', ''];
+  const latin = /^(.*?)(\s*[AaPp]\.?\s?[Mm]\.?)$/.exec(text ?? '');
+  if (latin) return [latin[1].trim(), latin[2].replace(/\./g, '').trim().toUpperCase()];
+  const word = /^(.*\p{Nd})[\s\u200e\u200f\u061c]+(\p{L}[\p{L}\p{M}.]*)$/u.exec(text ?? '');
+  return word ? [word[1].trim(), word[2]] : [text ?? '', ''];
 }
 
 /** "54°, partly cloudy · rain from 8 PM" from the weather state and its hourly forecast. */

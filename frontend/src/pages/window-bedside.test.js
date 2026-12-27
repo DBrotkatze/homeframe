@@ -227,3 +227,35 @@ describe('the alarm line beside the Alarms button', () => {
   });
 });
 
+
+describe('the alarm line on an 800x480 strip bedside', () => {
+  const read = (name) => readFileSync(runtimeCssFiles().find((file) => file.endsWith(name)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const STRIP = ":root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket)";
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  it('keeps the buttons together, no box of their own unless a layout makes one', async () => {
+    const root = await mount({ face: 'bedside' });
+    const row = root.querySelector('.hd-win__alarm-row');
+    const buttons = row.querySelector('.hd-win__alarm-btns');
+    expect(row.firstElementChild.classList.contains('hd-win__alarm')).toBe(true);
+    expect(buttons.parentElement).toBe(row);
+    expect(buttons.querySelectorAll('.hd-win__alarms-btn').length).toBe(3);
+    expect(read('/pages/alarms.css')).toMatch(/\.hd-win__alarm-btns \{ display: contents; \}/);
+    root._destroy();
+  });
+
+  it('sets the buttons under the line rather than ellipsizing the line to a glyph', () => {
+    const css = read('/themes/window.css');
+    expect(css).toMatch(new RegExp(`${esc(STRIP)} \\.hd-win__alarm-row \\{[^}]*flex-wrap: wrap`));
+    expect(css).toMatch(new RegExp(`${esc(STRIP)} \\.hd-win__alarm-btns \\{[^}]*display: flex;[^}]*flex-wrap: nowrap`));
+  });
+
+  it('stacks the date and the day beside the time on a narrow landscape glass, the alarm row under', () => {
+    const css = read('/themes/window.css');
+    const narrow = [...css.matchAll(/@media \(max-width: 900px\) and \(orientation: landscape\) \{([^]*?)\n\}/g)].map((m) => m[1]).find((body) => body.includes('hd-win--bedside:not('));
+    expect(narrow).toBeDefined();
+    expect(narrow).toMatch(new RegExp(`${esc(STRIP)} \\.hd-win__glance \\{[^}]*display: grid`));
+    expect(narrow).toMatch(new RegExp(`${esc(STRIP)} \\.hd-win__alarm-row \\{[^}]*grid-column: 1 / -1`));
+    expect(narrow).toMatch(new RegExp(`${esc(STRIP)} \\.hd-win__line:nth-child\\(n\\+2\\) \\{ display: none; \\}`));
+  });
+});

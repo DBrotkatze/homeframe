@@ -954,12 +954,20 @@
   flex-wrap: wrap; row-gap: .15em; overflow: visible;
 }
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-row {
-  order: 9; flex: 1 0 100%; width: auto; max-width: 100%; margin-top: 0; flex-wrap: nowrap; min-width: 0;
+  order: 9; flex: 1 0 100%; width: auto; max-width: 100%; margin-top: 0; flex-wrap: wrap; row-gap: 0; min-width: 0;
 }
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm {
   flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15em;
 }
 :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-row > :not(.hd-win__alarm) { flex: none; }
+/* Where the line and the buttons do not fit side by side (an 800x480 bedside,
+   the house's chips beside the glance), the line kept the row and ellipsized
+   down to one glyph before the Alarms button. There the buttons go, together,
+   onto a line under it (the row wraps: its rule above) and the line reads
+   whole; with room, one line as before. */
+:root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-btns {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: .8em;
+}
 /* The hero's glance is a column (37 % of the glass): the row, sized to one line
    beside a full-width clock, ran across the gutter onto the tiles. There the
    line takes its own row and the buttons share the one under it. */
@@ -967,6 +975,29 @@
   flex-wrap: wrap; width: auto; max-width: 100%;
 }
 :root[data-th-window='theme'][data-th-layout='hero'] .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-row > .hd-win__alarm { flex-basis: 100%; white-space: normal; }
+/* A narrow landscape bedside (800 x 480): with the alarm line read whole, the
+   strip took four lines (time, date, the day's line, the alarm row, its
+   buttons) and the tiles were cut. As on the other faces here, the date and the
+   day's first line stack beside the time, so the alarm row comes straight under. */
+@media (max-width: 900px) and (orientation: landscape) {
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__glance {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 0; row-gap: 0; align-items: center;
+  }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__glance > .hd-win__dial { grid-column: 1; grid-row: 1 / span 2; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__glance > .hd-win__time { grid-column: 2; grid-row: 1 / span 2; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) :is(.hd-win__date, .hd-win__lines) {
+    grid-column: 3; min-width: 0; margin-inline-start: .7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9em;
+  }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__date { grid-row: 1; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__lines { grid-row: 2; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__line:first-child { flex: 0 1 auto; min-width: 0; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__line:nth-child(n+2) { display: none; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__line:first-child > span {
+    display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-row { grid-column: 1 / -1; grid-row: 3; }
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__hours { display: none; }
+}
 @media (orientation: portrait) {
   :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-row { flex-wrap: wrap; }
   :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win.hd-win--bedside:not(.hd-win--phone, .is-pocket) .hd-win__alarm-row > .hd-win__alarm { flex-basis: 100%; }

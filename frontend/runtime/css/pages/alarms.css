@@ -49,6 +49,8 @@
   .hd-win--bedside .hd-win__alarm-row { flex-wrap: nowrap; width: max-content; max-width: none; }
   .hd-win--bedside .hd-win__alarm { flex: none; white-space: nowrap; }
 }
+/* The buttons' group is no box of its own unless a layout makes it one. */
+.hd-win__alarm-btns { display: contents; }
 .hd-win__alarms-btn { flex: none; font-size: .95em; }
 /* At rest the line stays (it is what a bedside clock is read for); the button fades with the controls. */
 :root.hd-rest-window .hd-win__alarms-btn { opacity: 0; transition: opacity .8s ease !important; }
@@ -125,6 +127,13 @@ html.hd-win-night.hd-bedside:not(.hd-rest-window) .hd-backdrop { opacity: .4; tr
 .hd-alarm-form__step:active { background-color: var(--hd-win-fg-a28); }
 .hd-alarm-form__half { display: flex; flex-direction: column; gap: .5em; margin-inline-start: .7em; }
 .hd-alarm-form__half .hd-win__chip { min-width: 3.6em; }
+/* Right to left (rtl.css) the form's time is still a clock: the hour stays left of the minutes
+   ("45 : 6" read as a mirrored 6:45), and the AM/PM pair ("ص"/"م") sits
+   before the digits, where an Arabic clock writes it. The quarter hours under
+   it run :00 to :45 left to right, the colon before the digits. */
+:root[dir='rtl'] .hd-alarm-form__clock { flex-direction: row-reverse; }
+:root[dir='rtl'] .hd-alarm-form__quarters { direction: ltr; }
+:root[dir='rtl'] .hd-alarm-form__half { order: -1; }
 /* The quarter hours: four equal pills in one row, however narrow the sheet. */
 .hd-alarm-form__quarters { display: grid; grid-template-columns: repeat(4, minmax(0, 4.4em)); justify-content: center; gap: .5em; width: 100%; }
 .hd-alarm-form__quarters .hd-win__chip { font-variant-numeric: tabular-nums; min-width: 0; padding: 0; }
