@@ -11,6 +11,7 @@
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { choose } from './menu.testutil';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EntityInfo } from '../types';
@@ -257,7 +258,7 @@ describe('Rooms', () => {
     render(<Rooms />);
 
     await screen.findByLabelText('Name of Kitchen');
-    fireEvent.click(screen.getByRole('button', { name: /delete/i }));
+    choose(document.body, 'Delete room');
 
     expect(window.confirm).toHaveBeenCalledWith(
       'Delete Kitchen?\n\nIts board is kept, so another room can use it. Rules about Kitchen stop working. '
@@ -273,7 +274,7 @@ describe('Rooms', () => {
     render(<Rooms />);
 
     await screen.findByLabelText('Name of Kitchen');
-    fireEvent.click(screen.getByRole('button', { name: /delete/i }));
+    choose(document.body, 'Delete room');
 
     expect(mocked.deleteRoom).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Name of Kitchen')).toBeTruthy();

@@ -11,6 +11,7 @@ import { confirmDialog } from './ui/confirm';
 import { Button, Chip, Empty, EmptyState, Status, Table } from './ui/ad';
 import { screenOf, statusLine, useHouseStatus } from '../lib/houseStatus';
 import { PageHead } from './Shell';
+import { RowMenu } from './RowMenu';
 import { isWindowBoard } from '../lib/boards';
 import type { DeviceProfile } from '../types';
 import { ViewAsPanel } from './ViewAs';
@@ -172,17 +173,21 @@ export function DashboardList({
                         Preview on a screen
                       </Button>
                     )}
-                    {!retired && (
-                      <a className="hda-btn hda-btn--sm hda-btn--quiet" href={`#/design/templates/share/board/${encodeURIComponent(dashboard.id)}`}>
-                        Share…
-                      </a>
-                    )}
-                    {/* Danger ink, quiet form — a filled red button per row would
-                        make the list read as a minefield; the dialog carries the
-                        weight. */}
-                    <Button size="sm" variant="danger" disabled={deleteStatus?.tone === 'busy'} onClick={() => removeDashboard(dashboard)}>
-                      Delete
-                    </Button>
+                    {/* Delete is set apart from Open and Preview, behind More… at
+                        the bottom of the menu, as on the other pages' rows; the
+                        dialog carries the weight. */}
+                    <RowMenu name={dashboard.name} actions={[
+                      ...(retired ? [] : [{
+                        label: t('admin.boards.share'),
+                        onSelect: () => { window.location.hash = `#/design/templates/share/board/${encodeURIComponent(dashboard.id)}`; },
+                      }]),
+                      {
+                        label: t('admin.boards.delete'),
+                        danger: true,
+                        disabled: deleteStatus?.tone === 'busy',
+                        onSelect: () => void removeDashboard(dashboard),
+                      },
+                    ]} />
                   </div>
                 </li>
               );

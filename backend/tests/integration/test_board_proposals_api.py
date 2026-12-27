@@ -189,7 +189,7 @@ def test_the_catalog_offers_the_rooms_tiles_and_never_a_door(house: AdminClient)
 
 def test_the_layout_names_each_tile_and_says_what_is_waiting(house: AdminClient) -> None:
     key = make_key(house, ["read", "boards"])
-    layout = tool(house, key, "get_board_layout", board="Kitchen (window)")
+    layout = tool(house, key, "get_board_layout", board="Kitchen board")
     assert layout["board"] == BOARD and layout["rooms"] == ["kitchen"]
     tiles = [(t["position"], t["tile"], t["kind"]) for t in layout["tiles"]]
     assert tiles == [(1, "light", "light")]

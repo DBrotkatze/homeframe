@@ -4,5 +4,9 @@
   "admin.roomWindow.pagesHint": "{perPage} tiles fit on a page. The rest go to the next page, a swipe away; Arrange tiles moves a tile to another page.",
   "admin.roomWindow.kindFor": "Tile for {label}",
   "admin.roomWindow.addDevice": "Add a device",
-  "admin.roomWindow.addDeviceHint": "Any sensor, switch, lock, appliance, plug, robot vacuum or alarm. This room’s devices first; pick another area for the rest of the house."
+  "admin.roomWindow.addDeviceHint": "Any sensor, switch, lock, appliance, plug, robot vacuum or alarm. This room’s devices first; pick another area for the rest of the house.",
+  "admin.roomWindow.shows.this": "shows this board",
+  "admin.roomWindow.shows.other": "shows another board",
+  "admin.roomWindow.shows.nothing": "shows nothing yet",
+  "admin.roomWindow.deleteRoom": "Delete room"
 }

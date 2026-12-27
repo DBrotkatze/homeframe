@@ -51,6 +51,17 @@ function picksOf(plan: RoomWindowPlan): Pick[] {
   });
 }
 
+/**
+ * What one of the room's screens shows now, by the one rule the server serves
+ * it by (its own pick, else the room's board): `board`, not its own
+ * `dashboard_id`, which is empty for a screen that follows its room.
+ */
+export function panelShows(panel: RoomWindowPlan['panels'][number], boardId: string): string {
+  const shown = panel.board !== undefined ? panel.board : panel.dashboard_id;
+  if (shown === boardId) return t('admin.roomWindow.shows.this');
+  return t(shown ? 'admin.roomWindow.shows.other' : 'admin.roomWindow.shows.nothing');
+}
+
 function describe(candidate: WindowCandidate | undefined): string {
   if (!candidate) return '';
   if (candidate.camera) return 'Camera';
@@ -311,7 +322,7 @@ export function RoomWindow({ roomId, onDirty }: {
         </EmptyState> : (
         <ul className="m-0 ps-[1.2em]">
           {plan.panels.map((p) => (
-            <li key={p.id}><bdi>{p.name}</bdi> <span className="hda-dim hda-small">{p.dashboard_id === plan.board_id ? 'shows this board' : p.dashboard_id ? 'shows another board' : 'shows nothing yet'}</span></li>
+            <li key={p.id}><bdi>{p.name}</bdi> <span className="hda-dim hda-small">{panelShows(p, plan.board_id)}</span></li>
           ))}
         </ul>
       )}

@@ -347,3 +347,23 @@ def test_a_bedroom_is_night_from_drowsy_on_by_its_name(connected: AdminClient) -
     )
     bedroom = connected.get("/api/dashboards/kitchen-window").json()
     assert bedroom["pages"][0]["widgets"][0]["config"]["night"]["states"] == ["drowsy", "asleep"]
+
+
+def test_a_new_room_board_is_named_for_the_room_and_drawn_for_a_wall(
+    connected: AdminClient,
+) -> None:
+    """#332: "Kitchen board", not "Kitchen (window)", and a wall's size, not the iPad's."""
+    pick = {"tiles": [{"key": "lights"}], "scenes": [], "assign": False}
+    assert connected.put("/api/window/rooms/kitchen", json=pick).status_code == 200
+    board = connected.get("/api/dashboards/kitchen-window").json()
+    assert board["name"] == "Kitchen board"
+    assert board["profile_id"] == "pi-15in-1080p"
+    # A name somebody gave it stands when the room is published again...
+    connected.put("/api/dashboards/kitchen-window", json={**board, "name": "Cooking"})
+    assert connected.put("/api/window/rooms/kitchen", json=pick).status_code == 200
+    assert connected.get("/api/dashboards/kitchen-window").json()["name"] == "Cooking"
+    # ...and the old made-up one becomes the new.
+    board = connected.get("/api/dashboards/kitchen-window").json()
+    connected.put("/api/dashboards/kitchen-window", json={**board, "name": "Kitchen (window)"})
+    assert connected.put("/api/window/rooms/kitchen", json=pick).status_code == 200
+    assert connected.get("/api/dashboards/kitchen-window").json()["name"] == "Kitchen board"
