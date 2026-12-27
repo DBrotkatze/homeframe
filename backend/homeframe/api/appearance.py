@@ -20,9 +20,10 @@ log = get_logger(__name__)
 
 router = APIRouter(prefix="/api/appearance", tags=["appearance"])
 
-#: What a TV is told with its config (core/locale.py `screen_language`, #95):
-#: a change to any of these is sent to the TVs at once.
-_TV_LANGUAGE = ("locale", "temperature_unit", "distance_unit", "hour12")
+#: What a TV is told with its config (core/locale.py `screen_language`, #95,
+#: and the house's row order, tv/config.py `home_rows_for`): a change to any
+#: of these is sent to the TVs at once.
+_TV_LANGUAGE = ("locale", "temperature_unit", "distance_unit", "hour12", "tv_home_rows")
 
 
 async def _tvs_follow() -> None:

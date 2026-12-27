@@ -22,7 +22,7 @@ Homeframe itself only reads Tunarr's guide: about once a minute, and again just 
 1. Install Tunarr ([Tunarr's docs](https://tunarr.com/)) and connect it to your Plex, Jellyfin or Emby server there. Make a channel or two in Tunarr.
 2. In Homeframe: **Settings → Connections → Tunarr**, with Tunarr's address (for example `http://tunarr.local:8000`, the address its web page opens at, without `/web`). Homeframe asks Tunarr for its version and only saves the address when Tunarr answers.
 3. The Live TV row is on for every TV once Tunarr has channels. Turn it off for one TV under **Screens → the TV → Extras**, or on the TV under Settings.
-4. The rows on the TV's home screen are Plex, then Live TV, then the apps. Pick any of the six orders for one TV under **Screens → the TV → Extras → Order of the home screen's rows**, or on the TV under Settings → Row order.
+4. The rows on the TV's home screen are Plex, then Live TV, then the apps. Pick any of the six orders for every TV under **Settings → System → TV home screen**. A TV can have its own under **Screens → the TV → Extras → Order of the home screen's rows**, or on the TV under Settings → Row order; **Use the house default** there puts it back on the house's order.
 5. For the tile: **Rooms → a room → Tiles & scenes**, and add **On TV now**.
 
 The TVs fetch the channels' logos from Tunarr, and with sound conversion off they play the channels straight from Tunarr too, so the address you give must be one the TVs can reach, not a name only the server knows (a container's name, `localhost`).

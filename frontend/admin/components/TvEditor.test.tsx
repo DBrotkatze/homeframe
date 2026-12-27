@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   haEntities: vi.fn(),
   saveConfig: vi.fn(),
   vehicles: vi.fn(),
+  homeRows: vi.fn(),
   adb: vi.fn(),
   adbKeyboard: vi.fn(),
   confirmDialog: vi.fn(),
@@ -67,6 +68,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('no server in this test'); }));
   mocks.getTv.mockResolvedValue(TV);
   mocks.vehicles.mockResolvedValue({ vehicles: [] });
+  mocks.homeRows.mockResolvedValue({ home_rows: ['live_tv', 'plex', 'apps'] });
   mocks.listAlbums.mockResolvedValue([{ id: 'bundled', name: 'Built-in', kind: 'bundled', count: 3, images: ['b/a.jpg'] }]);
   mocks.haEntities.mockResolvedValue([
     { entity_id: 'calendar.family', name: 'Family', state: 'off' },
@@ -290,6 +292,33 @@ describe('the TV editor', () => {
     expect(await screen.findByText('What the info lines read')).toBeTruthy();
     await waitFor(() => expect(mocks.vehicles).toHaveBeenCalled());
     expect(screen.queryByRole('combobox', { name: /Which car/ })).toBeNull();
+  });
+
+  it("follows the house's row order until it picks its own, and goes back by clearing it (#315)", async () => {
+    mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
+      ok: true, pushed: true, config: { ...CONFIG, ...patch },
+    }));
+    render(<TvEditor id="office" onBack={() => {}} />);
+    const extras = within(await waitFor(() => sectionTitled('Extras')));
+    const rows = extras.getByRole('combobox', { name: /^Order of the home screen's rows/ }) as HTMLSelectElement;
+    // No order of its own: the house's, named.
+    await waitFor(() => expect(within(rows).getByRole('option', { name: 'Use the house default (Live TV, then Plex, then apps)' })).toBeTruthy());
+    expect(rows.value).toBe('');
+
+    fireEvent.change(rows, { target: { value: 'apps,plex,live_tv' } });
+    const bar = within(screen.getByText('Office', { selector: 'h2' }).parentElement!);
+    fireEvent.click(bar.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocks.saveConfig).toHaveBeenCalledWith('office', { home_rows: ['apps', 'plex', 'live_tv'] }));
+
+    await waitFor(() => expect(rows.value).toBe('apps,plex,live_tv'));
+    fireEvent.change(rows, { target: { value: '' } });
+    fireEvent.click(bar.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocks.saveConfig).toHaveBeenLastCalledWith('office', { home_rows: null }));
+  });
+
+  it('counts a missing key and null as the same, and sends null for one cleared', () => {
+    expect(configPatch(CONFIG, { ...CONFIG, home_rows: null })).toEqual({});
+    expect(configPatch({ ...CONFIG, home_rows: ['apps', 'plex', 'live_tv'] }, CONFIG)).toEqual({ home_rows: null });
   });
 
   it('diffs only top-level keys, sending a nested object whole', () => {

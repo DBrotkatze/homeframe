@@ -24,5 +24,11 @@
   "admin.tv.rows.live_tv_apps_plex": "Live TV, then apps, then Plex",
   "admin.tv.rows.apps_plex_live_tv": "Apps, then Plex, then Live TV",
   "admin.tv.rows.apps_live_tv_plex": "Apps, then Live TV, then Plex",
+  "admin.tv.rows.houseDefault": "Use the house default",
+  "admin.tv.rows.houseDefaultIs": "Use the house default ({order})",
+  "admin.tv.houseRows.title": "TV home screen",
+  "admin.tv.houseRows.hint": "The order of the rows on every TV's home screen. A TV can have its own order on its page, under Extras.",
+  "admin.tv.houseRows.saving": "Saving…",
+  "admin.tv.houseRows.saved": "Saved. TVs using the house default have it now.",
   "admin.tv.sportsLine": "Sports on the home screen: a followed team's game, when one is on or today"
 }

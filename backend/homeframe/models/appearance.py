@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field, field_validator
 from homeframe.core.languages import validate_locale
 from homeframe.ha.entity_ids import valid_entity_id
 from homeframe.models.stay_open import STAY_OPEN_DEFAULT, StayOpen, unique
+from homeframe.tv.config import HOME_ROWS, home_rows_of
 
 APPEARANCE_RECORD_ID = "appearance"
 APPEARANCE_SCHEMA_VERSION = 1
@@ -128,6 +129,12 @@ class Appearance(BaseModel):
         default_factory=list, max_length=50
     )
 
+    # The order of a TV's home screen rows (#310, #315), top first, for every
+    # TV that has not set its own (tv/config.py `home_rows_for`): Plex, then
+    # Live TV, then the apps, unless the house says otherwise. Each row once;
+    # one left out keeps its place after the others.
+    tv_home_rows: list[str] = Field(default_factory=lambda: list(HOME_ROWS), max_length=10)
+
     # The house's own word on whether it is asleep: one Home Assistant entity
     # (an input_select reading awake / drowsy / asleep, say). A window board
     # made from a room starts with it as its night, an e-ink face and a TV's
@@ -162,6 +169,11 @@ class Appearance(BaseModel):
     @classmethod
     def _stay_open_once_each(cls, value: list[str]) -> list[str]:
         return unique(value) or []
+
+    @field_validator("tv_home_rows")
+    @classmethod
+    def _tv_home_rows(cls, value: list[str]) -> list[str]:
+        return home_rows_of(value)
 
     @field_validator("locale")
     @classmethod

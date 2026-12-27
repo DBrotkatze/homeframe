@@ -568,6 +568,8 @@ export type Appearance = {
   calendar_hide?: string[];
   /** What stays open through a quiet spell on every screen that has not picked its own (backend models/stay_open.py). Absent on an old server. */
   home_stay_open?: Array<'kitchen' | 'music-mode' | 'music' | 'cameras' | 'calendar' | 'lists' | 'timers'>;
+  /** The TV home screen's row order for every TV without its own (#315; set in Settings → System). Absent on an old server. */
+  tv_home_rows?: string[];
   /** The house's sleep entity (awake / drowsy / asleep): windows, e-ink faces and TVs follow it. Absent on an old server. */
   sleep_entity?: string | null;
   /** The calendars whose events become the trip countdown on every screen. Absent on an old server. */

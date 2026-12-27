@@ -27,9 +27,11 @@ from homeframe.auth.deps import get_context, require_admin
 from homeframe.core.context import AppContext
 from homeframe.core.logging import get_logger
 from homeframe.core.screen_url import screen_host
+from homeframe.models.appearance import Appearance
 from homeframe.models.dashboard import ID_PATTERN
 from homeframe.pictures import library
 from homeframe.seasons.plex import PlexError, said
+from homeframe.storage.json_store import Edit
 from homeframe.tv import deploy, devices, health, notes, pictures, tvs
 from homeframe.tv import store as tv_db
 from homeframe.tv.deploy import resume_idle_updates as resume_idle_updates
@@ -98,6 +100,32 @@ async def update_tv(tv_id: str, body: TvPatch) -> dict[str, Any]:
 async def delete_tv(tv_id: str) -> dict[str, Any]:
     await deploy.remove(tv_id)
     return {"ok": True}
+
+
+class HouseRows(BaseModel):
+    """The house's order of a TV's home screen rows, top first (tv/config.py HOME_ROWS)."""
+
+    home_rows: list[str] = Field(max_length=10)
+
+
+@router.get("/home-rows")
+async def house_rows(ctx: AppContext = Depends(get_context)) -> dict[str, Any]:
+    """The row order every TV without its own uses (models/appearance.py `tv_home_rows`)."""
+    return {"home_rows": ctx.appearance.get().tv_home_rows}
+
+
+@router.put("/home-rows")
+async def put_house_rows(body: HouseRows, ctx: AppContext = Depends(get_context)) -> dict[str, Any]:
+    """A new house order, sent at once to every TV that follows it. Kept in the house's
+    appearance record, but saved here so the wall screens are not reloaded for it."""
+    before = ctx.appearance.get()
+    after = Appearance.model_validate({**before.model_dump(), "tv_home_rows": body.home_rows})
+    saved = ctx.appearance.save(after, edit=Edit())
+    rows = saved.tv_home_rows
+    if rows != before.tv_home_rows:
+        await tvs.push_all()
+    log.info("tv_house_rows_saved", rows=rows, revision=saved.revision)
+    return {"home_rows": rows}
 
 
 class Command(BaseModel):

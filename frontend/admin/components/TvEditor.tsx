@@ -21,7 +21,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 
 import { api, ApiError } from '../api';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
-import { tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type TvVehicle } from '../tvhub';
+import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type TvVehicle } from '../tvhub';
 import { confirmDialog } from './ui/confirm';
 import { EntityPicker } from './EntityPicker';
 import { Button, Check, Chip, ChipAction, Empty, Field, Input, Note, Select, Status, Textarea } from './ui/ad';
@@ -83,19 +83,6 @@ const KEY_ACTIONS: [string, string][] = [
   ['start_screensaver', 'Slideshow'], ['go_home', 'Home'],
 ];
 const COLOR_KEYS = ['red', 'green', 'yellow', 'blue'];
-/** The home screen's row orders a TV can have (#310, every one of the six), top first: the server's names
- *  (tv/config.py HOME_ROWS), the same list as the TV's own Settings (BoardPagesUi.kt HomeRows.ORDERS). */
-const ROW_ORDERS = [
-  'plex,live_tv,apps', 'live_tv,plex,apps', 'plex,apps,live_tv',
-  'live_tv,apps,plex', 'apps,plex,live_tv', 'apps,live_tv,plex',
-];
-
-/** The preset a TV's stored order is, else the usual one. */
-function rowOrderOf(rows: string[] | undefined): string {
-  const order = (rows ?? []).join(',');
-  return ROW_ORDERS.includes(order) ? order : 'plex,live_tv,apps';
-}
-
 const EXTRAS: [string, string][] = [
   ['new_in_plex', 'Plex row: New, Continue, This week, Watchlist, Leaving soon (opens straight into Plex)'],
   ['coming_soon', 'Coming soon in the Plex row: what was requested in Overseerr and is on its way'],
@@ -126,7 +113,8 @@ function swap<T>(list: T[], a: number, b: number): T[] {
 export function configPatch(before: TvConfig, after: TvConfig): Partial<TvConfig> {
   const patch: Partial<TvConfig> = {};
   for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) patch[key] = after[key];
+    // Missing and null are the same (a TV's row order: the house's, #315); null clears a key.
+    if (JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null)) patch[key] = after[key] ?? null;
   }
   return patch;
 }
@@ -464,6 +452,8 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
   const [guide, setGuide] = useState(false);
   /** The house's language, named by "Use the house’s". */
   const house = useHouseLanguage();
+  /** The house's row order (#315), named by "Use the house default". */
+  const [houseRows, setHouseRows] = useState(undefined as string[] | undefined);
 
   useEffect(() => {
     let live = true;
@@ -478,6 +468,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
       .catch((cause) => live && setLoadError(cause instanceof ApiError ? cause.message : String(cause)));
     tvHub.listAlbums().then((list) => live && setAlbums(list)).catch(() => undefined);
     tvHub.vehicles().then(({ vehicles: list }) => live && setVehicles(list)).catch(() => undefined);
+    tvHub.homeRows().then(({ home_rows: rows }) => live && setHouseRows(rows)).catch(() => undefined);
     // The cameras the TV can show, as the server works them out (tv/defaults.py
     // `house_cameras`): Frigate's with a Frigate connection, else Home Assistant's.
     api.listCameras()
@@ -1049,8 +1040,17 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
             {/* The order of the home screen's rows (#310). */}
             <div className="hda-fields hda-fields--pair">
               <Field label={t('admin.tv.rows.label')}>
-                <Select value={rowOrderOf(cfg.home_rows)} onChange={(event) => set('home_rows', event.target.value.split(','))}>
-                  {ROW_ORDERS.map((order) => <option key={order} value={order}>{t(`admin.tv.rows.${order.split(',').join('_')}`)}</option>)}
+                {/* No order of its own: the house's (Screens → The TV app, #315); choosing that clears its own. */}
+                <Select
+                  value={cfg.home_rows ? rowOrderOf(cfg.home_rows) : ''}
+                  onChange={(event) => set('home_rows', event.target.value ? event.target.value.split(',') : null)}
+                >
+                  <option value="">
+                    {houseRows
+                      ? t('admin.tv.rows.houseDefaultIs', { order: rowOrderName(rowOrderOf(houseRows)) })
+                      : t('admin.tv.rows.houseDefault')}
+                  </option>
+                  {ROW_ORDERS.map((order) => <option key={order} value={order}>{rowOrderName(order)}</option>)}
                 </Select>
               </Field>
             </div>
