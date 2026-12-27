@@ -3,7 +3,8 @@
  * first, then what the house's features use and the forms for what is in use.
  * A connection that no feature that is on relies on and nobody has set up is
  * folded away under "More connections", so a new house sees a short page
- * instead of fifteen empty forms.
+ * instead of fifteen empty forms. So does one only a feature's optional need
+ * names (Kroger for Lists) until somebody sets it up.
  *
  * "In use" is read from two answers the admin already has: the feature
  * catalog (a dependency a feature that is on uses, or one that is set up) and
@@ -15,7 +16,7 @@
 import { useEffect, useState, type ComponentType } from 'react';
 
 import { api, type Integration } from '../../api';
-import type { FeatureCatalog } from '../../api/features';
+import type { DependencyState, FeatureCatalog } from '../../api/features';
 import { ApiTokens } from './ApiTokens';
 import { FrigateAndCameras } from './Frigate';
 import { HaHooks } from './HaHooks';
@@ -31,8 +32,9 @@ import { Overseerr } from './Overseerr';
 import { Plex } from './Plex';
 import { Tunarr } from './Tunarr';
 import { WatchTargets } from './WatchTargets';
-import { ConnectionsOverview, depInUse } from '../features/ConnectionsOverview';
-import { refreshFeatures } from '../features/useFeatures';
+import { CONNECTION_FOR } from '../features/connectionFor';
+import { ConnectionsOverview, DepRow, depInUse, optionalConnections } from '../features/ConnectionsOverview';
+import { refreshFeatures, useFeatures } from '../features/useFeatures';
 import { FocusSection } from '../FocusSection';
 import { t } from '../../../src/core/i18n.js';
 
@@ -72,7 +74,7 @@ export function sectionsInUse(
 ): Set<string> | null {
   if (!catalog && !integrations) return null;
   const used = new Set<string>();
-  const deps = new Set((catalog?.dependencies ?? []).filter(depInUse).map((dep) => dep.id));
+  const deps = new Set((catalog?.dependencies ?? []).filter((dep) => depInUse(dep, catalog?.features)).map((dep) => dep.id));
   for (const entry of CONNECTION_FORMS) {
     if (entry.deps.some((id) => deps.has(id))) used.add(entry.section);
   }
@@ -84,9 +86,18 @@ export function sectionsInUse(
   return used;
 }
 
+/** Optional connections with no form on this page (a sensor in Home
+ * Assistant, a device setting): a row each under "More connections", since
+ * the forms there speak for the rest. */
+export function optionalRows(catalog: FeatureCatalog | null): DependencyState[] {
+  return optionalConnections(catalog).filter((dep) => !CONNECTION_FOR[dep.id]);
+}
+
 export function ConnectionsPage({ focus }: { focus?: string }) {
   // undefined: still reading; null: neither answer could be read.
   const [used, setUsed] = useState<Set<string> | null | undefined>(undefined);
+  // Live, so a connection set up from its row leaves the fold.
+  const catalog = useFeatures();
   useEffect(() => {
     let live = true;
     void Promise.allSettled([
@@ -105,6 +116,9 @@ export function ConnectionsPage({ focus }: { focus?: string }) {
 
   const shown = used === undefined ? [] : CONNECTION_FORMS.filter((entry) => used === null || used.has(entry.section));
   const folded = used === undefined || used === null ? [] : CONNECTION_FORMS.filter((entry) => !used.has(entry.section));
+  const rows = used ? optionalRows(catalog) : [];
+  const names = new Map((catalog?.features ?? []).map((feature) => [feature.id, feature.name]));
+  const count = folded.length + rows.length;
   return (
     <>
       {/* `#/settings/connection-immich`: the Integrations page's "Fix it". */}
@@ -112,10 +126,16 @@ export function ConnectionsPage({ focus }: { focus?: string }) {
       <HomeAssistant />
       <ConnectionsOverview />
       {shown.map(({ section, Form }) => <Form key={section} />)}
-      {folded.length ? (
+      {count ? (
         <details className="hda-disclosure" data-more-connections="">
-          <summary>{t('admin.connections.more', { count: folded.length })}</summary>
+          <summary>{t('admin.connections.more', { count })}</summary>
           <div className="hda-stack mt-sm min-w-0">
+            <p className="hda-hint">{t('admin.connections.moreHint')}</p>
+            {rows.length ? (
+              <ul className="hda-deps">
+                {rows.map((dep) => <DepRow key={dep.id} dep={dep} names={names} optional />)}
+              </ul>
+            ) : null}
             {folded.map(({ section, Form }) => <Form key={section} />)}
           </div>
         </details>
