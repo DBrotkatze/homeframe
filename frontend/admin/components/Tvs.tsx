@@ -7,9 +7,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApiError, api, type RoomInfo } from '../api';
-import { ago, roomLabel, tvHub, type TvInfo } from '../tvhub';
+import { ROW_ORDERS, ago, roomLabel, rowOrderName, rowOrderOf, tvHub, type TvInfo } from '../tvhub';
 import { confirmDialog, promptDialog } from './ui/confirm';
-import { Button, Chip, Empty, FileButton, Id, Input, Segmented, Select, Status } from './ui/ad';
+import { Button, Chip, Empty, Field, FileButton, Id, Input, Segmented, Select, Status } from './ui/ad';
 import { ACTIONS, NAME_CELL, NUMBERS, STATUS_CELL, STATUS_SENTENCE } from './screenCells';
 import { Section } from './Shell';
 import { useAction } from './action';
@@ -232,6 +232,37 @@ export function Updates({ tvs, onChanged }: { tvs: TvInfo[]; onChanged: () => vo
       {queued.length > 0 && (
         <p className="hda-dim hda-small">{t('admin.tvs.waitingToUpdate', { rooms: queued.map((room) => isolate(roomLabel(room))).join(', ') })}</p>
       )}
+      <Status status={status} />
+    </Section>
+  );
+}
+
+/**
+ * The house's order of the home screen's rows (#315): every TV that has not set its own
+ * (on its page, Extras; or on the TV) uses it. Saved as soon as it is picked.
+ */
+export function HouseRows() {
+  const [rows, setRows] = useState<string[] | null>(null);
+  const { status, run, busy } = useAction();
+  useEffect(() => {
+    tvHub.homeRows().then(({ home_rows: loaded }) => setRows(loaded)).catch(() => undefined);
+  }, []);
+  const pick = (order: string) =>
+    run(t('admin.tv.houseRows.saving'), async () => {
+      const saved = await tvHub.saveHomeRows(order.split(','));
+      setRows(saved.home_rows);
+      return t('admin.tv.houseRows.saved');
+    });
+
+  return (
+    <Section id="tv-home-rows" title={t('admin.tv.houseRows.title')} hint={t('admin.tv.houseRows.hint')}>
+      <div className="hda-fields hda-fields--pair">
+        <Field label={t('admin.tv.rows.label')}>
+          <Select disabled={busy || !rows} value={rowOrderOf(rows)} onChange={(event) => pick(event.target.value)}>
+            {ROW_ORDERS.map((order) => <option key={order} value={order}>{rowOrderName(order)}</option>)}
+          </Select>
+        </Field>
+      </div>
       <Status status={status} />
     </Section>
   );

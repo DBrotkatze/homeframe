@@ -14,6 +14,7 @@
  */
 
 import { ApiError, request, requestForm } from './api';
+import { t } from '../src/core/i18n.js';
 
 const BASE = '/api/tv-hub';
 const enc = encodeURIComponent;
@@ -232,8 +233,9 @@ export interface TvConfig {
   show_sports?: boolean;
   /** Its own screensaver (#312): '' its screensaver's, 'photos', or a clock face. */
   clock_face?: string;
-  /** The home screen's rows, top first (#310): 'plex', 'live_tv', 'apps'. */
-  home_rows?: string[];
+  /** The home screen's rows, top first (#310): 'plex', 'live_tv', 'apps'. Absent (or null,
+   *  to clear it): the house's order (`tvHub.homeRows`, #315). */
+  home_rows?: string[] | null;
   resume_prompt?: boolean;
   bedtime?: { enabled?: boolean; after?: string; until?: string; warm?: boolean };
   guest_hide_personal?: boolean;
@@ -450,6 +452,24 @@ export interface TvVehicle {
   tv_role: NonNullable<TvEntities['car']>;
 }
 
+/** The home screen's row orders a TV can have (#310, every one of the six), top first: the server's names
+ *  (tv/config.py HOME_ROWS), the same list as the TV's own Settings (BoardPagesUi.kt HomeRows.ORDERS). */
+export const ROW_ORDERS = [
+  'plex,live_tv,apps', 'live_tv,plex,apps', 'plex,apps,live_tv',
+  'live_tv,apps,plex', 'apps,plex,live_tv', 'apps,live_tv,plex',
+];
+
+/** The preset an order is, else the usual one. */
+export function rowOrderOf(rows: string[] | null | undefined): string {
+  const order = (rows ?? []).join(',');
+  return ROW_ORDERS.includes(order) ? order : 'plex,live_tv,apps';
+}
+
+/** An order's words: "Plex, then Live TV, then apps". */
+export function rowOrderName(order: string): string {
+  return t(`admin.tv.rows.${order.split(',').join('_')}`);
+}
+
 export const tvHub = {
   // --- TVs ----------------------------------------------------------------
   /** The cars Home Assistant has: the editor's picker when there is more than one. */
@@ -492,6 +512,12 @@ export const tvHub = {
   /** Turns the 7-day authorization timeout off; false when the TV would not take it. */
   adbKeepAuthorized: (id: string, target: { ip?: string | null; port?: number | null }) =>
     request<{ keeps_authorization: boolean }>('POST', `${BASE}/tvs/${enc(id)}/adb/keep-authorized`, target),
+
+  // --- the house's row order (#315) ---------------------------------------
+  /** The home screen's row order of every TV that has not set its own. */
+  homeRows: () => request<{ home_rows: string[] }>('GET', `${BASE}/home-rows`),
+  /** Sent at once to the TVs that follow it. */
+  saveHomeRows: (rows: string[]) => request<{ home_rows: string[] }>('PUT', `${BASE}/home-rows`, { home_rows: rows }),
 
   // --- updates ------------------------------------------------------------
   /** Installs the newest APK on every set-up TV, one at a time (slow: ~30 s each). */

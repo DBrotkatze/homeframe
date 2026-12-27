@@ -18,7 +18,7 @@ import { isOn, useFeatures } from './features/useFeatures';
 import { DeviceHealthPage } from './health/DeviceHealthPage';
 import { ScreenList } from './Panels';
 import { AddScreen } from './screen/AddScreen';
-import { Announce, Updates } from './Tvs';
+import { Announce, HouseRows, Updates } from './Tvs';
 import { TvHealth } from './TvHealth';
 import { TvIcons } from './TvIcons';
 import { TvNotes } from './TvNotes';
@@ -54,6 +54,7 @@ export function TvApp() {
   return (
     <>
       <Updates tvs={tvs} onChanged={load} />
+      <HouseRows />
       <TvIcons />
     </>
   );

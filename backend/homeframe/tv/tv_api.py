@@ -113,7 +113,8 @@ TV_EDITABLE = {
     "show_sports",
     # Its own screensaver face (#312): "" its screensaver's, "photos", or a clock face.
     "clock_face",
-    # The order of its home screen's rows (#310): Plex, Live TV, apps.
+    # The order of its home screen's rows (#310): Plex, Live TV, apps. Set on the
+    # TV, it is the TV's own from then on (config.py `home_rows_for`).
     "home_rows",
     "bedtime",
     "info_panel",
@@ -398,7 +399,9 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
     # "" when nobody chose one, and the TV keeps its own.
     cfg["screensaver"]["time_zone"] = house_zone_name() or ""
     cfg["clock_face"] = config.clock_face_of(cfg.get("clock_face"))
-    cfg["home_rows"] = config.home_rows_of(cfg.get("home_rows"))
+    # Its row order, or the house's (Screens → The TV app) where it has none of its own.
+    house_rows = appearance.get().tv_home_rows if appearance is not None else None
+    cfg["home_rows"] = config.home_rows_for(cfg.get("home_rows"), house_rows)
     # Its photo filters (favorites only, a rating, archived left out: #122),
     # and its room's photos where the room has some (core/frames.py `room_plan`).
     photo_rules = getattr(profile, "rules", None) or PhotoRules()

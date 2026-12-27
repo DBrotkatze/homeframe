@@ -34,6 +34,12 @@ def home_rows_of(value: Any) -> list[str]:
     return ordered + [r for r in HOME_ROWS if r not in ordered]
 
 
+def home_rows_for(own: Any, house: Any) -> list[str]:
+    """A TV's row order: its own where it set one, else the house's (Screens → The TV
+    app, models/appearance.py `tv_home_rows`)."""
+    return home_rows_of(own if isinstance(own, list) else house)
+
+
 def qa(label: str, action: str, icon: str = "") -> dict[str, str]:
     return {"label": label, "action": action, "icon": icon}
 
@@ -127,9 +133,9 @@ BASE: dict[str, Any] = {
     # Its screensaver (#312): "" as its screensaver profile says (photos, or the
     # profile's clock face), "photos", or a clock face of its own (CLOCK_FACES).
     "clock_face": "",
-    # The order of the home screen's rows (#310), top first; a row it leaves
-    # out keeps its place after them (`home_rows_of`).
-    "home_rows": list(HOME_ROWS),
+    # Not "home_rows": the order of the home screen's rows (#310) is the house's
+    # (models/appearance.py `tv_home_rows`) until a TV sets its own, top first
+    # (`home_rows_for`); a row it leaves out keeps its place after them.
     "color_keys": {"red": "show_cameras"},
     "notes": True,
     # The morning brief's and the night board's rotating line, one picked a day
@@ -258,6 +264,14 @@ def merge(cfg: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
     for key in NOTE_LISTS:
         if key in patch:
             out[key] = clean_notes(key, patch[key])
+    if "home_rows" in patch:
+        # None: back to the house's order; a list: the TV's own, each row once.
+        if patch["home_rows"] is None:
+            out.pop("home_rows", None)
+        elif isinstance(patch["home_rows"], list):
+            out["home_rows"] = home_rows_of(patch["home_rows"])
+        else:
+            raise Invalid("home_rows must be a list of rows, or null for the house's order")
     for key in WEATHER_SWITCHES:
         if key in patch and not isinstance(patch[key], bool):
             raise Invalid(f"{key} must be true or false")

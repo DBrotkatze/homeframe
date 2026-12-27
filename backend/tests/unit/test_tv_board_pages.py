@@ -6,6 +6,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
+from homeframe.core.errors import Invalid
 from homeframe.tv import access, board_pages
 from homeframe.tv import config as tv_config
 
@@ -68,5 +71,18 @@ def test_the_home_rows_keep_every_row_once() -> None:
     assert tv_config.home_rows_of(["live_tv"]) == ["live_tv", "plex", "apps"]
     picked = ["apps", "apps", "weather", "plex"]
     assert tv_config.home_rows_of(picked) == ["apps", "plex", "live_tv"]
-    assert tv_config.BASE["home_rows"] == ["plex", "live_tv", "apps"]
+    assert "home_rows" not in tv_config.BASE, "a new TV follows the house's order"
     assert tv_config.BASE["clock_face"] == ""
+
+
+def test_a_tv_without_its_own_row_order_has_the_houses() -> None:
+    house = ["apps", "live_tv", "plex"]
+    assert tv_config.home_rows_for(None, house) == house
+    assert tv_config.home_rows_for(["live_tv"], house) == ["live_tv", "plex", "apps"]
+    assert tv_config.home_rows_for(None, None) == ["plex", "live_tv", "apps"]
+    own = tv_config.merge({"home_rows": ["apps"]}, {"home_rows": None})
+    assert "home_rows" not in own, "null goes back to the house's order"
+    picked = tv_config.merge({}, {"home_rows": ["apps", "x"]})["home_rows"]
+    assert picked == ["apps", "plex", "live_tv"]
+    with pytest.raises(Invalid):
+        tv_config.merge({}, {"home_rows": "apps"})

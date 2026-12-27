@@ -22,6 +22,8 @@ const mocks = vi.hoisted(() => ({
   idleQueue: vi.fn(),
   deployWhenIdle: vi.fn(),
   command: vi.fn(),
+  homeRows: vi.fn(),
+  saveHomeRows: vi.fn(),
   listRooms: vi.fn(),
   confirmDialog: vi.fn(),
 }));
@@ -39,7 +41,7 @@ vi.mock('./ui/confirm', async (importOriginal) => ({
   confirmDialog: mocks.confirmDialog,
 }));
 
-import { TvRow, Updates } from './Tvs';
+import { HouseRows, TvRow, Updates } from './Tvs';
 import { choose, openMenu } from './menu.testutil';
 
 const ROOMS: RoomInfo[] = [
@@ -203,5 +205,20 @@ describe('TV app updates', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Update when idle' }));
     expect(await screen.findByText(/Queued: Living room, Office\./)).toBeTruthy();
     expect(await screen.findByText(/Waiting to update when idle: Living room, Office/)).toBeTruthy();
+  });
+});
+
+describe("the house's TV row order (#315)", () => {
+  it('shows the saved order and saves a new one as soon as it is picked', async () => {
+    mocks.homeRows.mockResolvedValue({ home_rows: ['plex', 'live_tv', 'apps'] });
+    mocks.saveHomeRows.mockResolvedValue({ home_rows: ['apps', 'live_tv', 'plex'] });
+    render(<HouseRows />);
+    const select = await screen.findByRole('combobox', { name: /^Order of the home screen's rows/ }) as HTMLSelectElement;
+    await waitFor(() => expect(select.disabled).toBe(false));
+    expect(select.value).toBe('plex,live_tv,apps');
+    fireEvent.change(select, { target: { value: 'apps,live_tv,plex' } });
+    await waitFor(() => expect(mocks.saveHomeRows).toHaveBeenCalledWith(['apps', 'live_tv', 'plex']));
+    expect(await screen.findByText('Saved. TVs using the house default have it now.')).toBeTruthy();
+    expect(select.value).toBe('apps,live_tv,plex');
   });
 });

@@ -838,3 +838,73 @@ def test_a_tv_says_a_person_by_their_name_under_people(
         ws.receive_json()
         assert admin_client.delete("/api/people/person_alex_doe").status_code == 200
         assert ws.receive_json()["config"]["entities"]["names"] == {}
+
+
+def test_the_house_row_order_is_every_tv_s_until_it_sets_its_own(
+    app, admin_client, tv, monkeypatch
+) -> None:
+    """#315: Settings → System sets the house's row order; a TV with its own keeps it,
+    and going back to the house's clears the TV's."""
+    monkeypatch.setattr(tv_api, "appearance", app.state.ctx.appearance)
+    token = _new_tv(admin_client, "office")
+    _new_tv(admin_client, "den")
+    headers = {"x-device-token": token}
+
+    def rows() -> list[str]:
+        return tv.get("/api/tv/config", headers=headers).json()["config"]["home_rows"]
+
+    assert admin_client.get("/api/tv-hub/home-rows").json() == {
+        "home_rows": ["plex", "live_tv", "apps"]
+    }
+    assert "home_rows" not in admin_client.get("/api/tv-hub/tvs/office").json()["config"]
+    assert rows() == ["plex", "live_tv", "apps"]
+
+    with tv.websocket_connect(f"/api/tv/ws?token={token}") as ws:
+        ws.receive_json()
+        r = admin_client.put("/api/tv-hub/home-rows", json={"home_rows": ["live_tv", "apps"]})
+        assert r.json() == {"home_rows": ["live_tv", "apps", "plex"]}
+        assert ws.receive_json()["config"]["home_rows"] == ["live_tv", "apps", "plex"]
+    assert admin_client.get("/api/appearance").json()["tv_home_rows"] == ["live_tv", "apps", "plex"]
+
+    # Its own order wins over the house's, and stays when the house's changes.
+    own = {"home_rows": ["apps", "plex", "live_tv"]}
+    admin_client.put("/api/tv-hub/tvs/office/config", json=own)
+    admin_client.put("/api/tv-hub/home-rows", json={"home_rows": ["plex", "apps", "live_tv"]})
+    assert rows() == ["apps", "plex", "live_tv"]
+    assert admin_client.get("/api/tv-hub/tvs/office").json()["config"]["home_rows"] == [
+        "apps", "plex", "live_tv"
+    ]
+    # Back to the house's: the TV's own is gone.
+    r = admin_client.put("/api/tv-hub/tvs/office/config", json={"home_rows": None})
+    assert "home_rows" not in r.json()["config"]
+    assert rows() == ["plex", "apps", "live_tv"]
+
+    # Set on the TV itself, it is the TV's own.
+    with tv.websocket_connect(f"/api/tv/ws?token={token}") as ws:
+        ws.receive_json()
+        ws.send_json({"type": "config_patch", "patch": {"home_rows": ["live_tv", "plex", "apps"]}})
+        assert ws.receive_json()["config"]["home_rows"] == ["live_tv", "plex", "apps"]
+    assert admin_client.get("/api/tv-hub/tvs/office").json()["config"]["home_rows"] == [
+        "live_tv", "plex", "apps"
+    ]
+
+
+def test_a_row_order_a_tv_stored_before_the_house_had_one_stays_its_own(
+    app, admin_client, tv, monkeypatch
+) -> None:
+    """#315: a TV that picked its order (0.25.24) keeps it when the house picks another."""
+    monkeypatch.setattr(tv_api, "appearance", app.state.ctx.appearance)
+    token = _new_tv(admin_client, "office")
+    stored = json.loads(tv_store.q("select config from tvs where id = ?", "office")[0]["config"])
+    stored["home_rows"] = ["plex", "live_tv", "apps"]
+    tv_store.x("update tvs set config = ? where id = ?", json.dumps(stored), "office")
+    admin_client.put("/api/tv-hub/home-rows", json={"home_rows": ["apps", "plex", "live_tv"]})
+    cfg = tv.get("/api/tv/config", headers={"x-device-token": token}).json()["config"]
+    assert cfg["home_rows"] == ["plex", "live_tv", "apps"]
+
+
+def test_the_house_row_order_needs_an_admin(admin_client) -> None:
+    with without_session(admin_client) as anonymous:
+        r = anonymous.put("/api/tv-hub/home-rows", json={"home_rows": ["apps"]})
+        assert r.status_code in (401, 403), "no session: refused (CSRF or sign-in)"
+    assert admin_client.put("/api/tv-hub/home-rows", json={"home_rows": "apps"}).status_code == 422

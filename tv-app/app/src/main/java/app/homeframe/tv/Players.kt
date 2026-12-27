@@ -20,10 +20,9 @@ import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
  * direct mode passes it through), and most library movies carry TrueHD, DTS or E-AC3, which a
  * TV's own decoders often can't play: Live TV came up silent. The server now converts a Tunarr
  * channel's sound to AC-3 (docs/LIVE-TV-API.md, "Sound conversion"), so a TV sees TrueHD or DTS
- * only when that is off, busy (more than 4 at once) or has no ffmpeg. For those, a build with the
- * optional FFmpeg audio decoder (-PffmpegAudio=true, GPL: tv-app/README.md) still prefers the TV's
- * decoder or passthrough to the receiver, and falls back to FFmpeg only for a format neither can
- * play; without it, the extension mode below finds nothing and changes nothing.
+ * only when that is off, busy (more than 4 at once) or has no ffmpeg; then a channel with sound
+ * the TV can't decode says so. The app ships no software audio decoder, so the extension mode
+ * below finds none and changes nothing; it only keeps the TV's decoders and passthrough first.
  */
 @OptIn(UnstableApi::class)
 object Players {
