@@ -422,10 +422,10 @@ export function installPhone(w, doc = globalThis.document) {
           return;
         }
         const a = st.attributes ?? {};
-        const now = Number.isFinite(Number(a.current_temperature)) ? `now ${Math.round(Number(a.current_temperature))}°` : '';
+        const now = Number.isFinite(Number(a.current_temperature)) ? t('window.climate.nowSmall', { temp: Math.round(Number(a.current_temperature)) }) : '';
         const action = a.hvac_action && a.hvac_action !== 'idle' && a.hvac_action !== 'off' ? stateWords({ state: a.hvac_action }) : '';
         setText(level, [stateWords(st), action && action !== stateWords(st) ? action.toLowerCase() : '', now].filter(Boolean).join(' · '));
-        setText(big, st.state === 'off' ? 'Off' : setPointText(a) ?? '—');
+        setText(big, st.state === 'off' ? t('window.state.off') : setPointText(a) ?? '—');
       });
       return node;
     });
