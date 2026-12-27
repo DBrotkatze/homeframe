@@ -12,7 +12,7 @@ import { el, setText } from '../core/dom.js';
 import { formatTime } from '../core/format.js';
 import { formatLocale, t } from '../core/i18n.js';
 import { captionText } from '../core/photo-caption.js';
-import { nextEventLine, splitClock, weatherLine } from './window-day.js';
+import { clockNodes, nextEventLine, weatherLine } from './window-day.js';
 import { alertLine, alertsIn } from '../core/weather-alerts.js';
 
 /** First `weather.` entity in view, when the Frame names none. */
@@ -56,8 +56,7 @@ export function createCorner(extras = {}) {
     /** The minute: time and date. */
     tick(now = new Date()) {
       if (extras.time !== false) {
-        const [digits, meridiem] = splitClock(formatTime(now));
-        time.replaceChildren(digits, ...(meridiem ? [el('span', { class: 'hd-frame__ampm', text: meridiem.toLowerCase() })] : []));
+        time.replaceChildren(...clockNodes(formatTime(now), (mark) => el('span', { class: 'hd-frame__ampm', text: mark.toLowerCase() })));
       }
       if (extras.date) {
         setText(date, now.toLocaleDateString(formatLocale(), { weekday: 'long', month: 'long', day: 'numeric' }));

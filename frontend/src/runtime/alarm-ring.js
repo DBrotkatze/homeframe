@@ -40,7 +40,7 @@ import { alarmSound } from '../core/alarm-sound.js';
 import { NAME, el } from '../core/dom.js';
 import { formatTime, isolate } from '../core/format.js';
 import { getSurfaceManager } from '../core/surface-manager.js';
-import { splitClock } from '../pages/window-day.js';
+import { placeMarker, splitClock } from '../pages/window-day.js';
 
 export const RING_EVENT = 'homeframe-alarm';
 export const RING_GLOBAL = '__homeframeAlarmRinging';
@@ -384,11 +384,12 @@ export function createAlarmRing({
   }
 
   function showNow() {
-    const [time, ampm] = nowClock();
+    const [time, ampm, before] = nowClock();
     const big = view?.querySelector('.hd-alarm-ring__time span');
     const small = view?.querySelector('.hd-alarm-ring__time small');
     if (big && big.textContent !== time) big.textContent = time;
     if (small && small.textContent !== ampm) small.textContent = ampm;
+    placeMarker(small, big, before);
   }
 
   function timeOf(ring, alarm) {
@@ -400,7 +401,7 @@ export function createAlarmRing({
   function show(rings, state) {
     const [lead, ...rest] = rings;
     const alarm = alarmById(lead.alarm_id, state);
-    const [time, ampm] = nowClock();
+    const [time, ampm, before] = nowClock();
     const minutes = Number(alarm?.snooze_minutes) || 9;
     const button = (text, action, extra) => el('button', {
       class: ['hd-alarm-ring__btn', extra],
@@ -410,11 +411,12 @@ export function createAlarmRing({
     });
     const others = rest.map((ring) => {
       const other = alarmById(ring.alarm_id, state);
-      const [t, ap] = timeOf(ring, other);
+      const [t, ap, apBefore] = timeOf(ring, other);
+      const when = !ap ? t : apBefore ? `${ap} ${t}` : `${t} ${ap}`;
       return el('div', {
         class: 'hd-alarm-ring__other',
         children: [
-          el('span', { text: [`${t}${ap ? ` ${ap}` : ''}`, isolate(other?.label)].filter(Boolean).join(' · ') }),
+          el('span', { text: [when, isolate(other?.label)].filter(Boolean).join(' · ') }),
           el('button', {
             class: 'hd-alarm-ring__small',
             attrs: { type: 'button', 'data-action': 'dismiss' },
@@ -428,7 +430,12 @@ export function createAlarmRing({
       class: 'hd-alarm-ring',
       attrs: { role: 'alertdialog', 'aria-label': alarm?.label ? `Alarm: ${isolate(alarm.label)}` : 'Alarm', 'data-alarm': lead.alarm_id },
       children: [
-        el('div', { class: 'hd-alarm-ring__time', children: [el('span', { text: time }), el('small', { text: ampm })] }),
+        el('div', {
+          class: 'hd-alarm-ring__time',
+          children: before
+            ? [el('small', { class: 'is-before', text: ampm }), el('span', { text: time })]
+            : [el('span', { text: time }), el('small', { text: ampm })],
+        }),
         el('div', { class: 'hd-alarm-ring__label', text: alarm?.label || 'Alarm', attrs: { ...NAME } }),
         el('div', {
           class: 'hd-alarm-ring__actions',

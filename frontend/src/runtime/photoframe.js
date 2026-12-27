@@ -43,6 +43,7 @@ import { el, setText } from '../core/dom.js';
 import { onFrameDirective } from '../core/frame-bus.js';
 import { decodeWithin } from '../core/picture-bg.js';
 import { formatTime } from '../core/format.js';
+import { clockNodes } from '../pages/window-day.js';
 import { motionProfile, settleRepaint } from '../core/motion.js';
 import { formatLocale } from '../core/i18n.js';
 import { photoLine } from '../core/photo-caption.js';
@@ -420,16 +421,9 @@ export class PhotoFrame {
     const now = new Date();
     // The meridiem set small beside the digits — ambient's treatment, for the
     // same reason: as one string the P of PM leans into the date below.
-    const clock = formatTime(now);
-    const meridiem = clock.match(/^(.*?)\s*(AM|PM)$/i);
-    if (meridiem) {
-      this._refs.time.replaceChildren(
-        meridiem[1],
-        el('span', { class: 'hd-photoframe__ampm', text: meridiem[2].toLowerCase() }),
-      );
-    } else {
-      setText(this._refs.time, clock);
-    }
+    this._refs.time.replaceChildren(
+      ...clockNodes(formatTime(now), (mark) => el('span', { class: 'hd-photoframe__ampm', text: mark.toLowerCase() })),
+    );
     setText(
       this._refs.date,
       now.toLocaleDateString(formatLocale(), { weekday: 'long', month: 'long', day: 'numeric' }),

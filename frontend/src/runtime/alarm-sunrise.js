@@ -36,7 +36,7 @@ import { el } from '../core/dom.js';
 import { formatTime } from '../core/format.js';
 import { t } from '../core/i18n.js';
 import { lazySheet } from '../core/lazy.js';
-import { splitClock } from '../pages/window-day.js';
+import { placeMarker, splitClock } from '../pages/window-day.js';
 
 /** How often the glow moves on a step: the server's own step is 30 s. */
 export const TICK_MS = 5000;
@@ -157,11 +157,12 @@ export function createAlarmSunrise({
     view.style.setProperty('--hd-sunrise-core', light.core);
     view.style.setProperty('--hd-sunrise-edge', light.edge);
     view.classList.toggle('is-bright', light.bright);
-    const [time, ampm] = splitClock(formatTime(new Date(clock())));
+    const [time, ampm, before] = splitClock(formatTime(new Date(clock())));
     const big = view.querySelector('.hd-sunrise__time span');
     const small = view.querySelector('.hd-sunrise__time small');
     if (big.textContent !== time) big.textContent = time;
     if (small.textContent !== ampm) small.textContent = ampm;
+    placeMarker(small, big, before);
     const next = t('alarm.sunrise.next', { time: formatTime(new Date(localTime(rise.at))) });
     const line = view.querySelector('.hd-sunrise__next');
     if (line.textContent !== next) line.textContent = next;

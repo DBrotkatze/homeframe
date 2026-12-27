@@ -18,6 +18,7 @@ export function build() {
     paint(now) {
       const time = timeParts(now);
       setText(period, time.period);
+      period.classList.toggle('is-before', time.before);
       const next = time.digits;
       if (next.length !== shown.length) {
         // A new shape (9:59 to 10:00, or the first paint): built afresh, no turn.

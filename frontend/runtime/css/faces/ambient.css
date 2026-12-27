@@ -280,6 +280,8 @@
   margin-inline-start: 0.14em;
   color: var(--scr-dim);
 }
+/* Before the digits where the language writes it first (Korean, Chinese, Japanese). */
+.hd-ambient__ampm.is-before { margin-inline: 0 0.14em; }
 .hd-ambient__date {
   /* Clear of the display line's descenders (line-height 0.9 above lets the
      glyphs run past their box; the date must not stand where they land). */

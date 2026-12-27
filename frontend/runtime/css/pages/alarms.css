@@ -178,6 +178,7 @@ html.hd-win-night.hd-bedside:not(.hd-rest-window) .hd-backdrop { opacity: .4; tr
 @keyframes hd-alarm-in { from { opacity: 0; } to { opacity: 1; } }
 .hd-alarm-ring__time { font-size: min(24vh, 16vw); font-weight: 200; line-height: .9; letter-spacing: -.03em; }
 .hd-alarm-ring__time small { font-size: .25em; margin-inline-start: .2em; color: var(--hd-win-alarm-ink-a70); }
+.hd-alarm-ring__time small.is-before { margin-inline: 0 .2em; }
 .hd-alarm-ring__label { font-size: min(5vh, 3.4vw); color: var(--hd-win-alarm-ink-a80); }
 .hd-alarm-ring__actions { display: flex; gap: 3vw; width: min(100%, 1100px); margin-top: 2vh; }
 .hd-alarm-ring__btn {

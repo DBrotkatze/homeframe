@@ -186,6 +186,7 @@
   font-variant-numeric: tabular-nums;
 }
 .hd-frame__ampm { font-size: 0.4em; font-weight: 500; margin-inline-start: 0.2em; }
+.hd-frame__ampm.is-before { margin-inline: 0 0.2em; }
 .hd-frame__date {
   font-size: max(calc(20px * var(--hd-scale) * var(--hd-text-scale, 1)), 1.5vw);
   font-weight: 500;

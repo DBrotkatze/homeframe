@@ -17,6 +17,7 @@
 .hd-sunrise.is-bright { color: #3b1d06; }
 .hd-sunrise__time { font-size: min(24vh, 16vw); font-weight: 200; line-height: .9; letter-spacing: -.03em; }
 .hd-sunrise__time small { font-size: .25em; margin-inline-start: .2em; opacity: .75; }
+.hd-sunrise__time small.is-before { margin-inline: 0 .2em; }
 .hd-sunrise__next { font-size: min(5vh, 3.4vw); opacity: .85; }
 .hd-sunrise__hide {
   min-height: var(--hd-touch-min, 48px); padding: 0 1.4em; margin-top: 2vh;

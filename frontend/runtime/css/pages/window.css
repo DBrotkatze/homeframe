@@ -99,6 +99,8 @@
    no room (#206). From the desk's 720 px up this changes nothing. */
 .hd-win__time { font-size: min(calc(8.4em / var(--hd-text-scale, 1)), calc(var(--hd-win-h) * .21)); font-weight: var(--hd-win-time-weight); letter-spacing: var(--hd-win-time-tracking); line-height: .9; white-space: nowrap; }
 .hd-win__time small { font-size: .22em; font-weight: 300; letter-spacing: 0; margin-inline-start: .2em; color: var(--hd-win-fg-a72); }
+/* A marker the language writes first (Korean "오후", Chinese "下午"): the same small word, on the other side. */
+.hd-win__time small.is-before { margin-inline: 0 .2em; }
 .hd-win__date { color: var(--hd-win-fg-a88); font-size: 1.1em; margin-top: .5em; }
 .hd-win__lines { margin-top: 1em; display: grid; gap: .4em; font-size: 1.2em; }
 .hd-win__line { display: flex; align-items: center; gap: .6em; }
