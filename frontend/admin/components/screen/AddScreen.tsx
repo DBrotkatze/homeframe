@@ -43,6 +43,7 @@ import { isolate } from '../../../src/core/format.js';
 import { t } from '../../../src/core/i18n.js';
 import { AdoptKiosk } from './AdoptKiosk';
 import { OwnedDevices } from './OwnedDevices';
+import { BackToSetup } from '../guide/BackToSetup';
 
 type Kind = 'pi' | 'pc' | 'tablet' | 'tv' | 'kiosk' | 'owned' | 'phone' | 'eink' | 'esp' | 'browser';
 
@@ -88,6 +89,7 @@ export function AddScreen({ arg }: { arg?: string }) {
   if (chooser) {
     return (
       <>
+        <BackToSetup />
         {/* The code first: the quickest way for any screen (#296). Then what
             shows one now, the network's list folded under it. */}
         <PairByCode />
@@ -122,6 +124,7 @@ export function AddScreen({ arg }: { arg?: string }) {
 
   return (
     <>
+      <BackToSetup />
       <a className="hda-back" href="#/screens/add"><ArrowLeft className="hda-flip-rtl" aria-hidden="true" />All kinds of screen</a>
       {kind === 'adopt' ? <PairByCode focus adopting={adopting ?? undefined} /> : null}
       {kind === 'pi' ? <AddPi focus prefill={handed('pi')} /> : null}

@@ -41,6 +41,7 @@ import { tvHub } from '../tvhub';
 import { SETUP_GROUPS, SETUP_STEPS, asked, setupStep, type SetupStep } from '../lib/setupSteps';
 import { t } from '../../src/core/i18n.js';
 import { WhatYouHave, type HaveSaver } from './guide/WhatYouHave';
+import { forgetGuide, rememberGuide } from './guide/BackToSetup';
 import { HaChoice } from './standalone/HaChoice';
 import { StandaloneSources } from './standalone/Sources';
 import { HomeAssistant, Frigate, Immich, Mealie, Mqtt, MusicAssistant, Overseerr, Plex } from './Connections';
@@ -92,25 +93,30 @@ function Welcome() {
 }
 
 function HaStep({ onReady, viaAddon }: { onReady: () => void; viaAddon: boolean }) {
+  // Signing in is the way in (§15.1): the guide says so first, and a token is
+  // the fallback, its steps inside the token option where they are needed.
+  const tokenHelp = (
+    <details className="text-sm">
+      <summary className="cursor-pointer">{t('admin.guide.ha.how')}</summary>
+      <ol className="m-0 mt-2xs grid gap-2xs ps-lg">
+        <li>{t('admin.guide.ha.how1')}</li>
+        <li>{inline('admin.guide.ha.how2', { security: <strong>{t('admin.guide.ha.security')}</strong> })}</li>
+        <li>{inline('admin.guide.ha.how3', {
+          tokens: <strong>{t('admin.guide.ha.tokens')}</strong>, create: <strong>{t('admin.guide.ha.create')}</strong>,
+        })}</li>
+        <li>{t('admin.guide.ha.how4')}</li>
+      </ol>
+    </details>
+  );
   return (
     <div className="grid gap-md">
       {viaAddon ? null : (
-        <div className="grid gap-2xs">
-          <p className="m-0">{inline('admin.guide.ha.enter', { find: <strong>{t('admin.guide.ha.find')}</strong> })}</p>
-          <details className="text-sm">
-            <summary className="cursor-pointer">{t('admin.guide.ha.how')}</summary>
-            <ol className="m-0 mt-2xs grid gap-2xs ps-lg">
-              <li>{t('admin.guide.ha.how1')}</li>
-              <li>{inline('admin.guide.ha.how2', { security: <strong>{t('admin.guide.ha.security')}</strong> })}</li>
-              <li>{inline('admin.guide.ha.how3', {
-                tokens: <strong>{t('admin.guide.ha.tokens')}</strong>, create: <strong>{t('admin.guide.ha.create')}</strong>,
-              })}</li>
-              <li>{t('admin.guide.ha.how4')}</li>
-            </ol>
-          </details>
-        </div>
+        <p className="m-0">{inline('admin.guide.ha.signIn', {
+          find: <strong>{t('admin.guide.ha.find')}</strong>,
+          signIn: <strong>{t('admin.homeAssistant.signIn')}</strong>,
+        })}</p>
       )}
-      <HomeAssistant onSaved={onReady} back="guide" />
+      <HomeAssistant onSaved={onReady} back="guide" tokenHelp={tokenHelp} />
     </div>
   );
 }
@@ -325,38 +331,70 @@ function PicturesStep() {
   );
 }
 
-function ScreenStep({ onChoose, standalone }: { onChoose: () => void; standalone: boolean }) {
+/**
+ * The first screen the house has that has connected, by name: a wall or a
+ * tablet that has reached the server, or a TV whose app is up. Asked again
+ * every few seconds while the step is open, so the step finishes on its own
+ * once the screen added in another tab (or on the TV) comes up.
+ */
+function useConnectedScreen(active: boolean): string | null | undefined {
+  const [found, setFound] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!active) return undefined;
+    let live = true;
+    const look = async () => {
+      const [panels, tvs] = await Promise.all([
+        Promise.resolve().then(api.listPanels).then((r) => r.panels).catch(() => []),
+        Promise.resolve().then(tvHub.listTvs).catch(() => []),
+      ]);
+      const panel = panels.find((entry) => entry.online || entry.last_seen);
+      const tv = tvs.find((entry) => entry.online);
+      if (live) setFound(panel?.name ?? tv?.name ?? null);
+    };
+    void look();
+    const timer = window.setInterval(() => void look(), 5000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, [active]);
+  return found;
+}
+
+function ScreenStep({ connected, standalone }: { connected: string | null | undefined; standalone: boolean }) {
   const card = 'hda-surface grid gap-2xs text-ink no-underline hover:text-accent-text focus-visible:[box-shadow:var(--ring-offset)] focus-visible:outline-none';
   return (
     <div className="grid gap-sm">
       <Note>{t(standalone ? 'admin.guide.screen.boards.solo' : 'admin.guide.screen.boards')}</Note>
-      <p className="m-0">{t('admin.guide.screen.intro')}</p>
+      <p className="m-0">{t('admin.guide.screen.introBack')}</p>
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-sm p-0">
         <li>
-          <a className={card} href="#/screens/add/pi" onClick={onChoose}>
+          <a className={card} href="#/screens/add/pi" onClick={rememberGuide}>
             <strong>{t('admin.guide.screen.pi')}</strong>
             <span className="text-sm text-ink-2">{t('admin.guide.screen.piHint')}</span>
           </a>
         </li>
         <li>
-          <a className={card} href="#/screens/add/code" onClick={onChoose}>
+          <a className={card} href="#/screens/add/code" onClick={rememberGuide}>
             <strong>{t('admin.guide.screen.code')}</strong>
             <span className="text-sm text-ink-2">{t('admin.guide.screen.codeHint')}</span>
           </a>
         </li>
         <li>
-          <a className={card} href="#/screens/add" onClick={onChoose}>
+          <a className={card} href="#/screens/add" onClick={rememberGuide}>
             <strong>{t('admin.guide.screen.tablet')}</strong>
             <span className="text-sm text-ink-2">{t('admin.guide.screen.tabletHint')}</span>
           </a>
         </li>
         <li>
-          <a className={card} href="#/screens/add" onClick={onChoose}>
+          <a className={card} href="#/screens/add" onClick={rememberGuide}>
             <strong>{t('admin.guide.screen.tv')}</strong>
             <span className="text-sm text-ink-2">{t('admin.guide.screen.tvHint')}</span>
           </a>
         </li>
       </ul>
+      {connected === undefined ? null : connected ? (
+        <Status status={{ tone: 'ok', message: t('admin.guide.screen.connected', { name: isolate(connected) }) }} />
+      ) : (
+        <p className="hda-dim hda-small m-0" role="status">{t('admin.guide.screen.waiting')}</p>
+      )}
     </div>
   );
 }
@@ -400,7 +438,7 @@ function DoneStep({ marks, have, standalone }: { marks: Marks; have: Set<string>
   };
   const words: Record<Outcome, string> = {
     connected: t('admin.guide.done.connected'), done: t('admin.guide.done.done'),
-    skipped: t('admin.guide.done.skipped'), todo: t('admin.guide.done.todo'),
+    skipped: t('admin.guide.done.optional'), todo: t('admin.guide.done.todo'),
   };
   const tone: Record<Outcome, 'live' | 'ok' | 'idle'> = { connected: 'live', done: 'ok', skipped: 'idle', todo: 'idle' };
   const rows = SETUP_STEPS.filter((step) => !['welcome', 'done'].includes(step.id) && asked(step, have, standalone));
@@ -447,6 +485,11 @@ export function SetupGuide() {
   const [standalone, setStandalone] = useState(false);
   // Home Assistant already set up (if not answering yet): the question is not asked.
   const [haConfigured, setHaConfigured] = useState(false);
+  // First screen finishes once a screen has connected, not when a card was pressed.
+  const firstScreen = useConnectedScreen(step === 'screen');
+
+  // Back in the guide: the pages it sent somebody to stop offering the way back.
+  useEffect(() => { forgetGuide(); }, []);
 
   useEffect(() => {
     api.getSetupProgress()
@@ -545,9 +588,17 @@ export function SetupGuide() {
   // Forward passes over Home Assistant when the add-on is already connected.
   const following = SETUP_STEPS.slice(index + 1).find((entry) => shown(entry) && !(entry.id === 'ha' && haViaAddon));
   const next = following;
-  const groupIndex = SETUP_GROUPS.findIndex((group) => group.id === current.group);
   const inGroup = SETUP_STEPS.filter((entry) => entry.group === current.group && shown(entry));
   const blocked = step === 'ha' && !haReady && !haViaAddon && !standalone;
+  // First screen: Next (to Done) waits for a screen that has connected; Skip does not.
+  const waitingForScreen = step === 'screen' && !firstScreen;
+
+  // The step list and its count hold only the steps this house is asked: a
+  // group with none (Calendars & weather with Home Assistant, Rooms without)
+  // is not a step it "skipped", it is not one of its steps at all.
+  const groups = SETUP_GROUPS.filter((group) => group.id === current.group
+    || SETUP_STEPS.some((entry) => entry.group === group.id && shown(entry)));
+  const groupIndex = groups.findIndex((group) => group.id === current.group);
 
   const groupState = (group: string): SetupStepState | null => {
     const members = SETUP_STEPS.filter((entry) => entry.group === group && shown(entry));
@@ -572,7 +623,7 @@ export function SetupGuide() {
       case 'sources': return <StandaloneSources />;
       case 'connections': return <ConnectionStep key={current.id} step={current} />;
       case 'pictures': return <PicturesStep />;
-      case 'screen': return <ScreenStep onChoose={() => go('done', 'done')} standalone={standalone} />;
+      case 'screen': return <ScreenStep connected={firstScreen} standalone={standalone} />;
       default: return <DoneStep marks={marks} have={have} standalone={standalone} />;
     }
   })();
@@ -580,13 +631,14 @@ export function SetupGuide() {
   return (
     <Section
       id="setup-guide"
-      title={t('admin.guide.title')}
-      hint={t('admin.guide.hint', { number: groupIndex + 1, total: SETUP_GROUPS.length })}
+      // One title: the page's own "Set up Homeframe" (App.tsx); this is where you are in it.
+      title={t('admin.guide.stepOf', { number: groupIndex + 1, total: groups.length })}
+      hint={t('admin.guide.savedAsYouGo')}
       actions={<Button size="sm" variant="quiet" onClick={() => void startOver()}>{t('admin.guide.over.button')}</Button>}
     >
       <nav aria-label={t('admin.guide.steps')}>
         <ol className="m-0 flex list-none flex-wrap gap-xs p-0">
-          {SETUP_GROUPS.map((group, at) => {
+          {groups.map((group, at) => {
             const state = groupState(group.id);
             const first = SETUP_STEPS.find((entry) => entry.group === group.id && shown(entry))
               ?? SETUP_STEPS.find((entry) => entry.group === group.id)!;
@@ -600,7 +652,8 @@ export function SetupGuide() {
                 >
                   {at + 1}. {group.label}
                   {state === 'done' ? <span className="hda-sr-only"> {t('admin.guide.stepDone')}</span> : null}
-                  {state === 'skipped' ? <span className="text-ink-2 in-aria-pressed:text-inherit"> · {t('admin.guide.stepSkipped')}</span> : null}
+                  {/* Passed over, it is still there to do: "optional", not "skipped". */}
+                  {state === 'skipped' ? <span className="text-ink-2 in-aria-pressed:text-inherit"> · {t('admin.guide.stepOptional')}</span> : null}
                 </ChipButton>
               </li>
             );
@@ -635,8 +688,8 @@ export function SetupGuide() {
             <Button
               variant="primary"
               className="ms-auto"
-              disabled={blocked}
-              title={blocked ? t('admin.guide.testFirst') : undefined}
+              disabled={blocked || waitingForScreen}
+              title={blocked ? t('admin.guide.testFirst') : waitingForScreen ? t('admin.guide.screen.nextWaits') : undefined}
               onClick={() => void advance(next.id)}
             >
               {t(step === 'welcome' ? 'admin.guide.start' : 'admin.guide.next')}

@@ -72,7 +72,12 @@ function takeSignInOutcome(): string {
  * connection before it lets anybody past this step; `back` is where Home
  * Assistant's sign-in returns to.
  */
-export function HomeAssistant({ onSaved, back = 'settings' }: { onSaved?: () => void; back?: 'guide' | 'settings' } = {}) {
+export function HomeAssistant({ onSaved, back = 'settings', tokenHelp }: {
+  onSaved?: () => void;
+  back?: 'guide' | 'settings';
+  /** How to make a token, shown inside the token option only (the guide's steps). */
+  tokenHelp?: React.ReactNode;
+} = {}) {
   const [outcome] = useState(takeSignInOutcome);
   const [viaOAuth, setViaOAuth] = useState(false);
   const [useToken, setUseToken] = useState(false);
@@ -277,6 +282,7 @@ export function HomeAssistant({ onSaved, back = 'settings' }: { onSaved?: () => 
       </button>
       {useToken ? (
         <>
+          {tokenHelp}
           <Field
             label={t('admin.homeAssistant.token')}
             className="max-w-[32rem]"
