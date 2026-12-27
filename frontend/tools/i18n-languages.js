@@ -30,6 +30,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scan } from './i18n-scan.js';
 
 const HERE = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
 /** The catalogs' folder. */
@@ -130,7 +131,10 @@ export function build(dir = I18N) {
     if (existsSync(join(dir, tag, MACHINE_MARKER))) entry.machine = true;
     languages[tag] = entry;
   }
-  return { source: 'en-US', messages, languages };
+  // The screens' words still in their code (#332): English in every language,
+  // so a language's share in the pickers counts them as missing (core/i18n.js).
+  const code = dir === I18N ? screenCodeWords() : 0;
+  return { source: 'en-US', messages, ...(code ? { code: { screens: code } } : {}), languages };
 }
 
 // ---- Coverage per language and surface -------------------------------------
@@ -224,14 +228,33 @@ function listedTags(dir) {
   return ['en-US', 'en-GB', ...folders];
 }
 
+/** The group the screens' hard-coded words are counted under. */
+export const IN_THE_CODE = 'in the code';
+
+/**
+ * How many English sentences the screens' code still holds outside a catalog
+ * (tools/i18n-scan.js over src/ and runtime/, not the admin): English in every
+ * language until they move into one.
+ */
+export function screenCodeWords() {
+  return Object.entries(scan()).filter(([file]) => !file.startsWith('admin')).reduce((sum, [, n]) => sum + n, 0);
+}
+
 /**
  * Coverage of every language in `dir` on every surface:
- * `{ surfaces, languages: { tag: { derived?, screens: { have, total, missing }, ... } } }`.
+ * `{ surfaces, languages: { tag: { derived?, screens: { have, total, missing, code }, ... } } }`.
  * `root` is the repository (the apps' resources, the e-ink words); a surface
  * whose source is not there (a Docker build of the frontend alone) is `null`
  * for every language.
+ *
+ * The screens' share counts the words still hard-coded in their code too
+ * (`code`, missing as IN_THE_CODE): a German screen said "All secure" and
+ * "Tomorrow" in English while this said 99% (#332). `code` defaults to the
+ * frontend's own count for its own catalogs, none for any other folder. The
+ * listing minimum (problems) is still of the catalogs alone: the code's
+ * English is no language's to translate.
  */
-export function coverage(dir = I18N, root = REPO) {
+export function coverage(dir = I18N, root = REPO, { code = dir === I18N ? screenCodeWords() : 0 } = {}) {
   const english = {};
   const ids = {};
   for (const surface of SURFACES) {
@@ -259,6 +282,11 @@ export function coverage(dir = I18N, root = REPO) {
       if (derived) { entry[surface] = tally(ids[surface], () => true); continue; }
       const { words } = readWithFiles(dir, tag, surface);
       entry[surface] = tally(ids[surface], (id) => typeof words[id] === 'string');
+      if (surface === 'screens' && code > 0) {
+        entry.screens.total += code;
+        entry.screens.code = code;
+        entry.screens.missing[IN_THE_CODE] = code;
+      }
     }
     for (const surface of ['tv', 'tablet']) {
       const app = apps[surface];
@@ -281,6 +309,12 @@ export function share(surface) {
   return surface && surface.total ? surface.have / surface.total : surface ? 1 : null;
 }
 
+/** The share of the catalogs alone, the code's words left out: what a listed language is held to. */
+function catalogShare(surface) {
+  const total = (surface?.total ?? 0) - (surface?.code ?? 0);
+  return total > 0 ? surface.have / total : 1;
+}
+
 /**
  * What stops a language from being listed: the languages whose screens' words
  * fall under MIN_SCREENS, each with where its missing words are. An empty list
@@ -291,10 +325,11 @@ export function problems(report) {
   for (const [tag, info] of Object.entries(report.languages)) {
     if (info.derived) continue;
     const screens = info.screens;
-    if (share(screens) >= report.minScreens) continue;
-    const groups = Object.entries(screens.missing).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    if (catalogShare(screens) >= report.minScreens) continue;
+    const groups = Object.entries(screens.missing).filter(([group]) => group !== IN_THE_CODE)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const where = groups.slice(0, 8).map(([group, count]) => `${group} (${count})`).join(', ');
-    out.push(`${tag}: the screens' words are ${Math.round(100 * share(screens))}% translated (${screens.have} of ${screens.total}), `
+    out.push(`${tag}: the screens' words are ${Math.round(100 * catalogShare(screens))}% translated (${screens.have} of ${screens.total - (screens.code ?? 0)}), `
       + `under the ${Math.round(100 * report.minScreens)}% a listed language needs. Missing: ${where}${groups.length > 8 ? ', ...' : ''}. `
       + `Translate them in frontend/src/i18n/${tag}/, or take the language out of the folder list (docs/TRANSLATING.md, "Coverage").`);
   }
@@ -311,6 +346,8 @@ export function describe(report) {
   for (const [tag, info] of Object.entries(report.languages)) {
     lines.push(`${tag.padEnd(9)}${report.surfaces.map((s) => pct(info[s]).padStart(8)).join('')}${info.derived ? '  (made from US English)' : ''}`);
   }
+  const code = Object.values(report.languages).find((info) => info.screens?.code)?.screens.code;
+  if (code) lines.push(`(the screens' shares count ${code} sentences still hard-coded in their code, English in every language: tools/i18n-scan.js)`);
   return lines.join('\n');
 }
 

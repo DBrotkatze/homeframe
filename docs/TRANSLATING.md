@@ -37,7 +37,7 @@ US English and British English hold every word (British is made from US English)
 - **Admin:** Design → Look → Language and units shows each language's share per surface, from a module the admin fetches when the card opens (`virtual:homeframe/coverage`), so the admin's bundle does not carry it. The deploy's Docker build copies the apps' resources and the e-ink words in for it.
 - The screens' share in the pickers (`partial`) now counts the on-demand files too, so a language that lacks the doorbell's words reads as partly translated.
 - Each on-demand file needs a loader beside the code that says its words (`registerCatalogLoaders(import.meta.glob(['../i18n/*/<name>.json', '!../i18n/en/**'], ...))`): without one a translation is counted and never shown. A test in `frontend/tools/i18n-languages.test.js` holds every file in `i18n/en/` to this.
-- The shares are of the words in the catalogs. Words still hard-coded in the code are not in them: `tools/i18n-scan.js` counts those apart (below).
+- The screens' share also counts the sentences still hard-coded in the screens' code (`tools/i18n-scan.js`, below) as untranslated in every language but English (#332: a German wall said "All secure" and "Heat" while the admin said 99%). So the share is what a screen really says in the language, and it rises as those sentences move into the catalogs. The listing check (`--check`, 75%) is of the catalogs alone, so a language is not unlisted for words nobody can translate yet.
 
 ## Machine-translated languages
 

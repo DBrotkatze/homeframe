@@ -170,6 +170,26 @@ describe('translation coverage per language and surface', () => {
     expect(describeCoverage(report)).toContain('50%');
   });
 
+  it('counts the screens\' words still in the code as missing in every language but English (#332)', () => {
+    const dir = catalogs({
+      en: { screens: { 'window.a': 'A', 'window.b': 'B' }, admin: {} },
+      de: { screens: { 'window.a': 'A', 'window.b': 'B' } },
+    });
+    const report = coverage(dir, repo(), { code: 2 });
+    expect(report.languages.de.screens).toMatchObject({ have: 2, total: 4, code: 2, missing: { 'in the code': 2 } });
+    expect(report.languages['en-US'].screens).toMatchObject({ have: 2, total: 2 });
+    expect(coverageData(report).languages.de.screens).toBe(0.5);
+    // A listed language is held to the catalogs alone.
+    expect(problems(report)).toEqual([]);
+    expect(describeCoverage(report)).toContain('2 sentences still hard-coded');
+  });
+
+  it('counts the frontend\'s own hard-coded screen words for its own catalogs', () => {
+    const report = coverage();
+    expect(report.languages.de.screens.code).toBeGreaterThan(0);
+    expect(report.languages.de.screens.missing['in the code']).toBe(report.languages.de.screens.code);
+  });
+
   it('says a surface it cannot see as not measured', () => {
     const dir = catalogs({ en: { screens: { a: 'A' }, admin: {} }, de: { screens: { a: 'A' } } });
     const report = coverage(dir, join(tmpdir(), 'hf-no-such-repo'));

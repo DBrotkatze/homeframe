@@ -3,6 +3,7 @@
   "calendar.legend.toggle": "Wessen Termine anzeigen",
   "calendar.today": "Heute",
   "calendar.tomorrow": "Morgen",
+  "calendar.yesterday": "Gestern",
   "calendar.allDay": "Ganztägig",
   "calendar.busy": "Belegt",
   "calendar.free": "Frei",

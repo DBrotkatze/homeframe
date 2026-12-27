@@ -112,7 +112,7 @@ export function tileValue(tile, states, ctx = {}) {
     case 'light': {
       const on = list.filter((s) => s.state === 'on');
       if (!list.length) return { value: '—' };
-      if (!on.length) return { value: 'Off' };
+      if (!on.length) return { value: tr('window.state.off') };
       const levels = on.map((s) => brightnessToPercent(s.attributes?.brightness)).filter((v) => v > 0);
       const level = levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : 100;
       return { value: `${level}`, unit: '%', on: true, bar: level };
@@ -126,7 +126,7 @@ export function tileValue(tile, states, ctx = {}) {
         const at = Number(s.attributes?.current_position);
         return Number.isFinite(at) ? at > 0 : s.state !== 'closed' && s.state !== 'unavailable' && s.state !== 'unknown';
       });
-      return { value: open.length ? `${open.length} open` : 'Closed' };
+      return { value: open.length ? tr('window.tile.open', { count: open.length }) : tr('window.state.closed') };
     }
     case 'media': {
       const s = list[0];
@@ -137,18 +137,18 @@ export function tileValue(tile, states, ctx = {}) {
       // much as on: say what it is, unlit, rather than music playing.
       // (Speakers only: a TV tile playing an app is its title.)
       const speaker = (ctx.speakers ?? []).includes(tile.entity);
-      if (phase === 'playing' && speaker && !shareable(s)) return { value: 'TV sound' };
-      if (phase === 'playing') return { value: isolate(s.attributes?.media_title) || 'Playing', on: true };
+      if (phase === 'playing' && speaker && !shareable(s)) return { value: tr('window.tile.tvSound') };
+      if (phase === 'playing') return { value: isolate(s.attributes?.media_title) || tr('window.state.playing'), on: true };
       // Joined to a group led elsewhere: the leader has the title.
       // Only a speaker is "playing elsewhere": a TV tile is about its TV.
       // Music elsewhere is music that could come here: another room's TV sound
       // made the kitchen say "Living room playing" with the TV off.
       const others = !speaker ? [] : (ctx.speakers ?? []).filter((id) => id !== tile.entity && playerPhase(states?.[id]) === 'playing' && shareable(states?.[id]));
       const leader = others.find((id) => groupOf(states[id], id).includes(tile.entity));
-      if (leader) return { value: isolate(states[leader].attributes?.media_title) || 'Playing', on: true };
+      if (leader) return { value: isolate(states[leader].attributes?.media_title) || tr('window.state.playing'), on: true };
       const shown = others.find((id) => shareable(states[id])) ?? others[0];
-      if (shown && phase !== 'paused') return { value: isolate(roomName(states[shown], shown)), unit: ' playing' };
-      return { value: { paused: 'Paused', idle: 'Ready', off: 'Off' }[phase] ?? '—' };
+      if (shown && phase !== 'paused') return { value: isolate(roomName(states[shown], shown)), unit: ` ${tr('window.tile.playing')}` };
+      return { value: { paused: tr('window.state.paused'), idle: tr('window.tile.ready'), off: tr('window.state.off') }[phase] ?? '—' };
     }
     case 'climate': {
       const s = list[0];
@@ -156,21 +156,21 @@ export function tileValue(tile, states, ctx = {}) {
       // *this* room. The bedside's "Heat 70°" was the set point of a thermostat a floor
       // away; beside it now, "67° here" from the bedroom's own sensor (2026-11-02).
       const here = roomReadingOf(list.slice(1));
-      const unit = here === null ? undefined : ` · ${here}° here`;
+      const unit = here === null ? undefined : ` · ${tr('window.tile.here', { temp: here })}`;
       // "Off", the set point ("68°", a range "66–74°"), else the mode in words, never "heat_cool".
-      if (!s || s.state === 'off') return { value: s ? 'Off' : '—', unit };
+      if (!s || s.state === 'off') return { value: s ? tr('window.state.off') : '—', unit };
       return { value: setPointText(s.attributes) ?? stateWords(s), unit };
     }
     case 'fan': {
       const s = list[0];
-      if (!s || s.state !== 'on') return { value: 'Off' };
+      if (!s || s.state !== 'on') return { value: tr('window.state.off') };
       const pct = s.attributes?.percentage;
       const step = s.attributes?.percentage_step;
-      return { value: pct && step ? `Speed ${Math.round(pct / step)}` : 'On', on: true };
+      return { value: pct && step ? tr('window.tile.speed', { step: Math.round(pct / step) }) : tr('window.state.on'), on: true };
     }
     case 'timer': {
       const s = list[0];
-      if (!s || s.state === 'idle') return { value: 'Start' };
+      if (!s || s.state === 'idle') return { value: tr('window.tile.start') };
       // Counted from when it finishes, as the timer's sheet does: Home
       // Assistant's `remaining` is the duration it started with and does not
       // move, so the kitchen's tile said 01:00 for the whole minute while its
@@ -178,12 +178,12 @@ export function tileValue(tile, states, ctx = {}) {
       // one runs (installTiles).
       const secs = remainingSeconds(s, ctx.now ?? Date.now());
       const remaining = secs === null ? '' : clockText(secs);
-      return { value: s.state === 'paused' ? `Paused ${remaining}` : remaining || 'Running', on: true, ticking: s.state === 'active' };
+      return { value: s.state === 'paused' ? tr('window.tile.paused', { time: remaining }) : remaining || tr('tiles.appliance.running'), on: true, ticking: s.state === 'active' };
     }
     case 'camera':
       // Refreshed every fifteen seconds (ctx.snapTick): a fixed URL is a
       // picture the browser keeps — the front door showed 9 AM at 9 PM.
-      return { value: 'Live', image: frigate && tile.camera ? snapshotFor(frigate, tile.camera, ctx.snapTick) : null };
+      return { value: tr('window.tile.live'), image: frigate && tile.camera ? snapshotFor(frigate, tile.camera, ctx.snapTick) : null };
     case 'pets': {
       // Pets fed (#157): the house's pets and today's feedings (chores/), as
       // the face last read them (`ctx.pets`); null until the first read.
@@ -264,9 +264,9 @@ export function tileValue(tile, states, ctx = {}) {
       // Tunarr's channels (#310), as the face last read them (window-live-tv.js).
       return ctx.liveTv?.tile ?? { value: '—' };
     case 'scene':
-      return { value: tile.value ?? 'Set' };
+      return { value: tile.value ?? tr('window.tile.set') };
     case 'page':
-      return { value: tile.value ?? 'Open' };
+      return { value: tile.value ?? tr('window.tile.openPage') };
     default: {
       return { value: stateWords(list[0]) };
     }

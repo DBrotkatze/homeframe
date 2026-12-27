@@ -20,6 +20,8 @@
  * to know. So does every other weather UI, which is why they all show a moon.
  */
 
+import { t } from './i18n.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
@@ -47,9 +49,17 @@ export const CONDITION_LABELS = {
 /** Conditions whose meaning changes between day and night. */
 const NIGHT_SWAP = { sunny: 'clear-night', partlycloudy: 'partlycloudy-night' };
 
+/* The ids of CONDITION_LABELS' words in the catalog (#332: said in the screen's language). */
+const CONDITION_IDS = {
+  'clear-night': 'clear', cloudy: 'cloudy', exceptional: 'severe', fog: 'fog', hail: 'hail', lightning: 'thunderstorms',
+  'lightning-rainy': 'thunderstorms', partlycloudy: 'partlyCloudy', pouring: 'heavyRain', rainy: 'rain', snowy: 'snow',
+  'snowy-rainy': 'sleet', sunny: 'sunny', windy: 'windy', 'windy-variant': 'windy',
+};
+
 export function conditionLabel(condition, { isNight = false } = {}) {
   const key = String(condition ?? '');
-  if (isNight && key === 'sunny') return 'Clear';
+  if (isNight && key === 'sunny') return t('weather.condition.clear');
+  if (Object.hasOwn(CONDITION_IDS, key)) return t(`weather.condition.${CONDITION_IDS[key]}`);
   return (
     CONDITION_LABELS[key] ??
     // An unknown token still reads as English rather than as a key.

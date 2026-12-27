@@ -103,7 +103,7 @@ export function lightSheet(live, id) {
       const real = s?.state === 'on';
       const on = toggle.hold.shown(real);
       toggle.sw.classList.toggle('is-on', on);
-      setText(toggle.level, on ? (real ? `${brightnessToPercent(s.attributes?.brightness) || 100}%` : 'On') : 'Off');
+      setText(toggle.level, on ? (real ? `${brightnessToPercent(s.attributes?.brightness) || 100}%` : t('window.state.on')) : t('window.state.off'));
       if (real === on) level.setValue(on ? brightnessToPercent(s.attributes?.brightness) || 100 : 0);
       if (white && s?.attributes?.color_temp_kelvin) white.setValue(s.attributes.color_temp_kelvin);
     },
@@ -155,14 +155,14 @@ export function climateSheet(live, id, { reading = [] } = {}) {
   };
   const stepper = el('div', {
     class: 'hd-win__stepper',
-    children: [chip('−', () => nudge(-1), { label: 'Cooler' }), big.root, chip('+', () => nudge(1), { label: 'Warmer' })],
+    children: [chip('−', () => nudge(-1), { label: t('window.climate.cooler') }), big.root, chip('+', () => nudge(1), { label: t('window.climate.warmer') })],
   });
   const modes = chips([]);
   let drawnModes = null;
   built = {
     title: friendlyName(st(), {}, id),
     icon: 'climate',
-    sections: [stepper, sides, label('Mode'), modes],
+    sections: [stepper, sides, label(t('window.climate.mode')), modes],
     paint(states) {
       const s = states?.[id];
       const a = s?.attributes ?? {};
@@ -176,7 +176,7 @@ export function climateSheet(live, id, { reading = [] } = {}) {
       // Off has no set point: the unit reads Off. The steps work a single set point
       // or a heat/cool range (the side chips pick which end); a unit not yet
       // reporting one waits.
-      setText(big.value, off ? 'Off' : wanted ? `${Math.round(wanted.value)}°`
+      setText(big.value, off ? t('window.state.off') : wanted ? `${Math.round(wanted.value)}°`
         : wantedRange ? rangeText(wantedRange.value) : setPointText(a) ?? '—');
       stepper.querySelectorAll('.hd-win__chip').forEach((c) => { c.disabled = off || !(single || range); });
       sides.hidden = off || !range;
@@ -185,8 +185,8 @@ export function climateSheet(live, id, { reading = [] } = {}) {
       // With a room sensor: what it is here first, then the thermostat's own reading.
       const here = reading.length ? roomReadingOf(reading.map((r) => states?.[r])) : null;
       setText(big.caption, [
-        here === null ? '' : `Here ${here}°`,
-        hasNumber(a.current_temperature) ? `${here === null ? 'Now' : 'Thermostat'} ${Math.round(a.current_temperature)}°` : '',
+        here === null ? '' : t('window.climate.here', { temp: here }),
+        hasNumber(a.current_temperature) ? t(here === null ? 'window.climate.now' : 'window.climate.thermostat', { temp: Math.round(a.current_temperature) }) : '',
         off || !a.hvac_action ? '' : stateWords(a.hvac_action)].filter(Boolean).join(' · '));
       const sig = JSON.stringify([a.hvac_modes, mode]);
       if (sig !== drawnModes) {
@@ -238,7 +238,7 @@ export function fanSheet(live, id) {
       toggle.sw.classList.toggle('is-on', on);
       const pct = Number(s?.attributes?.percentage) || 0;
       const preset = s?.attributes?.preset_mode;
-      setText(toggle.level, on ? (pct ? `${pct}%` : preset ? `Speed ${presetLabel(preset)}` : 'On') : 'Off');
+      setText(toggle.level, on ? (pct ? `${pct}%` : preset ? t('window.tile.speed', { step: presetLabel(preset) }) : t('window.state.on')) : t('window.state.off'));
       speed?.setValue(on ? pct : 0);
       for (const b of presetChips) b.classList.toggle('is-solid', on && b.dataset.preset === preset);
     },

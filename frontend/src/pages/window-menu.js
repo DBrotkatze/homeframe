@@ -511,37 +511,37 @@ export function installMenu(w) {
       // A Guest screen's Wi-Fi card, first: it is what a guest looks for (backend moments/guest.py).
       hasWifiCard() && entry(t('wifi.title'), 'wifi', openWifi, 'wifi'),
       // A phone's own: a photo from its camera roll onto the screens (window-photo.js).
-      w.canSendPhoto?.() && entry('Send a photo', 'camera', () => w.openSendPhoto(openHouse), 'photo'),
-      houseCameras().length && entry('Cameras', 'camera', openCameraGrid),
+      w.canSendPhoto?.() && entry(t('window.menu.sendPhoto'), 'camera', () => w.openSendPhoto(openHouse), 'photo'),
+      houseCameras().length && entry(t('window.menu.cameras'), 'camera', openCameraGrid, 'cameras'),
       // Music and music mode stay live with Home Assistant away: Homeframe talks to the music server itself.
-      w.speakers().length && entry('Music', 'music', () => w.openFindMusic(w.roomSpeaker() ?? w.speakers()[0]), 'music'),
+      w.speakers().length && entry(t('window.menu.music'), 'music', () => w.openFindMusic(w.roomSpeaker() ?? w.speakers()[0]), 'music'),
       // Music mode, full screen: the running session, or a new one with this
       // room's speaker preselected. Opt-in — nothing opens it but a tap. It is
       // a detail screen over this menu (the surface arbiter covers the menu and
       // hands it back when music mode closes).
-      w.speakers().length && entry(getMusicMode().active ? musicModeLabel() : 'Music mode', 'music',
+      w.speakers().length && entry(getMusicMode().active ? musicModeLabel() : t('window.media.musicMode'), 'music',
         () => openMusicMode(...musicModeRequest()), 'music-mode', { intent: musicModeRequest }),
-      entry('Watch', 'mediaPlayer', () => w.openWatch(), 'watch'),
+      entry(t('window.menu.watch'), 'mediaPlayer', () => w.openWatch(), 'watch'),
       // Where this screen has a microphone to call with (the tablet app, a phone), or missed the doorbell.
       (getIntercom().canCall || getIntercom().missed?.length) && entry(getIntercom().missed?.length ? t('intercom.menu.missed', { count: getIntercom().missed.length }) : t('intercom.title'), 'phone', openIntercom, 'intercom'),
       mayTalk() && entry(t('speakerTalk.title'), 'speaker', openSpeakerTalk, 'speaker-talk'),
       shown('dinner') && w.live.api?.dinnerReady && housePeople().length > 1 && entry(t('dinner.menu'), 'food', () => callDinner(w), 'dinner'),
       volumeNow !== null && entry(t('sound.title'), 'volumeHigh', openVolume, 'volume'),
       volumeNow === null && hasWallSound() && entry(t('sound.title'), 'volumeHigh', openWallSound, 'volume'),
-      shown('shopping') && shoppingList() && entry('Shopping list', 'checkboxMarked', openShopping, 'shopping'),
-      shown('recipes') && entry('Recipes', 'list', () => w.openKept(recipesPage()), 'recipes'),
+      shown('shopping') && shoppingList() && entry(t('window.menu.shopping'), 'checkboxMarked', openShopping, 'shopping'),
+      shown('recipes') && entry(t('window.menu.recipes'), 'list', () => w.openKept(recipesPage()), 'recipes'),
       // The week's meals; its shopping button feeds this board's list.
-      shown('meals') && entry('Meals', 'food', () => w.openKept(mealsPage()), 'meals'),
-      houseCalendars().length && entry('Calendar', 'calendar', () => openCalendar(), 'calendar'),
-      houseWeather() && entry('Weather', 'weather', openWeather, 'weather'),
-      housePeople().length && entry('People', 'person', () => openPeople(openHouse), 'people'),
-      shown('chores') && choresHere() && entry('Chores', 'checkboxMarked', openChores, 'chores'),
+      shown('meals') && entry(t('window.menu.meals'), 'food', () => w.openKept(mealsPage()), 'meals'),
+      houseCalendars().length && entry(t('window.menu.calendar'), 'calendar', () => openCalendar(), 'calendar'),
+      houseWeather() && entry(t('window.menu.weather'), 'weather', openWeather, 'weather'),
+      housePeople().length && entry(t('window.menu.people'), 'person', () => openPeople(openHouse), 'people'),
+      shown('chores') && choresHere() && entry(t('window.menu.chores'), 'checkboxMarked', openChores, 'chores'),
       // What the inbox's reader proposed, for a grown-up's PIN: only where the house turned it on.
       inboxWaiting !== null && entry(inboxWaiting ? t('inboxWall.menu', { count: inboxWaiting }) : t('inboxWall.title'), 'list', openInbox, 'inbox'),
       shown('timers') && w.live.api?.cookTimerStart && entry(t('timers.title'), 'timer', openTimers, 'timers'),
       // `house`: what it opens is all Home Assistant's, so it grays while that is away (window-away.js).
-      w.houseClimate().length && entry('Heating & cooling', 'climate', () => w.openClimate(), 'climate', { house: true }),
-      w.houseRooms().length && entry('Rooms', 'home', () => openRooms(), 'rooms', { house: true }),
+      w.houseClimate().length && entry(t('window.menu.climate'), 'climate', () => w.openClimate(), 'climate', { house: true }),
+      w.houseRooms().length && entry(t('window.menu.rooms'), 'home', () => openRooms(), 'rooms', { house: true }),
       // Someone's own Homeframe app only (core/app-bridge.js): its Settings screen,
       // last and quiet. A room's screen has no bridge, so never this entry.
       canOpenAppSettings() && entry(t('app.settings'), 'tune', () => openAppSettings(), 'app-settings'),
@@ -609,7 +609,7 @@ export function installMenu(w) {
    *  frame: a 100-150 ms gap right after it, every open, on the kitchen Pi 5
    *  (GPU tasks of 45/22/21 ms, 2026-11-27). `light`: cheap to build, so an
    *  open before it was built ahead builds it then, never an empty sheet. */
-  const housePage = () => ({ key: 'house', className: 'hd-win__house', title: 'House', icon: 'home', extraClass: 'is-entity', light: true,
+  const housePage = () => ({ key: 'house', className: 'hd-win__house', title: t('window.menu.house'), icon: 'home', extraClass: 'is-entity', light: true,
     build: () => {
       const node = el('div', { class: 'hd-win__house' });
       fillHouse(node);
@@ -671,7 +671,7 @@ export function installMenu(w) {
 
   const moreButton = el('button', {
     class: 'hd-win__more',
-    attrs: { type: 'button', 'data-control': '', 'aria-label': 'More' },
+    attrs: { type: 'button', 'data-control': '', 'aria-label': t('window.menu.more') },
     children: [glyph('dotsVertical')],
     on: { click: () => openHouse() },
   });

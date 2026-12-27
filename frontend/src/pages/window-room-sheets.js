@@ -14,11 +14,12 @@ import { t } from '../core/i18n.js';
 import '../core/ondemand-words.js';
 import { dimTargets, gestureTargets } from '../core/levels.js';
 import { createSlider } from '../core/slider.js';
-import { chip, chips, label as caption, optimistic, row, rowLevel, rowName, rowOpen, rows, section as partSection, switchButton } from './window-parts.js';
+import { chip, chips, label as caption, optimistic, row, rowLevel, rowName, rowOpen, rows, section as partSection, stateWords, switchButton } from './window-parts.js';
 import { tileValue } from './window-tiles.js';
+import { ownName } from './window-names.js';
 
 /** A member Home Assistant cannot reach, in the household's words. */
-const NOT_RESPONDING = 'Not responding';
+const NOT_RESPONDING = () => t('window.room.notResponding');
 
 /** The room sheets of a window face: `w` is the face's shared state (pages/window.js). */
 export function roomSheets(w) {
@@ -69,14 +70,14 @@ export function roomSheets(w) {
         line.classList.toggle('is-unavailable', lost);
         if (domain === 'light') control.disabled = lost;
         if (lost) {
-          setText(level, NOT_RESPONDING);
+          setText(level, NOT_RESPONDING());
           if (domain === 'light') control.classList.remove('is-on');
           return;
         }
         if (domain === 'light') {
           const real = st?.state === 'on';
           const on = hold.shown(real);
-          setText(level, on ? (real ? `${brightnessToPercent(st.attributes?.brightness) || 100}%` : 'On') : 'Off');
+          setText(level, on ? (real ? `${brightnessToPercent(st.attributes?.brightness) || 100}%` : t('window.state.on')) : t('window.state.off'));
           control.classList.toggle('is-on', on);
         } else {
           const pos = Number(st?.attributes?.current_position ?? (st?.state === 'open' ? 100 : 0));
@@ -96,7 +97,7 @@ export function roomSheets(w) {
     const lit = gestureTargets(() => dimTargets(ids, w.live.states));
     const master = createSlider({
       value: 0,
-      label: tile.label ?? (domain === 'light' ? 'Lights' : 'Blinds'),
+      label: tile.label ?? t(domain === 'light' ? 'window.tileName.lights' : 'window.tileName.blinds'),
       onCommit: (value) => {
         if (domain === 'light') {
           // Dims the lights that are on; never lights the ones that are off.
@@ -112,14 +113,14 @@ export function roomSheets(w) {
           // A room of the house menu brings its own scenes; a panel's tiles are its room's.
           ...(tile.scenes ?? config.scenes ?? []).map((scene) => chip(scene.label ?? scene.entity,
             () => w.live.callService?.('scene', 'turn_on', { target: { entity_id: scene.entity } }))),
-          chip('All off', () => w.live.callService?.('light', 'turn_off', { target: { entity_id: ids } }), { solid: true }),
+          chip(t('window.room.allOff'), () => w.live.callService?.('light', 'turn_off', { target: { entity_id: ids } }), { solid: true }),
         ]
       : [
-          chip('Open all', () => w.live.callService?.('cover', 'open_cover', { target: { entity_id: ids } })),
-          chip('Close all', () => w.live.callService?.('cover', 'close_cover', { target: { entity_id: ids } })),
+          chip(t('window.room.openAll'), () => w.live.callService?.('cover', 'open_cover', { target: { entity_id: ids } })),
+          chip(t('window.room.closeAll'), () => w.live.callService?.('cover', 'close_cover', { target: { entity_id: ids } })),
         ];
     const root = partSection({
-      title: tile.label ?? '',
+      title: ownName(tile.label ?? ''),
       icon: domain === 'light' ? 'light' : 'cover',
       domain,
       children: [master.root, rows(members.map((r) => r.line)), chips(buttons),
@@ -206,9 +207,9 @@ export function roomSheets(w) {
     const again = () => openClimate(back);
     const units = houseClimate().map((id) => openRow(id, (st) => {
       const a = st.attributes ?? {};
-      const mode = st.state === 'off' ? 'Off' : st.state.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
-      const set = st.state !== 'off' && a.temperature !== undefined && a.temperature !== null ? ` to ${Math.round(a.temperature)}°` : '';
-      const now = a.current_temperature !== undefined && a.current_temperature !== null ? ` · now ${Math.round(a.current_temperature)}°` : '';
+      const mode = stateWords(st);
+      const set = st.state !== 'off' && a.temperature !== undefined && a.temperature !== null ? ` ${t('window.climate.setTo', { temp: Math.round(a.temperature) })}` : '';
+      const now = a.current_temperature !== undefined && a.current_temperature !== null ? ` · ${t('window.climate.nowSmall', { temp: Math.round(a.current_temperature) })}` : '';
       return `${mode}${set}${now}`;
     }, () => w.openEntity(id, { back: again })));
     const temps = houseRooms().flatMap((r) => (r.sensors ?? [])
@@ -218,7 +219,7 @@ export function roomSheets(w) {
     if (temps.length) parts.push(caption('Rooms'), rows(temps.map((t) => t.line)));
     const lines = [...units, ...temps];
     w.openBuilt({
-      title: 'Heating & cooling',
+      title: t('window.menu.climate'),
       icon: 'climate',
       wide: true,
       sections: parts,
@@ -229,11 +230,11 @@ export function roomSheets(w) {
   function openRoom(room, back) {
     const again = () => openRoom(room, back);
     const parts = [];
-    if (room.lights?.length) parts.push(section({ label: `${isolate(room.label)} lights`, entities: room.lights, scenes: room.scenes ?? [] }, 'light', again));
-    if (room.covers?.length) parts.push(section({ label: 'Blinds', entities: room.covers }, 'cover', again));
+    if (room.lights?.length) parts.push(section({ label: t('window.room.lights', { room: isolate(room.label) }), entities: room.lights, scenes: room.scenes ?? [] }, 'light', again));
+    if (room.covers?.length) parts.push(section({ label: t('window.tileName.blinds'), entities: room.covers }, 'cover', again));
     const extra = [
       ...(room.fans ?? []).map((id) => openRow(id, (st) => (st.state === 'on'
-        ? `On${st.attributes?.preset_mode ? ` · ${st.attributes.preset_mode}` : ''}` : 'Off'), () => w.openEntity(id, { back: again }))),
+        ? `${t('window.state.on')}${st.attributes?.preset_mode ? ` · ${st.attributes.preset_mode}` : ''}` : t('window.state.off')), () => w.openEntity(id, { back: again }))),
       ...(room.media ?? []).map((m) => openRow(m.entity, (st) => st.state.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()),
         // A house speaker opens its music sheet; a TV (with its remote, or a set's own player) its TV sheet.
         () => (m.tv_room || !w.speakers().includes(m.entity)
