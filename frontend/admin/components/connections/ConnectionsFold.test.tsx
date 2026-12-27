@@ -150,7 +150,11 @@ describe('Settings → Connections in Arabic', () => {
     const row = (name: string) => within(fold).getByText(name).closest('li')!.textContent ?? '';
     expect(row('الستائر والمظلات وأبواب المرآب')).toContain('قوائم التسوق والمهام');
     expect(within(fold).queryByText('Blinds, shades and garage doors')).toBeNull();
-    expect(row('Bluetooth tags')).toContain('Lists');
+    // Joined the Arabic way ("A وB"), not with an English comma.
+    expect(row('Bluetooth tags')).toContain('قوائم التسوق والمهام وLists');
     expect(row('Bluetooth tags')).not.toContain('Shopping and to-do lists');
+    // And its state: "Not found" was English on an Arabic page.
+    expect(row('Bluetooth tags')).toContain('غير موجود');
+    expect(row('Bluetooth tags')).not.toContain('Not found');
   });
 });

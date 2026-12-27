@@ -6384,5 +6384,13 @@
   "admin.watchTargets.col.player": "Plex-Player",
   "admin.watchTargets.col.power": "Einschalt-Aktivität",
   "admin.watchTargets.col.app": "App-Aktivität",
-  "admin.watchTargets.auto": "Homeframe-App: kein Ziel nötig"
+  "admin.watchTargets.auto": "Homeframe-App: kein Ziel nötig",
+  "admin.depState.working": "Funktioniert",
+  "admin.depState.configured": "Eingerichtet",
+  "admin.depState.found": "Gefunden, nicht eingerichtet",
+  "admin.depState.notWorking": "Funktioniert nicht",
+  "admin.depState.missing": "Nicht gefunden",
+  "admin.depState.unchecked": "Nicht geprüft",
+  "admin.depState.notSetUp": "Nicht eingerichtet",
+  "admin.depState.uncheckedTitle": "Homeframe kann das von hier aus nicht prüfen."
 }

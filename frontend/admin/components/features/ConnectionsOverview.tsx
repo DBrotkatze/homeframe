@@ -18,7 +18,7 @@ import { CONNECTION_FOR } from './connectionFor';
 import { DependencyState } from './DependencyBadge';
 import { depName, featureNames } from './names';
 import { useFeatures } from './useFeatures';
-import { t } from '../../../src/core/i18n.js';
+import { formatList, t } from '../../../src/core/i18n.js';
 
 type DepUse = Pick<DepState, 'id' | 'state' | 'used_by' | 'required_by'>;
 
@@ -85,6 +85,11 @@ export function whereSetUp(dep: Pick<DepState, 'id' | 'kind'>): DepWhere {
   return null;
 }
 
+/** "A, B and C" the locale's way ("A وB" in Arabic, "A und B" in German). */
+function list(names: string[]): string {
+  return formatList(names);
+}
+
 /** One dependency: its state, the features that use it, where it is set up. */
 export function DepRow({ dep, names, optional = false }: {
   dep: DepState; names: ReadonlyMap<string, string>;
@@ -103,11 +108,11 @@ export function DepRow({ dep, names, optional = false }: {
       </div>
       <p className="hda-dep__used">
         {optional && usedBy.length
-          ? t('admin.connections.optionalFor', { names: usedBy.join(', ') })
+          ? t('admin.connections.optionalFor', { names: list(usedBy) })
           : usedBy.length
           ? (usedBy.length > 4
             ? t('admin.connections.usedByMore', { names: usedBy.slice(0, 4).join(', '), count: usedBy.length - 4 })
-            : t('admin.connections.usedBy', { names: usedBy.join(', ') }))
+            : t('admin.connections.usedBy', { names: list(usedBy) }))
           : t('admin.connections.usedByNone')}
         {dep.message ? ` ${dep.message}` : ''}
       </p>

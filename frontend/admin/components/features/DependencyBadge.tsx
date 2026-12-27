@@ -18,24 +18,27 @@ import { Note } from '../ui/ad';
 import { featureById, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
 
-const WORDS: Record<DepState['state'], { word: string; tone: 'ok' | 'idle' | 'warn' | 'alert' }> = {
-  working: { word: 'Working', tone: 'ok' },
-  configured: { word: 'Set up', tone: 'ok' },
-  found: { word: 'Found, not set up', tone: 'warn' },
-  not_working: { word: 'Not working', tone: 'alert' },
-  missing: { word: 'Not found', tone: 'idle' },
+// The words are `admin.depState.<key>` (#332: Arabic said "Not set up").
+const WORDS: Record<DepState['state'], { key: string; tone: 'ok' | 'idle' | 'warn' | 'alert' }> = {
+  working: { key: 'working', tone: 'ok' },
+  configured: { key: 'configured', tone: 'ok' },
+  found: { key: 'found', tone: 'warn' },
+  not_working: { key: 'notWorking', tone: 'alert' },
+  missing: { key: 'missing', tone: 'idle' },
 };
 
 /** The next stage could not be told from here: say so rather than "Not found"
  * or "not set up" (an HTTPS proxy is invisible to a page opened at home). */
-const UNCHECKED = { word: 'Not checked', tone: 'idle' as const };
+const UNCHECKED = { key: 'unchecked', tone: 'idle' as const };
 
 /** Not set up, and nothing can tell whether the house has it: no "Found". */
-const NOT_SET_UP = { word: 'Not set up', tone: 'idle' as const };
+const NOT_SET_UP = { key: 'notSetUp', tone: 'idle' as const };
 
 function wordOf(dep: Pick<DepState, 'state' | 'checked' | 'presence_known'>) {
-  if (dep.state === 'found' && dep.presence_known === false) return NOT_SET_UP;
-  return !dep.checked && (dep.state === 'missing' || dep.state === 'found') ? UNCHECKED : WORDS[dep.state];
+  const { key, tone } = dep.state === 'found' && dep.presence_known === false
+    ? NOT_SET_UP
+    : !dep.checked && (dep.state === 'missing' || dep.state === 'found') ? UNCHECKED : WORDS[dep.state];
+  return { word: t(`admin.depState.${key}`), tone };
 }
 
 /** A dependency's name inside a sentence ("How to set up a smart plug"). */
@@ -52,7 +55,7 @@ export function DependencyState({ dep, quiet = false }: { dep: DepState; quiet?:
   const { word, tone: own } = wordOf(dep);
   const tone = quiet && own !== 'ok' ? 'idle' : own;
   return (
-    <span className={`hda-depstate hda-depstate--${tone}`} title={dep.checked ? undefined : 'Homeframe cannot check this one from here.'}>
+    <span className={`hda-depstate hda-depstate--${tone}`} title={dep.checked ? undefined : t('admin.depState.uncheckedTitle')}>
       {word}
     </span>
   );

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { registerCatalog } from '../../../src/core/i18n.js';
+import adminWords from '../../../src/i18n/en/admin';
 import { stateWord } from './DependencyBadge';
+
+// The words are the admin's catalog's (#332); the Shell registers it in the app.
+registerCatalog('en', adminWords);
 
 describe('stateWord', () => {
   it('says "Not set up", not "Found", when nothing can tell whether the house has it', () => {

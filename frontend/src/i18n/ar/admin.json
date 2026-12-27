@@ -6384,5 +6384,13 @@
   "admin.watchTargets.col.player": "مشغّل Plex",
   "admin.watchTargets.col.power": "نشاط التشغيل",
   "admin.watchTargets.col.app": "نشاط التطبيق",
-  "admin.watchTargets.auto": "تطبيق Homeframe: لا حاجة إلى هدف"
+  "admin.watchTargets.auto": "تطبيق Homeframe: لا حاجة إلى هدف",
+  "admin.depState.working": "يعمل",
+  "admin.depState.configured": "مُعدّ",
+  "admin.depState.found": "موجود، غير مُعدّ",
+  "admin.depState.notWorking": "لا يعمل",
+  "admin.depState.missing": "غير موجود",
+  "admin.depState.unchecked": "لم يُفحص",
+  "admin.depState.notSetUp": "غير مُعدّ",
+  "admin.depState.uncheckedTitle": "لا يستطيع Homeframe فحص هذا من هنا."
 }
