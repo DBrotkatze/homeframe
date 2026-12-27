@@ -162,7 +162,11 @@ export function installBedside(w) {
       if (!hasVolume(reply)) askWallSound();
     }, askWallSound);
   }
-  const row = el('div', { class: 'hd-win__alarm-row', children: [line, button, sleepButton, volumeButton] });
+  // The buttons in a group of their own: the strip layouts set it under the
+  // line when the two do not fit side by side (alarms.css); elsewhere it is
+  // `display: contents` and the buttons are the row's own items.
+  const buttons = el('div', { class: 'hd-win__alarm-btns', children: [button, sleepButton, volumeButton] });
+  const row = el('div', { class: 'hd-win__alarm-row', children: [line, buttons] });
   // Straight under the time, above the date: the line a bedside clock is read for.
   const time = timeNode.parentNode;
   time.parentNode.insertBefore(row, dateNode);

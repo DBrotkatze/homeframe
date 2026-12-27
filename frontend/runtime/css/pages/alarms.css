@@ -49,6 +49,8 @@
   .hd-win--bedside .hd-win__alarm-row { flex-wrap: nowrap; width: max-content; max-width: none; }
   .hd-win--bedside .hd-win__alarm { flex: none; white-space: nowrap; }
 }
+/* The buttons' group is no box of its own unless a layout makes it one. */
+.hd-win__alarm-btns { display: contents; }
 .hd-win__alarms-btn { flex: none; font-size: .95em; }
 /* At rest the line stays (it is what a bedside clock is read for); the button fades with the controls. */
 :root.hd-rest-window .hd-win__alarms-btn { opacity: 0; transition: opacity .8s ease !important; }
