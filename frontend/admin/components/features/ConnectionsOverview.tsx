@@ -60,6 +60,40 @@ export function ConnectionsOverview() {
   const shown = catalog.dependencies
     .filter((dep) => !dep.core && depInUse(dep))
     .sort((a, b) => rank[a.state] - rank[b.state] || a.name.localeCompare(b.name));
+  const item = (dep: DepState) => {
+    const form = CONNECTION_FOR[dep.id];
+    const usedBy = (dep.used_by ?? []).map((id) => names.get(id) ?? id);
+    const where = form ? null : whereSetUp(dep);
+    const label = dep.state === 'working' ? t('admin.connections.open') : t('admin.connections.setUp');
+    return (
+      <li key={dep.id} className="hda-dep">
+        <div className="hda-dep__lead">
+          <strong>{dep.name}</strong>
+          <DependencyState dep={dep} />
+        </div>
+        <p className="hda-dep__used">
+          {usedBy.length
+            ? (usedBy.length > 4
+              ? t('admin.connections.usedByMore', { names: usedBy.slice(0, 4).join(', '), count: usedBy.length - 4 })
+              : t('admin.connections.usedBy', { names: usedBy.join(', ') }))
+            : t('admin.connections.usedByNone')}
+          {dep.message ? ` ${dep.message}` : ''}
+        </p>
+        <div className="hda-dep__act">
+          {form ? (
+            <Button size="sm" onClick={() => goTo(form.section)}>{label}</Button>
+          ) : where && 'href' in where ? (
+            <a className="hda-btn hda-btn--sm" href={where.href}>{label}</a>
+          ) : where ? (
+            <span className="hda-dep__where">{where.words}</span>
+          ) : null}
+          {dep.help ? <HelpLink article={dep.help}>{t('admin.connections.how')}</HelpLink> : null}
+        </div>
+      </li>
+    );
+  };
+  const working = shown.filter((dep) => dep.state === 'working');
+  const todo = shown.filter((dep) => dep.state !== 'working');
   return (
     <Section
       id="connections-overview"
@@ -67,40 +101,17 @@ export function ConnectionsOverview() {
       hint={t('admin.connections.overview.hint')}
     >
       {shown.length === 0 ? <Empty nothingToDo>{t('admin.connections.overview.none')}</Empty> : (
-        <ul className="hda-deps">
-          {shown.map((dep) => {
-            const form = CONNECTION_FOR[dep.id];
-            const usedBy = (dep.used_by ?? []).map((id) => names.get(id) ?? id);
-            const where = form ? null : whereSetUp(dep);
-            const label = dep.state === 'working' ? t('admin.connections.open') : t('admin.connections.setUp');
-            return (
-              <li key={dep.id} className="hda-dep">
-                <div className="hda-dep__lead">
-                  <strong>{dep.name}</strong>
-                  <DependencyState dep={dep} />
-                </div>
-                <p className="hda-dep__used">
-                  {usedBy.length
-                    ? (usedBy.length > 4
-                      ? t('admin.connections.usedByMore', { names: usedBy.slice(0, 4).join(', '), count: usedBy.length - 4 })
-                      : t('admin.connections.usedBy', { names: usedBy.join(', ') }))
-                    : t('admin.connections.usedByNone')}
-                  {dep.message ? ` ${dep.message}` : ''}
-                </p>
-                <div className="hda-dep__act">
-                  {form ? (
-                    <Button size="sm" onClick={() => goTo(form.section)}>{label}</Button>
-                  ) : where && 'href' in where ? (
-                    <a className="hda-btn hda-btn--sm" href={where.href}>{label}</a>
-                  ) : where ? (
-                    <span className="hda-dep__where">{where.words}</span>
-                  ) : null}
-                  {dep.help ? <HelpLink article={dep.help}>{t('admin.connections.how')}</HelpLink> : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {todo.length ? <ul className="hda-deps">{todo.map(item)}</ul> : null}
+          {/* What works is folded (#332): on a house with most features on the
+              list was mostly "Working", and what needs a hand was lost in it. */}
+          {working.length ? (
+            <details className="hda-disclosure" data-working-connections="">
+              <summary>{t('admin.connections.working', { count: working.length })}</summary>
+              <ul className="hda-deps mt-sm">{working.map(item)}</ul>
+            </details>
+          ) : null}
+        </>
       )}
     </Section>
   );

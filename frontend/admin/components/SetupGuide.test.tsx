@@ -178,6 +178,8 @@ describe('resuming', () => {
     fireEvent.click(button('Start'));
     await waitFor(() => expect(heading().textContent).toBe('Home Assistant'));
     expect(mocked.saveSetupProgress).toHaveBeenCalledWith({ current_step: 'ha', steps: { welcome: 'done' } });
+    // Said once on the glass (#332): the step's heading is for the reader; its section's title shows.
+    expect(heading().querySelector('.hda-sr-only')?.textContent).toBe('Home Assistant');
   });
 });
 

@@ -39,6 +39,8 @@ const mocks = vi.hoisted(() => ({
   getAppearance: vi.fn(async () => ({ hour12: null, show_seconds: false, accent_light: '#c97a10', accent_dark: '#eda63f',
     night_ink: '#b9ab95', night_hide_cameras: true, home_stay_open: ['kitchen', 'music-mode'] })),
   saveAppearance: vi.fn(),
+  getDashboard: vi.fn(async (id: string) => ({ id, name: 'Kitchen board', phases: ['day', 'evening'] })),
+  listPanels: vi.fn(async () => ({ panels: [] as unknown[] })),
   listScreensavers: vi.fn(async () => [
     { id: 'default', name: 'Walls', enabled: true, used_by: [] },
     { id: 'trips', name: 'Trips', enabled: true, used_by: [] },
@@ -263,6 +265,41 @@ describe('a screen’s page', () => {
     await waitFor(() => expect(mocks.updatePanel).toHaveBeenCalled());
     const [, patch] = mocks.updatePanel.mock.calls[0] as [string, Partial<PanelInfo>];
     expect(patch.screen).toMatchObject({ night_mode: 'dim' });
+  });
+
+  it('warns when Night screen is picked and its board has Night off (#332)', async () => {
+    mocks.getPanel.mockResolvedValue({ ...KITCHEN, board: { board_id: 'kitchen', source: 'room', reason: '' } });
+    page();
+    const editor = await screen.findByTestId('screen-policy-editor');
+    const warning = /has Night off/;
+    expect(within(editor).queryByText(warning)).toBeNull();
+    fireEvent.click(within(within(editor).getByRole('group', { name: 'At night' })).getByRole('button', { name: 'Night screen' }));
+    expect(await within(editor).findByText(warning)).toBeTruthy();
+    expect(within(editor).getByRole('link', { name: 'Turn Night on for the board' }).getAttribute('href')).toBe('#/design/board/kitchen');
+    expect(mocks.getDashboard).toHaveBeenCalledWith('kitchen');
+  });
+
+  it('finds its room’s board from the list when the screen alone does not say (#332)', async () => {
+    mocks.getPanel.mockResolvedValue({ ...KITCHEN, screen: { ...KITCHEN.screen, night_mode: 'night' } });
+    // Other parts of the page read the list too: every read gets it.
+    mocks.listPanels.mockResolvedValue({ panels: [{ id: 'kitchen', board: { board_id: 'kitchen', source: 'room', reason: '' } }] });
+    try {
+      page();
+      const editor = await screen.findByTestId('screen-policy-editor');
+      expect(await within(editor).findByText(/has Night off/)).toBeTruthy();
+    } finally {
+      mocks.listPanels.mockResolvedValue({ panels: [] });
+    }
+  });
+
+  it('says nothing when its board has a night look', async () => {
+    mocks.getPanel.mockResolvedValue({ ...KITCHEN, board: { board_id: 'kitchen', source: 'room', reason: '' },
+      screen: { ...KITCHEN.screen, night_mode: 'night' } });
+    mocks.getDashboard.mockResolvedValueOnce({ id: 'kitchen', name: 'Kitchen board', phases: ['day', 'evening', 'night'] });
+    page();
+    const editor = await screen.findByTestId('screen-policy-editor');
+    await waitFor(() => expect(mocks.getDashboard).toHaveBeenCalled());
+    expect(within(editor).queryByText(/has Night off/)).toBeNull();
   });
 
   it('says a rest timer under 30 seconds is not used (#299)', async () => {

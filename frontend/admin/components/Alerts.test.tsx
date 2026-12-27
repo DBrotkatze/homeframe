@@ -42,6 +42,7 @@ vi.mock('../api', async (importOriginal) => {
 import { ApiError } from '../api';
 import { _resetEntityCache } from './EntityPicker';
 import { Alerts } from './Alerts';
+import { choose } from './menu.testutil';
 
 const doorUnlocked: AlertRule = {
   id: 'doors_unlocked',
@@ -221,13 +222,16 @@ describe('the editor', () => {
     render(<Alerts />);
     await screen.findByText('Door unlocked');
 
+    // Delete is under More…, apart from Edit (#332).
+    const row = screen.getByText('Door unlocked').closest('tr') as HTMLElement;
+    expect(within(row).queryByRole('button', { name: 'Delete' })).toBeNull();
     confirm.mockReturnValueOnce(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    choose(row, 'Delete');
     await waitFor(() => expect(confirm).toHaveBeenCalled());
     expect(deleteAlert).not.toHaveBeenCalled();
 
     confirm.mockReturnValueOnce(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    choose(row, 'Delete');
     await waitFor(() => expect(deleteAlert).toHaveBeenCalledWith('doors_unlocked'));
   });
 });

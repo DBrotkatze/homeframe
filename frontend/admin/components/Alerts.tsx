@@ -35,6 +35,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { confirmDialog } from './ui/confirm';
 import { Button, Check, Chip, Empty, EmptyState, Field, Input, Segmented, Status, Table, type ChipTone } from './ui/ad';
 import { Section } from './Shell';
+import { RowMenu } from './RowMenu';
 import { EntityName, EntityPicker } from './EntityPicker';
 import {
   api,
@@ -628,7 +629,8 @@ export function Alerts() {
                         >
                           {open ? 'Close' : 'Edit'}
                         </Button>
-                        <Button size="tiny" variant="quiet" onClick={() => remove(rule)}>Delete</Button>
+                        {/* Delete is kept apart from Edit, behind More… as on Rooms and Boards (#332). */}
+                        <RowMenu name={rule.name} actions={[{ label: 'Delete', danger: true, onSelect: () => void remove(rule) }]} />
                       </div>
                     </td>
                   </tr>,

@@ -163,6 +163,14 @@ describe('Connections, by dependency', () => {
     expect(within(bermuda).getByRole('link', { name: 'How' })).toBeTruthy();
   });
 
+  it('folds what is working under one line (#332)', () => {
+    render(<ConnectionsOverview />);
+    const fold = screen.getByText('Working (2)').closest('details')!;
+    expect(fold.open).toBe(false);
+    expect(within(fold).getByText('Bermuda')).toBeTruthy();
+    expect(within(fold).queryByText('Music Assistant')).toBeNull();
+  });
+
   it('never says a Raspberry Pi or a device setting is in Home Assistant (#332)', () => {
     render(<ConnectionsOverview />);
     const pi = screen.getByText('A Raspberry Pi behind a screen').closest('li')!;

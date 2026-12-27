@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import type { PanelInfo, DashboardSummary, RoomInfo } from '../api';
 import { roomLabel, tvHub, type TvInfo } from '../tvhub';
-import { Button, Check, EmptyState, Field, Input, Segmented, Select, Status, Table, RowForm, FIELD_FLOW } from './ui/ad';
+import { Button, Check, EmptyState, Field, Input, Note, Segmented, Select, Status, Table, RowForm, FIELD_FLOW } from './ui/ad';
 import { ACTIONS, NAME_CELL, STATUS_CELL, STATUS_SENTENCE } from './screenCells';
 import { Section } from './Shell';
 import { EntityListPicker, EntityPicker } from './EntityPicker';
@@ -89,6 +89,30 @@ function Labelled({ label, children }: { label: string; children: React.ReactNod
  * with no restart; the copy says so rather than leaving the operator to
  * wonder why nothing moved for thirty seconds.
  */
+/** The board a screen shows, and whether it has a night look (its Night box, Appearance.tsx). */
+function useBoardNight(panel: PanelInfo): { id: string; name: string; night: boolean } | null {
+  const [found, setFound] = useState<{ id: string; name: string; night: boolean } | null>(null);
+  const known = panel.board?.board_id ?? panel.dashboard_id ?? null;
+  useEffect(() => {
+    setFound(null);
+    let live = true;
+    // A screen read on its own carries no `board`: the list says which board it shows (its room's).
+    const which = known ? Promise.resolve(known)
+      : Promise.resolve().then(() => api.listPanels())
+        .then(({ panels }) => panels.find((entry) => entry.id === panel.id)?.board?.board_id ?? null);
+    // A board that cannot be read says nothing: no warning rather than a wrong one.
+    which
+      .then((id) => (id ? api.getDashboard(id) : null))
+      .then((board) => {
+        // No phases saved: a board's default is day and evening (lib/night.ts).
+        if (live && board) setFound({ id: board.id, name: board.name, night: Boolean(board.phases?.includes('night')) });
+      })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [known, panel.id]);
+  return found;
+}
+
 export function ScreenPolicyEditor({
   panel,
   onClose,
@@ -129,6 +153,7 @@ export function ScreenPolicyEditor({
   }));
   const { status, run } = useAction();
   const set = (patch: Partial<typeof draft>) => setDraft((d) => ({ ...d, ...patch }));
+  const boardNight = useBoardNight(panel);
   // Changed and not saved yet: leaving asks (hooks/useUnsavedGuard.ts).
   const [initial, setInitial] = useState(draft);
   const [initialSaver, setInitialSaver] = useState(screensaver);
@@ -220,6 +245,14 @@ export function ScreenPolicyEditor({
             onChange={(value) => set({ night_mode: value })}
           />
         </Labelled>
+        {/* The night screen is the board's night look: a board with Night off
+            has none, so the screen would show its evening look all night (#332). */}
+        {draft.night_mode === 'night' && boardNight && !boardNight.night ? (
+          <Note tone="accent">
+            {t('admin.screen.night.boardNightOff', { board: boardNight.name })}{' '}
+            <a href={`#/design/board/${encodeURIComponent(boardNight.id)}`}>{t('admin.screen.night.boardNightOffFix')}</a>
+          </Note>
+        ) : null}
         <Field
           label={t('admin.screen.night.follows')}
           hint={t('admin.screen.night.followsHint')}

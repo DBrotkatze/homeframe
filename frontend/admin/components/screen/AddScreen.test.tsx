@@ -72,6 +72,17 @@ describe('one Add a screen flow', () => {
     expect(screen.getByRole('link', { name: 'All kinds of screen' }).getAttribute('href')).toBe('#/screens/add');
   });
 
+  it('shows one way back: to setup when the guide sent them (#332)', () => {
+    window.sessionStorage.setItem('homeframe.guide.return', '1');
+    try {
+      render(<AddScreen arg="pi" />);
+      expect(screen.getByRole('link', { name: 'Back to setup' }).getAttribute('href')).toBe('#/settings/guide');
+      expect(screen.queryByRole('link', { name: 'All kinds of screen' })).toBeNull();
+    } finally {
+      window.sessionStorage.removeItem('homeframe.guide.return');
+    }
+  });
+
   it('opens the kiosk app guide', () => {
     render(<AddScreen arg="kiosk" />);
     expect(screen.getByText('the kiosk app guide')).toBeTruthy();
