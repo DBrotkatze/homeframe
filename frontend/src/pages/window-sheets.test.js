@@ -677,7 +677,8 @@ describe('the car in People', () => {
     root.querySelector('.hd-win__face').click();
     // The car's code is on demand (window-car.js): the sheet opens once it is in.
     const text = () => root.querySelector('.hd-win__overlay:not(.is-closing):not(.is-under) .hd-win__sheet')?.textContent ?? '';
-    await vi.waitFor(() => expect(text()).toContain('31%'));
+    // A loaded runner took over vitest's one second to import it (CI flake, #332).
+    await vi.waitFor(() => expect(text()).toContain('31%'), { timeout: 5000 });
     for (const want of ['Car', '31%', '87 mi', 'Locked', 'Disconnected', 'Away']) expect(text()).toContain(want);
     root._destroy();
   });
