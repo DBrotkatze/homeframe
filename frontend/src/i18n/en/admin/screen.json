@@ -215,5 +215,7 @@
   "admin.screen.list.col.status": "Status",
   "admin.screen.list.col.shows": "Shows",
   "admin.screen.list.col.actions": "Actions",
-  "admin.screen.list.openButton": "Open"
+  "admin.screen.list.openButton": "Open",
+  "admin.screen.textSize.suggest": "This screen is small ({width} × {height}), so standard text may be hard to read from across the room. Large text keeps the same layout with bigger words.",
+  "admin.screen.textSize.useLarge": "Use Large text"
 }
