@@ -3,6 +3,7 @@
 import { ApiError, csrfToken, ifRevision, request } from './http';
 import { withBase } from '../lib/base';
 import type { RoomPhotos } from './frames';
+import type { Arrange, NamedPages } from '../types';
 
 export const groupsApi = {
   // --- groups -----------------------------------------------------------
@@ -215,6 +216,9 @@ export const roomWindowApi = {
   publishRoomWindow: (id: string, body: RoomWindowPick & { assign: boolean; template?: string | null }) =>
     request<{ ok: boolean; board_id: string; version: number; assigned: string[]; panels_reloaded?: number }>(
       'PUT', `/api/window/rooms/${encodeURIComponent(id)}`, body),
+  /** The board as publishing this pick would make it, for the preview beside the picks (#332): saves nothing. */
+  previewRoomWindow: (id: string, body: RoomWindowPick & { template?: string | null }) =>
+    request<RoomWindowPreview>('POST', `/api/window/rooms/${encodeURIComponent(id)}/preview`, body),
 };
 
 /** An account as `/api/users` lists it — `User.public()`, nothing more. */
@@ -249,6 +253,17 @@ export interface RoomWindowPick {
   /** `kind`: a device picked from the list (`device:<entity>`), as which kind of tile (src/core/device-tiles.js). */
   tiles: { key: string; label?: string | null; kind?: string | null }[];
   scenes: string[];
+}
+
+/** A room's board as Publish would make it from a pick (api/window.py `preview_room_window`). */
+export interface RoomWindowPreview {
+  board_id: string;
+  /** The board's window widget's config. */
+  window: Record<string, unknown>;
+  arrange: Arrange | null;
+  named_pages: NamedPages | null;
+  /** The entities that board reads. */
+  entity_ids: string[];
 }
 
 /** A starting point for a room's window (backend core/board_templates.py). */

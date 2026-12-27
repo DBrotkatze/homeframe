@@ -277,6 +277,7 @@ export type {
   WindowCandidate,
   RoomWindowPick,
   RoomWindowPlan,
+  RoomWindowPreview,
   RoomInfo,
   BoardSource,
   WhoSeesWhat,

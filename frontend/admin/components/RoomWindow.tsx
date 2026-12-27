@@ -14,7 +14,7 @@
 
 import { Fragment, useEffect, useState } from 'react';
 
-import { api, ApiError, type BoardTemplate, type RoomWindowPlan, type WindowCandidate } from '../api';
+import { api, ApiError, type BoardTemplate, type RoomWindowPlan, type RoomWindowPreview, type WindowCandidate } from '../api';
 import { Button, Check, ChipButton, Empty, EmptyState, Input, Note, Select, Status, Table } from './ui/ad';
 import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { BOARD_TILES, WALL_ROW } from '../../src/core/arrange.js';
@@ -62,6 +62,9 @@ export function panelShows(panel: RoomWindowPlan['panels'][number], boardId: str
   if (shown === boardId) return t('admin.roomWindow.shows.this');
   return t(shown ? 'admin.roomWindow.shows.other' : 'admin.roomWindow.shows.nothing');
 }
+
+/** The pick as the server takes it: a device's tile says its kind. */
+const tilesOf = (picks: Pick[]) => picks.map(({ key, label, kind }) => (key.startsWith(DEVICE) ? { key, label, kind } : { key, label }));
 
 function describe(candidate: WindowCandidate | undefined): string {
   if (!candidate) return '';
@@ -129,6 +132,27 @@ export function RoomWindow({ roomId, onDirty }: {
   useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
   useUnsaved(dirty, 'this room’s tiles and scenes');
 
+  /* The preview of picks not published yet (#332): the board as Publish would make
+     it, composed by the server and saved nowhere, drawn in the frame's draft. A
+     pick Publish would refuse keeps the last good preview; Publish says why. */
+  const [unpublished, setUnpublished] = useState<RoomWindowPreview | null>(null);
+  useEffect(() => {
+    if (!dirty || !plan?.exists) {
+      setUnpublished(null);
+      return undefined;
+    }
+    let live = true;
+    const timer = setTimeout(async () => {
+      try {
+        const view = await api.previewRoomWindow(roomId, { tiles: tilesOf(picks), scenes, ...(template ? { template } : {}) });
+        if (live) setUnpublished(view);
+      } catch {
+        // Refused or unreachable: the last good preview stays.
+      }
+    }, 400);
+    return () => { live = false; clearTimeout(timer); };
+  }, [dirty, plan?.exists, roomId, picks, scenes, template]);
+
   if (!plan) return <Status status={status ?? { tone: 'busy', message: 'Reading Home Assistant…' }} />;
 
   const byKey = new Map(plan.candidates.map((c) => [c.key, c]));
@@ -146,8 +170,7 @@ export function RoomWindow({ roomId, onDirty }: {
     setSaving(true);
     setStatus({ tone: 'busy', message: 'Publishing…' });
     try {
-      const tiles = picks.map(({ key, label, kind }) => (key.startsWith(DEVICE) ? { key, label, kind } : { key, label }));
-      const out = await api.publishRoomWindow(roomId, { tiles, scenes, assign, ...(template ? { template } : {}) });
+      const out = await api.publishRoomWindow(roomId, { tiles: tilesOf(picks), scenes, assign, ...(template ? { template } : {}) });
       setStatus({
         tone: 'ok',
         message: `${plan ? isolate(plan.room.name) : 'The room'}'s board is published.`
@@ -350,10 +373,17 @@ export function RoomWindow({ roomId, onDirty }: {
             boardId={plan.board_id}
             kind="wall"
             stage={stage}
-            title={t('admin.roomWindow.preview.title', { name: plan.room.name })}
+            title={t(unpublished ? 'admin.roomWindow.preview.changesTitle' : 'admin.roomWindow.preview.title', { name: plan.room.name })}
+            {...(unpublished ? {
+              query: { draft: '1', arrange: 'draft' },
+              arrange: unpublished.arrange,
+              namedPages: unpublished.named_pages,
+              window: unpublished.window,
+              windowEntities: unpublished.entity_ids,
+            } : {})}
           />
           <StageStrip value={stage} onChange={setStage} label={t('admin.roomWindow.preview.stage', { name: plan.room.name })} />
-          <p className="hda-apply m-0">{t(dirty ? 'admin.roomWindow.preview.unpublished' : 'admin.roomWindow.preview.hint')}</p>
+          <p className="hda-apply m-0">{t(unpublished ? 'admin.roomWindow.preview.changes' : dirty ? 'admin.roomWindow.preview.unpublished' : 'admin.roomWindow.preview.hint')}</p>
           <div>
             <a className="hda-btn hda-btn--sm" href={`#/design/board/${encodeURIComponent(plan.board_id)}`} data-to-design="">
               {t('admin.roomWindow.preview.toDesign')}

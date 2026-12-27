@@ -45,6 +45,7 @@ from homeframe.models.dashboard import (
     Dashboard,
     Page,
     WidgetInstance,
+    collect_entity_ids,
 )
 from homeframe.models.panel import Room
 from homeframe.tunarr.service import tunarr_of
@@ -462,22 +463,7 @@ async def put_room_window(
     ctx: AppContext = Depends(get_context),
     admin: User = Depends(require_admin),
 ) -> dict:
-    chosen = _template(ctx, body.template)
-    inputs = await _inputs(ctx, room_id)
-    plan = inputs["plan"]
-    board_id = _board_for(ctx, room_id)
-    if chosen is not None and not body.tiles:
-        from_template = _template_pick(chosen, plan)
-        body = body.model_copy(
-            update={
-                "tiles": [TilePick(**tile) for tile in from_template["tiles"]],
-                "scenes": from_template["scenes"],
-            }
-        )
-    dashboard, config = await compose_board(
-        ctx, room_id, inputs, board_id=board_id, tiles=body.tiles, scenes=body.scenes, chosen=chosen
-    )
-    dashboard = _arranged_as(chosen, dashboard, config, body.tiles)
+    chosen, inputs, board_id, dashboard, config = await _compose_pick(ctx, room_id, body)
     ctx.dashboards.save_draft(dashboard)
     published = await publish_dashboard(board_id, ctx=ctx, _admin=admin, force=False)
     if any(tile.get("kind") == "pets" for tile in config["tiles"]):
@@ -524,6 +510,54 @@ async def put_room_window(
         "warnings": published.get("warnings", []),
     }
 
+
+
+async def _compose_pick(
+    ctx: AppContext, room_id: str, body: WindowPick
+) -> tuple[board_templates.BoardTemplate | None, dict[str, Any], str, Dashboard, dict[str, Any]]:
+    """The room's board from a pick, as Publish makes it, and not saved: the
+    publish (put_room_window) and the admin's preview of it (preview_room_window)
+    are the same build, so the preview is what Publish would put on the glass."""
+    chosen = _template(ctx, body.template)
+    inputs = await _inputs(ctx, room_id)
+    board_id = _board_for(ctx, room_id)
+    tiles, scenes = body.tiles, body.scenes
+    if chosen is not None and not tiles:
+        from_template = _template_pick(chosen, inputs["plan"])
+        tiles = [TilePick(**tile) for tile in from_template["tiles"]]
+        scenes = from_template["scenes"]
+    dashboard, config = await compose_board(
+        ctx, room_id, inputs, board_id=board_id, tiles=tiles, scenes=scenes, chosen=chosen
+    )
+    return chosen, inputs, board_id, _arranged_as(chosen, dashboard, config, tiles), config
+
+
+@router.post("/rooms/{room_id}/preview")
+async def preview_room_window(
+    room_id: str,
+    body: WindowPick,
+    ctx: AppContext = Depends(get_context),
+    _admin: User = Depends(require_admin),
+) -> dict:
+    """The room's board with tiles and scenes picked and not published yet, for
+    the admin's preview beside them (#332, admin RoomWindow.tsx).
+
+    Composed exactly as Publish composes it, then thrown away: nothing is saved
+    (the board's draft, which the board editor may be working on, is untouched),
+    nothing is published, no screen is told. The admin posts the answer to its
+    own framed draft preview (`?draft=1&arrange=draft`, runtime/preview-arrange.js),
+    which only an admin's session can load; `entity_ids` are what that frame
+    asks its socket for (`preview_watch`), so a tile new to the board has a state.
+    `assign` is ignored: a preview assigns nothing."""
+    _, _, board_id, dashboard, config = await _compose_pick(ctx, room_id, body)
+    drawn = dashboard.model_dump(mode="json", include={"arrange", "named_pages"})
+    return {
+        "board_id": board_id,
+        "window": config,
+        "arrange": drawn.get("arrange"),
+        "named_pages": drawn.get("named_pages"),
+        "entity_ids": sorted(collect_entity_ids(dashboard)),
+    }
 
 
 def _arranged_as(
