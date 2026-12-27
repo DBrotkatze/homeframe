@@ -250,7 +250,7 @@ export function ScreenPolicyEditor({
         {draft.night_mode === 'night' && boardNight && !boardNight.night ? (
           <Note tone="accent">
             {t('admin.screen.night.boardNightOff', { board: boardNight.name })}{' '}
-            <a href={`#/design/board/${encodeURIComponent(boardNight.id)}`}>{t('admin.screen.night.boardNightOffFix')}</a>
+            <a className="hda-link" href={`#/design/board/${encodeURIComponent(boardNight.id)}`}>{t('admin.screen.night.boardNightOffFix')}</a>
           </Note>
         ) : null}
         <Field
