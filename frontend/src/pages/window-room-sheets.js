@@ -10,6 +10,8 @@
 import { el, setText } from '../core/dom.js';
 import { brightnessToPercent, friendlyName, isolate } from '../core/format.js';
 import { t } from '../core/i18n.js';
+// Change icon at the foot of a held light tile's page (#332): the tile menu's words.
+import '../core/ondemand-words.js';
 import { dimTargets, gestureTargets } from '../core/levels.js';
 import { createSlider } from '../core/slider.js';
 import { chip, chips, label as caption, optimistic, row, rowLevel, rowName, rowOpen, rows, section as partSection, switchButton } from './window-parts.js';
@@ -85,7 +87,7 @@ export function roomSheets(w) {
     return { line, paint };
   }
 
-  function section(tile, domain, back = openSheet) {
+  function section(tile, domain, back = openSheet, changeIcon = null) {
     // The phone's Garage tile made a blinds section of the garage door: a position
     // slider and a one-tap "Open all" that opened it (2026-10-28).
     const ids = tileIds(tile).filter((id) => domain !== 'cover' || !isDoorCover(id));
@@ -120,7 +122,8 @@ export function roomSheets(w) {
       title: tile.label ?? '',
       icon: domain === 'light' ? 'light' : 'cover',
       domain,
-      children: [master.root, rows(members.map((r) => r.line)), chips(buttons)],
+      children: [master.root, rows(members.map((r) => r.line)), chips(buttons),
+        ...(changeIcon ? [rows([row([rowOpen([rowName(t('tileMenu.changeIcon'))], changeIcon)], ['hd-win__row--solo'])])] : [])],
     });
     return {
       root,
@@ -141,11 +144,14 @@ export function roomSheets(w) {
    *  sheet: every row opens that light's own controls, a second level, and a
    *  room of six lights and three blinds is more than a card holds at a
    *  finger's row height (docs/UI-QUALITY.md §6). Back from a light is here. */
-  function openSheet() {
+  /* `tile`: the light tile held to open it (#332), whose section carries
+   * Change icon at its foot when `changeIcon` is given (window-tile-icon.js). */
+  function openSheet({ tile: held = null, changeIcon = null } = {}) {
     // The tiles on the glass now: off the dock the tablet shows the house's, and its
     // light and blind tiles opened the room's sheet instead (review, 2026-10-29).
     const shown = root.classList.contains('is-handheld') ? (config.handheld?.tiles ?? []) : (config.tiles ?? []);
-    const lights = shown.filter((t) => t.kind === 'light').map((t) => section(t, 'light'));
+    const lights = shown.filter((t) => t.kind === 'light').map((t) => section(t, 'light', openSheet,
+      t === held && changeIcon ? changeIcon : null));
     const covers = shown
       .filter((t) => t.kind === 'cover' && tileIds(t).some((id) => !isDoorCover(id)))
       .map((t) => section(t, 'cover'));

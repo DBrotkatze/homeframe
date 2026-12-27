@@ -369,8 +369,14 @@ export function installTiles(w) {
     const key = tile.key ?? keys[(config.tiles ?? []).indexOf(tile)];
     const icon = w.live?.dashboard?.tile_icons?.[key];
     const shown = icon ? { ...tile, icon } : tile;
+    // Press and hold: the tile's own menu (#307); a light tile's is its lights'
+    // brightness, Change icon at its foot (#332: a tap switches them).
+    const icons = key && (() => extras.load().then((m) => m.openTileIcons(w, built, key, tile), console.error));
+    const hold = tile.kind === 'light'
+      ? () => w.openSheet({ tile, changeIcon: icons && w.live?.panelId && w.live.mayChange?.() !== false ? icons : null })
+      : key && (() => extras.load().then((m) => m.openTileMenu(w, built, key, tile), console.error));
     const built = tileButton(shown, () => { if (!w.justSwiped?.()) w.activate(tile); }, SIZED.has(tile.size) ? `hd-win__tile--size-${tile.size}` : null,
-      (text) => w.showNote?.(text, 'info'), key && (() => extras.load().then((m) => m.openTileMenu(w, built, key, tile), console.error)));
+      (text) => w.showNote?.(text, 'info'), hold);
     if (tile.when) Object.assign(built, { rule: tile.when, shown: null, noSince: null });
     return built;
   };

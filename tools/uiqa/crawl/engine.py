@@ -115,7 +115,9 @@ def kind(k: dict) -> str | None:
     if first in NAV_CLASSES:
         return "nav"
     if first == "hd-win__tile":
-        return None if "hd-win__tile--scene" in cls else "nav"
+        # A scene's runs it; a light's tap switches its lights (#332: its
+        # brightness is a press and hold, and the house menu's Rooms reach it).
+        return None if ("hd-win__tile--scene" in cls or "hd-win__tile--light" in cls) else "nav"
     if first == "hd-win__chip":
         if k.get("entry") or "hd-win__house" in k["path"] or lab in ("Alarms", "Sleep sounds"):
             return "nav"

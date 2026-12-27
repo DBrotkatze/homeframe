@@ -1011,7 +1011,7 @@ describe('a room light Home Assistant cannot reach', () => {
       callService,
     });
     document.body.append(root);
-    root.querySelector('.hd-win__tile--light').click();
+    root.querySelector('.hd-win__tile--light').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     const fan = [...root.querySelectorAll('.hd-win__overlay:not(.is-closing):not(.is-under) .hd-win__row--light')]
       .find((r) => r.textContent.includes('Fan light'));
     expect(fan.textContent).toContain('Not responding');

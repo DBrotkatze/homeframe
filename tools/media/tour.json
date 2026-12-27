@@ -269,16 +269,10 @@
           "wait": 1.4
         },
         {
-          "tap": ".hd-win__switch:visible >> nth=0"
+          "tap": ".hd-win__tile--light:visible >> nth=0"
         },
         {
           "wait": 1.2
-        },
-        {
-          "tap": "button[aria-label='Close']:visible >> nth=-1"
-        },
-        {
-          "wait": 0.9
         },
         {
           "caption": null

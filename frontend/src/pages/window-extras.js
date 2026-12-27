@@ -8,4 +8,4 @@
 
 export { windowCountdowns } from '../core/appliance-left.js';
 export { openDay } from './window-forecast-day.js';
-export { openTileMenu } from './window-tile-icon.js';
+export { openTileIcons, openTileMenu } from './window-tile-icon.js';

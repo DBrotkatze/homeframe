@@ -206,7 +206,12 @@ describe('the room sheet', () => {
     };
     const root = widget.render(ctx);
     document.body.append(root);
+    // A tap switches the tile's lights: off, since one is on (#332).
     root.querySelector('.hd-win__tile--light').click();
+    expect(calls.splice(0)).toEqual([['light', 'turn_off', { target: { entity_id: ['light.kitchen_bar', 'light.kitchen_pendant'] } }]]);
+    expect(root.querySelector('.hd-win__sheet')).toBeNull();
+    // Press and hold: their brightness, the room's lights and blinds.
+    root.querySelector('.hd-win__tile--light').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 
     const sheet = root.querySelector('.hd-win__sheet');
     expect(sheet.classList.contains('is-split')).toBe(true);
@@ -821,7 +826,7 @@ describe('a sheet is painted before it is put on the glass (crawl FRAME, 2026-11
     const realAppend = Element.prototype.append;
     spies.push(vi.spyOn(Element.prototype, 'append').mockImplementation(function (...nodes) { nodes.forEach(seen); return realAppend.apply(this, nodes); }));
     try {
-      root.querySelector('.hd-win__tile--light').click();
+      root.querySelector('.hd-win__tile--light').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
       const row = [...root.querySelectorAll('.hd-win__overlay:not(.is-under) .hd-win__row-open')]
         .find((r) => r.textContent.includes('Bar'));
       row.click();

@@ -6,7 +6,9 @@
  * models/tile_icons.py). Nothing here changes what the tile does. Offered on
  * a screen of its own that may change its settings (never a kid's or a
  * guest's: the server refuses those too), and code on demand (core/lazy.js):
- * window-tiles.js loads it on the first hold (window-extras.js).
+ * window-tiles.js loads it on the first hold (window-extras.js). A light
+ * tile's hold is its lights' brightness, whose page ends with Change icon
+ * (#332: its tap switches the lights).
  */
 
 import { t } from '../core/i18n.js';
@@ -57,40 +59,47 @@ export function openTileMenu(w, built, key, tile = built.tile) {
   w.openBuilt(menu(), { route: 'tile' });
 
   function openIcons() {
-    let everywhere = false;
-    const everySwitch = switchButton(t('tileMenu.everywhere'), () => {
-      everywhere = !everywhere;
-      everySwitch.classList.toggle('is-on', everywhere);
-      everySwitch.setAttribute('aria-pressed', String(everywhere));
-    });
-    everySwitch.setAttribute('aria-pressed', 'false');
-    const pick = async (icon) => {
-      try {
-        const icons = await saveTileIcon(w.live.panelId, w.live.dashboard?.id, key, icon, everywhere);
-        if (w.live.dashboard) w.live.dashboard.tile_icons = icons;
-        paintIcon(built, icons[key] ?? usualIcon(tile));
-        w.closeSheet();
-      } catch (error) {
-        w.showNote?.(error?.status === 403 ? t('access.ask_adult') : t('tileMenu.failed'), 'warning');
-      }
-    };
-    const current = shown();
-    const grid = chips(TILE_ICONS.map((icon) => {
-      const node = chip('', () => pick(icon), { iconName: icon, label: t(`tileMenu.icon.${icon}`) });
-      node.setAttribute('aria-pressed', String(icon === current));
-      if (icon === current) node.classList.add('is-solid');
-      return node;
-    }), 'hd-win__icon-grid');
-    w.openBuilt({
-      title: t('tileMenu.changeIcon'),
-      icon: current,
-      sections: [
-        grid,
-        rows([row([rowName(t('tileMenu.everywhere')), everySwitch], ['hd-win__row--solo'])]),
-        sheetNote(t('tileMenu.hint')),
-        chips([chip(t('tileMenu.usual'), () => pick(null))]),
-      ],
-      paint: () => {},
-    }, { back: () => w.openBuilt(menu(), { route: 'tile' }), route: 'tile-icon' });
+    openTileIcons(w, built, key, tile);
   }
+}
+
+/** The icons to choose from for the held tile, over what is open (its menu, a light tile's brightness page). */
+export function openTileIcons(w, built, key, tile = built.tile) {
+  if (!w.live?.panelId || w.live.mayChange?.() === false) return;
+  const shown = () => built.tile.icon ?? usualIcon(tile);
+  let everywhere = false;
+  const everySwitch = switchButton(t('tileMenu.everywhere'), () => {
+    everywhere = !everywhere;
+    everySwitch.classList.toggle('is-on', everywhere);
+    everySwitch.setAttribute('aria-pressed', String(everywhere));
+  });
+  everySwitch.setAttribute('aria-pressed', 'false');
+  const pick = async (icon) => {
+    try {
+      const icons = await saveTileIcon(w.live.panelId, w.live.dashboard?.id, key, icon, everywhere);
+      if (w.live.dashboard) w.live.dashboard.tile_icons = icons;
+      paintIcon(built, icons[key] ?? usualIcon(tile));
+      w.closeSheet();
+    } catch (error) {
+      w.showNote?.(error?.status === 403 ? t('access.ask_adult') : t('tileMenu.failed'), 'warning');
+    }
+  };
+  const current = shown();
+  const grid = chips(TILE_ICONS.map((icon) => {
+    const node = chip('', () => pick(icon), { iconName: icon, label: t(`tileMenu.icon.${icon}`) });
+    node.setAttribute('aria-pressed', String(icon === current));
+    if (icon === current) node.classList.add('is-solid');
+    return node;
+  }), 'hd-win__icon-grid');
+  w.openBuilt({
+    title: t('tileMenu.changeIcon'),
+    icon: current,
+    sections: [
+      grid,
+      rows([row([rowName(t('tileMenu.everywhere')), everySwitch], ['hd-win__row--solo'])]),
+      sheetNote(t('tileMenu.hint')),
+      chips([chip(t('tileMenu.usual'), () => pick(null))]),
+    ],
+    paint: () => {},
+  }, { back: true, route: 'tile-icon' });
 }

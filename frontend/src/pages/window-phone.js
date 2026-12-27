@@ -480,7 +480,9 @@ export function installPhone(w, doc = globalThis.document) {
     const at = (config.tiles ?? []).indexOf(tile);
     const key = tile.key ?? (at >= 0 ? keys[at] : null);
     const icon = key ? w.live?.dashboard?.tile_icons?.[key] : null;
-    const { node, value, gate, label } = tileButton(icon ? { ...tile, icon } : tile, () => w.activate(tile), 'hd-ph__tile', sayAway);
+    const { node, value, gate, label } = tileButton(icon ? { ...tile, icon } : tile, () => w.activate(tile), 'hd-ph__tile', sayAway,
+      // A light tile's tap switches its lights; press and hold, their brightness (#332).
+      tile.kind === 'light' ? () => w.openSheet({ tile }) : null);
     into.push((states) => {
       gate.paint();
       // "Only show when..." (#121), as the wall decides it; undecided keeps what it showed.
