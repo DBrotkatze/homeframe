@@ -14,6 +14,8 @@
   "admin.roomWindow.preview.stage": "Show {name}'s board at",
   "admin.roomWindow.preview.hint": "As the screens show it now.",
   "admin.roomWindow.preview.unpublished": "As the screens show it now. Publish to see your changes here.",
+  "admin.roomWindow.preview.changesTitle": "{name}'s board with your changes, not published yet",
+  "admin.roomWindow.preview.changes": "With your changes. The screens get them when you publish.",
   "admin.roomWindow.preview.toDesign": "Look and layout in Design",
   "admin.roomWindow.toRooms": "Tiles and scenes in Rooms",
   "admin.roomWindow.toRoomsNote": "What the board shows (its tiles, scenes and speakers) is picked for its room under Rooms. Everything else about this board is here."

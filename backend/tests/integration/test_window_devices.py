@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.conftest import AdminClient
+from tests.conftest import AdminClient, without_session
 from tests.doubles.mock_ha import VALID_TOKEN, MockHA, threaded_mock_ha
 
 
@@ -167,3 +167,47 @@ def test_a_board_holds_more_than_a_row(connected: AdminClient) -> None:
         "/api/window/rooms/kitchen", json={"tiles": [{"key": "lights"}] * 25}
     )
     assert too_many.status_code == 422
+
+
+def test_the_preview_draws_unpublished_picks_and_changes_nothing(connected: AdminClient) -> None:
+    """Rooms' preview of tiles picked and not published (#332): the board as
+    Publish would make it, with nothing saved, published or told to a screen."""
+    first = connected.put(
+        "/api/window/rooms/kitchen", json={"tiles": [{"key": "device:switch.coffee"}]}
+    )
+    assert first.status_code == 200, first.text
+    before = connected.get("/api/dashboards/kitchen-window").json()
+    versions = connected.get("/api/dashboards/kitchen-window/versions")
+
+    out = connected.post(
+        "/api/window/rooms/kitchen/preview",
+        json={
+            "tiles": [{"key": "device:switch.coffee"}, {"key": "device:lock.back_door"}],
+            "assign": True,
+        },
+    )
+    assert out.status_code == 200, out.text
+    body = out.json()
+    assert body["board_id"] == "kitchen-window"
+    assert [(t["kind"], t["entity"]) for t in body["window"]["tiles"]] == [
+        ("switch", "switch.coffee"), ("lock", "lock.back_door"),
+    ]
+    # What the framed draft asks its socket for: the new tile's entity among them.
+    assert "lock.back_door" in body["entity_ids"]
+    assert "arrange" in body and "named_pages" in body
+
+    # Nothing moved: the board, its draft and its versions are as they were.
+    assert connected.get("/api/dashboards/kitchen-window").json() == before
+    assert connected.get("/api/dashboards/kitchen-window/versions").text == versions.text
+    assert [t["entity"] for t in _tiles(connected)] == ["switch.coffee"]
+
+
+def test_the_preview_is_an_admins_and_refuses_what_publish_refuses(connected: AdminClient) -> None:
+    refused = connected.post(
+        "/api/window/rooms/kitchen/preview", json={"tiles": [{"key": "device:button.restart"}]}
+    )
+    assert refused.status_code == 422
+    assert "cannot be a tile" in refused.text
+    with without_session(connected) as anonymous:
+        out = anonymous.post("/api/window/rooms/kitchen/preview", json={"tiles": []})
+    assert out.status_code in (401, 403)

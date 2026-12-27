@@ -176,3 +176,42 @@ describe('Arrange mode live preview (#121)', () => {
     });
   });
 });
+
+describe("Rooms' preview of tiles not published yet (#332)", () => {
+  it('passes the window and the entities it reads, and nothing else posted as one', () => {
+    const { win, send } = frame();
+    const apply = vi.fn();
+    startArrangePreview({ pins: { arrange: true, draft: true }, apply, win });
+    send({ type: 'homeframe:preview', arrange: null, window: { tiles: [{ kind: 'lock' }] }, entity_ids: ['lock.back', 7] });
+    expect(apply).toHaveBeenLastCalledWith(null, undefined, { window: { tiles: [{ kind: 'lock' }] }, entities: ['lock.back'] });
+    send({ type: 'homeframe:preview', arrange: null, window: 'junk' });
+    expect(apply).toHaveBeenLastCalledWith(null, undefined, { window: null, entities: [] });
+  });
+
+  it("draws the posted window in place of the draft's, asks for its entities, and keeps it over a hello", () => {
+    const handlers = {};
+    const mount = vi.fn();
+    const previewWatch = vi.fn(() => true);
+    const board = () => ({ id: 'kitchen', arrange: null, pages: [{ id: 'home', widgets: [{ id: 'window', type: 'window', config: { tiles: [{ kind: 'switch' }] } }] }] });
+    const rt = {
+      connection: { dashboard: board(), profile: {}, states: {}, previewWatch, on: (type, fn) => { handlers[type] = fn; } },
+      renderer: { mount, pageId: 'home' },
+      mountGate: { run: (_reason, fn) => fn() },
+    };
+    const apply = arrangeRemount(rt);
+    const config = { tiles: [{ kind: 'switch' }, { kind: 'lock', entity: 'lock.back' }] };
+    apply(null, undefined, { window: config, entities: ['switch.coffee', 'lock.back'] });
+    expect(mount).toHaveBeenCalledTimes(1);
+    expect(mount.mock.calls[0][0].pages[0].widgets[0].config).toBe(config);
+    expect(previewWatch).toHaveBeenCalledWith(['switch.coffee', 'lock.back']);
+    // A reconnect's hello brings the saved draft back: the preview's window goes on it again.
+    rt.connection.dashboard = board();
+    handlers.hello();
+    expect(mount).toHaveBeenCalledTimes(2);
+    expect(rt.connection.dashboard.pages[0].widgets[0].config).toBe(config);
+    // Published (or closed): no window posted, the draft's own is drawn.
+    rt.connection.dashboard = board();
+    apply(null, undefined, { window: null, entities: [] });
+    expect(mount.mock.calls.at(-1)[0].pages[0].widgets[0].config.tiles).toHaveLength(1);
+  });
+});

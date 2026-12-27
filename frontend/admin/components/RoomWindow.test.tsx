@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ roomWindow: vi.fn(), publishRoomWindow: vi.fn(), windowTemplates: vi.fn() }));
+const mocks = vi.hoisted(() => ({ roomWindow: vi.fn(), publishRoomWindow: vi.fn(), windowTemplates: vi.fn(), previewRoomWindow: vi.fn() }));
 vi.mock('../api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../api')>();
   return { ...real, api: { ...real.api, ...mocks } };
@@ -86,6 +86,42 @@ describe('a room’s window in the admin', () => {
       assign: true,
       template: 'kids',
     }));
+  });
+});
+
+describe('the preview of picks not published yet (#332)', () => {
+  beforeEach(() => {
+    mocks.roomWindow.mockReset();
+    mocks.roomWindow.mockResolvedValue({ ...PLAN, exists: true });
+    mocks.windowTemplates.mockResolvedValue({ templates: [] });
+    mocks.previewRoomWindow.mockReset();
+    mocks.previewRoomWindow.mockResolvedValue({
+      board_id: 'kitchen-window', window: { tiles: [{ kind: 'camera' }] }, arrange: null, named_pages: null,
+      entity_ids: ['camera.frontdoor'],
+    });
+  });
+
+  it('shows the board as Publish would make it, from the server, in the frame’s draft', async () => {
+    const { container } = render(<RoomWindow roomId="kitchen" />);
+    const frame = () => container.querySelector('[data-room-preview] iframe') as HTMLIFrameElement | null;
+    await screen.findByRole('button', { name: '+ Frontdoor' });
+    // Published picks: the board as the screens show it.
+    expect(frame()?.getAttribute('src')).not.toContain('draft=1');
+    expect(screen.getByText('As the screens show it now.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '+ Frontdoor' }));
+    await waitFor(() => expect(mocks.previewRoomWindow).toHaveBeenCalledWith('kitchen', {
+      tiles: [
+        { key: 'lights', label: 'Kitchen lights' },
+        { key: 'speaker:media_player.kitchen', label: 'Kitchen speaker' },
+        { key: 'camera:frontdoor', label: 'Frontdoor' },
+      ],
+      scenes: ['scene.kitchen_relax'],
+    }), { timeout: 2000 });
+    await waitFor(() => expect(frame()?.getAttribute('src')).toContain('draft=1&arrange=draft'));
+    expect(screen.getByText('With your changes. The screens get them when you publish.')).toBeTruthy();
+    // Put back as published: no preview call needed, the screens' board again.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove' })[2]!);
+    await waitFor(() => expect(frame()?.getAttribute('src')).not.toContain('draft=1'));
   });
 });
 

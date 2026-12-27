@@ -1,5 +1,5 @@
 {
- "total": 2771,
+ "total": 2742,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 11,
@@ -166,7 +166,7 @@
   "src/pages/window-alarm-form.js": 13,
   "src/pages/window-alarms.js": 9,
   "src/pages/window-attention.js": 6,
-  "src/pages/window-bedside.js": 9,
+  "src/pages/window-bedside.js": 6,
   "src/pages/window-calendar.js": 5,
   "src/pages/window-chores.js": 4,
   "src/pages/window-glance.js": 1,
@@ -175,11 +175,9 @@
   "src/pages/window-menu.js": 3,
   "src/pages/window-open.js": 3,
   "src/pages/window-phone-player.js": 4,
-  "src/pages/window-phone.js": 10,
+  "src/pages/window-phone.js": 9,
   "src/pages/window-photo.js": 3,
   "src/pages/window-room-sheets.js": 5,
-  "src/pages/window-sheets.js": 13,
-  "src/pages/window-sleep.js": 12,
   "src/runtime/alarm-ring.js": 4,
   "src/runtime/ambient.js": 2,
   "src/runtime/api.js": 8,

@@ -71,20 +71,20 @@ const SWATCHES = [
 export function lightSheet(live, id) {
   const st = () => live.states?.[id];
   const modes = st()?.attributes?.supported_color_modes ?? [];
-  const toggle = switchRow('On', () => call(live, 'light', 'toggle', id), () => st()?.state === 'on');
+  const toggle = switchRow(t('window.state.on'), () => call(live, 'light', 'toggle', id), () => st()?.state === 'on');
   const targets = gestureTargets(() => dimTarget(id, live.states));
-  const level = slider('Brightness', 'hd-win__master--light', (v) => call(live, 'light', 'turn_on', targets(), { brightness_pct: v }), { min: 1 });
+  const level = slider(t('window.sheet.brightness'), 'hd-win__master--light', (v) => call(live, 'light', 'turn_on', targets(), { brightness_pct: v }), { min: 1 });
   const children = [toggle.row, level.root];
   let white = null;
   if (modes.includes('color_temp')) {
     const a = st()?.attributes ?? {};
     const min = a.min_color_temp_kelvin ?? 2000;
     const max = a.max_color_temp_kelvin ?? 6500;
-    white = slider('White', 'hd-win__master--white', (v) => call(live, 'light', 'turn_on', id, { color_temp_kelvin: v }), { min, max, step: 50 });
-    children.push(label('White'), white.root);
+    white = slider(t('window.sheet.white'), 'hd-win__master--white', (v) => call(live, 'light', 'turn_on', id, { color_temp_kelvin: v }), { min, max, step: 50 });
+    children.push(label(t('window.sheet.white')), white.root);
   }
   if (modes.some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m))) {
-    children.push(label('Color'), el('div', {
+    children.push(label(t('window.sheet.color')), el('div', {
       class: 'hd-win__swatches',
       children: SWATCHES.map(([name, hs]) => el('button', {
         class: 'hd-win__swatch',
@@ -207,7 +207,7 @@ export function climateSheet(live, id, { reading = [] } = {}) {
 /* --- fan: on/off and speed ---------------------------------------------------- */
 export function fanSheet(live, id) {
   const st = () => live.states?.[id];
-  const toggle = switchRow('On', () => call(live, 'fan', 'toggle', id), () => st()?.state === 'on');
+  const toggle = switchRow(t('window.state.on'), () => call(live, 'fan', 'toggle', id), () => st()?.state === 'on');
   const a = st()?.attributes ?? {};
   // A fan that reports a percentage gets the slider; one whose speeds are presets
   // only ("1".."6", percentage null: the bedroom fan) gets those as buttons. Its
@@ -216,7 +216,7 @@ export function fanSheet(live, id) {
   const presets = Array.isArray(a.preset_modes) ? a.preset_modes : [];
   const step = Number(a.percentage_step) || 1;
   const speed = hasPercent
-    ? slider('Speed', 'hd-win__master--white', (v) => call(live, 'fan', 'set_percentage', id, { percentage: v }), { min: 0, max: 100, step })
+    ? slider(t('window.sheet.speed'), 'hd-win__master--white', (v) => call(live, 'fan', 'set_percentage', id, { percentage: v }), { min: 0, max: 100, step })
     : null;
   const presetLabel = (p) => (/^\d+$/.test(p) ? p : p.charAt(0).toUpperCase() + p.slice(1).replace(/_/g, ' '));
   const presetChips = presets.map((p) => {
@@ -225,7 +225,7 @@ export function fanSheet(live, id) {
     return b;
   });
   const sections = [toggle.row];
-  if (speed || presetChips.length) sections.push(label('Speed'));
+  if (speed || presetChips.length) sections.push(label(t('window.sheet.speed')));
   if (speed) sections.push(speed.root);
   if (presetChips.length) sections.push(chips(presetChips));
   const built = {
@@ -252,17 +252,17 @@ export function timerSheet(live, id) {
   const st = () => live.states?.[id];
   const big = bigValue();
   const start = (minutes) => call(live, 'timer', 'start', id, { duration: `00:${String(minutes).padStart(2, '0')}:00` });
-  const quick = chips([1, 3, 5, 10, 15, 30].map((m) => chip(`${m} min`, () => start(m))));
-  const pause = chip('Pause', () => call(live, 'timer', 'pause', id));
-  const resume = chip('Resume', () => call(live, 'timer', 'start', id), { solid: true });
-  const cancel = chip('Cancel', () => call(live, 'timer', 'cancel', id));
+  const quick = chips([1, 3, 5, 10, 15, 30].map((m) => chip(t('timers.minutes', { count: m }), () => start(m))));
+  const pause = chip(t('window.timer.pause'), () => call(live, 'timer', 'pause', id));
+  const resume = chip(t('window.timer.resume'), () => call(live, 'timer', 'start', id), { solid: true });
+  const cancel = chip(t('window.timer.cancel'), () => call(live, 'timer', 'cancel', id));
   const controls = chips([pause, resume, cancel]);
   const tick = setInterval(() => paint(live.states), 1000);
   function paint(states) {
     const s = states?.[id];
     const phase = s?.state ?? 'idle';
-    setText(big.value, phase === 'idle' ? 'Ready' : clockText(remainingSeconds(s)));
-    setText(big.caption, phase === 'active' ? 'Running' : phase === 'paused' ? 'Paused' : t('window.sheet.startOne'));
+    setText(big.value, phase === 'idle' ? t('window.tile.ready') : clockText(remainingSeconds(s)));
+    setText(big.caption, phase === 'active' ? t('window.timer.running') : phase === 'paused' ? t('window.state.paused') : t('window.sheet.startOne'));
     pause.hidden = phase !== 'active';
     resume.hidden = phase !== 'paused';
     cancel.hidden = phase === 'idle';
@@ -270,7 +270,7 @@ export function timerSheet(live, id) {
   return {
     title: friendlyName(st(), {}, id),
     icon: 'timer',
-    sections: [big.root, controls, label('Start'), quick],
+    sections: [big.root, controls, label(t('window.timer.start')), quick],
     paint,
     destroy: () => clearInterval(tick),
   };
@@ -360,7 +360,7 @@ function contactLine(id) {
   function paint(states) {
     const s = states?.[id];
     setText(name, contactName(s, id));
-    setText(status, s?.state === 'on' ? 'Open' : s?.state === 'off' ? 'Closed' : stateWords(s));
+    setText(status, s?.state === 'on' ? t('window.state.open') : s?.state === 'off' ? t('window.state.closed') : stateWords(s));
     line.classList.toggle('is-attention', s?.state === 'on');
   }
   return { line, paint };
@@ -384,7 +384,7 @@ export function locksSheet(live, ids, lockouts = [], { readOnly = false, ask = n
   if (!readOnly) lines.push(...lockouts.map((id) => lockoutLine(live, id)));
   return {
     // Locks and the garage door: the doors a wall can act on.
-    title: 'Doors',
+    title: t('window.sheet.doors'),
     icon: 'lock',
     sections: [rows(lines.map((r) => r.line)), ...(ask ? [sheetNote(refusalWords({ code: 'not_permitted', reason: ask }))] : [])],
     paint: (states) => lines.forEach((r) => r.paint(states)),
@@ -395,7 +395,7 @@ function lockLine(live, id, contact = null, readOnly = false) {
   const name = rowName();
   const status = rowLevel();
   let armed = null;
-  const act = chip('Lock', () => {
+  const act = chip(t('window.sheet.lock'), () => {
     const s = live.states?.[id]?.state;
     if (s === 'unlocked' || s === 'open') {
       call(live, 'lock', 'lock', id);
@@ -419,10 +419,10 @@ function lockLine(live, id, contact = null, readOnly = false) {
     // The same door's contact, when there is one: "locked · closed" on one row
     // rather than "Front Door  locked" over "Front door  Closed" (2026-10-28).
     const door = contact ? states?.[contact]?.state : null;
-    const doorText = door === 'on' ? 'open' : door === 'off' ? 'closed' : null;
+    const doorText = door === 'on' ? t('window.sheet.doorOpen') : door === 'off' ? t('window.sheet.doorClosed') : null;
     setText(status, [stateWords(s), doorText].filter(Boolean).join(' · '));
     line.classList.toggle('is-attention', s?.state === 'unlocked' || s?.state === 'open' || s?.state === 'jammed' || door === 'on');
-    if (!armed) setText(act.querySelector('span'), s?.state === 'unlocked' || s?.state === 'open' ? 'Lock' : 'Unlock');
+    if (!armed) setText(act.querySelector('span'), s?.state === 'unlocked' || s?.state === 'open' ? t('window.sheet.lock') : t('window.sheet.unlock'));
   }
   return { line, paint };
 }
@@ -450,7 +450,7 @@ function lockoutLine(live, id) {
   function paint(states) {
     const s = states?.[id];
     const working = hold.shown(s?.state !== 'locked');
-    setText(status, !known(s) ? '—' : working ? 'Working' : t('window.sheet.lockedOut'));
+    setText(status, !known(s) ? '—' : working ? t('window.sheet.remotesWork') : t('window.sheet.lockedOut'));
     sw.classList.toggle('is-on', known(s) && working);
   }
   return { line, paint };
@@ -462,7 +462,7 @@ function garageLine(live, id, readOnly = false) {
   const status = rowLevel();
   let armed = null;
   const shut = (s) => s === 'closed' || s === 'closing';
-  const act = chip('Close', () => {
+  const act = chip(t('window.sheet.close'), () => {
     const s = live.states?.[id]?.state;
     if (!shut(s)) {
       call(live, 'cover', 'close_cover', id);
@@ -484,7 +484,7 @@ function garageLine(live, id, readOnly = false) {
     setText(name, friendlyName(s, {}, id).replace(/^garage door garage door$/i, t('window.sheet.garageDoor')));
     setText(status, stateWords(s));
     line.classList.toggle('is-attention', !shut(s?.state) && s?.state !== 'unavailable');
-    if (!armed) setText(act.querySelector('span'), shut(s?.state) ? 'Open' : 'Close');
+    if (!armed) setText(act.querySelector('span'), shut(s?.state) ? t('window.sheet.open') : t('window.sheet.close'));
   }
   return { line, paint };
 }
@@ -502,12 +502,12 @@ export function coverSheet(live, id) {
   const positioned = Boolean(features & COVER_SET_POSITION) || st()?.attributes?.current_position !== undefined;
   const big = bigValue();
   const level = positioned
-    ? slider('Position', 'hd-win__master--cover', (v) => call(live, 'cover', 'set_cover_position', id, { position: v }))
+    ? slider(t('window.sheet.position'), 'hd-win__master--cover', (v) => call(live, 'cover', 'set_cover_position', id, { position: v }))
     : null;
   const buttons = chips([
-    chip('Open', () => call(live, 'cover', 'open_cover', id)),
-    ...(features & COVER_STOP ? [chip('Stop', () => call(live, 'cover', 'stop_cover', id))] : []),
-    chip('Close', () => call(live, 'cover', 'close_cover', id)),
+    chip(t('window.sheet.open'), () => call(live, 'cover', 'open_cover', id)),
+    ...(features & COVER_STOP ? [chip(t('window.sheet.stop'), () => call(live, 'cover', 'stop_cover', id))] : []),
+    chip(t('window.sheet.close'), () => call(live, 'cover', 'close_cover', id)),
   ]);
   return {
     title: friendlyName(st(), {}, id).replace(/^(Kitchen|Bedroom|Office|Living Room)\s+/i, ''),
@@ -517,8 +517,8 @@ export function coverSheet(live, id) {
       const s = states?.[id];
       const pos = s?.attributes?.current_position;
       const moving = COVER_MOVING.has(s?.state);
-      setText(big.value, positioned && hasNumber(pos) && !moving ? `${Math.round(Number(pos))}% open` : stateWords(s));
-      setText(big.caption, moving ? '' : s?.state === 'closed' ? 'Closed' : '');
+      setText(big.value, positioned && hasNumber(pos) && !moving ? t('window.sheet.percentOpen', { pos: Math.round(Number(pos)) }) : stateWords(s));
+      setText(big.caption, moving ? '' : s?.state === 'closed' ? t('window.state.closed') : '');
       if (level && pos !== undefined) level.setValue(Math.round(Number(pos)));
     },
   };
@@ -532,7 +532,7 @@ export function entitySheet(live, id) {
   const domain = id.split('.')[0];
   const big = bigValue();
   const toggle = TOGGLES.has(domain)
-    ? switchRow('On', () => call(live, domain === 'light' ? 'light' : 'homeassistant', 'toggle', id), () => st()?.state === 'on')
+    ? switchRow(t('window.state.on'), () => call(live, domain === 'light' ? 'light' : 'homeassistant', 'toggle', id), () => st()?.state === 'on')
     : null;
   const built = {
     title: friendlyName(st(), {}, id),

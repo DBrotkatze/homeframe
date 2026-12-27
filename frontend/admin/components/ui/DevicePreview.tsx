@@ -34,7 +34,7 @@ const DEFAULT_SIZE: Record<DeviceKind, [number, number]> = {
   tablet: [1280, 800], phone: [393, 852], eink: [800, 480],
 };
 
-export function DevicePreview({ boardId, kind, width, height, stage = 'day', title, state, query, theme, draft, arrange, namedPages }: {
+export function DevicePreview({ boardId, kind, width, height, stage = 'day', title, state, query, theme, draft, arrange, namedPages, window: windowDraft, windowEntities }: {
   /** The board it shows; null draws the empty glass ("shows nothing yet"). */
   boardId: string | null;
   kind: DeviceKind;
@@ -58,6 +58,11 @@ export function DevicePreview({ boardId, kind, width, height, stage = 'day', tit
   arrange?: Arrange | null;
   /** Arrange mode's unsaved named pages (#305), posted with the arrangement; undefined: the saved ones. */
   namedPages?: NamedPages | null;
+  /** Rooms' tiles and scenes not published yet (#332): the board's window as Publish would make
+   *  it (`POST /api/window/rooms/{room}/preview`), posted with the arrangement; undefined: the draft's. */
+  window?: Record<string, unknown> | null;
+  /** What that window reads, for the frame to ask its socket for (`preview_watch`). */
+  windowEntities?: string[];
 }) {
   const themeDevice = kind === 'tv' || kind === 'phone' ? kind : 'wall';
   const pins = theme ? { theme, device: themeDevice } : null;
@@ -90,9 +95,14 @@ export function DevicePreview({ boardId, kind, width, height, stage = 'day', tit
   latestArrange.current = arrange;
   const latestNamed = useRef(namedPages);
   latestNamed.current = namedPages;
+  const latestWindow = useRef({ windowDraft, windowEntities });
+  latestWindow.current = { windowDraft, windowEntities };
   const tellArrange = useCallback(() => post({
     arrange: latestArrange.current ?? null,
     ...(latestNamed.current !== undefined ? { named_pages: latestNamed.current ?? null } : {}),
+    ...(latestWindow.current.windowDraft !== undefined
+      ? { window: latestWindow.current.windowDraft ?? null, entity_ids: latestWindow.current.windowEntities ?? [] }
+      : {}),
   }), [post]);
   // The framed page says when it can hear; it is told the stage and the draft then and on each change.
   useEffect(() => {
@@ -107,7 +117,7 @@ export function DevicePreview({ boardId, kind, width, height, stage = 'day', tit
     return () => window.removeEventListener('message', onMessage);
   }, [theme, tell, arranging, tellArrange]);
   useEffect(() => { if (theme) tell(); }, [theme, stage, draft, tell]);
-  useEffect(() => { if (arranging) tellArrange(); }, [arranging, arrange, namedPages, tellArrange]);
+  useEffect(() => { if (arranging) tellArrange(); }, [arranging, arrange, namedPages, windowDraft, windowEntities, tellArrange]);
   const glass = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(0.2);
   useEffect(() => {

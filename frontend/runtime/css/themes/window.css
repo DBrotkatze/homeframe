@@ -751,6 +751,19 @@
 :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__time { font-size: min(calc(7.4em / var(--hd-text-scale, 1)), calc(37vw / 3.1)); }
 :root[data-th-window='theme'][data-th-layout='hero'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__dial { width: min(100%, calc(var(--hd-win-h) * .42)); height: auto; margin-bottom: .6em; }
 :root[data-th-window='theme'][data-th-layout='hero'][data-th-clock='analog'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__glance { text-align: center; display: flex; flex-direction: column; align-items: center; }
+/* The dial gives way, not the day (#332): centered in its column, a full day's
+   lines under a dial sized from the glass ran the glance taller than the glass,
+   and Playroom's hours sat 6 px under the foot at 1280 x 800 (the dial's top at
+   the edge). The glance is its grid area's height at most and centers what it
+   holds; the dial alone shrinks (an SVG keeps its shape in a shorter box), never
+   under a fifth of the glass. */
+:root[data-th-window='theme'][data-th-layout='hero'][data-th-clock='analog'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__glance {
+  align-self: stretch; justify-content: center; min-height: 0; max-height: 100%;
+}
+:root[data-th-window='theme'][data-th-layout='hero'][data-th-clock='analog'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__glance > * { flex: none; }
+:root[data-th-window='theme'][data-th-layout='hero'][data-th-clock='analog'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__glance > .hd-win__dial {
+  flex: 0 1 auto; min-height: calc(var(--hd-win-h) * .2);
+}
 :root[data-th-window='theme'][data-th-layout='hero'][data-th-clock='editorial'] .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__glance {
   align-self: start; border-top: 1.5px solid var(--hd-text); padding-top: .6em;
 }
@@ -915,6 +928,19 @@
   :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__line:nth-child(n+2) { display: none; }
   :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense'], [data-th-layout='roomy']) .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__line:first-child > span {
     display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* From 10 to 12 o'clock a two-digit hour left Mono's and Clear's date at
+     "Saturday, December …" (#332): Mono's clock is monospaced, and Clear's pill
+     and avatars are wider. Their clock a step smaller here, and Clear's date. */
+  :root[data-th-window='theme'][data-th-layout='dense'] .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__time { font-size: calc(2.15em / var(--hd-text-scale, 1)); }
+  :root[data-th-window='theme'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__time { font-size: calc(2.05em / var(--hd-text-scale, 1)); }
+  :root[data-th-window='theme'][data-th-layout='roomy'] .hd-win:not(.hd-win--phone, .hd-win--bedside, .is-pocket) .hd-win__date { font-size: .85em; }
+  /* A song's title in a narrow column (Linen's three, Mono's four): "Morning Li…"
+     and "Morning…" (#332). Words, not a number, so it takes two lines at the
+     same size before it ends in an ellipsis. */
+  :root[data-th-window='theme']:is([data-th-layout='grid'], [data-th-layout='dense']) .hd-win:not(.hd-win--phone, .is-pocket) .hd-win__tile--media .hd-win__tile-value {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    white-space: normal; overflow-wrap: anywhere; line-height: 1.1;
   }
 }
 
