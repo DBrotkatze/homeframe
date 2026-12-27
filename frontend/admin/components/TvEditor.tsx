@@ -83,8 +83,12 @@ const KEY_ACTIONS: [string, string][] = [
   ['start_screensaver', 'Slideshow'], ['go_home', 'Home'],
 ];
 const COLOR_KEYS = ['red', 'green', 'yellow', 'blue'];
-/** The home screen's row orders a TV can have (#310), top first: the server's names (tv/config.py HOME_ROWS). */
-const ROW_ORDERS = ['plex,live_tv,apps', 'live_tv,plex,apps', 'apps,plex,live_tv', 'apps,live_tv,plex'];
+/** The home screen's row orders a TV can have (#310, every one of the six), top first: the server's names
+ *  (tv/config.py HOME_ROWS), the same list as the TV's own Settings (BoardPagesUi.kt HomeRows.ORDERS). */
+const ROW_ORDERS = [
+  'plex,live_tv,apps', 'live_tv,plex,apps', 'plex,apps,live_tv',
+  'live_tv,apps,plex', 'apps,plex,live_tv', 'apps,live_tv,plex',
+];
 
 /** The preset a TV's stored order is, else the usual one. */
 function rowOrderOf(rows: string[] | undefined): string {

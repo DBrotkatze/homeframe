@@ -659,7 +659,7 @@
     <string name="live_nothing">Gerade läuft nichts</string>
     <string name="live_break">Pause</string>
     <string name="live_tuning">Wird eingeschaltet…</string>
-    <string name="live_keys">Hoch und runter wechselt den Sender · Zurück geht zum Start</string>
+    <string name="live_keys">Hoch und runter wechselt den Sender · Menü öffnet das Programm · Zurück geht zum Start</string>
     <string name="live_demo">Das Demo-Haus hat kein Tunarr, darum läuft hier nichts.</string>
     <string name="sports_vs">%1$s gegen %2$s</string>
     <string name="sports_at">%1$s bei %2$s</string>

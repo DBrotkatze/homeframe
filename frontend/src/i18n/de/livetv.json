@@ -10,5 +10,7 @@
   "liveTv.starting": "Wird auf {tv} gestartet…",
   "liveTv.started": "{channel} läuft auf {tv}.",
   "liveTv.failed": "{tv} hat es nicht übernommen. Prüfe, ob der Fernseher an ist.",
-  "liveTv.empty": "Tunarr hat noch keine Sender."
+  "liveTv.empty": "Noch keine Sender.",
+  "liveTv.group.antenna": "Antenne",
+  "liveTv.group.tunarr": "Deine Sender"
 }
