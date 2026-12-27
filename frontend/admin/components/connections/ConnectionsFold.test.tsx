@@ -3,7 +3,7 @@
  * it. Set up, or needed by a feature that is on, it stays in the main list. */
 
 import { render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ features: vi.fn(), integrations: vi.fn() }));
 vi.mock('../../api', async (importOriginal) => {
@@ -36,6 +36,8 @@ import type { DependencyState, FeatureCatalog, FeatureInfo, FeatureNeed } from '
 import { depInUse, optionalConnections } from '../features/ConnectionsOverview';
 import { _setFeatures } from '../features/useFeatures';
 import { ConnectionsPage, optionalRows, sectionsInUse } from './ConnectionsPage';
+import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
+import arAdmin from '../../../src/i18n/ar/admin.json';
 
 const dep = (id: string, name: string, over: Partial<DependencyState> = {}): DependencyState => ({
   id, name, kind: 'service', core: false, state: 'missing', checked: true, what_it_is: '', why: '',
@@ -68,6 +70,14 @@ describe('a connection only an optional need names', () => {
   it('counts as needed when the feature that uses it is not in the catalog', () => {
     expect(depInUse({ ...KROGER, used_by: ['somewhere'] }, [LISTS])).toBe(true);
     expect(depInUse(KROGER)).toBe(true);
+  });
+
+  it('goes by the server saying which features need it, when it does', () => {
+    // required_by (#332): no need to re-read every feature's needs.
+    expect(depInUse({ ...KROGER, required_by: [] })).toBe(false);
+    expect(depInUse({ ...KROGER, required_by: ['lists'] }, [LISTS])).toBe(true);
+    expect(depInUse({ ...KROGER, state: 'working', required_by: [] })).toBe(true);
+    expect(depInUse({ ...KROGER, used_by: [], required_by: [] })).toBe(false);
   });
 
   it('folds its form, and lists the ones with no form here as rows', () => {
@@ -114,5 +124,37 @@ describe('Settings → Connections', () => {
     const fold = screen.getByText(/^More connections/).closest('details')!;
     expect(fold.contains(screen.getByRole('region', { name: 'Kroger' }))).toBe(false);
     expect(within(fold).queryByText('Optional for Lists.')).toBeNull();
+  });
+});
+
+describe('Settings → Connections in Arabic', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.integrations.mockResolvedValue({ integrations: [] });
+    registerCatalog('ar', arAdmin);
+  });
+  afterEach(() => { void setLocale('en-US'); });
+
+  it('names the connections and the features by id in the admin\'s language', async () => {
+    // The catalog sends the registry's English; an id the catalogs do not hold
+    // (Bluetooth tags, Lists here) keeps it.
+    const todo = feature('todo_lists', 'Shopping and to-do lists', [need(['covers', 'ble_tags'], false)]);
+    const covers = dep('covers', 'Blinds, shades and garage doors', { kind: 'ha_integration', used_by: ['todo_lists'], required_by: [] });
+    const tags = { ...TAGS, used_by: ['todo_lists', 'lists'] };
+    const read = catalog([covers, tags], [todo, LISTS]);
+    mocks.features.mockResolvedValue(read);
+    _setFeatures(read);
+    await setLocale('ar');
+    render(<ConnectionsPage />);
+    const fold = (await screen.findByText(/^اتصالات أخرى/)).closest('details')!;
+    const row = (name: string) => within(fold).getByText(name).closest('li')!.textContent ?? '';
+    expect(row('الستائر والمظلات وأبواب المرآب')).toContain('قوائم التسوق والمهام');
+    expect(within(fold).queryByText('Blinds, shades and garage doors')).toBeNull();
+    // Joined the Arabic way ("A وB"), not with an English comma.
+    expect(row('Bluetooth tags')).toContain('قوائم التسوق والمهام وLists');
+    expect(row('Bluetooth tags')).not.toContain('Shopping and to-do lists');
+    // And its state: "Not found" was English on an Arabic page.
+    expect(row('Bluetooth tags')).toContain('غير موجود');
+    expect(row('Bluetooth tags')).not.toContain('Not found');
   });
 });

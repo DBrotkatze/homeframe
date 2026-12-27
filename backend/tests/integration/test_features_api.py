@@ -100,3 +100,21 @@ def test_every_article_a_feature_or_dependency_links_to_exists() -> None:
     for feature in reg.features.values():
         if feature.help_article:
             assert feature.help_article in names, feature.id
+
+
+def test_the_catalog_says_which_features_need_a_connection(admin_client: AdminClient) -> None:
+    # #332: Settings folds a connection only optional needs name (Kroger for
+    # Lists) under More connections; the server says which, not the admin.
+    admin_client.get("/api/features")
+    for feature in ("todo_lists", "meal_plan"):
+        response = admin_client.put(f"/api/features/{feature}", json={"enabled": True})
+        assert response.status_code == 200
+    deps = {d["id"]: d for d in admin_client.get("/api/features").json()["dependencies"]}
+    assert "todo_lists" in deps["kroger"]["used_by"]
+    assert deps["kroger"]["required_by"] == []
+    assert "meal_plan" in deps["mealie"]["used_by"]
+    assert "meal_plan" in deps["mealie"]["required_by"]
+    # Off is off: a feature that is off neither uses nor needs anything.
+    admin_client.put("/api/features/meal_plan", json={"enabled": False})
+    deps = {d["id"]: d for d in admin_client.get("/api/features").json()["dependencies"]}
+    assert "meal_plan" not in deps["mealie"]["required_by"]

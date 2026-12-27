@@ -338,3 +338,15 @@ def test_every_feature_name_is_in_the_admins_catalog() -> None:
     catalog = json.loads((ROOT / "frontend/src/i18n/en/admin/featureName.json").read_text())
     want = {f"admin.featureName.{feat['id']}": feat["name"] for feat in _features()}
     assert catalog == want, "en/admin/featureName.json: write it from registry.yaml"
+
+
+def test_every_dependency_name_is_in_the_admins_catalog() -> None:
+    """Settings → Connections says a connection's name in the admin's
+    language (#332) from `admin.depName.<id>`, the English words being the
+    registry's own; every translated admin catalog names each one."""
+    catalog = json.loads((ROOT / "frontend/src/i18n/en/admin/depName.json").read_text())
+    want = {f"admin.depName.{dep_id}": dep["name"] for dep_id, dep in _deps().items()}
+    assert catalog == want, "en/admin/depName.json: write it from registry.yaml"
+    for lang in ("ar", "de"):
+        words = json.loads((ROOT / f"frontend/src/i18n/{lang}/admin.json").read_text())
+        assert sorted(set(want) - set(words)) == [], f"{lang}/admin.json misses connection names"

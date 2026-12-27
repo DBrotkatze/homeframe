@@ -1,0 +1,10 @@
+{
+  "admin.depState.working": "Working",
+  "admin.depState.configured": "Set up",
+  "admin.depState.found": "Found, not set up",
+  "admin.depState.notWorking": "Not working",
+  "admin.depState.missing": "Not found",
+  "admin.depState.unchecked": "Not checked",
+  "admin.depState.notSetUp": "Not set up",
+  "admin.depState.uncheckedTitle": "Homeframe cannot check this one from here."
+}

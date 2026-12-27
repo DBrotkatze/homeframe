@@ -16,21 +16,25 @@ import { Section } from '../Shell';
 import { Button, Empty } from '../ui/ad';
 import { CONNECTION_FOR } from './connectionFor';
 import { DependencyState } from './DependencyBadge';
+import { depName, featureNames } from './names';
 import { useFeatures } from './useFeatures';
-import { t } from '../../../src/core/i18n.js';
+import { formatList, t } from '../../../src/core/i18n.js';
 
-type DepUse = Pick<DepState, 'id' | 'state' | 'used_by'>;
+type DepUse = Pick<DepState, 'id' | 'state' | 'used_by' | 'required_by'>;
 
 function setUp(dep: Pick<DepState, 'state'>): boolean {
   return dep.state === 'working' || dep.state === 'configured' || dep.state === 'not_working';
 }
 
 /** Only better-with: every feature that is on and uses it lists it as an
- * optional need (Kroger for Lists). A feature the catalog does not list counts
- * as needing it, so nothing is folded away on a guess. */
+ * optional need (Kroger for Lists). The server says which features need it
+ * (`required_by`); from one that does not, the features' needs say, and a
+ * feature the catalog does not list counts as needing it, so nothing is folded
+ * away on a guess. */
 export function optionalOnly(dep: DepUse, features: readonly FeatureInfo[] = []): boolean {
   const usedBy = dep.used_by ?? [];
   if (!usedBy.length) return false;
+  if (dep.required_by) return dep.required_by.length === 0;
   return usedBy.every((id) => {
     const needs = features.find((feature) => feature.id === id)?.needs.filter((need) => need.ids.includes(dep.id));
     return !!needs?.length && needs.every((need) => !need.required);
@@ -50,7 +54,7 @@ export function optionalConnections(catalog: FeatureCatalog | null): DepState[] 
   if (!catalog) return [];
   return catalog.dependencies
     .filter((dep) => !dep.core && !setUp(dep) && optionalOnly(dep, catalog.features))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => depName(a).localeCompare(depName(b)));
 }
 
 /** Another admin page where it is set up: Homeframe's own sources, a screen, the network. */
@@ -81,6 +85,11 @@ export function whereSetUp(dep: Pick<DepState, 'id' | 'kind'>): DepWhere {
   return null;
 }
 
+/** "A, B and C" the locale's way ("A وB" in Arabic, "A und B" in German). */
+function list(names: string[]): string {
+  return formatList(names);
+}
+
 /** One dependency: its state, the features that use it, where it is set up. */
 export function DepRow({ dep, names, optional = false }: {
   dep: DepState; names: ReadonlyMap<string, string>;
@@ -94,16 +103,16 @@ export function DepRow({ dep, names, optional = false }: {
   return (
     <li className="hda-dep">
       <div className="hda-dep__lead">
-        <strong>{dep.name}</strong>
+        <strong>{depName(dep)}</strong>
         <DependencyState dep={dep} />
       </div>
       <p className="hda-dep__used">
         {optional && usedBy.length
-          ? t('admin.connections.optionalFor', { names: usedBy.join(', ') })
+          ? t('admin.connections.optionalFor', { names: list(usedBy) })
           : usedBy.length
           ? (usedBy.length > 4
             ? t('admin.connections.usedByMore', { names: usedBy.slice(0, 4).join(', '), count: usedBy.length - 4 })
-            : t('admin.connections.usedBy', { names: usedBy.join(', ') }))
+            : t('admin.connections.usedBy', { names: list(usedBy) }))
           : t('admin.connections.usedByNone')}
         {dep.message ? ` ${dep.message}` : ''}
       </p>
@@ -124,12 +133,12 @@ export function DepRow({ dep, names, optional = false }: {
 export function ConnectionsOverview() {
   const catalog = useFeatures();
   if (!catalog) return null;
-  const names = new Map(catalog.features.map((feature) => [feature.id, feature.name]));
+  const names = featureNames(catalog.features);
   // What is in use (a feature that is on relies on it, or it is set up); worst first.
   const rank = { not_working: 0, found: 1, missing: 2, configured: 3, working: 4 } as const;
   const shown = catalog.dependencies
     .filter((dep) => !dep.core && depInUse(dep, catalog.features))
-    .sort((a, b) => rank[a.state] - rank[b.state] || a.name.localeCompare(b.name));
+    .sort((a, b) => rank[a.state] - rank[b.state] || depName(a).localeCompare(depName(b)));
   const item = (dep: DepState) => <DepRow key={dep.id} dep={dep} names={names} />;
   const working = shown.filter((dep) => dep.state === 'working');
   const todo = shown.filter((dep) => dep.state !== 'working');

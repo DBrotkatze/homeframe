@@ -1,5 +1,5 @@
 {
- "total": 2714,
+ "total": 2699,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 11,
@@ -34,11 +34,10 @@
   "admin/components/connections/Overseerr.tsx": 8,
   "admin/components/connections/Plex.tsx": 19,
   "admin/components/connections/shared.tsx": 8,
-  "admin/components/connections/WatchTargets.tsx": 8,
   "admin/components/CoverLimits.tsx": 14,
   "admin/components/EntityPicker.tsx": 3,
   "admin/components/features/BetaBadge.tsx": 2,
-  "admin/components/features/DependencyBadge.tsx": 9,
+  "admin/components/features/DependencyBadge.tsx": 2,
   "admin/components/features/FeatureGate.tsx": 4,
   "admin/components/features/Features.tsx": 13,
   "admin/components/features/TurnOn.tsx": 4,

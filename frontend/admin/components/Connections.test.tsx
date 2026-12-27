@@ -352,6 +352,22 @@ describe('Watch targets', () => {
     expect((await screen.findAllByRole('row')).length).toBe(2);
     expect(screen.getByText('media_player.office_plex').tagName).toBe('CODE');
   });
+
+  it('lists a Homeframe TV without counting it as a target (#332)', async () => {
+    // The catalog says Watch targets is not set up until one is written: a
+    // chip that counted the Homeframe TV said "1 target" on a folded form.
+    mocked.getWatchTargets.mockResolvedValue({
+      targets: [
+        { name: 'Living room TV', tv_id: 'living-room', auto: true, plex_entity: '', power_activity: '', app_activity: '', power_remote: '', app_remote: '', wait_seconds: 25, movie_library: '', show_library: '' },
+      ],
+    });
+    render(<WatchTargets />);
+    expect(await screen.findByText('Homeframe app: no target needed')).toBeTruthy();
+    expect(screen.getByText('Living room TV')).toBeTruthy();
+    expect(screen.queryByText(/1 target/)).toBeNull();
+    expect(screen.getAllByText('None configured').length).toBeGreaterThan(0);
+    expect(screen.getByText(/\/api\/media\/watch\/targets/)).toBeTruthy();
+  });
 });
 
 describe('Camera names', () => {

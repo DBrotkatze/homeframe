@@ -307,6 +307,9 @@ export interface WatchTarget {
   wait_seconds: number;
   movie_library: string;
   show_library: string;
+  /** A TV running the Homeframe app, listed with no target written for it. */
+  auto?: boolean;
+  tv_id?: string;
 }
 
 /** GET /api/access — the anonymous-viewer record plus the one derived signal. */
