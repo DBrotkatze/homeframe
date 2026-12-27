@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { cameraSheet, clockText, coverSheet, locksSheet, posterWhenDecoded, remainingSeconds, sheetFor } from './window-sheets.js';
+import { cameraSheet, clockText, coverSheet, lightSheet, locksSheet, posterWhenDecoded, remainingSeconds, sheetFor } from './window-sheets.js';
 import { _resetSurfaceManager } from '../core/surface-manager.js';
 import { sheetsPart } from './window-open.js';
 import { houseSheetsPart } from './window-house.js';
@@ -1072,5 +1072,16 @@ describe("a camera sheet's box follows the stream's shape (#250)", () => {
   it('keeps 16:9 for a 16:9 stream and for one wider than that', () => {
     expect(open(1920, 1080).style.getPropertyValue('--hd-cam-ratio')).toBe('');
     expect(open(2560, 1080).style.getPropertyValue('--hd-cam-ratio')).toBe('');
+  });
+});
+
+describe("a light's sheet", () => {
+  it('names its color swatches from the catalog', () => {
+    const live = { states: { 'light.a': { state: 'on', attributes: { friendly_name: 'Lamp', supported_color_modes: ['hs'] } } } };
+    const built = lightSheet(live, 'light.a');
+    const box = document.createElement('div');
+    box.append(...built.sections);
+    const names = [...box.querySelectorAll('.hd-win__swatch')].map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Warm', 'Peach', 'Red', 'Orange', 'Green', 'Teal', 'Blue', 'Purple', 'Pink']);
   });
 });

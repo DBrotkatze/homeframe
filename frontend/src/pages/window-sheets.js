@@ -62,9 +62,10 @@ function slider(text, extraClass, onCommit, { min = 0, max = 100, step = 1 } = {
   return s;
 }
 
+// The light sheet's color swatches: a catalog id (`window.sheet.swatch.<name>`) and the hue/saturation.
 const SWATCHES = [
-  ['Warm', [30, 70]], ['Peach', [20, 55]], ['Red', [0, 100]], ['Orange', [28, 100]],
-  ['Green', [120, 80]], ['Teal', [175, 80]], ['Blue', [220, 90]], ['Purple', [275, 80]], ['Pink', [320, 70]],
+  ['warm', [30, 70]], ['peach', [20, 55]], ['red', [0, 100]], ['orange', [28, 100]],
+  ['green', [120, 80]], ['teal', [175, 80]], ['blue', [220, 90]], ['purple', [275, 80]], ['pink', [320, 70]],
 ];
 
 /* --- one light: its switch, level, white and color ---------------------- */
@@ -88,7 +89,7 @@ export function lightSheet(live, id) {
       class: 'hd-win__swatches',
       children: SWATCHES.map(([name, hs]) => el('button', {
         class: 'hd-win__swatch',
-        attrs: { type: 'button', 'aria-label': name, 'data-control': '' },
+        attrs: { type: 'button', 'aria-label': t(`window.sheet.swatch.${name}`), 'data-control': '' },
         style: { background: `hsl(${hs[0]} ${Math.max(45, hs[1])}% 60%)` },
         on: { click: () => call(live, 'light', 'turn_on', id, { hs_color: hs }) },
       })),

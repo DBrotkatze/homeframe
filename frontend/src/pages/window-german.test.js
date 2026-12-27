@@ -11,6 +11,8 @@ import { nextEventLines, weatherLine } from './window-day.js';
 import { tileNames } from './window-names.js';
 import { stateWords } from './window-parts.js';
 import { tileValue } from './window-tiles.js';
+import { nextAlarmLine } from './window-bedside.js';
+import { soundName } from './window-sleep.js';
 import { summaryParts } from '../widgets/entity-group.js';
 
 const NOW = new Date(2026, 11, 27, 9, 0);
@@ -48,5 +50,16 @@ describe('the window in German', () => {
   it('says a safety strip with nothing open in German', () => {
     expect(summaryParts({ total: 2, open: 0, unavailable: 0 }, { domain: 'lock' })).toEqual(['Alles zu']);
     expect(summaryParts({ total: 2, open: 1, unavailable: 0 }, { domain: 'lock' })).toEqual(['1 offen']);
+  });
+
+  it("says the bedside's alarm line and the shipped sleep sounds in German", () => {
+    const now = new Date(2026, 10, 2, 22, 0);
+    const none = { revision: 1, now: now.getTime(), alarms: [], upcoming: [], ringing: [] };
+    expect(nextAlarmLine(none, 'bedside', now, [])).toEqual({ text: 'Kein Wecker', kind: 'none' });
+    const work = { id: 'work', label: 'Arbeit', time: '06:30', days: [0, 1, 2, 3, 4], panels: ['bedside'], enabled: true };
+    const next = { ...none, alarms: [work], upcoming: [{ alarm_id: 'work', at: new Date(2026, 10, 3, 6, 30).getTime(), panels: ['bedside'] }] };
+    expect(nextAlarmLine(next, 'bedside', now, []).text).toMatch(/^Wecker 0?6:30 · \u2068?Arbeit\u2069?$/);
+    expect(soundName({ id: 'rain-light', name: 'Light rain', source: 'recorded' })).toBe('Leichter Regen');
+    expect(soundName({ id: 'u-1a2b3c4d5e', name: 'Oma summt', source: 'upload' })).toBe('Oma summt');
   });
 });

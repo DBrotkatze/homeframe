@@ -10,7 +10,7 @@
 
 import { el, setText } from '../core/dom.js';
 import { formatTime, isolate } from '../core/format.js';
-import { t } from '../core/i18n.js';
+import { hasMessage, t } from '../core/i18n.js';
 import { createSlider } from '../core/slider.js';
 import { getSleepSound, onSleepSound, setSleepSound } from '../core/sleep-sound.js';
 import { chip, chips, label, levelReadout, sheetNote } from './window-parts.js';
@@ -23,6 +23,16 @@ export const TIMERS = [
   { minutes: null, text: () => t('window.sleep.allNight') },
 ];
 const VOLUME_STEP = 10;
+
+/**
+ * A sound's name in the screen's language: a shipped sound by its id
+ * (`window.sleep.sounds.<id>`), an uploaded one (or a shipped one the catalog
+ * does not know yet) as the server names it. Pure.
+ */
+export function soundName(sound) {
+  const id = `window.sleep.sounds.${sound?.id}`;
+  return sound?.source !== 'upload' && hasMessage(id) ? t(id) : (sound?.name ?? sound?.id ?? '');
+}
 
 /** "Rain until 11:40 PM", "Fan all night": what the button and the sheet say. Pure. */
 export function playingLine(state, names = {}) {
@@ -42,7 +52,7 @@ export function sleepSheet(w) {
   const choice = { sound: null, volume: 40, minutes: 60 };
 
   const said = (error) => w.showNote?.(error?.message || t('window.note.failed'), 'warning');
-  const names = () => Object.fromEntries(sounds.map((s) => [s.id, s.name]));
+  const names = () => Object.fromEntries(sounds.map((s) => [s.id, soundName(s)]));
 
   // How loud: a slider (built once, so a repaint never drops a drag) and the
   // steps. While a sound plays it changes that sound at once; otherwise it is
@@ -83,7 +93,7 @@ export function sleepSheet(w) {
     setText(status, now.playing ? t('window.sleep.playing', { what: playingLine(now, names()) }) : t('window.media.nothing'));
 
     const soundChips = chips(sounds.map((s) => {
-      const c = chip(s.name, () => { choice.sound = s.id; paint(); });
+      const c = chip(soundName(s), () => { choice.sound = s.id; paint(); });
       c.classList.toggle('is-solid', s.id === choice.sound);
       return c;
     }), 'hd-sleep__sounds');

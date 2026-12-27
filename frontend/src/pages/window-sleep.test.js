@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { setSleepSound } from '../core/sleep-sound.js';
-import { playingLine, sleepSheet } from './window-sleep.js';
+import { playingLine, sleepSheet, soundName } from './window-sleep.js';
 
 const RAIN = { id: 'rain-light', name: 'Light rain', kind: 'sleep' };
 
@@ -23,6 +23,12 @@ describe('the sleep sounds sheet', () => {
     expect(playingLine({ playing: false })).toBe('');
     expect(playingLine({ playing: true, sound: 'fan', until: null }, { fan: 'Fan' })).toBe('Fan all night');
     expect(playingLine({ playing: true, sound: 'fan', until: Date.UTC(2026, 10, 3, 7, 40) }, {})).toMatch(/^fan until /);
+  });
+
+  it('names a shipped sound from the catalog, an uploaded one as it was named', () => {
+    expect(soundName(RAIN)).toBe('Light rain');
+    expect(soundName({ id: 'u-1a2b3c4d5e', name: 'Grandma humming', source: 'upload' })).toBe('Grandma humming');
+    expect(soundName({ id: 'brand-new', name: 'Brand new', source: 'recorded' })).toBe('Brand new');
   });
 
   it('offers only sleep sounds, and plays the chosen one for the chosen time', async () => {
