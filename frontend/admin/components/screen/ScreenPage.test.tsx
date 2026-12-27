@@ -281,10 +281,15 @@ describe('a screen’s page', () => {
 
   it('finds its room’s board from the list when the screen alone does not say (#332)', async () => {
     mocks.getPanel.mockResolvedValue({ ...KITCHEN, screen: { ...KITCHEN.screen, night_mode: 'night' } });
-    mocks.listPanels.mockResolvedValueOnce({ panels: [{ id: 'kitchen', board: { board_id: 'kitchen', source: 'room', reason: '' } }] });
-    page();
-    const editor = await screen.findByTestId('screen-policy-editor');
-    expect(await within(editor).findByText(/has Night off/)).toBeTruthy();
+    // Other parts of the page read the list too: every read gets it.
+    mocks.listPanels.mockResolvedValue({ panels: [{ id: 'kitchen', board: { board_id: 'kitchen', source: 'room', reason: '' } }] });
+    try {
+      page();
+      const editor = await screen.findByTestId('screen-policy-editor');
+      expect(await within(editor).findByText(/has Night off/)).toBeTruthy();
+    } finally {
+      mocks.listPanels.mockResolvedValue({ panels: [] });
+    }
   });
 
   it('says nothing when its board has a night look', async () => {
