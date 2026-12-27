@@ -503,7 +503,7 @@ function PersonRow({
                 </Select>
               </label>
             )}
-            <a href="#/people/permissions">{t('admin.people.role.permissions')}</a>
+            <a className="hda-btn hda-btn--sm" href="#/people/permissions">{t('admin.people.role.permissions')}</a>
           </div>
 
           {local.in_ha && <PersonLooking person={local} onSaved={onSaved} onStatus={onStatus} />}
