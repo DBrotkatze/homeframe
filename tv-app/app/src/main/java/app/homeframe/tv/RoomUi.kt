@@ -129,11 +129,11 @@ fun QuickActions(cfg: TvConfig, look: Look, states: Map<String, EntityState>, mo
     // thermostat chip in the right column, and Down from there to a Plex tab (office crawl, 2026-11-28)
     val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
     val mem = remember(rowState) { RowMemory(rowState) }
-    // Down goes to the tab row's active tab, as Up from the posters does: from a button far right
+    // Down goes to the tab row's active tab (or the first row, when another is above Plex: HomeFocus.belowTop), as Up from the posters does: from a button far right
     // the geometry skipped the tabs for a poster, and Up from it then landed on a tab (living
     // room crawl, 2026-11-28)
     androidx.compose.foundation.lazy.LazyRow(modifier.rowEdges(right = false, up = { androidx.compose.ui.focus.FocusRequester.Cancel },
-        down = { HomeFocus.tabTarget() }, enter = { mem.enter() }), state = rowState,
+        down = { HomeFocus.belowTop() }, enter = { mem.enter() }), state = rowState,
         horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp)) {
         // the demo house's way out, on Home where a reviewer looks first (Demo.kt)
         val actions = if (Demo.labelled) cfg.quick_actions + QuickAction(ctx.getString(R.string.room_leave_demo), Demo.LEAVE_ACTION, "") else cfg.quick_actions

@@ -44,8 +44,23 @@ object HomeFocus {
     /** The room board's lit page while the Pages row is on screen (#309): Up from the tab row goes to it. */
     @Volatile var pagesAt: Int? = null
 
-    /** Up from the tab row: the Pages row's lit page where it is shown, else what is on the left. */
-    fun aboveTabs(): FocusRequester = pagesAt?.let { req("page:$it") } ?: leftTarget(stay = false)
+    /** Another row (Live TV, the apps) is above the Plex row: the TV's row order put it there (#315). */
+    @Volatile var rowAbovePlex = false
+
+    /**
+     * Up from the tab row: the row above it where the TV's order put one there (Up went straight
+     * past the apps and Live TV to the room's buttons, office TV, 2026-12-27), else the Pages row's
+     * lit page where it is shown, else what is on the left.
+     */
+    fun aboveTabs(): FocusRequester = if (rowAbovePlex) FocusRequester.Default
+        else pagesAt?.let { req("page:$it") } ?: leftTarget(stay = false)
+
+    /**
+     * Down from the top of Home (the room's buttons, the right column, the preview): the tab row's
+     * active tab when the Plex row is the first row, else the first row, wherever the geometry
+     * finds it (#315: with Live TV and the apps above Plex, Down jumped past both to the tabs).
+     */
+    fun belowTop(): FocusRequester = if (rowAbovePlex) FocusRequester.Default else tabTarget()
 
     /** The tab row's active tab (Up from the posters, Down from the preview). */
     fun tabTarget(): FocusRequester = activeTab?.let { req("tab:$it") } ?: FocusRequester.Default

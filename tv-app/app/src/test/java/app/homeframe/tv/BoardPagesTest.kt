@@ -46,4 +46,12 @@ class BoardPagesTest {
         assertEquals(HomeRows.USUAL, HomeRows.ORDERS.first())
         for (o in HomeRows.ORDERS) assertEquals(o, HomeRows.order(o))
     }
+
+    @Test fun `Up from the Plex tabs goes to a row above it only where one is shown`() {
+        assertEquals(false, HomeRows.rowAbovePlex(HomeRows.USUAL, plex = true, live = true))
+        assertEquals(true, HomeRows.rowAbovePlex(listOf("live_tv", "apps", "plex"), plex = true, live = true))
+        assertEquals(true, HomeRows.rowAbovePlex(listOf("apps", "plex", "live_tv"), plex = true, live = false))
+        assertEquals(false, HomeRows.rowAbovePlex(listOf("live_tv", "plex", "apps"), plex = true, live = false))
+        assertEquals(false, HomeRows.rowAbovePlex(listOf("apps", "plex", "live_tv"), plex = false, live = true))
+    }
 }

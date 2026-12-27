@@ -97,6 +97,13 @@ object HomeRows {
         USUAL, listOf(LIVE, PLEX, APPS), listOf(PLEX, APPS, LIVE),
         listOf(LIVE, APPS, PLEX), listOf(APPS, PLEX, LIVE), listOf(APPS, LIVE, PLEX))
 
+    /** Is a row shown above the Plex row, in [order] with these rows shown? */
+    fun rowAbovePlex(order: List<String>, plex: Boolean, live: Boolean): Boolean {
+        if (!plex) return false
+        val shown = order.filter { it == APPS || (it == LIVE && live) || it == PLEX }
+        return shown.firstOrNull() != PLEX
+    }
+
     fun order(picked: List<String>): List<String> {
         val known = picked.filter { it in USUAL }.distinct()
         return known + USUAL.filter { it !in known }

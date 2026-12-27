@@ -407,7 +407,7 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                 // went up and left to the room's buttons (2026-11-27).
                 Column(Modifier.focusProperties { exit = { d -> when (Rtl.asLtr(d, rtl)) {
                     FocusDirection.Left -> HomeFocus.leftTarget()
-                    FocusDirection.Down -> HomeFocus.tabTarget()
+                    FocusDirection.Down -> HomeFocus.belowTop()
                     else -> FocusRequester.Default
                 } } }
                     .focusGroup(), horizontalAlignment = Alignment.End) {
@@ -470,7 +470,9 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                     Box(Modifier.padding(horizontal = SAFE_X).onFocusChanged { if (it.hasFocus) PlexDetails.clear() }) { PagesRow(cfg.pages, look, states) }
                 }
                 // in the TV's own order (#310, HomeRows): Plex, Live TV and the apps unless it chose another
-                for (row in HomeRows.order(cfg.home_rows)) key(row) { when (row) {
+                val rows = HomeRows.order(cfg.home_rows)
+                SideEffect { HomeFocus.rowAbovePlex = HomeRows.rowAbovePlex(rows, cfg.new_in_plex && !guest, cfg.live_tv && !guest) }
+                for (row in rows) key(row) { when (row) {
                     HomeRows.PLEX -> if (cfg.new_in_plex && !guest) Enter(4) { Box(Modifier.onFocusChanged { rowFocus = it.hasFocus }) { NewInPlex(look, states) } }
                     // Tunarr's live channels (#310, LiveTvUi.kt): nothing shows until it has some
                     HomeRows.LIVE -> if (cfg.live_tv && !guest) Enter(4) { Box(Modifier.onFocusChanged { if (it.hasFocus) PlexDetails.clear() }) { LiveTvRow(look) } }
