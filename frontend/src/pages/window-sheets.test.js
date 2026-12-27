@@ -52,7 +52,9 @@ describe('the window never leaves itself', () => {
     document.body.append(root);
     const titles = [];
     for (let i = 0; i < 6; i += 1) {
-      root.querySelectorAll('.hd-win__tile')[i].click();
+      // A light tile's tap switches its lights; its press and hold opens them (#332).
+      if (i === 0) root.querySelectorAll('.hd-win__tile')[i].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      else root.querySelectorAll('.hd-win__tile')[i].click();
       expect(root.querySelector('.hd-win__overlay:not(.is-closing):not(.is-under) .hd-win__sheet'), `tile ${i}`).not.toBeNull();
       titles.push(root.querySelector('.hd-win__overlay:not(.is-closing):not(.is-under) .hd-win__section-title')?.textContent);
       const top = () => root.querySelector('.hd-win__overlay:not(.is-closing):not(.is-under)');
@@ -154,7 +156,7 @@ describe('a switch answers the finger', () => {
       callService: (d, s) => calls.push(`${d}.${s}`) };
     const root = widget.render(ctx);
     document.body.append(root);
-    root.querySelector('.hd-win__tile').click();
+    root.querySelector('.hd-win__tile').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     const sw = () => root.querySelector('.hd-win__overlay:not(.is-closing):not(.is-under) .hd-win__switch');
     sw().click();
     expect(calls).toEqual(['light.toggle']);
@@ -899,7 +901,7 @@ describe('a press Home Assistant refuses', () => {
       callService: () => Promise.reject(Object.assign(new Error('no'), { code: 'not_allowed' })),
     });
     document.body.append(root);
-    root.querySelector('.hd-win__tile').click();
+    root.querySelector('.hd-win__tile').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     [...root.querySelectorAll('.hd-win__overlay:not(.is-closing):not(.is-under) .hd-win__chip')].find((b) => b.textContent === 'Relax').click();
     await new Promise((r) => setTimeout(r, 0));
     expect(root.querySelector('.hd-win__note').classList.contains('is-low')).toBe(true);
