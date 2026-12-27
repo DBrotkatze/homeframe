@@ -49,7 +49,7 @@ export function WatchTargets() {
       {targets === null && <Empty nothingToDo>{t('admin.watchTargets.loading')}</Empty>}
       {targets !== null && written === 0 && (
         <Empty nothingToDo>
-          {t('admin.watchTargets.empty')} <Id>/api/media/watch/targets</Id>
+          {t('admin.watchTargets.empty')} <Id><bdi dir="ltr">/api/media/watch/targets</bdi></Id>
         </Empty>
       )}
       {targets !== null && targets.length > 0 && (
