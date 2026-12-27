@@ -12,7 +12,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SECTIONS, Shell, useSection } from './Shell';
+import { SECTIONS, Shell, jumpKeys, useSection } from './Shell';
 
 function Harness({ badges }: { badges?: Record<string, number> } = {}) {
   const [section, setSection] = useSection();
@@ -204,5 +204,15 @@ describe('the section list and the screens behind it', () => {
     for (const entry of SECTIONS) {
       expect(handled.has(entry.id)).toBe(true);
     }
+  });
+});
+
+describe('the jump key (#332)', () => {
+  it('is ⌘K on a Mac, iPhone or iPad and Ctrl K on Windows and Linux', () => {
+    expect(jumpKeys({ platform: 'MacIntel', userAgent: '' })).toBe('⌘K');
+    expect(jumpKeys({ platform: '', userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)' })).toBe('⌘K');
+    expect(jumpKeys({ platform: 'Win32', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' })).toBe('Ctrl K');
+    expect(jumpKeys({ platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' })).toBe('Ctrl K');
+    expect(jumpKeys({ platform: '', userAgent: '', userAgentData: { platform: 'Windows' } })).toBe('Ctrl K');
   });
 });

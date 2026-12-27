@@ -30,5 +30,8 @@
   "admin.language.coverage_tablet": "Tablet app",
   "admin.language.coverage_eink": "E-ink",
   "admin.language.coverage_share": "{share, number, percent}",
-  "admin.language.coverage_none": "Not measured"
+  "admin.language.coverage_none": "Not measured",
+  "admin.language.where.hint": "The screens’ language, the clock (12 or 24 hours) and the units are the house’s look, so they live under Design → Look.",
+  "admin.language.where.open": "Open Language and units",
+  "admin.language.where.jump": "Design → Look"
 }

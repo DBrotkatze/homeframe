@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 
 import { choresApi, type HistoryLine } from '../../api/chores';
-import { isolate } from '../../../src/core/format.js';
+import { clockIsTwelveHour, isolate } from '../../../src/core/format.js';
 import { formatLocale, t } from '../../../src/core/i18n.js';
 import { Button } from '../ui/ad';
 
@@ -17,6 +17,8 @@ function whenWords(at: string): string {
   if (Number.isNaN(moment.getTime())) return at;
   return moment.toLocaleString(formatLocale(), {
     weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+    // The house's clock (Design → Look), as every other time here says it.
+    hour12: clockIsTwelveHour(),
   });
 }
 

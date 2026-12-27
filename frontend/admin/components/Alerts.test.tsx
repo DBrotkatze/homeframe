@@ -251,3 +251,23 @@ describe('the presets', () => {
     expect(created.enabled).toBe(true);
   });
 });
+
+describe('while it loads, and what a rule says (#332)', () => {
+  it('claims neither "no rules" nor "nothing is wrong" before the server has answered', async () => {
+    listAlerts.mockReturnValue(new Promise(() => undefined));
+    liveAlerts.mockReturnValue(new Promise(() => undefined));
+    render(<Alerts />);
+    expect(screen.getByText('Loading the alert rules…')).toBeTruthy();
+    expect(screen.getByText('Checking what the walls show…')).toBeTruthy();
+    expect(screen.queryByText(/No alert rules yet/)).toBeNull();
+    expect(screen.queryByText('Nothing is wrong.')).toBeNull();
+  });
+
+  it('says a rule’s words with a name where {name} goes, never the raw placeholder', async () => {
+    seed([doorUnlocked], []);
+    render(<Alerts />);
+    const row = (await screen.findByText('Door unlocked')).closest('tr')!;
+    expect(within(row).queryByText(/\{name\}/)).toBeNull();
+    expect(row.textContent).toContain('Its name is unlocked');
+  });
+});

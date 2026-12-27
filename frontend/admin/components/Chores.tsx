@@ -17,7 +17,7 @@ import {
   choresApi, type Chore, type ChoreKind, type ChoreOptions, type ChoreSetup, type SkipWhen, type ChoreSuggestions, type LedgerEntry, type Pet,
   type Reward, type Routine, type Unlock,
 } from '../api/chores';
-import { ANYONE, ChoreForm, RewardForm, RoutineForm, scheduleWords, windowWords } from './chores/ChoreForms';
+import { ANYONE, ChoreForm, RewardForm, RoutineForm, clockWords, scheduleWords, windowWords } from './chores/ChoreForms';
 import { PetForm, triggerWords, UnlockForm } from './chores/HouseForms';
 import { ChoreHistory } from './chores/History';
 import { Wallets } from './chores/Wallets';
@@ -27,7 +27,7 @@ import { RowMenu } from './RowMenu';
 import { Section } from './Shell';
 import { Button, Check, Chip, Empty, EmptyState, Field, Input, Status, Table } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
-import { isolate } from '../../src/core/format.js';
+import { clockIsTwelveHour, isolate } from '../../src/core/format.js';
 import { formatLocale, t } from '../../src/core/i18n.js';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
@@ -483,7 +483,7 @@ export function Chores() {
                 <tr key={u.id}>
                   <td><span className="hda-table__name" dir="auto">{nameOf(u.person)}</span> {paused(u.active)}</td>
                   <td dir="auto" title={u.entity_id}>{entityName(u.entity_id)}</td>
-                  <td>{u.off_at ?? t('admin.chores.house.unlocks.until.none')}</td>
+                  <td>{u.off_at ? clockWords(u.off_at) : t('admin.chores.house.unlocks.until.none')}</td>
                   <td><div className="hda-table__actions">
                     <Button size="tiny" onClick={() => open('unlocks', u.id)}>{t('admin.chores.house.action.edit')}</Button>
                     <RowMenu name={entityName(u.entity_id)} actions={[
@@ -536,7 +536,7 @@ export function Chores() {
             <tbody>
               {ledger.map((e) => (
                 <tr key={e.id}>
-                  <td>{new Date(e.at).toLocaleString(formatLocale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</td>
+                  <td>{new Date(e.at).toLocaleString(formatLocale(), { weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: clockIsTwelveHour() })}</td>
                   <td dir="auto">{nameOf(e.person)}</td>
                   <td dir="auto">{e.label}</td>
                   <td className="hda-num">{signed(e.points)}</td>

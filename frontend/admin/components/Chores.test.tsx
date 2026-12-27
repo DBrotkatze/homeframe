@@ -49,6 +49,8 @@ vi.mock('./EntityPicker', () => ({
 import { Chores } from './Chores';
 import { scheduleWords } from './chores/ChoreForms';
 import { choose } from './menu.testutil';
+import { windowWords } from './chores/ChoreForms';
+import { _resetClockFormat, setClockFormat } from '../../src/core/format.js';
 
 const daily = { kind: 'daily', days: [], date: null };
 
@@ -122,7 +124,8 @@ describe('Chores & rewards', () => {
     expect(within(robin).getByText('kid')).toBeTruthy();
     expect(within(robin).getByText('12')).toBeTruthy();
     const dishes = screen.getByText('Dishes').closest('tr')!;
-    expect(dishes.textContent).toContain('Every day, by 18:00');
+    // The house's clock: 12-hour unless the house says otherwise (#332).
+    expect(dishes.textContent!.replace(/\s/g, ' ')).toContain('Every day, by 6:00 PM');
     expect(screen.getByText('Teeth → Story')).toBeTruthy();
     expect(screen.getByText('Anybody')).toBeTruthy();
     const spent = screen.getByText('-10').closest('tr')!;
@@ -667,5 +670,18 @@ describe('away days and turns in the history (#136)', () => {
     const [swapped, away] = within(chore).getAllByRole('listitem');
     expect(swapped!.textContent).toMatch(/^Alex · .*, swapped with Robin$/);
     expect(away!.textContent).toMatch(/^Robin · .*, as Alex was away$/);
+  });
+});
+
+describe('chore times follow the house clock (#332)', () => {
+  afterEach(() => _resetClockFormat());
+  // format.js's defaults read as `null` to TypeScript; the setting is a boolean or null.
+  const setClock = setClockFormat as (options: { hour12: boolean | null }) => void;
+
+  it('writes a due window the way the house writes a time', () => {
+    setClock({ hour12: false });
+    expect(windowWords({ start: '15:00', end: '18:30' })).toBe('15:00–18:30');
+    setClock({ hour12: true });
+    expect(windowWords({ start: null, end: '18:30' }).replace(/\s/g, ' ')).toBe('by 6:30 PM');
   });
 });

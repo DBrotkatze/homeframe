@@ -25,6 +25,7 @@ import { DashboardList } from './components/Boards';
 import { SetupGuide } from './components/SetupGuide';
 import { FirstRun, SignInNotice } from './components/SignIn';
 import { applyHouseLanguage, pinLocale, setPersonalDevice, setPersonLocale } from '../src/core/locale.js';
+import { t } from '../src/core/i18n.js';
 
 // The admin is a person's own browser: its British English counts (core/locale.js).
 setPersonalDevice();
@@ -307,6 +308,8 @@ export function App() {
   // ⌘K reaches every board and every panel by name, not only the sections.
   const jumpTargets: JumpTarget[] = [
     { group: 'Help', label: 'Help articles', detail: 'How to set up what each feature needs', onPick: () => openHelp() },
+    // The language hides inside Design → Look; asked for by name, it is one pick away (#332).
+    { group: 'Settings', label: t('admin.language.title'), detail: t('admin.language.where.jump'), onPick: () => { window.location.hash = '#/design/look/language'; } },
     ...dashboards.filter(isWindowBoard).map((dashboard) => ({
       group: 'Boards',
       label: dashboard.name,

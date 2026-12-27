@@ -45,6 +45,7 @@ import {
 } from '../api';
 import { freeId, slugify } from '../lib/ids';
 import { isolate } from '../../src/core/format.js';
+import { t } from '../../src/core/i18n.js';
 
 type ScreenStatus = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
@@ -364,7 +365,7 @@ function Editor({
           <EntityList ids={draft.entity_ids} onChange={(entity_ids) => patch({ entity_ids })} />
         </GroupField>
 
-        <Field label="What the screen says" hint="{name} becomes the name of what changed.">
+        <Field label="What the screen says" hint="Type {name} where the name of what changed goes: “{name} is open” says “Front door is open”.">
           <Input
             type="text"
             value={draft.text}
@@ -406,6 +407,20 @@ export function domainWords(domain: string): string {
   return DOMAIN_WORDS[domain] ?? domain.charAt(0).toUpperCase() + domain.slice(1).replace(/_/g, ' ');
 }
 
+/**
+ * What a rule says, as a screen would say it: `{name}` is the name of what
+ * changed, so it reads as that (the one entity it watches, else "Its name"),
+ * never as the raw placeholder.
+ */
+function says(rule: AlertRule): ReactNode {
+  const pieces = rule.text.split('{name}');
+  if (pieces.length === 1) return rule.text;
+  const name = rule.entity_ids.length === 1
+    ? <EntityName id={rule.entity_ids[0]!} />
+    : <em className="not-italic underline decoration-dotted underline-offset-2" title={t('admin.automation.alerts.itsNameTitle')}>{t('admin.automation.alerts.itsName')}</em>;
+  return pieces.flatMap((piece, index) => (index ? [<span key={index}>{name}</span>, piece] : [piece]));
+}
+
 function watches(rule: AlertRule) {
   const parts: ReactNode[] = [];
   if (rule.domain) parts.push(<span key="domain">{domainWords(rule.domain)}</span>);
@@ -424,8 +439,10 @@ function watches(rule: AlertRule) {
 }
 
 export function Alerts() {
-  const [rules, setRules] = useState<AlertRule[]>([]);
-  const [live, setLive] = useState<LiveAlert[]>([]);
+  // null until the first answer: "No alert rules yet" and "Nothing is wrong"
+  // are claims, never what a page says while it is still asking.
+  const [rules, setRules] = useState<AlertRule[] | null>(null);
+  const [live, setLive] = useState<LiveAlert[] | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -440,6 +457,7 @@ export function Alerts() {
     try {
       setRules((await api.listAlerts()).alerts);
     } catch (error) {
+      setRules((current) => current ?? []);
       setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : 'Failed' });
     }
     try {
@@ -469,15 +487,16 @@ export function Alerts() {
 
   const save = async (rule: AlertRule): Promise<boolean> => {
     const { id, ...body } = rule;
-    const before = rules;
+    const before = rules ?? [];
     // Applied first, then persisted. A checkbox that only moves once the
     // server has answered is a checkbox that feels broken on any latency —
     // and the toggle here is the control people will use most.
-    setRules((current) =>
-      current.some((existing) => existing.id === id)
-        ? current.map((existing) => (existing.id === id ? rule : existing))
-        : [...current, rule].sort((a, b) => a.name.localeCompare(b.name)),
-    );
+    setRules((current) => {
+      const list = current ?? [];
+      return list.some((existing) => existing.id === id)
+        ? list.map((existing) => (existing.id === id ? rule : existing))
+        : [...list, rule].sort((a, b) => a.name.localeCompare(b.name));
+    });
     try {
       await api.saveAlert(id, body);
       setEditing(null);
@@ -518,6 +537,8 @@ export function Alerts() {
       >
         {liveError ? (
           <Status status={{ tone: 'error', message: `Could not read what the walls show right now: ${liveError}` }} />
+        ) : live === null ? (
+          <Empty nothingToDo>{t('admin.automation.alerts.liveLoading')}</Empty>
         ) : live.length === 0 ? (
           <Empty nothingToDo>Nothing is wrong.</Empty>
         ) : (
@@ -551,7 +572,9 @@ export function Alerts() {
           )
         }
       >
-        {rules.length === 0 && !adding ? (
+        {rules === null ? (
+          <Empty nothingToDo>{t('admin.automation.alerts.loading')}</Empty>
+        ) : rules.length === 0 && !adding ? (
           <EmptyState
             title="No alert rules yet"
             action={<Button variant="primary" onClick={() => { setEditing(null); setAdding(true); }}>Add an alert</Button>}
@@ -593,7 +616,7 @@ export function Alerts() {
                         and the action buttons stop lining up. The message goes first when narrow. */}
                     <td className="min-[1101px]:whitespace-nowrap [&_.hda-id]:text-ink">{watches(rule)}</td>
                     <td><Chip tone={SEVERITY_TONE[rule.severity]} className="capitalize">{rule.severity}</Chip></td>
-                    <td className="hda-dim min-[641px]:max-w-72 min-[641px]:truncate min-[641px]:max-[1100px]:hidden">{rule.text}</td>
+                    <td className="hda-dim min-[641px]:max-w-72 min-[641px]:truncate min-[641px]:max-[1100px]:hidden">{says(rule)}</td>
                     <td className="hda-num">{afterHowLong(rule.delay_seconds)}</td>
                     <td>
                       <div className="hda-table__actions">
@@ -630,10 +653,10 @@ export function Alerts() {
         {adding ? (
           <Editor
             rule={{ id: '', ...EMPTY }}
-            onSave={(rule) => save({ ...rule, id: rule.id || freeId(rule.name, rules.map((r) => r.id), 'alert') })}
+            onSave={(rule) => save({ ...rule, id: rule.id || freeId(rule.name, (rules ?? []).map((r) => r.id), 'alert') })}
             onCancel={() => setAdding(false)}
           />
-        ) : (
+        ) : rules === null ? null : (
           <div className="grid gap-xs">
             <span className="hda-field__label">Start from a shape</span>
             {/* Presets rather than a blank form: the usual rule is one of five
@@ -647,7 +670,7 @@ export function Alerts() {
                     // A shape already in the list opens that rule; saving it
                     // again would reset whatever was changed in it since.
                     const id = slugify(preset.label, 'alert');
-                    if (rules.some((rule) => rule.id === id)) {
+                    if ((rules ?? []).some((rule) => rule.id === id)) {
                       setEditing(id);
                       return;
                     }
