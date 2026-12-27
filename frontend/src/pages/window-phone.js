@@ -418,7 +418,7 @@ export function installPhone(w, doc = globalThis.document) {
         const st = states?.[id];
         setText(name, friendlyName(st, {}, id));
         if (!st || st.state === 'unavailable') {
-          setText(level, 'Not answering');
+          setText(level, t('phone.climate.notAnswering'));
           setText(big, '—');
           return;
         }

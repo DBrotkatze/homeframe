@@ -10,16 +10,17 @@
 
 import { el, setText } from '../core/dom.js';
 import { formatTime, isolate } from '../core/format.js';
+import { t } from '../core/i18n.js';
 import { createSlider } from '../core/slider.js';
 import { getSleepSound, onSleepSound, setSleepSound } from '../core/sleep-sound.js';
 import { chip, chips, label, levelReadout, sheetNote } from './window-parts.js';
 
 export const TIMERS = [
-  { minutes: 15, text: '15 min' },
-  { minutes: 30, text: '30 min' },
-  { minutes: 60, text: '1 hour' },
-  { minutes: 120, text: '2 hours' },
-  { minutes: null, text: 'All night' },
+  { minutes: 15, text: () => t('window.sleep.minutes', { count: 15 }) },
+  { minutes: 30, text: () => t('window.sleep.minutes', { count: 30 }) },
+  { minutes: 60, text: () => t('window.sleep.hours', { count: 1 }) },
+  { minutes: 120, text: () => t('window.sleep.hours', { count: 2 }) },
+  { minutes: null, text: () => t('window.sleep.allNight') },
 ];
 const VOLUME_STEP = 10;
 
@@ -27,7 +28,9 @@ const VOLUME_STEP = 10;
 export function playingLine(state, names = {}) {
   if (!state?.playing) return '';
   const name = isolate(names[state.sound] ?? state.sound);
-  return state.until ? `${name} until ${formatTime(new Date(state.until))}` : `${name} all night`;
+  return state.until
+    ? t('window.sleep.until', { name, time: formatTime(new Date(state.until)) })
+    : t('window.sleep.allNightOf', { name });
 }
 
 export function sleepSheet(w) {
@@ -38,7 +41,7 @@ export function sleepSheet(w) {
   let sounds = [];
   const choice = { sound: null, volume: 40, minutes: 60 };
 
-  const said = (error) => w.showNote?.(error?.message || 'That did not go through', 'warning');
+  const said = (error) => w.showNote?.(error?.message || t('window.note.failed'), 'warning');
   const names = () => Object.fromEntries(sounds.map((s) => [s.id, s.name]));
 
   // How loud: a slider (built once, so a repaint never drops a drag) and the
@@ -46,7 +49,7 @@ export function sleepSheet(w) {
   // the level Play starts at.
   const level = levelReadout();
   const slider = createSlider({
-    value: choice.volume, min: VOLUME_STEP, max: 100, label: 'Sleep sound volume',
+    value: choice.volume, min: VOLUME_STEP, max: 100, label: t('window.sleep.volumeLabel'),
     onInput: (value) => { choice.volume = Math.round(value); setText(level, `${choice.volume}%`); },
     onCommit: (value) => setLevel(value, { fromSlider: true }),
     // Sent on release only: each answer repaints the sheet, which would drop the drag.
@@ -77,7 +80,7 @@ export function sleepSheet(w) {
       choice.volume = now.volume ?? choice.volume;
     }
     choice.sound = choice.sound ?? sounds[0]?.id ?? null;
-    setText(status, now.playing ? `Playing: ${playingLine(now, names())}` : 'Nothing playing');
+    setText(status, now.playing ? t('window.sleep.playing', { what: playingLine(now, names()) }) : t('window.media.nothing'));
 
     const soundChips = chips(sounds.map((s) => {
       const c = chip(s.name, () => { choice.sound = s.id; paint(); });
@@ -87,20 +90,20 @@ export function sleepSheet(w) {
     setText(level, `${choice.volume}%`);
     slider.setValue(choice.volume);
     const volume = chips([
-      chip('−', () => setLevel(choice.volume - VOLUME_STEP), { label: 'Quieter' }),
+      chip('−', () => setLevel(choice.volume - VOLUME_STEP), { label: t('window.remote.quieter') }),
       level,
-      chip('+', () => setLevel(choice.volume + VOLUME_STEP), { label: 'Louder' }),
+      chip('+', () => setLevel(choice.volume + VOLUME_STEP), { label: t('window.remote.louder') }),
     ], 'hd-sleep__volume');
-    const timers = chips(TIMERS.map((t) => {
-      const c = chip(t.text, () => { choice.minutes = t.minutes; paint(); });
-      c.classList.toggle('is-solid', t.minutes === choice.minutes);
+    const timers = chips(TIMERS.map((timer) => {
+      const c = chip(timer.text(), () => { choice.minutes = timer.minutes; paint(); });
+      c.classList.toggle('is-solid', timer.minutes === choice.minutes);
       return c;
     }));
-    const play = chip(now.playing ? 'Play this instead' : 'Play', () => {
+    const play = chip(now.playing ? t('window.sleep.playInstead') : t('window.sleep.play'), () => {
       if (!choice.sound || !panelId) return;
       send(() => live.api.sleepPlay(panelId, { sound: choice.sound, volume: choice.volume, minutes: choice.minutes }));
     }, { solid: true });
-    const stopChip = now.playing ? chip('Stop', () => panelId && send(() => live.api.sleepStop(panelId))) : null;
+    const stopChip = now.playing ? chip(t('window.sleep.stop'), () => panelId && send(() => live.api.sleepStop(panelId))) : null;
 
     // Two columns where the sheet is wide (alarms.css): the sounds, and beside
     // them how loud and how long. Play and Stop stand beside what is playing,
@@ -109,10 +112,10 @@ export function sleepSheet(w) {
     body.replaceChildren(
       el('div', { class: 'hd-sleep__head', children: [status, chips([play, stopChip], 'hd-sleep__end')] }),
       el('div', { class: 'hd-sleep__cols', children: [
-        el('div', { class: 'hd-sleep__col', children: [label('Sound'), soundChips] }),
+        el('div', { class: 'hd-sleep__col', children: [label(t('window.sleep.sound')), soundChips] }),
         el('div', { class: 'hd-sleep__col', children: [
-          label('Volume'), slider.root, volume,
-          label('For'), timers,
+          label(t('window.remote.volume')), slider.root, volume,
+          label(t('window.sleep.for')), timers,
         ] }),
       ] }),
     );
@@ -120,7 +123,7 @@ export function sleepSheet(w) {
 
   const unlisten = onSleepSound(paint);
   return {
-    title: 'Sleep sounds',
+    title: t('window.sleep.title'),
     icon: 'sleep',
     // The full width: eleven sounds beside the controls, nothing to scroll.
     wide: true,

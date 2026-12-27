@@ -113,12 +113,12 @@ export function installBedside(w) {
   const button = chip('Alarms', () => openAlarms(button), { iconName: 'clockOutline' });
   button.classList.add('hd-win__alarms-btn');
   // Beside it, the sleep sounds: what the button says is what is playing.
-  const sleepButton = chip('Sleep sounds', () => openSheet(({ sleepSheet }) => sleepSheet(w), sleepButton), { iconName: 'sleep' });
+  const sleepButton = chip(t('window.sleep.title'), () => openSheet(({ sleepSheet }) => sleepSheet(w), sleepButton), { iconName: 'sleep' });
   sleepButton.classList.add('hd-win__alarms-btn', 'hd-win__sleep-btn');
   const sleepText = sleepButton.querySelector('span');
   const paintSleep = (state) => {
     sleepButton.classList.toggle('is-solid', Boolean(state.playing));
-    setText(sleepText, state.playing ? 'Sleep sound on' : 'Sleep sounds');
+    setText(sleepText, state.playing ? t('window.sleep.on') : t('window.sleep.title'));
   };
   const stopSleep = onSleepSound(paintSleep);
   paintSleep(getSleepSound());
