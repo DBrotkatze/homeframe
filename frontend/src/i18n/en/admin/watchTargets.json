@@ -1,0 +1,13 @@
+{
+  "admin.watchTargets.title": "Watch targets",
+  "admin.watchTargets.hint": "The TVs a title can be started on. A TV with the Homeframe app needs nothing here. One without it needs a watch target: a power, app and play chain across a remote hub and a Plex player, written through the API against this house's own entity ids.",
+  "admin.watchTargets.count": "{count, plural, one {# target} other {# targets}}",
+  "admin.watchTargets.none": "None configured",
+  "admin.watchTargets.loading": "Loading…",
+  "admin.watchTargets.empty": "No TV without the Homeframe app has a target yet. To add one, send a list to",
+  "admin.watchTargets.col.room": "Room",
+  "admin.watchTargets.col.player": "Plex player",
+  "admin.watchTargets.col.power": "Power activity",
+  "admin.watchTargets.col.app": "App activity",
+  "admin.watchTargets.auto": "Homeframe app: no target needed"
+}

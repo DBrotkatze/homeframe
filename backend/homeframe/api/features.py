@@ -106,6 +106,9 @@ def catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
     broken: dict[str, list[registry.Feature]] = {}
     board_problems: list[dict[str, Any]] = []
     used_by: dict[str, list[str]] = {}
+    # The features that are on and need it, not only better with it (#332):
+    # Settings folds a connection only optional needs name, like Kroger for Lists.
+    required_by: dict[str, list[str]] = {}
     for f in reg.features.values():
         needs = per_feature[f.id]
         on = gates.enabled(f)
@@ -139,6 +142,8 @@ def catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
             for n in needs:
                 for dep_id in n.need.ids:
                     used_by.setdefault(dep_id, []).append(f.id)
+                    if n.need.required and f.id not in required_by.get(dep_id, []):
+                        required_by.setdefault(dep_id, []).append(f.id)
             for dep_id in _broken_needs(reg, needs):
                 broken.setdefault(dep_id, []).append(f)
             if board and board["state"] == "degraded" and not _broken_needs(reg, needs):
@@ -151,7 +156,12 @@ def catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
         "migrated": gates.migrated(),
         "features": features,
         "dependencies": [
-            {**_dep_public(reg, s), "used_by": used_by.get(s.id, [])} for s in deps.values()
+            {
+                **_dep_public(reg, s),
+                "used_by": used_by.get(s.id, []),
+                "required_by": required_by.get(s.id, []),
+            }
+            for s in deps.values()
         ],
         "attention": attention,
     }

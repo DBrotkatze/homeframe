@@ -140,9 +140,9 @@ describe('Features', () => {
 describe('Connections, by dependency', () => {
   beforeEach(() => _setFeatures({ ...CATALOG, dependencies: [
     { ...MA, used_by: ['music_mode'] },
-    { ...MA, id: 'bermuda', name: 'Bermuda', kind: 'ha_integration', state: 'working' as const, help: 'bermuda', used_by: ['room_presence'] },
+    { ...MA, id: 'bermuda', name: 'Bermuda (Bluetooth room presence)', kind: 'ha_integration', state: 'working' as const, help: 'bermuda', used_by: ['room_presence'] },
     { ...MA, id: 'raspberry_pi', name: 'A Raspberry Pi behind a screen', kind: 'hardware', state: 'working' as const, help: '', used_by: ['pi_screens'] },
-    { ...MA, id: 'adb_debugging', name: 'Developer mode', kind: 'device_app', state: 'missing' as const, help: '', used_by: ['tv_app'] },
+    { ...MA, id: 'adb_debugging', name: 'Developer mode (wireless debugging)', kind: 'device_app', state: 'missing' as const, help: '', used_by: ['tv_app'] },
     // Nothing uses it and it is not set up: left out.
     { ...MA, id: 'mealie', name: 'Mealie', state: 'missing' as const, used_by: [] },
   ] }));
@@ -152,7 +152,7 @@ describe('Connections, by dependency', () => {
     const items = screen.getAllByRole('listitem');
     // Not set up before working.
     expect(items.map((item) => item.querySelector('strong')!.textContent)).toEqual([
-      'Developer mode', 'Music Assistant', 'A Raspberry Pi behind a screen', 'Bermuda',
+      'Developer mode (wireless debugging)', 'Music Assistant', 'A Raspberry Pi behind a screen', 'Bermuda (Bluetooth room presence)',
     ]);
     const ma = items[1]!;
     expect(ma.textContent).toContain('Used by Whole-house music.');
@@ -167,7 +167,7 @@ describe('Connections, by dependency', () => {
     render(<ConnectionsOverview />);
     const fold = screen.getByText('Working (2)').closest('details')!;
     expect(fold.open).toBe(false);
-    expect(within(fold).getByText('Bermuda')).toBeTruthy();
+    expect(within(fold).getByText('Bermuda (Bluetooth room presence)')).toBeTruthy();
     expect(within(fold).queryByText('Music Assistant')).toBeNull();
   });
 
@@ -176,7 +176,7 @@ describe('Connections, by dependency', () => {
     const pi = screen.getByText('A Raspberry Pi behind a screen').closest('li')!;
     expect(within(pi).queryByText('In Home Assistant')).toBeNull();
     expect(within(pi).getByRole('link', { name: 'Open' }).getAttribute('href')).toBe('#/screens/add/pi');
-    const adb = screen.getByText('Developer mode').closest('li')!;
+    const adb = screen.getByText('Developer mode (wireless debugging)').closest('li')!;
     expect(within(adb).getByText('On the device itself')).toBeTruthy();
     expect(screen.queryByText('Mealie')).toBeNull();
   });

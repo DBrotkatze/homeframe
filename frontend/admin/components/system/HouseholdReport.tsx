@@ -13,8 +13,9 @@
 import { useEffect, useState } from 'react';
 
 import { api, type HouseReport, type HouseReportFeature, type HouseReportMoment, type HouseReportPeriod, type HouseReportScreen } from '../../api';
-import { hasMessage, t } from '../../../src/core/i18n.js';
+import { t } from '../../../src/core/i18n.js';
 import { useAction } from '../action';
+import { featureName } from '../features/names';
 import { refreshFeatures } from '../features/useFeatures';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
@@ -59,13 +60,6 @@ function ScreenRow({ row }: { row: HouseReportScreen }) {
       <td>{updatesWord(row.updates)}</td>
     </tr>
   );
-}
-
-/** A feature's name in the admin's language (`admin.featureName.<id>`, kept in
- *  step with features/registry.yaml); the registry's own words otherwise. */
-export function featureName(feature: { id: string; name: string }): string {
-  const id = `admin.featureName.${feature.id}`;
-  return hasMessage(id) ? t(id) : feature.name;
 }
 
 function FeatureList({ features, used = false }: { features: HouseReportFeature[]; used?: boolean }) {

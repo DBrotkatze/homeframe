@@ -31,6 +31,8 @@ export interface DependencyState {
   help: string;
   /** The features that are on and use it (only in the dependency list). */
   used_by?: string[];
+  /** Those of them that need it, not only better with it (#332); an older server leaves it out. */
+  required_by?: string[];
 }
 
 export interface FeatureNeed {

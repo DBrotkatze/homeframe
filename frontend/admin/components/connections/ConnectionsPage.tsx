@@ -34,6 +34,7 @@ import { Tunarr } from './Tunarr';
 import { WatchTargets } from './WatchTargets';
 import { CONNECTION_FOR } from '../features/connectionFor';
 import { ConnectionsOverview, DepRow, depInUse, optionalConnections } from '../features/ConnectionsOverview';
+import { featureNames } from '../features/names';
 import { refreshFeatures, useFeatures } from '../features/useFeatures';
 import { FocusSection } from '../FocusSection';
 import { t } from '../../../src/core/i18n.js';
@@ -117,7 +118,7 @@ export function ConnectionsPage({ focus }: { focus?: string }) {
   const shown = used === undefined ? [] : CONNECTION_FORMS.filter((entry) => used === null || used.has(entry.section));
   const folded = used === undefined || used === null ? [] : CONNECTION_FORMS.filter((entry) => !used.has(entry.section));
   const rows = used ? optionalRows(catalog) : [];
-  const names = new Map((catalog?.features ?? []).map((feature) => [feature.id, feature.name]));
+  const names = featureNames(catalog?.features);
   const count = folded.length + rows.length;
   return (
     <>
