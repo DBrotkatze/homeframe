@@ -12,7 +12,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SECTIONS, Shell, jumpKeys, useSection } from './Shell';
+import { JumpPalette, SECTIONS, Shell, jumpKeys, useSection } from './Shell';
 
 function Harness({ badges }: { badges?: Record<string, number> } = {}) {
   const [section, setSection] = useSection();
@@ -214,5 +214,22 @@ describe('the jump key (#332)', () => {
     expect(jumpKeys({ platform: 'Win32', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' })).toBe('Ctrl K');
     expect(jumpKeys({ platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' })).toBe('Ctrl K');
     expect(jumpKeys({ platform: '', userAgent: '', userAgentData: { platform: 'Windows' } })).toBe('Ctrl K');
+  });
+});
+
+describe('the jump palette (#332)', () => {
+  it('leaves no heading behind for a group whose rows the search filtered away', () => {
+    const pick = () => undefined;
+    const { container } = render(<JumpPalette onClose={pick} targets={[
+      { group: 'Settings', label: 'Connections', onPick: pick },
+      { group: 'Screens', label: 'Kitchen wall', onPick: pick },
+      { group: 'Settings', label: 'Language and units', onPick: pick },
+    ]} />);
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'n' } });
+    fireEvent.change(input, { target: { value: 'language' } });
+    const headings = [...container.querySelectorAll('.hda-palette__group')].map((el) => el.textContent);
+    expect(headings).toEqual(['Settings']);
+    expect(screen.getAllByRole('option').map((el) => el.textContent)).toEqual(['Language and units']);
   });
 });

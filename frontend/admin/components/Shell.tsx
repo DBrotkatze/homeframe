@@ -539,11 +539,14 @@ export function JumpPalette({
   };
 
   // Rows, with a group label wherever the group changes.
-  const rows: Array<{ kind: 'group'; label: string } | { kind: 'item'; index: number; target: JumpTarget }> = [];
+  // A group's key is its first item's index: one group name can come back
+  // (Settings is a section and a group of extra targets), and a repeated key
+  // left headings of rows already filtered away on the page.
+  const rows: Array<{ kind: 'group'; label: string; at: number } | { kind: 'item'; index: number; target: JumpTarget }> = [];
   let lastGroup: string | null = null;
   matches.forEach((target, index) => {
     if (target.group !== lastGroup) {
-      rows.push({ kind: 'group', label: target.group });
+      rows.push({ kind: 'group', label: target.group, at: index });
       lastGroup = target.group;
     }
     rows.push({ kind: 'item', index, target });
@@ -571,7 +574,7 @@ export function JumpPalette({
           ) : null}
           {rows.map((row) =>
             row.kind === 'group' ? (
-              <li key={`g-${row.label}`} className="hda-palette__group" role="presentation">{row.label}</li>
+              <li key={`g-${row.at}`} className="hda-palette__group" role="presentation">{row.label}</li>
             ) : (
               <li
                 key={`i-${row.index}`}
