@@ -1,6 +1,6 @@
 [project]
 name = "homeframe"
-version = "0.3.8"
+version = "0.3.9"
 description = "Self-hosted HA-driven dashboard system — builder + lightweight runtime"
 requires-python = ">=3.11"
 license = "Apache-2.0"

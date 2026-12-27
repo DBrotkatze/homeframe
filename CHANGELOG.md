@@ -10,6 +10,290 @@ follow semantic versioning (docs/VERSIONING.md).
 Changes on the main branch since the last release. Each pull request a user
 would notice adds a line here; the release moves them under a new version.
 
+## [0.3.9]
+
+Named pages on a board, sports scores, clock faces, Live TV channels from
+Tunarr with a full guide, talking over realtime voice answers on tablets and
+iPhone, a friendlier first setup and admin from a first-time user's review,
+easier-to-read screens in every theme and size, and many more screen words in
+German, Arabic, Japanese and Chinese.
+
+- **Named pages on a board (#305):** a board can split its tiles into pages you name, like Home, Cameras, Kids or Sports, under Boards → a board → Arrange tiles → Named pages. Each page has its own tiles, and a screen moves between them with tabs along the bottom or a rail down the side (on the right in Arabic; narrow on small screens). Phones always get tabs. The first page is home: the screen goes back to it when it rests. A page with more tiles than a row still swipes to its next row. Off by default: a board without named pages looks as it did. Homeframe for TV still shows a board's tiles as one set for now.
+- **Sports scores (#306, beta):** follow your teams under **Household → Sports**, picked from a league's list (NFL, NBA, MLB, NHL, MLS, WNBA, NWSL, Premier League), and put the Sports tile on a room's board. Before a game it says who, when (on the house's clock) and where it's on; while it's played, the score and the clock, lit with a small dot; after, the final for about a day; with nothing this week, a small "Next" line. Games come from TeamTracker in Home Assistant when it follows the team, or else from ESPN's public scores, which are unofficial: Homeframe reads them only while a screen asks, once for every screen, every 30 seconds during a game and every six hours otherwise, and waits longer after each failed read. The admin says where each team's games come from.
+- **Small polish (#307):** a running washer or dryer says how long it has left on the board's clock and when the board rests ("Dryer 14 min"), from the tile that says Done, where the machine reports a finish time or its time left. Tap a day under the weather's next days for its high and low, rain, wind and hours. Press and hold a tile, then Change icon, to give it another icon on that screen, or on every screen that shows the board. The device list under Tiles & scenes → Add a device can be browsed by room or by kind, not only searched. A car whose integration has a remote start gets a Start button on a wall's People sheet, behind a second tap and an adult's PIN, never on a kid's or a guest's screen.
+- **Clock faces (#308):** a wall screen or tablet can rest on a clock instead of photos, with six faces to pick from: time and date, big time, analog, the time in words (English), a flip clock, and a dim warm night face for a bedroom. Pick one for every screen on a screensaver (Design → Screensavers → A clock face), or for one screen on its page under When it rests and at night. Each face follows the house's 12- or 24-hour setting and time zone, wears the resting palette, goes dim at night, and turns once a minute. Homeframe for TV keeps its photo screensaver.
+- **Named pages, more places (#309):** a board shared as a file now carries its named pages, and an import puts them on your own tiles. A person's phone face shows the pages as buttons over the Quick tiles, and an old iPad on the basic view shows them as buttons over its tiles. The chore chart now loads when it's opened, which leaves room in what a screen loads at start. Homeframe for TV and e-ink still show a board's tiles as one set.
+- **A Live TV guide that feels finished (#310, #314):** every channel wears its
+  logo (the station's from the antenna's guide, Tunarr's own icon) or a tile
+  of its own with a drawn sign for what it shows. The highlighted program
+  shows in full above the grid: its picture, episode, how far in, and what
+  it's about. The grid shows two hours at a time and slides along as you
+  move; Up and Down keep the time, Back returns to now, Fast-forward and
+  Rewind jump an hour. Antenna stations now fill the grid with their whole
+  guide, not just now and next.
+- **Live TV channels from Tunarr (#310, beta):** connect a Tunarr server under
+  Settings → Connections → Tunarr and its channels show in a Live TV row on
+  the TV home screen: each with what is on now, how far in, and what is next.
+  Pick one and it plays full screen in the Homeframe TV app; Up and Down change
+  channel. An On TV now tile for a room's board lists the channels and puts one
+  on a TV with a tap. Channels cost nothing until someone watches one.
+- **Sports: put the game on the TV (#311):** while a followed team's game is on, or starts within half an hour, a press on the Sports tile opens **Watch on TV**: one button per app on a TV that carries the game (CBS → Paramount+, ESPN and ABC → ESPN, NBC → Peacock, Prime Video, Netflix, Apple TV, NFL Network → NFL, the live-TV apps such as YouTube TV for the networks they carry). It wakes that TV and opens the app; finding the game in it is yours, and Homeframe never says a channel will tune. With no TV that has one, it says which app would carry the game. A local station has no app.
+- **Sports on the TV home screen (#311):** the info card shows a quiet line for a followed team that is on now (score and clock) or plays today (start time on the house's clock, and where it's on).
+- **Sports: NFL preseason and playoffs (#311):** once the regular season has no game left, the playoff schedule is read too, and a playoff game says its round ("Wild Card · Patriots at NYJ"); the regular-season opener shows after the preseason.
+- **Sports: the admin shows game times on the house's clock (#311),** not the browser's.
+- **Small polish leftovers (#313):** hold a button to talk on the house's speakers: Talk on speakers in the house menu, on grown-ups' screens, plays what you said on the speakers you pick (as an announcement on Music Assistant's) and deletes it after. A running washer's or dryer's time left also shows on the ambient and photo screensavers. The device list names each device as Home Assistant shows it, with its room, and the entity id only in small print. An icon changed on a screen shows on the phone's Quick tiles too. The device list's words, and the newest screen words, are in Arabic (waiting for a native speaker's check).
+- **German (#304):** the screens, the admin, the TV and tablet apps, the
+  e-ink faces, the ESP32 screens and the basic view speak German (`de`, for
+  Germany, Austria and Switzerland). It is machine-drafted, says "du", and is
+  marked machine-translated in the language pickers until a native speaker has
+  reviewed it: corrections welcome. A German house gets 24-hour clocks, °C,
+  kilometers and euros unless it chooses otherwise.
+- **Live TV leftovers (#315):** a TV's home screen rows can go in any of the
+  six orders (Plex, Live TV and the apps), under Screens → the TV → Extras →
+  Order of the home screen's rows, or on the TV under Settings → Row order.
+  The admin's Tunarr and HDHomeRun pages, the Live TV row and the On TV now
+  tile now speak German and Arabic too.
+- **More of Homeframe speaks your language:** the admin's home page, its top
+  bar and jump box, and the walls' photo, music, controls and chores sheets now
+  take their words from the catalogs, so they read in Arabic too. Voice answers
+  (showing things on screens, what's on today, giving access by voice) come
+  from one table per language, English and Arabic for now; another language is
+  a copy of the English table. The Arabic still wants a native speaker's read.
+- **Homeframe for TV catches up (#309, #312, #310):** the room board's named
+  pages are a row of buttons on the TV home screen; pick one and its tiles
+  come up under it. The TV's screensaver can be a clock face (big time,
+  analog, words, flip or night), from its screensaver or picked for one TV,
+  and it moves a little every minute against burn-in. Live TV has a guide:
+  channels as rows, the next three hours across, OK plays one, and the Guide
+  or Menu key opens it while a channel plays. A Live TV tile in the apps row
+  opens the guide too, with the antenna's channels first and the house's own
+  channels after. Channel cards show Tunarr's logo, or the channel's
+  initials. DTS soundtracks on a channel now play, a channel whose sound the
+  TV can't play says so, a TV watching a channel says it is playing, so
+  other screens wait for it, and the order of the home screen's rows can be
+  changed per TV.
+- **More of the admin and the walls in your language:** a screen's console
+  (battery care, the security camera, voice satellite, display care, sound
+  levels, intercom, exit PIN, restarts), the tablet setup guide, music mode,
+  the guided setup, screen software updates, themes and the theme editor,
+  appearance, seasons, where everyone is, e-ink, the Home Assistant connection
+  and the Pi paths now take their words from the catalogs, and so do the
+  walls' music search, music mode, play options and media center. All of it
+  reads in Arabic too (still waiting for a native speaker's read). Voice
+  answers for grants by voice (how long, and until when), messages by voice
+  and the "that needs a grown-up" refusals come from the per-language table
+  as well, which now also has German, machine-drafted for now.
+- **Antenna channels from an HDHomeRun (#314, beta):** connect an HDHomeRun
+  tuner under Settings → Connections → HDHomeRun (type its address or press
+  Find on the network) and its antenna channels join Live TV, first, before
+  your Tunarr channels. Test says how many tuners are free and how many
+  channels there are; encrypted channels are left out. What is on now and next
+  comes from HDHomeRun's free guide, or the channels show by name. The On TV
+  now tile lists both groups and puts an antenna channel on a TV, which plays
+  it straight from the tuner. Sports cards say the channel a game is on
+  ("CBS 7.1"), from the guide's networks or your own picks.
+- **Named pages on e-ink (#309):** an e-ink display shows its board's named pages one at a time, each under its own name, turned by the display's button or on its own at the time set in its **Turn the page** setting. The first page also lists anything on the other pages that wants a look, like an open door.
+- **Sports on e-ink and ESP32 screens (#316):** a board's Sports tile becomes lines on its e-ink displays (the live score in a black box, the final, the next game), and an ESP32 touchscreen shows one line for the game of the moment under the weather. More leagues: college football and men's college basketball (the picker starts with the AP Top 25), the UEFA Champions League, La Liga, the Bundesliga, Serie A, Liga MX and the PWHL. A soccer team's next games now show too: ESPN lists them apart from the games already played.
+- **Widget names and settings in your language (#320):** every built-in
+  widget's name and setting labels now come from the catalogs, so a widget
+  list or settings form reads in the screen's language (German, Arabic,
+  Japanese and Chinese drafts included).
+- **Guest music refusals in the screen's language:** when a guest can't add a
+  song, the message on the screen now uses that screen's own language (or the
+  person's, on their phone), like voice answers do, instead of always the
+  house's.
+- **Live TV sound every TV can play (#310):** movies on a Tunarr channel often
+  have Dolby TrueHD or DTS sound, which most TVs can't play, so they played
+  silent. Homeframe now changes only the sound, as the channel plays: every
+  program comes out Dolby Digital 5.1 (stereo stays stereo) with the picture
+  untouched, so it takes little of the server. On by default once Tunarr is
+  connected, under Settings → Connections → Tunarr → Convert channel sound so
+  every TV can play it. Up to 4 TVs at once; a fifth plays straight from Tunarr.
+- **Faster start-up (#321):** wall screens load less at start. The phone face
+  and its styles, a tile's sheet (lights, climate, locks, TVs and the rest),
+  music mode's controls on a speaker sheet, the menu's Weather and People, and
+  the tablet's Volume sheet now load when first needed and are fetched ahead
+  right after the first paint, so they still open at once. The camera sheet
+  stays in the start-up bundle, so the doorbell is never kept waiting.
+- **A house guide on the TV (#322, beta):** connect a folder of pages from Homedocs under
+  Settings → Connections → Homedocs, and the TV gets a Guide button: your own
+  pages about the house, in type you can read from the sofa, walked with the
+  remote. `show_guide` (from Home Assistant, `homeframe.tv_command`) opens it,
+  or one page of it: "Water leaks" when a leak sensor gets wet. A Guest
+  or Kid TV has it only if you turn that on. Needs this version of the TV app.
+- **ESP32 screens (#318):** the thermostat's setpoint ("21.5°") no longer wraps onto two lines on the big boards; it gets the room its size needs, with the Sports line on or off.
+- **Sports (#316):** the Sports tile's words are translated into Arabic, Japanese, Simplified Chinese and Traditional Chinese (machine translation, like the other catalogs in those languages; corrections welcome). A TV has a new "Sports on the home screen" setting (in its editor's Extras and in the TV's own settings) to hide the game line from its info card. App package names for "Watch on TV" were checked against Google Play: FOX One's id was missing (now `com.fox.foxone`), Fubo's `tv.fubo.mobile` was added, and three ids Play doesn't list (`com.fubotv.android`, `com.att.tv.openvideo`, `com.hbo.hbonow`) were dropped.
+- **More German, and voice refusals in your language:** the admin and screen
+  words that landed after the German pass (including the media center, photo
+  send, chores and music mode) now read in German too, machine-drafted like
+  the rest. By voice, the "that time has already passed" and "at most 30
+  days" answers for grants, a guest song's refusals and its place in line
+  ("3rd in line"), the messages service's own refusals, room names in message
+  answers and the realtime assistant's refusals are said in the voice
+  pipeline's language (Arabic and German), and the integration now sends that
+  language with every voice request. The media center's settings have a
+  translation path too.
+- **Portrait photos on a TV (#323):** the TV's photo screensaver shows two
+  portrait photos side by side, each whole over a soft, blurred copy of itself,
+  rather than one with its top and bottom cut off. A portrait with no other
+  near it is shown whole the same way. Memories pair too, each with
+  its own caption at the foot of its half. Landscape photos are as they were.
+- **Music mode (#324):** a room whose speaker refuses to join the group no longer shows as playing. It stays chosen, says why ("Living Room's speaker couldn't join. Restarting that speaker usually fixes it."), and the server retries with a longer wait each time, up to ten minutes, instead of every minute or so. The TV app says the room can't join.
+- **Listen along (#324):** with a Sonos home theater playing its TV in one room, another room can listen with it from the music mode screen (Listen with Living Room): the other speaker joins the TV's sound, and leaving takes out only that speaker. Sonos delays grouped TV sound a little. Not offered for other brands, or while a music session runs.
+- **Talk over realtime answers on iPhone and iPad (#325):** the iOS app tells
+  the screen its microphone uses iOS's voice processing, so you can talk over
+  an answer as on Android, instead of waiting for it to finish. When you talk
+  over an OpenAI answer, the AI now remembers only the part you heard.
+- **Last translation leftovers:** "Sorry, I didn't understand that" and "I
+  can't check that right now" follow the language of the voice request (German,
+  Arabic, Japanese and Chinese; machine-drafted). A guest's music refusals on
+  the screens read in the house's language instead of English. The Live TV
+  words now have German, and Arabic, Japanese and Chinese have the sports tile
+  words.
+- **Widget descriptions and setting choices in your language (#326):** the
+  built-in widgets' descriptions (Music, Recipes, Meals, Window, Frame) and the
+  choices in their settings (alignment, image fit, forecast, graph style and
+  more) now come from the catalogs too, with German, Arabic, Japanese and
+  Chinese drafts.
+- **Lighter start-up (#327):** the room sheets (a room's lights and blinds, a
+  room of the house menu, heating and cooling), the timer's sheet, opening
+  music mode, and the styles of a task's details, the calendar's day and the
+  send-a-photo sheet now load when first needed, fetched ahead right after
+  the first paint so they still open at once. About 5 KB less at start.
+- **Lighter start-up (#327):** the on-screen keyboard's keys load right after
+  the first paint instead of with the start-up bundle. A field tapped before
+  they arrive still gets the keyboard as soon as they do.
+- **Wall voice keeps answering (#327):** a wall screen's voice assistant
+  could stay deaf for hours while Home Assistant still showed it as fine.
+  Two ways it happened, both fixed:
+  - after Home Assistant dropped the connection, the assistant waited for
+    a reconnect that never came. Now a screen restarts its voice assistant
+    when it has been disconnected for 10 minutes (with a growing gap if it
+    keeps happening);
+  - a reSpeaker that dropped off USB and came back after the screen's agent
+    had restarted was never set up again. The agent now checks that the
+    voice microphone is joined to the device as it is now and sets it up
+    again when it is not, and while the voice assistant listens it checks
+    every few minutes that the microphone sends sound (one second, levels
+    only). A microphone array with a known fault is restarted by the screen
+    itself, and the voice assistant too if it still hears nothing.
+  The screen's Device page and Device health say when the voice assistant
+  can't hear or has lost Home Assistant, and how often the screen restarted
+  it. Screen agent 0.7.30.
+- **Realtime voice no longer talks to itself (#328):** a screen never sends
+  its own answer back to the AI, so a tablet without echo cancellation stops
+  hearing itself and replying in a loop. Where the microphone cancels the
+  echo you can still talk over the answer; each screen has a Talk over
+  answers choice (Automatic, On, Off). Turning things on or off gets a short
+  "Lights on." instead of a chatty reply, and "it's dark in here" just turns
+  on the lights. The Android app uses the device's echo canceller during a
+  conversation.
+- **First-time user fixes, admin and safety (#331):** visitors on your Wi-Fi start with the Guest profile, so a guest board with a lock on it can't open the door; a house that never picked a profile for them gets Guest too. The guest board's setting and the Permissions page say when that board has a lock, the alarm or a garage door. A TV only ever locks, closes and arms, on the server as well as in the app, and Who can do what says "Lock and close only". Ticking Kid under People gives that person the Kid profile (and the Kid profile ticks Kid). Setup's buttons no longer run together and screen-reader notes no longer show on the page: shared admin styles a December cleanup dropped are back, with a test that catches a class nobody defines. Add a chore brings its form into view with the cursor in it, and each board's editor has its own address, so Back, bookmarks and shared links work.
+- **A cleaner first look on the screens (#331):** on a room's own board the
+  tiles say "TV", "Speaker" and "Lights" instead of repeating the room's name,
+  and a long name goes on to a second line on a small screen. The new-song
+  note shows only where the board does not already show the song, on a solid
+  background clear of the clock and the header. A screen starting up stays
+  plain (dark at night) until it is laid out, then shows once: no more clock,
+  player and tiles drawn on top of each other, and no pale flash before a
+  bedside screen goes dark.
+- **Upgrading: visitors on your Wi-Fi are Guest now (#331):** an existing
+  install that never picked a profile for visitors on its Wi-Fi gives them
+  Guest after the update, where they used to be Adult: a board they reach no
+  longer opens locks, the alarm or the garage. If you want them to be Adult,
+  pick Adult for them again under People, Permissions.
+- **Bedside alarms in every language (#332):** the Alarms list and the alarm
+  form (days, the time buttons, Save, Cancel, the voice note and the admin
+  hint) are in German, Arabic, Japanese and Chinese, with the language's own
+  day names and AM/PM; right to left the form's time still reads as a clock.
+  On an Arabic 12-hour house the clock's "ص"/"م" is a
+  small suffix after the digits instead of a second clock drawn over the
+  first. On an 800x480 bedside the Clear, Instrument, Linen, Mono, Night Hotel
+  and Seasons themes show the whole alarm line ("Alarm Mon 3:45 AM · Work")
+  with the Alarms and Sleep buttons under it; it used to shrink to one glyph.
+- **Bedside screen in your language (#332):** the alarm line ("No alarm",
+  "Alarm skipped"), the Alarms button, the shipped sleep sounds (Light rain,
+  Box fan…) and the light sheet's color names now follow the screen's
+  language (German, Arabic, Japanese, Chinese). A screen whose words arrive
+  after its first paint now redraws its buttons in them too, instead of keeping
+  "All secure" and "Sleep sounds" in English.
+- **Bedside on 800 x 480 panels:** with the Artifact, Bloom or Cinema theme the
+  day's last lines (a birthday, the swimming bag) no longer run under the
+  tiles; a line with no room is left off, as on the other faces.
+- **Screens' clocks in more languages (#332):** the ambient, photo frame and
+  strip clocks set an Arabic "ص"/"م" small beside the digits, as the window
+  faces already did, instead of at full clock size. Languages that write the
+  12-hour marker before the time (Korean "오후 1:05", Chinese "下午1:05",
+  Japanese "午後1:17") now get it small, before the digits, on every screen
+  clock, the alarm ring and the sunrise. The strip clock writes the marker as
+  "PM" in every language that uses it, like the other clocks.
+- **Alarm form on small screens (#332):** on an 800x480 or 1024x600 screen the
+  alarm form fits without scrolling, with the label and Save in view. Every
+  button is still full finger size.
+- **First-time user leftovers (#332):** the phone's Quick grid on a room's
+  board says "TV" and "Speaker" instead of repeating the room, and the room
+  sheets drop the room by Home Assistant's areas instead of a fixed list of
+  room names. On an 800 x 480 screen Playroom's clock stays on the glass, the
+  day's lines stop above the player and Paper and Playroom show "Morning Light"
+  whole; Clear, Linen and Mono show the whole date. Setup names each step
+  once; Alerts keeps Delete under More…; Add a screen shows one way back.
+  Settings folds the connections that work under "Working", and Kroger and
+  Watch targets show with the others once they are set up. The permissions
+  list is a real table at desk width, checkboxes keep their size on a phone,
+  and a screen's night form says when its board has Night off.
+- **People, Permissions, night and Rooms read faster (#332):** People shows
+  each person's photo, name and role up front, with everything else under
+  Advanced. Permissions is one list, a line per person and screen, with each
+  one's music, last day and preview a tap away; visitors still default to
+  Guest and TVs still only lock, close and arm. A board's day, evening and
+  night settings are one section that says in a sentence what they add up to,
+  and Design, Look, Night lists every board's and screen's night with a link
+  to change it. Rooms' Tiles and scenes shows the board beside its tiles, and
+  a button goes between it and the board's page in Design.
+- **Screens leftovers (#332):** the Sleep sounds sheet, the timer sheet (Ready,
+  Running, Pause, the quick "5 min" starts), the Doors sheet (Open, Closed,
+  Lock, Unlock), a blind's and a light's sheet, the On switch on any device's
+  sheet and the phone's "Not answering" thermostat now speak the screen's
+  language (German, Arabic, Japanese and Chinese). A song's title in Linen's
+  and Mono's narrow tiles at 800 x 480 takes two lines instead of ending in
+  "Morning Li…", Mono's and Clear's clocks leave room for the whole date from
+  10 to 12 o'clock, and Playroom's clock gives way so the hourly forecast
+  stays on a 1280 x 800 glass. The warning on a screen's night form links to
+  the board like any other admin link. Rooms → Tiles & scenes previews the
+  board with your picks before you publish them; nothing reaches the screens
+  until you do.
+- **Screens easier to read (#332):** text over a photo sits on an even dark
+  shade, so the day list and the people circles stay readable over a bright
+  picture (at least 5:1 contrast). Light themes turn dark in the evening, not
+  only at night. A light tile now switches the lights on a tap; press and hold
+  opens the brightness sheet. Tile values no longer cut off g and y.
+- **More of the screens in German (#332):** states, tile values, the house
+  menu, the day lines, the weather and the room and climate sheets now follow
+  the screen's language. The admin's translation share now counts the words
+  still written in English in the code, so it says what a screen really shows.
+- **Easier first look at Settings, Features and Home (#332):** Settings opens
+  on Home Assistant, then only the connections your features use or you set
+  up; the rest fold under "More connections". A Raspberry Pi, a tablet or a
+  device setting is no longer called "In Home Assistant": each links to where
+  it is set up. Features are grouped as Working, Needs setup and Off. A new
+  house's Home shows a short "What to do next" list instead of saying all is
+  well three times.
+- **First-time user fixes, setup and admin (#332):** Setup's Home Assistant step leads with Sign in with Home Assistant, the token tucked inside its own option; the guide has one title ("Step 2 of 9", counting only the steps your house is asked), says "optional" for a step passed over, and First screen finishes only once a screen has connected, with a "Back to setup" link on the page it opens. Frigate's step and settings say Home Assistant's cameras work without it. Rooms says a screen that follows its room shows the room's board, new room boards are named "Kitchen board" and drawn for a wall screen instead of an iPad, and Delete sits apart under More… in Rooms and Boards. Plainer words in a board's look ("Check for problems", "The top bar", "Day, evening and night"), help pages and the compose file name today's menus, Alerts no longer flashes "No alert rules yet" while loading or shows a raw "{name}", Chores writes times on the house's clock, the search box shows Ctrl K on Windows and Linux, a small wall screen (800×480, 1024×600) still on standard text gets a one-tap Large text suggestion on its page, and Language and units can be found from search and from Settings → System.
+- **Translations (#332):** the screens' newer words (device states, tile names,
+  weather, menus, alarm keys and more) are in Arabic, Japanese and Chinese
+  (Simplified and Traditional), and Japanese and Chinese now have the Live TV,
+  On demand and Send a photo words. The TV remote sheet's labels (Apps, Volume,
+  Quieter, Louder, the arrow keys) are translated. Arabic and German get the
+  admin's new Night, Look, People, Rooms, Home, Features, Connections, setup
+  and Sports words, and the Chores due times ("by 6:00 PM") follow the
+  language. The On TV now tile on a German screen says "Sender" as soon as its
+  words arrive, not a minute later. The hard-coded words count now includes
+  single-word labels.
+- **The demo house looks real:** its front door camera is a moving picture of a
+  made-up porch, and its album covers, recipes and the TV's film posters are
+  photographs made for the project instead of drawn shapes. The bedside screen
+  has a weekday alarm, and the TV app's demo can ring the doorbell (over ADB).
+
 ## [0.3.8]
 
 Realtime voice on walls, tablets and phones, hand gestures, the whole admin
