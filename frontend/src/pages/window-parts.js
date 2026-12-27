@@ -7,7 +7,7 @@
 import { el, icon as iconEl, NAME } from '../core/dom.js';
 import { ICONS } from '../core/icons.js';
 import { formatTime } from '../core/format.js';
-import { formatLocale } from '../core/i18n.js';
+import { formatLocale, t } from '../core/i18n.js';
 
 /* Text that is (usually) a name, isolated from what is around it (dir=auto);
  * one whose caller isolated a name inside its own words ("{room} · 2 lights",
@@ -45,7 +45,7 @@ export function sheetNote(text = '') {
   return el('p', { class: 'hd-sleep__now', text });
 }
 
-export function closeButton(onClick, label = 'Close') {
+export function closeButton(onClick, label = t('window.frame.close')) {
   return el('button', {
     class: 'hd-win__close',
     attrs: { type: 'button', 'aria-label': label, 'data-control': '' },
@@ -81,8 +81,8 @@ export function sheetFrame({ children, onClose, onBack = null, split = false, ex
     children: [
       ...(onBack ? [el('button', {
         class: 'hd-win__back',
-        attrs: { type: 'button', 'aria-label': 'Back', 'data-control': '' },
-        children: [iconEl(ICONS.chevronLeft), el('span', { text: 'Back' })],
+        attrs: { type: 'button', 'aria-label': t('window.frame.back'), 'data-control': '' },
+        children: [iconEl(ICONS.chevronLeft), el('span', { text: t('window.frame.back') })],
         on: { click: onBack },
       })] : []),
       closeButton(onClose),
@@ -277,14 +277,16 @@ export function note(text, tone = 'info') {
 }
 
 /** Home Assistant's mode words, as a person says them. */
-export const HVAC_WORDS = { off: 'Off', heat: 'Heat', cool: 'Cool', heat_cool: 'Heat & cool', auto: 'Auto', dry: 'Dry', fan_only: 'Fan' };
-const STATE_WORDS = {
-  on: 'On', off: 'Off', home: 'Home', not_home: 'Away', open: 'Open', closed: 'Closed', opening: 'Opening',
-  closing: 'Closing', locked: 'Locked', unlocked: 'Unlocked', locking: 'Locking', unlocking: 'Unlocking',
-  jammed: 'Jammed', idle: 'Idle', playing: 'Playing', paused: 'Paused', standby: 'Standby', heating: 'Heating',
-  cooling: 'Cooling', preheating: 'Warming up', drying: 'Drying', fan: 'Fan', defrosting: 'Defrosting',
-  ...HVAC_WORDS,
-};
+/* In the screen's language (#332: a German screen said "Heat" and "Off"):
+ * read when asked, so a language that arrives later is the one said. */
+const wordsOf = (ids) => Object.defineProperties({}, Object.fromEntries(ids.map((id) => [id, { enumerable: true, get: () => t(`window.state.${id}`) }])));
+const HVAC_IDS = ['off', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
+export const HVAC_WORDS = wordsOf(HVAC_IDS);
+const STATE_WORDS = wordsOf([
+  'on', 'home', 'not_home', 'open', 'closed', 'opening', 'closing', 'locked', 'unlocked', 'locking', 'unlocking',
+  'jammed', 'idle', 'playing', 'paused', 'standby', 'heating', 'cooling', 'preheating', 'drying', 'fan', 'defrosting',
+  ...HVAC_IDS,
+]);
 
 /**
  * A state in words for a person: "Away", "Heat & cool", "—" for one Home
@@ -295,7 +297,7 @@ export function stateWords(state) {
   const s = typeof state === 'object' && state !== null ? state.state : state;
   if (s === undefined || s === null || s === '' || s === 'unavailable' || s === 'unknown') return '—';
   const raw = String(s);
-  if (STATE_WORDS[raw]) return STATE_WORDS[raw];
+  if (Object.hasOwn(STATE_WORDS, raw)) return STATE_WORDS[raw];
   // A number keeps its unit; any other word reads as words.
   if (typeof state === 'object' && Number.isFinite(Number(raw))) {
     const unit = state.attributes?.unit_of_measurement;

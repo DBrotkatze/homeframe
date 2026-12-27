@@ -121,6 +121,10 @@ export function installOpen(w) {
       withSheets(({ locksSheet }) => openBuilt(locksSheet(w.live, w.tileIds(tile), lockouts()), { house: true }));
       return;
     }
+    /* A light tile is a switch for its lights (#332): one tap turns them off
+     * if any is on, else on; press and hold opens their brightness
+     * (window-tiles.js). A tile with nothing to switch opens the sheet. */
+    if (tile.kind === 'light' && switchLights(tile)) return;
     if (tile.kind === 'light' || tile.kind === 'cover') {
       w.openSheet();
       return;
@@ -169,6 +173,22 @@ export function installOpen(w) {
     // A climate tile's room sensor rides along, so its sheet says what it is here too.
     const reading = tile.kind === 'climate' ? (tile.entities ?? []).filter((e) => e !== id) : [];
     if (id) openEntity(id, { room: tile.tv_room ?? null, reading });
+  }
+
+  /** A light tile's lights off when any is on, else on; false when it has none Home Assistant can reach. */
+  function switchLights(tile) {
+    const states = w.live.states ?? {};
+    const ids = w.tileIds(tile).filter((id) => {
+      const state = states[id]?.state;
+      return state && state !== 'unavailable' && state !== 'unknown';
+    });
+    if (!ids.length) return false;
+    const service = ids.some((id) => states[id].state === 'on') ? 'turn_off' : 'turn_on';
+    // By domain: a light tile can hold a switch that drives a lamp.
+    const byDomain = new Map();
+    for (const id of ids) byDomain.set(id.split('.')[0], [...(byDomain.get(id.split('.')[0]) ?? []), id]);
+    for (const [domain, list] of byDomain) w.live.callService?.(domain, service, { target: { entity_id: list } });
+    return true;
   }
 
   /** One thing's sheet, in the window (window-sheets.js): never the classic detail.

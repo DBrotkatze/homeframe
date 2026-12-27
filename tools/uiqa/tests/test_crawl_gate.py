@@ -16,7 +16,9 @@ def ctl(cls, label="", **kw):
 class WhatItPresses(unittest.TestCase):
     def test_opens_but_never_acts(self):
         self.assertEqual(kind(ctl("hd-win__more")), "nav")
-        self.assertEqual(kind(ctl("hd-win__tile hd-win__tile--light")), "nav")
+        self.assertEqual(kind(ctl("hd-win__tile hd-win__tile--cover")), "nav")
+        # A light tile's tap switches the lights (#332).
+        self.assertIsNone(kind(ctl("hd-win__tile hd-win__tile--light")))
         self.assertIsNone(kind(ctl("hd-win__tile hd-win__tile--scene")))
         self.assertIsNone(kind(ctl("hd-win__switch", "Kitchen")))
         self.assertIsNone(kind(ctl("hd-win__chip", "Relax", path="hd-win__chip<hd-win__chips")))

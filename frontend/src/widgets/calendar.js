@@ -30,6 +30,7 @@ import { restingInterval } from '../core/rest.js';
 import { createTile, updateTile } from './base.js';
 import { optionLabels } from './option-words.js';
 import { formatLocale, t } from '../core/i18n.js';
+import './calendar-words.js';
 import {
   colourFor, familyView, loadFamilyView,
 } from '../core/calendar-owners.js';
@@ -793,9 +794,9 @@ function formatDayHeading(date) {
   target.setHours(0, 0, 0, 0);
   const days = Math.round((target - today) / 86400000);
 
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  if (days === -1) return 'Yesterday';
+  if (days === 0) return t('calendar.today');
+  if (days === 1) return t('calendar.tomorrow');
+  if (days === -1) return t('calendar.yesterday');
   return date.toLocaleDateString(formatLocale(), { weekday: 'long', month: 'short', day: 'numeric' });
 }
 

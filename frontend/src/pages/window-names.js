@@ -13,6 +13,25 @@
  * tile on the board already has.
  */
 
+import { t } from '../core/i18n.js';
+
+/**
+ * The names Homeframe itself gives a new board's tiles (backend
+ * core/window_plan.py, core/starter.py, api/window.py), in English as the board
+ * stores them: said in the screen's language (#332: a German screen read
+ * "Heat" and "On TV now"). A name a person typed is theirs, in any language.
+ */
+const OWN_NAMES = {
+  lights: 'lights', blinds: 'blinds', heat: 'heat', tv: 'tv', speaker: 'speaker', 'on tv now': 'liveTv',
+  garage: 'garage', fan: 'fan', vacuum: 'vacuum', timer: 'timer',
+};
+
+/** `name` in the screen's language where it is one Homeframe gave, else as it is. */
+export function ownName(name) {
+  const id = typeof name === 'string' ? OWN_NAMES[name.trim().toLocaleLowerCase('en-US')] : undefined;
+  return id ? t(`window.tileName.${id}`) : name;
+}
+
 /** What may stand between the room's name and the rest: "Living Room - TV", "Kitchen: lights". */
 const JOIN = /^[\s\-\u2013\u2014:\u00b7,]+/;
 
@@ -70,11 +89,11 @@ export function tileNames(tiles, areaOf) {
   const list = tiles ?? [];
   const whole = list.map((tile) => tile?.label ?? '');
   const room = boardRoom(list, areaOf);
-  if (!room) return whole;
+  if (!room) return whole.map(ownName);
   const short = whole.map((label) => withoutRoom(label, room));
   const key = (text) => text.toLocaleLowerCase();
   const said = new Map();
   for (const name of short) said.set(key(name), (said.get(key(name)) ?? 0) + 1);
   // "Living Room Lamp" beside a "Lamp" of its own: both keep what tells them apart.
-  return short.map((name, index) => (name !== whole[index] && said.get(key(name)) > 1 ? whole[index] : name));
+  return short.map((name, index) => ownName(name !== whole[index] && said.get(key(name)) > 1 ? whole[index] : name));
 }

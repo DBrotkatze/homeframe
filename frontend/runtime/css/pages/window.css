@@ -72,16 +72,26 @@
    gradient above is sized for the usual face, and the bedside clock's lines ran
    on below it, faint over a bright photo (bedside tablet, 2026-11-02). It
    follows the text in either orientation, as deep as the photo asks and
-   never less than a floor that reads over any photo. */
+   never less than a floor that reads over any photo. Even under every word,
+   not a glow that fades toward the ends of the lines: the far end of a long
+   line sat on the bare photo, 2:1 over a pale sky (#332). Solid under the
+   clock, the date and the whole day list, with a soft edge past them; at .6
+   white text is 5.4:1 over a white photo. */
 .hd-win__glance::before {
   content: '';
   position: absolute;
-  inset-block: -2.5em; inset-inline: -3em -5em;
+  inset-block: -3em; inset-inline: -3.4em;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(farthest-side at 35% 50%,
-    rgba(0, 0, 0, max(.4, var(--hd-wall-shade, .45))) 0%,
-    rgba(0, 0, 0, max(.28, calc(var(--hd-wall-shade, .45) * .7))) 60%, transparent 100%);
+  background: rgba(0, 0, 0, max(.6, var(--hd-wall-shade, .45)));
+  /* The soft edge: the outer 3em fade, the text's own box stays at full depth.
+     Where masks are unknown it is a plain box, still under every word. */
+  --hd-win-glance-x: linear-gradient(90deg, transparent, #000 3em, #000 calc(100% - 3em), transparent);
+  --hd-win-glance-y: linear-gradient(180deg, transparent, #000 2.6em, #000 calc(100% - 2.6em), transparent);
+  -webkit-mask-image: var(--hd-win-glance-x), var(--hd-win-glance-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--hd-win-glance-x), var(--hd-win-glance-y);
+  mask-composite: intersect;
 }
 /* Never more than a fifth of the glass's height: the type has a floor (18 px)
    and the clock followed it, so under 720 px of glass it grew as the glass
@@ -148,6 +158,10 @@
   background: var(--hd-win-fg-a14) center / cover; border: 2px solid var(--hd-win-fg-a20);
 }
 .hd-win__face .hd-win__facecircle { width: max(2.8em, var(--hd-touch-min, 48px)); height: max(2.8em, var(--hd-touch-min, 48px)); font-size: 1em; }
+/* On the glass's own dark, the way the status pill and the menu beside them are:
+   the photo showed through a 14 % white circle, 1.6:1 for the initial over a
+   pale sky (#332). A photo of the person covers it. */
+.hd-win__face .hd-win__facecircle { background-color: var(--hd-win-glass-a70); }
 .hd-win__face.is-home .hd-win__facecircle { border-color: var(--hd-win-ok); }
 .hd-win__face.is-away { opacity: .55; }
 .hd-win__facecircle { overflow: hidden; }
@@ -209,7 +223,11 @@
 .hd-win__tile-value { font-size: calc(2.05em / var(--hd-text-scale, 1)); letter-spacing: -.02em; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   /* No wider than its tile: as wide as its text, the ellipsis never came and
      the tile's edge cut a song title mid-letter ("A long song titl", crawl). */
-  max-width: 100%; min-width: 0; }
+  max-width: 100%; min-width: 0;
+  /* Room for the descenders inside the clip, the layout unchanged: at a line
+     height of 1.05 the box that clips the ellipsis cut the g's and y's of
+     "Morning Light" (#332). */
+  padding-block-end: .22em; margin-block-end: -.22em; }
 .hd-win__tile-value small { font-size: .5em; color: var(--hd-win-fg-a72); margin-inline-start: .1em; }
 /* A small tile's value a size down, so it says as much in half the width (#121). */
 .hd-win__tile--size-s .hd-win__tile-value { font-size: calc(1.6em / var(--hd-text-scale, 1)); }

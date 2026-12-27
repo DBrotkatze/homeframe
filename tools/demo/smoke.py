@@ -220,10 +220,11 @@ def mouse_checks(browser, base, out: Path, checks: Checks, errors, outside, orig
         page.wait_for_timeout(150)
         return x, y
 
-    def press(frame, selector: str, what: str):
+    def press(frame, selector: str, what: str, button: str = "left"):
         """Hover, then click, something on the screen with the mouse. True when the
         mouse was really over it (nothing of the landing page in the way), it wore
-        the hand, and the click was made."""
+        the hand, and the click was made. `button="right"` is a press and hold
+        (a tile's menu, a light tile's brightness)."""
         target = frame.locator(selector).first
         try:
             target.wait_for(state="visible", timeout=10000)
@@ -239,7 +240,7 @@ def mouse_checks(browser, base, out: Path, checks: Checks, errors, outside, orig
         cursor = target.evaluate("e => getComputedStyle(e).cursor")
         checks.check(hit == "iframe#frame" and over, f"mouse: the pointer reaches {what} (the page's element there: {hit})")
         checks.check(cursor == "pointer", f"mouse: the pointer is a hand over {what} ({cursor})")
-        page.mouse.click(*at)
+        page.mouse.click(*at, button=button)
         return True
 
     def sweep(frame, name: str) -> None:
@@ -282,7 +283,9 @@ def mouse_checks(browser, base, out: Path, checks: Checks, errors, outside, orig
         page.wait_for_timeout(1500)
         frame = frame_of(page)
         sweep(frame, name)
-        if not press(frame, tile, f"the {name}'s tile"):
+        # A light tile's click switches its lights (#332); a right click is its
+        # press and hold, the lights' sheet. The phone's first Quick tile opens.
+        if not press(frame, tile, f"the {name}'s tile", button="left" if name == "phone" else "right"):
             continue
         opened = has(frame, ".hd-win__sheet:visible, .hd-detail:visible", 8000)
         checks.check(opened, f"mouse: {name}: a click on a tile opens it")
@@ -358,8 +361,8 @@ def mouse_checks(browser, base, out: Path, checks: Checks, errors, outside, orig
     if wait_ready(page) and has(page, ".tour") and has(frame_of(page), ".hd-win__tile--light"):
         frame = frame_of(page)
         page.wait_for_timeout(1500)
-        press(frame, ".hd-win__tile--light:visible", "the light the tour points at")
-        checks.check(has(frame, ".hd-win__sheet:visible", 8000), "mouse: with the tour open, a click on the light it points at opens the light")
+        press(frame, ".hd-win__tile--light:visible", "the light the tour points at", button="right")
+        checks.check(has(frame, ".hd-win__sheet:visible", 8000), "mouse: with the tour open, the light it points at opens under the mouse")
     else:
         checks.check(False, "mouse: a first visit shows the tour over a screen with a light")
     ctx.close()
@@ -719,10 +722,20 @@ def main(site: Path, out: Path) -> int:
                          f"{device}: no refused change while booting ({misses[:5]})")
             page.screenshot(path=str(out / f"screen-{device}.png"))
             if device == "wall":
-                # A tap, the whole way: the tile opens its sheet, the switch goes over
-                # the socket to the stand-in house, and the house answers.
+                # A tap, the whole way: the light tile's tap goes over the socket to
+                # the stand-in house (#332: a tap switches the tile's lights), and the
+                # house answers. Its press and hold opens the sheet, whose switch does too.
                 before = page.evaluate("() => window.__demo.house.states['light.living_room_ceiling'].state")
                 page.locator(".hd-win__tile--light:visible").first.click()
+                deadline = time.monotonic() + LIGHT_WAIT_S
+                after = before
+                while after == before and time.monotonic() < deadline:
+                    page.wait_for_timeout(100)
+                    after = page.evaluate("() => window.__demo.house.states['light.living_room_ceiling'].state")
+                checks.check(before != after, f"wall: tapping a light tile switches its lights ({before} -> {after})")
+                before = after
+                page.locator(".hd-win__tile--light:visible").first.click(button="right")
+                page.wait_for_timeout(700)   # the sheet arrives: a click during its move is not taken
                 after, tries = switch_light(page, before)
                 if tries > 1 and after != before:
                     print(f"  WARN: wall: the light switched on the second tap ({before} -> {after}): "

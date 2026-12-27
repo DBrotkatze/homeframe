@@ -9,12 +9,17 @@ import { t } from '../core/i18n.js';
 import { previewPins } from '../runtime/preview-pins.js';
 
 const WET = new Set(['rainy', 'pouring', 'lightning-rainy', 'snowy', 'snowy-rainy', 'hail']);
-const CONDITION = {
+/* The weather in a line's words, in the screen's language (#332), read when asked. */
+const CONDITION_IDS = {
   'clear-night': 'clear', cloudy: 'cloudy', fog: 'foggy', hail: 'hail', lightning: 'stormy',
-  'lightning-rainy': 'thunderstorms', partlycloudy: 'partly cloudy', pouring: 'pouring',
+  'lightning-rainy': 'thunderstorms', partlycloudy: 'partlyCloudy', pouring: 'pouring',
   rainy: 'rain', snowy: 'snow', 'snowy-rainy': 'sleet', sunny: 'sunny', windy: 'windy',
-  'windy-variant': 'windy', exceptional: 'unusual weather',
+  'windy-variant': 'windy', exceptional: 'unusual',
 };
+const condition = (key) => (Object.hasOwn(CONDITION_IDS, key ?? '') ? t(`window.weather.${CONDITION_IDS[key]}`) : undefined);
+const rain = () => t('window.weather.rain');
+/** "Rain" for the start of a line, in the language's own case. */
+const capital = (text) => (text ? text.charAt(0).toLocaleUpperCase() + text.slice(1) : text);
 
 /** Is it night for this face: the sleep entity's night states, else the clock. */
 /* The admin's preview of the night face (api/admin_test.py `night`): until
@@ -50,13 +55,13 @@ export function splitClock(text) {
 export function weatherLine(state, hourly = [], now = new Date()) {
   if (!state || state.state === 'unavailable' || state.state === 'unknown') return '';
   const temp = state.attributes?.temperature;
-  const parts = [`${temp !== undefined && temp !== null && Number.isFinite(Number(temp)) ? `${Math.round(temp)}°, ` : ''}${CONDITION[state.state] ?? state.state}`];
+  const parts = [`${temp !== undefined && temp !== null && Number.isFinite(Number(temp)) ? `${Math.round(temp)}°, ` : ''}${condition(state.state) ?? state.state}`];
   if (!WET.has(state.state)) {
     const soon = hourly.find((hour) => {
       const at = new Date(hour.datetime);
       return at > now && at - now < 12 * 3600_000 && WET.has(hour.condition);
     });
-    if (soon) parts.push(`${CONDITION[soon.condition] ?? 'rain'} from ${isolate(shortTime(new Date(soon.datetime)))}`);
+    if (soon) parts.push(t('window.weather.from', { what: condition(soon.condition) ?? rain(), time: isolate(shortTime(new Date(soon.datetime))) }));
   }
   return parts.join(' · ');
 }
@@ -105,8 +110,8 @@ export function nextEventLines(events = [], now = new Date(), count = 1) {
     const tomorrow = next.toDateString() === start.toDateString();
     // Isolated too: "8 م" keeps its place after "at" in a left-to-right sentence.
     const when = allDay ? '' : isolate(shortTime(start, { house: true }));
-    if (sameDay) out.push(allDay ? `Today: ${summary}` : `${summary} at ${when}`);
-    else if (tomorrow) out.push(allDay ? `Tomorrow: ${summary}` : `Tomorrow: ${summary} at ${when}`);
+    if (sameDay) out.push(allDay ? t('window.day.today', { what: summary }) : t('window.day.at', { what: summary, time: when }));
+    else if (tomorrow) out.push(allDay ? t('window.day.tomorrow', { what: summary }) : t('window.day.tomorrowAt', { what: summary, time: when }));
     else break;
   }
   return out;
@@ -154,18 +159,21 @@ export function dayWeatherLine(daily = [], hourly = [], now = new Date()) {
     const firstWet = ahead.findIndex((h) => h.wet);
     if (firstWet === 0) {
       const dryAt = ahead.find((h) => !h.wet);
-      const word = CONDITION[ahead[0].condition] ?? 'rain';
-      parts.push(dryAt ? `${word[0].toUpperCase()}${word.slice(1)} until ${hour(dryAt.at)}, then clearing`
-        : `${word[0].toUpperCase()}${word.slice(1)} all day`);
+      const word = condition(ahead[0].condition) ?? rain();
+      parts.push(capital(dryAt ? t('window.weather.until', { what: word, time: hour(dryAt.at) }) : t('window.weather.allDay', { what: word })));
     } else if (firstWet > 0) {
-      parts.push(`${(CONDITION[ahead[firstWet].condition] ?? 'rain').replace(/^./, (c) => c.toUpperCase())} from ${isolate(hour(ahead[firstWet].at))}`);
+      parts.push(capital(t('window.weather.from', { what: condition(ahead[firstWet].condition) ?? rain(), time: isolate(hour(ahead[firstWet].at)) })));
     } else {
-      parts.push(`${(CONDITION[today?.condition] ?? 'Dry').replace(/^./, (c) => c.toUpperCase())}, no rain`);
+      parts.push(capital(t('window.weather.noRain', { what: condition(today?.condition) ?? t('window.weather.dry') })));
     }
   }
   const high = today?.temperature;
   const low = today?.templow;
-  if (high !== undefined && high !== null) parts.push(`high ${Math.round(high)}°${low !== undefined && low !== null ? `, low ${Math.round(low)}°` : ''}`);
+  if (high !== undefined && high !== null) {
+    parts.push(low !== undefined && low !== null
+      ? t('brief.weather.highLow', { high: Math.round(high), low: Math.round(low) })
+      : t('brief.weather.high', { high: Math.round(high) }));
+  }
   return parts.join(' · ');
 }
 
@@ -185,7 +193,7 @@ export function todayLines(events = [], now = new Date(), count = 2) {
     .slice(0, count)
     .map(({ event, start }) => {
       const summary = isolate(String(event.summary ?? '').replace(/!+$/, '').trim());
-      return event.start?.date && !event.start?.dateTime ? `Today: ${summary}` : `${shortTime(start, { house: true })} · ${summary}`;
+      return event.start?.date && !event.start?.dateTime ? t('window.day.today', { what: summary }) : `${shortTime(start, { house: true })} · ${summary}`;
     });
 }
 
@@ -223,7 +231,7 @@ export function briefWeatherLine(weather) {
   if (!weather) return '';
   const parts = [];
   const now = [Number.isFinite(weather.temperature) ? `${weather.temperature}°` : '',
-    weather.condition ? CONDITION[weather.condition] ?? weather.condition : ''].filter(Boolean).join(', ');
+    weather.condition ? condition(weather.condition) ?? weather.condition : ''].filter(Boolean).join(', ');
   if (now) parts.push(now);
   if (Number.isFinite(weather.high)) {
     parts.push(Number.isFinite(weather.low)

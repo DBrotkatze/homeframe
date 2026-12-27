@@ -130,8 +130,8 @@ export function summaryText(summary, { position = null, domain = null, away = fa
 function securityParts(summary) {
   const openCount = summary.open;
   const parts = [openCount === 0
-    ? 'All secure'
-    : `${openCount} open`];
+    ? t('glance.allSecure')
+    : t('window.tile.open', { count: openCount })];
   return parts;
 }
 

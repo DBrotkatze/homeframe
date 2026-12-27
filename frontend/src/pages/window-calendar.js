@@ -213,7 +213,7 @@ function shiftsLine(shifts) {
 /** "Dinner: Tacos" under a day's name, with the plate. */
 function mealLine(meal) {
   if (!meal) return null;
-  const words = familyView() ? t('calendar.meal', { slot: meal.slot, meal: meal.title }) : `Dinner: ${meal.title}`;
+  const words = familyView() ? t('calendar.meal', { slot: meal.slot, meal: meal.title }) : t('window.day.dinner', { meal: meal.title });
   return el('p', {
     class: 'hd-calday__meal',
     children: [iconEl(ICONS.food ?? ICONS.calendar, { size: 18 }), el('span', { text: words, attrs: { dir: 'auto' } })],

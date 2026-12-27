@@ -82,10 +82,10 @@ describe('a tile’s icon', () => {
 
   it('"On every screen" asks for the board’s', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ icons: { light: 'sleep' } }) }));
+    const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ icons: { 'fan:fan.f': 'sleep' } }) }));
     vi.stubGlobal('fetch', fetch);
     const root = await mount();
-    hold(tile(root, 0));
+    hold(tile(root, 1));
     await vi.waitFor(() => expect(top(root)?.textContent).toContain('Change icon'));
     top(root).querySelector('.hd-win__row-open').click();
     await vi.waitFor(() => expect(top(root)?.querySelector('.hd-win__switch')).not.toBeNull());
@@ -93,6 +93,26 @@ describe('a tile’s icon', () => {
     top(root).querySelector('[aria-label="Sleep"]').click();
     await vi.waitFor(() => expect(saved(fetch)).toHaveLength(1));
     expect(JSON.parse(saved(fetch)[0][1].body).everywhere).toBe(true);
+  });
+
+  it('a light tile’s hold is its brightness, Change icon at the page’s foot; its tap switches the lights (#332)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const calls = [];
+    const { default: widget } = await import('./window.js');
+    const root = widget.render({ states: STATES, config: { tiles: TILES }, dashboard: { id: 'kitchen' }, panelId: 'kitchen', mayChange: () => true, api: {},
+      callService: (...args) => calls.push(args) });
+    document.body.append(root);
+    mounted.push(root);
+    tile(root, 0).click();
+    expect(calls).toEqual([['light', 'turn_off', { target: { entity_id: ['light.k'] } }]]);
+    expect(top(root)).toBeNull();
+    hold(tile(root, 0));
+    tile(root, 0).click();
+    expect(calls).toHaveLength(1);
+    expect(top(root)?.querySelector('.hd-win__master--light')).not.toBeNull();
+    const change = [...top(root).querySelectorAll('.hd-win__row-open')].find((b) => b.textContent.includes('Change icon'));
+    change.click();
+    await vi.waitFor(() => expect(top(root)?.querySelector('[aria-label="Cold"]')).not.toBeNull());
   });
 
   it('is not offered where the screen may not change its settings, or on no screen of its own', async () => {

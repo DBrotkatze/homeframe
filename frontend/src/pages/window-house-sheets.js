@@ -16,8 +16,8 @@ import { DAY_MS, midnight } from './window-house.js';
 /** "Today", "Tomorrow", "Friday 30 Oct". */
 export function dayName(day, now = new Date()) {
   const diff = Math.round((midnight(day) - midnight(now)) / DAY_MS);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Tomorrow';
+  if (diff === 0) return t('window.day.todayWord');
+  if (diff === 1) return t('window.day.tomorrowWord');
   return day.toLocaleDateString(formatLocale(), { weekday: 'long', day: 'numeric', month: 'short' });
 }
 

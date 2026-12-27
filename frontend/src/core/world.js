@@ -56,6 +56,16 @@ export function variantsFor(attrs, { tier = 'standard', deviceClass = 'wall', la
   return v;
 }
 
+/** A paper dark enough for light ink: under a fifth of white's luminance (mid gray is about that). Unknown reads as dark: nothing changes. */
+function darkPaper(value) {
+  if (!HEX.test(value ?? '')) return true;
+  const lin = (i) => {
+    const c = parseInt(value.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5) < 0.2;
+}
+
 function decls(map) {
   return Object.entries(map ?? {})
     .filter(([k, v]) => VAR_NAME.test(k) && typeof v === 'string' && SAFE_VALUE.test(v) && balanced(v) && !/[;{}<>]/.test(v))
@@ -71,6 +81,12 @@ export function worldCss(theme, { season = null, deviceClass = 'wall' } = {}) {
   for (const stage of ['day', 'evening', 'night', 'resting']) {
     stages[stage] = { ...(theme.stages?.[stage] ?? {}), ...(season ? theme.seasons?.[season]?.stages?.[stage] ?? {} : {}) };
   }
+  // The evening is the dark panel (#332): the sun is down and the room's lamps
+  // are on, and a theme whose evening is a light paper glowed like a lightbox
+  // from sunset to the night window. Its own evening where that is dark
+  // already (Artifact, Night Hotel), else its night palette, without the night
+  // face: the board stays the day's board, in the dark.
+  if (!darkPaper(stages.evening['--hd-bg'])) stages.evening = { ...stages.night };
   const base = { ...(theme.base ?? {}) };
   const tv = theme.devices?.tv;
   if (deviceClass === 'tv' && tv) base['--th-type-scale'] = String(Number(tv.type_scale) || 1.25);

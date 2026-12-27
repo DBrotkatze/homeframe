@@ -4,6 +4,8 @@
  * (./kitchen.js): the glance is on every window face from the start.
  */
 
+import { t } from '../core/i18n.js';
+
 /** A date as the house's calendar has it: "2026-11-02", in local time. */
 export function isoDay(date) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -19,7 +21,7 @@ export function isoDay(date) {
 export function dinnerLine(dinner, { morning = false, now = new Date(), from = '14:00', until = '21:00' } = {}) {
   const name = dinner?.title || dinner?.recipe?.name;
   if (!name) return '';
-  if (morning) return `Tonight: ${name}`;
+  if (morning) return t('window.day.tonight', { meal: name });
   const hhmm = now.toTimeString().slice(0, 5);
-  return hhmm >= from && hhmm < until ? `Dinner: ${name}` : '';
+  return hhmm >= from && hhmm < until ? t('window.day.dinner', { meal: name }) : '';
 }

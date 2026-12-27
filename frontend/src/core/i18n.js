@@ -85,10 +85,14 @@ const RTL_SCRIPTS = new Set(['Arab', 'Hebr', 'Thaa', 'Syrc', 'Nkoo', 'Adlm', 'Ro
  *
  * @type {ReadonlyArray<{ tag: string, dir: 'ltr'|'rtl', screens: number, admin: number, digits?: string, machine?: boolean }>}
  */
+/* The screens' sentences still hard-coded in their code are English in every
+ * other language (tools/i18n-languages.js `code`): counted as missing, so a
+ * language is not "99%" while its screens still say "All secure" (#332). */
+const codeWords = (tag) => (tag === SOURCE_LOCALE || tag === 'en-GB' ? 0 : manifest.code?.screens ?? 0);
 export const LANGUAGES = Object.freeze(Object.entries(manifest.languages).map(([tag, info]) => Object.freeze({
   tag,
   dir: /** @type {'ltr'|'rtl'} */ (info.dir),
-  screens: manifest.messages.screens ? info.screens / manifest.messages.screens : 1,
+  screens: manifest.messages.screens ? info.screens / (manifest.messages.screens + codeWords(tag)) : 1,
   admin: manifest.messages.admin ? info.admin / manifest.messages.admin : 1,
   ...(info.digits ? { digits: info.digits } : {}),
   ...(info.machine ? { machine: true } : {}),

@@ -3,6 +3,7 @@
   "calendar.legend.toggle": "Whose events to show",
   "calendar.today": "Today",
   "calendar.tomorrow": "Tomorrow",
+  "calendar.yesterday": "Yesterday",
   "calendar.allDay": "All day",
   "calendar.busy": "Busy",
   "calendar.free": "Free",

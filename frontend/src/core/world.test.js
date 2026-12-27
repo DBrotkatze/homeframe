@@ -25,12 +25,19 @@ describe('world', () => {
     applyWorld(THEME, { doc: document });
     const css = document.getElementById('hd-world').textContent;
     expect(css).toContain("[data-th-world='linen']");
-    expect(css).toContain("[data-phase='evening'] { --hd-bg: #d8cbb8; }");
+    // A light evening is the dark panel: the night palette, under the evening's selector (#332).
+    expect(css).toContain("[data-phase='evening'] { --hd-bg: #1a140f; --hd-text: #a99a88; }");
     expect(css).toContain('--hd-night-ink: #a99a88');
     const root = document.documentElement;
     expect(root.dataset.thChrome).toBe('glass');
     expect(root.dataset.thSurface).toBe('texture');
     expect(root.dataset.thDevice).toBe('wall');
+  });
+
+  it('keeps a theme’s own evening where it is dark already (#332)', () => {
+    const dusk = { ...THEME, stages: { ...THEME.stages, evening: { '--hd-bg': '#241816', '--hd-text': '#e8d9c8' } } };
+    const css = worldCss(dusk);
+    expect(css).toContain("[data-phase='evening'] { --hd-bg: #241816; --hd-text: #e8d9c8; }");
   });
 
   it('keeps a theme’s own night ink over its night text, and the sheets axis', () => {
