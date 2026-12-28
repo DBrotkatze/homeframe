@@ -144,7 +144,9 @@ def test_a_rooms_own_kinds_come_from_the_list_too(connected: AdminClient) -> Non
     out = connected.put("/api/window/rooms/kitchen", json={"tiles": [{"key": k} for k in keys]})
     assert out.status_code == 200, out.text
     tiles = _tiles(connected)
-    assert [t["kind"] for t in tiles] == ["light", "light", "cover", "fan", "climate", "media", "camera"]
+    assert [t["kind"] for t in tiles] == [
+        "light", "light", "cover", "fan", "climate", "media", "camera",
+    ]
     porch = tiles[1]
     assert (porch["entity"], porch["entities"], porch["label"]) == (
         "light.porch", ["light.porch"], "Porch light",

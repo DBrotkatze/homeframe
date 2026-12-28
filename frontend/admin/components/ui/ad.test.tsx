@@ -65,7 +65,10 @@ describe('a table opened before its words arrive', () => {
     });
     function Page() {
       const [, redraw] = useReducer((n: number) => n + 1, 0);
-      useEffect(() => onWords(() => redraw()), []);
+      useEffect(() => {
+        const stop = onWords(() => redraw());
+        return () => { stop(); };
+      }, []);
       return (
         <Table>
           <thead><tr><th>{t('admin.late357.who')}</th><th>{t('admin.late357.may')}</th></tr></thead>
