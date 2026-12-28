@@ -1,3 +1,4 @@
 {
-  "admin.import.back": "Zurück zu den Vorlagen"
+  "admin.import.back": "Zurück zu den Vorlagen",
+  "admin.import.unsaved": "die Datei, die du importierst"
 }

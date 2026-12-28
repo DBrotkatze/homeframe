@@ -17,7 +17,7 @@
   "admin.board.proposal.unpinned": "إلغاء التثبيت: {tiles}",
   "admin.board.proposal.phone": "على الهواتف: {tiles}",
   "admin.board.proposal.tablet": "على الأجهزة اللوحية: {tiles}",
-  "admin.board.proposal.tv": "على أجهزة التلفزيون: {tiles}",
+  "admin.board.proposal.tv": "على أجهزة التلفاز: {tiles}",
   "admin.board.proposal.why": "السبب: {reason}",
   "admin.board.proposal.outdated": "تغيّرت المسودة منذ ذلك الحين: النشر يعيد المربعات كما رآها المساعد.",
   "admin.board.proposal.inDraft": "موجود الآن في مسودتك: راجعه، ثم انشر من الأعلى. التراجع يزيله.",
@@ -27,5 +27,6 @@
   "admin.board.proposal.publishTitle": "نشر تغييرات المساعد على كل شاشة تعرض {name}؟",
   "admin.board.check": "البحث عن مشكلات",
   "admin.board.checking": "جارٍ التحقق…",
-  "admin.board.checkFailed": "تعذّر التحقق من اللوحة: {error}"
+  "admin.board.checkFailed": "تعذّر التحقق من اللوحة: {error}",
+  "admin.board.unsaved": "هذه اللوحة"
 }

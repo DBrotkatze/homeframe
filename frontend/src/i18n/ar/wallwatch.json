@@ -17,7 +17,7 @@
   "wallWatch.youtubeFrame": "مشغّل فيديو YouTube",
   "wallWatch.youtubeTitle": "YouTube",
   "wallWatch.failedFile": "تعذّر تشغيل هذا الملف على هذه الشاشة.",
-  "wallWatch.failedConvert": "يحتاج هذا الملف إلى تحويل، وتعذّر على هذه الشاشة تشغيل النسخة المحوَّلة. جرّبه على التلفزيون.",
+  "wallWatch.failedConvert": "يحتاج هذا الملف إلى تحويل، وتعذّر على هذه الشاشة تشغيل النسخة المحوَّلة. جرّبه على التلفاز.",
   "wallWatch.failedTimeout": "لم يبدأ التشغيل. تأكّد من أن Plex يعمل ثم حاول مرة أخرى.",
   "wallWatch.failedYoutube": "تعذّر على YouTube تشغيل هذا الفيديو هنا.",
   "wallWatch.failedYoutubeEmbed": "مالك هذا الفيديو لا يسمح بتشغيله خارج YouTube.",

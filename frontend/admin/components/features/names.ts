@@ -7,6 +7,7 @@
  */
 
 import { hasMessage, isTranslated, t } from '../../../src/core/i18n.js';
+import { statusFix, statusMessage, type StatusWords } from '../../lib/statusWords';
 
 export function featureName(feature: { id: string; name: string }): string {
   const id = `admin.featureName.${feature.id}`;
@@ -94,14 +95,15 @@ export function soloNote(feature: { id: string; standalone_note?: string }): str
  * A Home row for features that are on and stopped (/api/features `attention`),
  * in the admin's language (#332): "Camera popups can't work right now", then
  * what is wrong and what to do. What the broken thing's own check said
- * (`said`, the status board's words) is kept as it came; the server's own
+ * (`said`, the status board's words) is said from its word ids
+ * (lib/statusWords.ts), else kept as it came; the server's own
  * fallbacks are `admin.home.feature.*`. A feature or connection no catalog
  * names (a newer server), or an older server with no `said`, keeps the
  * server's English.
  */
 export function attentionLine(item: {
   feature: string; features?: string[]; dependency: string | null;
-  text: string; detail: string; fix: string; said?: { message: string; fix: string };
+  text: string; detail: string; fix: string; said?: { message: string; fix: string } & StatusWords;
 }): { title: string; detail: string } {
   const english = { title: item.text, detail: item.detail || item.fix };
   const ids = item.features?.length ? item.features : [item.feature];
@@ -113,9 +115,9 @@ export function attentionLine(item: {
     : names.length === 2 ? t('admin.home.feature.two', { first: names[0], second: names[1] })
       : t('admin.home.feature.more', { first: names[0], second: names[1], count: names.length - 2 });
   if (item.dependency) {
-    const wrong = said.message || t('admin.home.feature.notAnswering', { name: t(`admin.depName.${item.dependency}`) });
-    return { title, detail: `${wrong} ${said.fix || t('admin.home.feature.checkRunning')}` };
+    const wrong = statusMessage(said) || t('admin.home.feature.notAnswering', { name: t(`admin.depName.${item.dependency}`) });
+    return { title, detail: `${wrong} ${statusFix(said) || t('admin.home.feature.checkRunning')}` };
   }
-  const action = said.fix || t('admin.home.feature.open');
-  return { title, detail: said.message ? `${said.message} ${action}` : action };
+  const action = statusFix(said) || t('admin.home.feature.open');
+  return { title, detail: said.message ? `${statusMessage(said)} ${action}` : action };
 }

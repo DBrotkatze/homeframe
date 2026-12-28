@@ -5,11 +5,16 @@
  * them asks, however somebody leaves: a link in the admin, the rail, the
  * browser's Back, a reload or closing the tab (`installUnsavedGuard`, once
  * at the app's root).
+ *
+ * `what` is said in the admin's language by the form ("the night settings",
+ * `admin.<group>.unsaved`); the dialog's own words are `admin.unsaved.*`,
+ * bundled (lib/adminEnglishWords.ts CORE): it can open over any page.
  */
 
 import { useCallback, useEffect, useId } from 'react';
 
 import { confirmDialog } from '../components/ui/confirm';
+import { formatList, t } from '../../src/core/i18n.js';
 
 const dirty = new Map<string, string>();
 
@@ -32,8 +37,8 @@ export function useUnsaved(isDirty: boolean, what: string): void {
  * once when nothing is unsaved, after asking when something is. Registers the
  * form with the guard as `useUnsaved` does.
  */
-export function useUnsavedGuard(isDirty: boolean, what = 'these changes') {
-  useUnsaved(isDirty, what);
+export function useUnsavedGuard(isDirty: boolean, what?: string) {
+  useUnsaved(isDirty, what ?? t('admin.unsaved.these'));
   return useCallback(async (go: () => void) => {
     if (await okToLeave()) go();
   }, []);
@@ -44,9 +49,9 @@ export async function okToLeave(): Promise<boolean> {
   const what = unsavedWhat();
   if (!what.length) return true;
   const ok = await confirmDialog({
-    title: 'Leave without saving?',
-    body: `Your changes to ${what.join(' and ')} are not saved yet. Leaving drops them.`,
-    action: 'Leave without saving',
+    title: t('admin.unsaved.title'),
+    body: t('admin.unsaved.body', { what: formatList(what) }),
+    action: t('admin.unsaved.action'),
   });
   if (ok) dirty.clear();
   return ok;

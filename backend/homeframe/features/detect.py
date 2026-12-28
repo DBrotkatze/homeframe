@@ -28,7 +28,7 @@ import fnmatch
 import json
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from homeframe.core.logging import get_logger
@@ -794,6 +794,11 @@ class DependencyState:
     # False when the registry has no way to tell whether it exists (no `found`
     # stage) and it is not set up: the admin says "Not set up", never "Found".
     presence_known: bool = True
+    # The status board's word ids for `message` and `fix` and their params (#332,
+    # core/dependency_status.py): the admin says them in its language.
+    message_id: str = ""
+    fix_id: str = ""
+    params: dict[str, Any] = field(default_factory=dict)
 
     @property
     def usable(self) -> bool:
@@ -807,6 +812,12 @@ class DependencyState:
             out["message"] = self.message
         if self.fix:
             out["fix"] = self.fix
+        if self.message_id:
+            out["message_id"] = self.message_id
+        if self.fix_id:
+            out["fix_id"] = self.fix_id
+        if self.params:
+            out["params"] = self.params
         if self.since is not None:
             out["since"] = self.since
         return out
@@ -852,14 +863,24 @@ def _with_board(probe: Probe, found: DependencyState) -> DependencyState:
     status = board.get(_BOARD_KEYS.get(found.id, found.id))
     if status is None:
         return found
+    # A board's status (core/dependency_status.py); a stand-in may carry no words.
+    said = {
+        "message_id": getattr(status, "message_id", ""),
+        "fix_id": getattr(status, "fix_id", ""),
+        "params": getattr(status, "params", None) or {},
+    }
     if status.state == "degraded" and found.state in USABLE:
         return DependencyState(
-            found.id, "not_working", True, status.message, status.fix, status.since
+            found.id, "not_working", True, status.message, status.fix, status.since, **said
         )
     if status.state == "ok" and found.state == "configured":
-        return DependencyState(found.id, "working", True, status.message, status.fix, status.since)
+        return DependencyState(
+            found.id, "working", True, status.message, status.fix, status.since, **said
+        )
     if status.state == "needs" and found.state in USABLE:
-        return DependencyState(found.id, "found", True, status.message, status.fix, status.since)
+        return DependencyState(
+            found.id, "found", True, status.message, status.fix, status.since, **said
+        )
     return found
 
 

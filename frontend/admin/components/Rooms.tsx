@@ -91,7 +91,7 @@ function RoomRow({
 
   async function rename(name: string): Promise<boolean> {
     const saved = await save(name, room.occupancy_sources);
-    if (saved) onStatus({ tone: 'ok', message: `Renamed to ${isolate(name)}.` });
+    if (saved) onStatus({ tone: 'ok', message: t('admin.rooms.renamed', { name }) });
     return saved;
   }
 
@@ -105,8 +105,8 @@ function RoomRow({
       onStatus({
         tone: 'ok',
         message: boardId
-          ? `${isolate(room.name)}'s screens now show ${isolate(boards.find((board) => board.id === boardId)?.name ?? boardId)}, unless one picks its own.`
-          : `${isolate(room.name)} has no board now; its screens keep the ones they picked.`,
+          ? t('admin.rooms.boardSaved', { room: room.name, board: boards.find((board) => board.id === boardId)?.name ?? boardId })
+          : t('admin.rooms.boardCleared', { room: room.name }),
       });
     } catch (error) {
       onStatus({ tone: 'error', message: (error as ApiError).message });
@@ -121,14 +121,14 @@ function RoomRow({
       holds={<>
           <Select
             className="w-auto min-w-44"
-            aria-label={`Board for ${isolate(room.name)}`}
+            aria-label={t('admin.rooms.boardFor', { room: room.name })}
             value={room.board_id ?? ''}
             onChange={(event) => void pickBoard(event.target.value || null)}
           >
-            <option value="">No room board</option>
+            <option value="">{t('admin.rooms.noBoard')}</option>
             {boards.map((board) => (
               <option key={board.id} value={board.id} disabled={!board.published}>
-                {board.name}{board.published ? '' : ' — not published yet'}
+                {board.published ? board.name : t('admin.rooms.notPublished', { board: board.name })}
               </option>
             ))}
           </Select>
@@ -136,7 +136,7 @@ function RoomRow({
           {room.floor ? <Chip tone="plain">{t('admin.starter.floor', { floor: room.floor })}</Chip> : null}
           {ownTheme && library ? <Chip tone="plain">{t('admin.starter.wears', { theme: themeName(library.themes, ownTheme) })}</Chip> : null}
           {count === 0 ? (
-            <span className="hda-dim hda-small">No sensors yet, so it never counts as occupied</span>
+            <span className="hda-dim hda-small">{t('admin.rooms.noSensors')}</span>
           ) : (
             room.occupancy_sources.map((entityId) => (
               <Chip key={entityId} tone="idle"><EntityName id={entityId} /></Chip>
@@ -160,15 +160,15 @@ function RoomRow({
             aria-pressed={windowOpen}
             onClick={async () => {
               if (windowOpen && windowDirty && !(await confirmDialog({
-                title: `Close ${isolate(room.name)}'s tiles without publishing?`,
-                body: 'The tiles and scenes picked here are not on the board yet. Closing drops them.',
-                action: 'Close without publishing',
+                title: t('admin.rooms.closeTiles.title', { room: room.name }),
+                body: t('admin.rooms.closeTiles.body'),
+                action: t('admin.rooms.closeTiles.action'),
               }))) return;
               setWindowOpen((current) => !current);
               setWindowDirty(false);
             }}
           >
-            {windowOpen ? 'Close tiles' : 'Tiles & scenes'}
+            {windowOpen ? t('admin.rooms.closeTiles') : t('admin.rooms.tiles')}
           </Button>
           <Button
             size="tiny"
@@ -177,7 +177,7 @@ function RoomRow({
             disabled={!library}
             onClick={() => setThemeOpen((current) => !current)}
           >
-            {themeOpen ? 'Close theme' : 'Theme'}
+            {themeOpen ? t('admin.rooms.closeTheme') : t('admin.rooms.theme')}
           </Button>
           <Button
             size="tiny"
@@ -185,7 +185,7 @@ function RoomRow({
             aria-pressed={open}
             onClick={() => setOpen((current) => !current)}
           >
-            {open ? 'Close' : 'Sensors'}
+            {open ? t('admin.rooms.close') : t('admin.rooms.sensors')}
           </Button>
           {/* Delete is kept apart from the everyday buttons, behind More… as
               on the other pages' rows, so it is never pressed for Sensors. */}
@@ -194,14 +194,14 @@ function RoomRow({
             danger: true,
             onSelect: async () => {
               if (!(await confirmDialog({
-                title: `Delete ${isolate(room.name)}?`,
-                body: `Its board is kept, so another room can use it. Rules about ${isolate(room.name)} stop working. The room is kept for 7 days under Settings → Activity.`,
-                action: 'Delete room',
+                title: t('admin.rooms.delete.title', { room: room.name }),
+                body: t('admin.rooms.delete.body', { room: room.name }),
+                action: t('admin.rooms.delete.action'),
               }))) return;
               try {
                 const { undo } = await api.deleteRoom(room.id);
                 onDeleted(room.id);
-                showUndo(`Deleted the room “${isolate(room.name)}”.`, undo);
+                showUndo(t('admin.rooms.deleted', { room: room.name }), undo);
               } catch (error) {
                 // Leaving the row is the error message: a room that failed to
                 // delete must not vanish from the list anyway.
@@ -246,8 +246,8 @@ function RoomRow({
             <Table>
               <thead>
                 <tr>
-                  <th scope="col">Occupancy sensor</th>
-                  <th scope="col"><span className="hda-sr-only">Actions</span></th>
+                  <th scope="col">{t('admin.rooms.sensorColumn')}</th>
+                  <th scope="col"><span className="hda-sr-only">{t('admin.rooms.actions')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -266,7 +266,7 @@ function RoomRow({
                             )
                           }
                         >
-                          Remove
+                          {t('admin.rooms.remove')}
                         </Button>
                       </div>
                     </td>
@@ -280,7 +280,7 @@ function RoomRow({
           <RoomPhotosEditor room={room} onSaved={onSaved} />
           <div className="hda-fields hda-fields--pair">
             <EntityPicker
-              label="Add a sensor that means someone is here"
+              label={t('admin.rooms.addSensor')}
               value={null}
               domains={['binary_sensor']}
               onChange={(entityId) => {
@@ -311,7 +311,7 @@ function RoomTheme({ room, library, onLibrary, onStatus }: {
   return (
     <div className="hda-roomtheme">
       <div className="hda-roomtheme__pick">
-        <label className="hda-frow__label" htmlFor={`room-theme-${room.id}`}>Theme</label>
+        <label className="hda-frow__label" htmlFor={`room-theme-${room.id}`}>{t('admin.rooms.theme')}</label>
         <ThemePick
           id={`room-theme-${room.id}`}
           scope="room"
@@ -330,9 +330,9 @@ function RoomTheme({ room, library, onLibrary, onStatus }: {
             kind="tablet"
             stage={stage}
             theme={worn}
-            title={`${room.name}'s board in ${themeName(library.themes, worn)}`}
+            title={t('admin.rooms.preview', { room: room.name, theme: themeName(library.themes, worn) })}
           />
-          <StageStrip value={stage} onChange={setStage} label={`Show ${room.name} at`} resting />
+          <StageStrip value={stage} onChange={setStage} label={t('admin.rooms.showAt', { room: room.name })} resting />
         </div>
       ) : (
         <p className="hda-field__hint">{t('admin.starter.pickBoard', { name: room.name })}</p>
@@ -411,25 +411,25 @@ function RoomWhere({
   }
 
   return (
-    <div className="hda-fields hda-fields--pair" aria-label={`Where is everyone for ${isolate(room.name)}`}>
-      <Field label="Floor" hint="Rooms on one floor share it: 1, 2, upstairs.">
+    <div className="hda-fields hda-fields--pair" aria-label={t('admin.rooms.where', { room: room.name })}>
+      <Field label={t('admin.rooms.floor')} hint={t('admin.rooms.floor.hint')}>
         <Input
           size="sm"
           value={floor}
-          placeholder="no floor"
+          placeholder={t('admin.rooms.floor.none')}
           onChange={(event) => setFloor(event.target.value)}
           onBlur={() => {
             const next = floor.trim();
             if (next === (room.floor ?? '')) return;
             void save({ floor: next || null },
-              next ? `${isolate(room.name)} is on floor ${next}.` : `${isolate(room.name)} has no floor now.`);
+              next ? t('admin.rooms.floor.saved', { room: room.name, floor: next }) : t('admin.rooms.floor.cleared', { room: room.name }));
           }}
         />
       </Field>
       <Field
-        label="Cameras that see into it"
-        hint="Frigate camera names: a face they recognize puts that person here."
-        error={camerasOk ? undefined : 'Letters, digits, - and _ only'}
+        label={t('admin.rooms.cameras')}
+        hint={t('admin.rooms.cameras.hint')}
+        error={camerasOk ? undefined : t('admin.rooms.cameras.error')}
       >
         <Input
           mono
@@ -440,7 +440,7 @@ function RoomWhere({
           onBlur={() => {
             if (!camerasOk || names.join(',') === (room.cameras ?? []).join(',')) return;
             void save({ cameras: names },
-              names.length ? `${isolate(room.name)}'s cameras: ${names.map(isolate).join(', ')}.` : `${isolate(room.name)} has no cameras now.`);
+              names.length ? t('admin.rooms.cameras.saved', { room: room.name, cameras: names.map(isolate).join(', ') }) : t('admin.rooms.cameras.cleared', { room: room.name }));
           }}
         />
       </Field>
@@ -486,14 +486,14 @@ export function Rooms({ focus, drawer }: {
     // Saving by id replaces: a second "Kitchen" would wipe the first one's sensors.
     const existing = (rooms ?? []).find((room) => room.id === id);
     if (existing) {
-      setStatus({ tone: 'error', message: `There is already a room called ${isolate(existing.name)}.` });
+      setStatus({ tone: 'error', message: t('admin.rooms.exists', { room: existing.name }) });
       return;
     }
     setCreating(true);
     try {
       await api.saveRoom(id, { name, occupancy_sources: [] });
       setNewName('');
-      setStatus({ tone: 'ok', message: `Added ${isolate(name)}. Open Sensors to choose what tells Homeframe someone is in it.` });
+      setStatus({ tone: 'ok', message: t('admin.rooms.added', { room: name }) });
       await refresh();
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
@@ -505,16 +505,16 @@ export function Rooms({ focus, drawer }: {
   return (
     <Section
       id="rooms"
-      title="Rooms"
-      hint="Rooms from Home Assistant. Each room's screens show the room's board unless you pick another."
+      title={t('admin.nav.rooms.label')}
+      hint={t('admin.nav.rooms.hint')}
     >
-      {rooms === null && <p className="hda-empty" data-nothing-to-do="">Loading…</p>}
+      {rooms === null && <p className="hda-empty" data-nothing-to-do="">{t('admin.rooms.loading')}</p>}
       {rooms !== null && rooms.length === 0 && (
         <EmptyState
-          title="No rooms yet"
-          action={<Button variant="primary" onClick={() => goTo('rooms-new-name')}>Add a room</Button>}
+          title={t('admin.rooms.empty.title')}
+          action={<Button variant="primary" onClick={() => goTo('rooms-new-name')}>{t('admin.rooms.empty.action')}</Button>}
         >
-          Add one, then choose the motion or presence sensors that tell Homeframe someone is in it.
+          {t('admin.rooms.empty.body')}
         </EmptyState>
       )}
 
@@ -543,11 +543,11 @@ export function Rooms({ focus, drawer }: {
       )}
 
       <AddRow>
-        <Field label="New room">
+        <Field label={t('admin.rooms.new')}>
           <Input
             id="rooms-new-name"
             value={newName}
-            placeholder="Kitchen"
+            placeholder={t('admin.rooms.new.placeholder')}
             onChange={(event) => setNewName(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') createRoom();
@@ -559,7 +559,7 @@ export function Rooms({ focus, drawer }: {
           state={creating ? 'loading' : 'idle'}
           disabled={!/[a-z0-9]/i.test(newName) || creating}
         >
-          {creating ? 'Adding…' : 'Add room'}
+          {creating ? t('admin.rooms.adding') : t('admin.rooms.add')}
         </Button>
       </AddRow>
 

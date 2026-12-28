@@ -65,7 +65,7 @@ export function ImportTemplate({ go, initial, back: backTo }: {
   const [done, setDone] = useState<{ name: string; board: string | null } | null>(null);
 
   // A file the admin chose is work in hand; one the gallery staged is a click away again.
-  useUnsaved(staged !== null && done === null && !initial, 'the file you are importing');
+  useUnsaved(staged !== null && done === null && !initial, t('admin.import.unsaved'));
 
   useEffect(() => {
     api.listRooms().then(({ rooms: list }) => setRooms(list)).catch(() => undefined);

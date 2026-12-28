@@ -1,6 +1,6 @@
 {
   "admin.tvSetup.copyOf": "نسخة من {name}",
   "admin.tvSetup.waitingFor": "بانتظار {name}…",
-  "admin.tvSetup.theTv": "التلفزيون",
+  "admin.tvSetup.theTv": "التلفاز",
   "admin.tvSetup.errorTrying": "{message} ما زالت المحاولة جارية…"
 }

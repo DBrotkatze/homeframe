@@ -17,7 +17,7 @@ half of that.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from homeframe.core.dependency_status import DependencyStatus, status
@@ -31,6 +31,8 @@ HELP = {
     "microsoft_todo": "microsoft-to-do",
     "paperless": "paperless",
 }
+#: Where the admin's words for these live (`admin.status.connection.*`, #332).
+W = "admin.status.connection."
 NAMES = {
     "icloud": "Apple iCloud",
     "nextcloud": "Nextcloud",
@@ -54,13 +56,19 @@ class Connection:
     help: str = ""
     #: When it last answered (a Unix time), or None before the first read.
     checked_at: float | None = None
+    #: The admin's words for `message` and `fix` (#332, core/dependency_status.py):
+    #: an error the service gave has none and is shown as it came.
+    message_id: str = ""
+    fix_id: str = ""
+    params: dict[str, Any] = field(default_factory=dict)
 
     def public(self) -> dict[str, Any]:
         return asdict(self)
 
     def status(self) -> DependencyStatus:
         return status(
-            f"connection.{self.id}", self.state, self.message, fix=self.fix, help=self.help
+            f"connection.{self.id}", self.state, self.message, fix=self.fix, help=self.help,
+            message_id=self.message_id, fix_id=self.fix_id, params=self.params,
         )
 
 
@@ -88,20 +96,23 @@ def connections(ctx: Any) -> list[Connection]:
             [local.feed_status(c.id) for c in calendars]
             + [local.list_status(item.id) for item in lists]
         )
-        fix = ""
+        fix = message_id = fix_id = ""
         if local.dav_errors.get(account.id):
             state, message = "degraded", local.dav_errors[account.id]
         if state == "degraded":
             fix = "Check the app password under Settings, Calendars & weather."
+            fix_id = W + "davFix"
         elif not calendars and not lists:
             state = "needs"
             message = "Connected, with no calendar or list added yet."
             fix = "Add one of its calendars under Settings, Calendars & weather."
+            message_id, fix_id = W + "noCalendar", W + "addCalendar"
         out.append(
             Connection(
                 id=account.id, kind=account.provider, name=NAMES[account.provider],
                 label=account.label, state=state, message=message, fix=fix,
-                help=HELP[account.provider], checked_at=at,
+                help=HELP[account.provider], checked_at=at, message_id=message_id,
+                fix_id=fix_id,
             )
         )
 
@@ -113,20 +124,23 @@ def connections(ctx: Any) -> list[Connection]:
         if not connected:
             continue
         state, message, at = _worst([local.list_status(item.id) for item in lists])
-        fix = ""
+        fix = message_id = fix_id = ""
         error = local.service_errors.get(source, "")
         if error:
             state, message = "degraded", error
         if state == "degraded":
             fix = "Check the connection under Settings, Calendars & weather."
+            fix_id = W + "checkFix"
         elif not lists:
             state, message = "needs", "Connected, with no list linked yet."
             fix = "Link a list under Settings, Calendars & weather."
+            message_id, fix_id = W + "noList", W + "linkList"
         label = config.todoist.label if source == "todoist" and config.todoist else ""
         out.append(
             Connection(
                 id=source, kind=source, name=NAMES[source], label=label, state=state,
                 message=message, fix=fix, help=HELP[source], checked_at=at,
+                message_id=message_id, fix_id=fix_id,
             )
         )
 
@@ -141,6 +155,7 @@ def connections(ctx: Any) -> list[Connection]:
                 if error else "",
                 help=HELP["paperless"],
                 checked_at=local.service_checked.get("paperless"),
+                fix_id=W + "paperlessFix" if error else "",
             )
         )
     return out

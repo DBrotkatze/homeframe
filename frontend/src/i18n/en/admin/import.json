@@ -1,3 +1,4 @@
 {
-  "admin.import.back": "Back to templates"
+  "admin.import.back": "Back to templates",
+  "admin.import.unsaved": "the file you are importing"
 }

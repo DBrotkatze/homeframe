@@ -235,5 +235,7 @@
   "admin.themes.editor.close": "Schließen",
   "admin.themes.editor.comparing": "Wird verglichen…",
   "admin.themes.editor.colWhat": "Was",
-  "admin.themes.editor.colYours": "Deins"
+  "admin.themes.editor.colYours": "Deins",
+  "admin.themes.unsaved": "das Design „{name}“",
+  "admin.themes.unsavedUnnamed": "das Design"
 }

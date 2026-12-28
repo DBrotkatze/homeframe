@@ -27,5 +27,6 @@
   "admin.board.proposal.publishTitle": "Änderungen des Assistenten auf jedem Bildschirm veröffentlichen, der {name} zeigt?",
   "admin.board.check": "Auf Probleme prüfen",
   "admin.board.checking": "Wird geprüft…",
-  "admin.board.checkFailed": "Das Board konnte nicht geprüft werden: {error}"
+  "admin.board.checkFailed": "Das Board konnte nicht geprüft werden: {error}",
+  "admin.board.unsaved": "dieses Board"
 }

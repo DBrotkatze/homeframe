@@ -20,9 +20,12 @@ const { WaitingToBeSetUp } = await import('../components/screen/Waiting');
 
 /** Every English group file, by path (read here, never registered). */
 const english = import.meta.glob<Record<string, string>>('../../src/i18n/en/admin/*.json', { eager: true, import: 'default' });
-/** What the shell, signing in, the help sheet and the shared table say. */
+/** What the shell, signing in, the help sheet, the shared table and the unsaved-changes dialog say. */
 const shellSources = import.meta.glob<string>(
-  ['../App.tsx', '../components/Shell.tsx', '../components/SignIn.tsx', '../components/help/HelpSheet.tsx', '../components/ui/ad.tsx'],
+  [
+    '../App.tsx', '../components/Shell.tsx', '../components/SignIn.tsx', '../components/help/HelpSheet.tsx', '../components/ui/ad.tsx',
+    '../hooks/useUnsavedGuard.ts',
+  ],
   { eager: true, query: '?raw', import: 'default' },
 );
 const groupOf = (path: string) => (path.split('/').at(-1) ?? '').replace(/\.json$/, '');
@@ -47,8 +50,8 @@ describe('the admin English words it bundles', () => {
     expect(wordsPending()).toBeNull();
   });
 
-  it('bundles every group the shell, signing in, the help sheet and the shared table say', () => {
-    expect(Object.keys(shellSources)).toHaveLength(5);
+  it('bundles every group the shell, signing in, the help sheet, the shared table and the unsaved dialog say', () => {
+    expect(Object.keys(shellSources)).toHaveLength(6);
     for (const [file, source] of Object.entries(shellSources)) {
       for (const [, group] of source.matchAll(/'admin\.([A-Za-z]+)\./g)) {
         expect(CORE, `${file} says admin.${group}.*: bundle its group (CORE) or move the words`).toContain(group);

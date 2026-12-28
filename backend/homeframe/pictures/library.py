@@ -99,22 +99,27 @@ def _immich_down(why: str) -> None:
             STATUS_KEY, "degraded", f"Immich is not answering ({why}). Screens show "
             "the bundled pictures and uploads until it is back.",
             fix="Check that Immich is running and that its address and API key in "
-            "Connections are right.", help="immich",
+            "Connections are right.", help="immich", message_id="admin.status.immich.down",
+            fix_id="admin.status.immich.downFix", params={"why": why},
         )
 
 
 def _immich_up() -> None:
     if status_board is not None:
-        status_board.ok(STATUS_KEY, "Immich is answering.")
+        status_board.ok(STATUS_KEY, "Immich is answering.", message_id="admin.status.immich.ok")
 
 
 def note_probe(board: Any, result: dict[str, Any]) -> None:
     """A Connections test's answer ({"ok": ..., "error": ...}) as Immich's status."""
     if result.get("ok"):
-        board.ok(STATUS_KEY, "Immich is answering.")
+        board.ok(STATUS_KEY, "Immich is answering.", message_id="admin.status.immich.ok")
     else:
-        board.report(STATUS_KEY, "degraded", str(result.get("error") or "Immich is not answering"),
-                     fix="Check Immich's address and API key in Connections.", help="immich")
+        error = str(result.get("error") or "")
+        # A library's own error is shown as it came; only our own sentence has a word.
+        board.report(STATUS_KEY, "degraded", error or "Immich is not answering",
+                     fix="Check Immich's address and API key in Connections.", help="immich",
+                     message_id="" if error else "admin.status.immich.notAnswering",
+                     fix_id="admin.status.immich.checkFix")
 
 
 def _why(exc: Exception) -> str:

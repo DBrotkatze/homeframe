@@ -1,5 +1,5 @@
 {
-  "admin.immich.hint": "اختياري — يتيح للصور ربط ألبومات Immich، وللتلفزيونات عرض ذكريات «في مثل هذا اليوم» منه.",
+  "admin.immich.hint": "اختياري — يتيح للصور ربط ألبومات Immich، ولأجهزة التلفاز عرض ذكريات «في مثل هذا اليوم» منه.",
   "admin.immich.keyHint": "Immich ← إعدادات الحساب ← مفاتيح API.",
   "admin.immich.consequence": "تتوقف ألبومات Immich المرتبطة عن الظهور على الشاشات حتى يُتصل بـImmich مجددًا.",
   "admin.immich.connected": "تم الاتصال. {count, plural, zero {لا ألبومات} one {ألبوم واحد} two {ألبومان} few {# ألبومات} many {# ألبومًا} other {# ألبوم}} في Immich."

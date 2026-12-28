@@ -3,7 +3,8 @@
  *
  * Bundled: the groups every page says from its first paint, whatever page it
  * opens on (CORE): the rail and tabs (nav), the language picker, signing in,
- * the help sheet and a table's caption. Every other group is a part, fetched
+ * the help sheet, a table's caption and the unsaved-changes dialog (it opens
+ * over whatever page somebody leaves). Every other group is a part, fetched
  * the first time one of its sentences is asked for, as another language's are
  * (core/i18n.js registerEnglishParts): the admin holds the page back until
  * they are in (hooks/useAdminWords.ts) and fetches the rest in idle moments
@@ -26,12 +27,12 @@
 import { registerCatalog, registerEnglishParts } from '../../src/core/i18n.js';
 
 /** The groups bundled with the admin (i18n/en/admin/<group>.json). */
-export const CORE = ['help', 'language', 'nav', 'signIn', 'table'];
+export const CORE = ['help', 'language', 'nav', 'signIn', 'table', 'unsaved'];
 
 const core = import.meta.glob<Record<string, string>>(
   [
     '../../src/i18n/en/admin/help.json', '../../src/i18n/en/admin/language.json', '../../src/i18n/en/admin/nav.json',
-    '../../src/i18n/en/admin/signIn.json', '../../src/i18n/en/admin/table.json',
+    '../../src/i18n/en/admin/signIn.json', '../../src/i18n/en/admin/table.json', '../../src/i18n/en/admin/unsaved.json',
   ],
   { eager: true, import: 'default' },
 );
@@ -41,7 +42,7 @@ export const parts = import.meta.glob<Record<string, string>>(
   [
     '../../src/i18n/en/admin/*.json',
     '!../../src/i18n/en/admin/help.json', '!../../src/i18n/en/admin/language.json', '!../../src/i18n/en/admin/nav.json',
-    '!../../src/i18n/en/admin/signIn.json', '!../../src/i18n/en/admin/table.json',
+    '!../../src/i18n/en/admin/signIn.json', '!../../src/i18n/en/admin/table.json', '!../../src/i18n/en/admin/unsaved.json',
     '!../../src/i18n/en/admin/depWhat.json', '!../../src/i18n/en/admin/depWhy.json', '!../../src/i18n/en/admin/featureAdds.json',
     '!../../src/i18n/en/admin/featureBeta.json', '!../../src/i18n/en/admin/featureNeed.json', '!../../src/i18n/en/admin/featureSolo.json',
     '!../../src/i18n/en/admin/featureSummary.json', '!../../src/i18n/en/admin/featureWhere.json',

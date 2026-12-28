@@ -82,7 +82,7 @@ export function BoardEditor({
   const editor = useEditor(initial);
   // A reload or a closed tab asks; so does "← Boards" (the badge saying
   // "Unsaved" is not a guard).
-  const leave = useUnsavedGuard(editor.dirty, 'this board');
+  const leave = useUnsavedGuard(editor.dirty, t('admin.board.unsaved'));
   /** Which of save / publish / validate is in flight — each button's own label says so. */
   const [busy, setBusy] = useState<'save' | 'publish' | 'validate' | null>(null);
   const [stage, setStage] = useState<Stage>('day');

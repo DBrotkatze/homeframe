@@ -235,5 +235,7 @@
   "admin.themes.editor.close": "Close",
   "admin.themes.editor.comparing": "Comparing…",
   "admin.themes.editor.colWhat": "What",
-  "admin.themes.editor.colYours": "Yours"
+  "admin.themes.editor.colYours": "Yours",
+  "admin.themes.unsaved": "the theme “{name}”",
+  "admin.themes.unsavedUnnamed": "the theme"
 }

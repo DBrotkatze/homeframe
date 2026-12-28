@@ -9,7 +9,7 @@
   "admin.screensaver.videos.include": "تضمين مقاطع الفيديو (شاشات الحائط والأجهزة اللوحية)",
   "admin.screensaver.videos.hint": "مقاطع قصيرة من Immich، حتى 30 ثانية، تُشغَّل بلا صوت بين الصور. الشاشات البطيئة على الفيديو تعرض الصور فقط.",
   "admin.screensaver.leaveOut.label": "استبعاد هؤلاء الأشخاص",
-  "admin.screensaver.leaveOut.hint": "لا تظهر أبدًا على شاشة أو تلفزيون ساكن على شاشة التوقف هذه الصور التي وسمها Immich بأي منهم.",
+  "admin.screensaver.leaveOut.hint": "لا تظهر أبدًا على شاشة أو تلفاز ساكن على شاشة التوقف هذه الصور التي وسمها Immich بأي منهم.",
   "admin.screensaver.caption.label": "التعليق",
   "admin.screensaver.caption.hint": "تحت ساعة شاشة الحائط أو الجهاز اللوحي الساكن على هذه الصور. وحدها صور Immich تحمل تاريخًا ومكانًا.",
   "admin.screensaver.caption.date": "متى التُقطت الصورة",

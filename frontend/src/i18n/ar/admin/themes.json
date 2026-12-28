@@ -235,5 +235,7 @@
   "admin.themes.editor.close": "إغلاق",
   "admin.themes.editor.comparing": "جارٍ المقارنة…",
   "admin.themes.editor.colWhat": "ما الذي",
-  "admin.themes.editor.colYours": "نسختك"
+  "admin.themes.editor.colYours": "نسختك",
+  "admin.themes.unsaved": "السمة «{name}»",
+  "admin.themes.unsavedUnnamed": "السمة"
 }

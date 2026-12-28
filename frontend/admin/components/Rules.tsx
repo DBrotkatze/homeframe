@@ -64,7 +64,7 @@ import { Editor } from './rules/Editor';
 import { emptyRule, type ScreenStatus } from './rules/model';
 import { PHRASE, actionPhrase, scopePhrase, triggerPhrase } from './rules/phrases';
 import { presets } from './rules/presets';
-import { isolate } from '../../src/core/format.js';
+import { t } from '../../src/core/i18n.js';
 
 // --- the screen --------------------------------------------------------------
 
@@ -90,7 +90,7 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
     try {
       setRules((await api.listRules()).rules);
     } catch (error) {
-      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : 'Failed' });
+      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : t('admin.rules.failed') });
     }
     try {
       setEngine(await api.ruleEngineStatus());
@@ -143,14 +143,14 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
         await api.saveRule(rule);
         setEditing(null);
         setAdding(false);
-        setStatus({ tone: 'ok', message: 'Saved' });
+        setStatus({ tone: 'ok', message: t('admin.rules.saved') });
         load();
         return true;
       } catch (error) {
         // Put it back. A toggle that stayed flipped after a failed save is a lie
         // about what the engine is doing.
         setRules(before);
-        setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : 'Failed' });
+        setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : t('admin.rules.failed') });
         return false;
       }
     },
@@ -177,16 +177,16 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
 
   const remove = async (rule: ContextRule) => {
     if (!(await confirmDialog({
-      title: `Delete “${rule.name}”?`,
-      body: 'Whatever it switches stops switching. It is kept for 7 days under Settings → Activity, so you can put it back.',
+      title: t('admin.rules.delete.title', { name: rule.name }),
+      body: t('admin.rules.delete.body'),
     }))) return;
     try {
       const { undo } = await api.deleteRule(rule.id);
       setEditing(null);
       load();
-      showUndo(`Deleted the rule “${rule.name}”.`, undo);
+      showUndo(t('admin.rules.deleted', { name: rule.name }), undo);
     } catch (error) {
-      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : 'Failed' });
+      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : t('admin.rules.failed') });
     }
   };
 
@@ -197,7 +197,7 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
       setTested((current) => ({ ...current, [id]: result }));
       setLastTested(id);
     } catch (error) {
-      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : 'Failed' });
+      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : t('admin.rules.failed') });
     } finally {
       setTesting(null);
     }
@@ -210,42 +210,42 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
     <>
       <Section
         id="rules-engine"
-        title="Engine"
-        hint="What the engine is actually watching and how often it has fired — the honest check on the list below."
+        title={t('admin.rules.engine')}
+        hint={t('admin.rules.engine.hint')}
       >
         <EngineLine status={engine} names={Object.fromEntries(rules.map((rule) => [rule.id, rule.name]))} />
       </Section>
 
       <Section
         id="rules-list"
-        title="Rules"
-        hint="The doorbell shows a camera, motion wakes a screen, bedtime turns the house to its night face."
+        title={t('admin.rules.title')}
+        hint={t('admin.rules.hint')}
         actions={
           adding ? null : (
             <Button variant="primary" onClick={() => { setEditing(null); setAdding(true); }}>
-              Add a rule
+              {t('admin.rules.add')}
             </Button>
           )
         }
       >
         {rules.length === 0 && !adding ? (
           <EmptyState
-            title="No rules yet"
-            action={<Button variant="primary" onClick={() => { setEditing(null); setAdding(true); }}>Add a rule</Button>}
+            title={t('admin.rules.empty.title')}
+            action={<Button variant="primary" onClick={() => { setEditing(null); setAdding(true); }}>{t('admin.rules.add')}</Button>}
           >
-            A rule makes a screen act on its own: show the doorbell camera, wake on motion, change at bedtime.
+            {t('admin.rules.empty.body')}
           </EmptyState>
         ) : (
           <Table>
             <thead>
               <tr>
-                <th scope="col"><span className="hda-sr-only">On</span></th>
-                <th scope="col">Name</th>
-                <th scope="col">When</th>
-                <th scope="col">Do</th>
-                <th scope="col">On</th>
-                <th scope="col">Last test</th>
-                <th scope="col"><span className="hda-sr-only">Actions</span></th>
+                <th scope="col"><span className="hda-sr-only">{t('admin.rules.column.on')}</span></th>
+                <th scope="col">{t('admin.rules.column.name')}</th>
+                <th scope="col">{t('admin.rules.column.when')}</th>
+                <th scope="col">{t('admin.rules.column.do')}</th>
+                <th scope="col">{t('admin.rules.column.where')}</th>
+                <th scope="col">{t('admin.rules.column.lastTest')}</th>
+                <th scope="col"><span className="hda-sr-only">{t('admin.rules.column.actions')}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -261,8 +261,8 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
                     <td className="hda-table__toggle">
                       <Check
                         checked={rule.enabled}
-                        aria-label={`${isolate(rule.name)} enabled`}
-                        label={<span className="hda-sr-only">On</span>}
+                        aria-label={t('admin.rules.enabled', { name: rule.name })}
+                        label={<span className="hda-sr-only">{t('admin.rules.column.on')}</span>}
                         onChange={(event) => save({ ...rule, enabled: event.target.checked })}
                       />
                     </td>
@@ -275,7 +275,7 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
                     <td className="[&_.hda-chip]:tabular-nums">
                       {result ? (
                         <Chip tone={result.ok && result.panels_reached > 0 ? 'ok' : 'warn'}>
-                          {result.panels_reached} {result.panels_reached === 1 ? 'panel' : 'panels'}
+                          {t('admin.rules.panels', { count: result.panels_reached })}
                         </Chip>
                       ) : (
                         <span className="hda-dim">—</span>
@@ -290,7 +290,7 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
                           disabled={testing !== null && testing !== rule.id}
                           onClick={() => test(rule.id)}
                         >
-                          {testing === rule.id ? 'Testing…' : 'Test'}
+                          {testing === rule.id ? t('admin.rules.testing') : t('admin.rules.test')}
                         </Button>
                         <Button
                           size="tiny"
@@ -298,9 +298,9 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
                           aria-expanded={open}
                           onClick={() => { setAdding(false); setEditing(open ? null : rule.id); }}
                         >
-                          {open ? 'Close' : 'Edit'}
+                          {open ? t('admin.rules.close') : t('admin.rules.edit')}
                         </Button>
-                        <Button size="tiny" variant="quiet" onClick={() => remove(rule)}>Delete</Button>
+                        <Button size="tiny" variant="quiet" onClick={() => remove(rule)}>{t('admin.rules.delete')}</Button>
                       </div>
                     </td>
                   </tr>,
@@ -332,10 +332,10 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
           // reasons are the ones listed.
           <Note tone={lastResult.ok && lastResult.panels_reached > 0 ? 'ok' : 'alert'} className="hda-rules-testnote">
             {!lastResult.ok
-              ? `“${lastRule.name}” did not run.`
+              ? t('admin.rules.test.didNotRun', { name: lastRule.name })
               : lastResult.panels_reached === 0
-                ? `“${lastRule.name}” reached no panels — check its conditions, cooldown and quiet hours, and that a screen is connected.`
-                : `“${lastRule.name}” reached ${lastResult.panels_reached} ${lastResult.panels_reached === 1 ? 'panel' : 'panels'}.`}
+                ? t('admin.rules.test.reachedNone', { name: lastRule.name })
+                : t('admin.rules.test.reached', { name: lastRule.name, count: lastResult.panels_reached })}
           </Note>
         ) : null}
 
@@ -351,7 +351,7 @@ export function Rules({ dashboards }: { dashboards: DashboardSummary[] }) {
           />
         ) : (
           <div className="grid gap-xs">
-            <span className="hda-field__label">Start from a shape</span>
+            <span className="hda-field__label">{t('admin.rules.startFrom')}</span>
             {/* Presets rather than a blank form: the usual reaction is one of these
                 shapes, and starting from one turns a page of fields into a name. */}
             <div className="hda-row">

@@ -3,7 +3,7 @@
   "admin.roomPhotos.open": "تغيير",
   "admin.roomPhotos.close": "إغلاق",
   "admin.roomPhotos.legend": "الصور في {name}",
-  "admin.roomPhotos.hint": "ما تعرضه كل شاشة في هذه الغرفة على Frame أو في السكون، ما لم يكن للشاشة ألبومات خاصة بها أو تنص على غير ذلك في صفحتها. ويعرضها التلفزيون في الغرفة أيضًا.",
+  "admin.roomPhotos.hint": "ما تعرضه كل شاشة في هذه الغرفة على Frame أو في السكون، ما لم يكن للشاشة ألبومات خاصة بها أو تنص على غير ذلك في صفحتها. ويعرضها التلفاز في الغرفة أيضًا.",
   "admin.roomPhotos.mode.label": "هذه الغرفة تعرض",
   "admin.roomPhotos.mode.none": "صور كل شاشة الخاصة بها",
   "admin.roomPhotos.mode.own": "ألبوماتها وقواعدها الخاصة",

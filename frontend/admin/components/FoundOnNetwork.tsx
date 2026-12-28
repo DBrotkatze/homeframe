@@ -95,13 +95,14 @@ export function WaitingCard({ entry, scanned, onSetUp }: {
   );
 }
 
+/** What each kind found is, in the admin's language (`admin.found.kind.*`, #332). */
 const KIND_WORDS: Record<FoundScreen['kind'], string> = {
-  tv: 'TV',
-  tablet: 'Android device, Wireless debugging on',
-  computer: 'Computer that takes SSH — a new Raspberry Pi?',
-  eink: 'E-ink display (ESPHome)',
-  screen: 'Homeframe screen waiting for its code',
-  unknown: 'Device',
+  get tv() { return t('admin.found.kind.tv'); },
+  get tablet() { return t('admin.found.kind.tablet'); },
+  get computer() { return t('admin.found.kind.computer'); },
+  get eink() { return t('admin.found.kind.eink'); },
+  get screen() { return t('admin.found.kind.screen'); },
+  get unknown() { return t('admin.found.kind.unknown'); },
 };
 
 /** What it is, in words: a tablet that runs Kiosk Satellite says so (#84). */
@@ -110,8 +111,8 @@ function kindWords(device: FoundScreen): string {
 }
 
 const FOUND_BY_WORDS: Record<FoundScreen['found_by'][number], string> = {
-  mdns: 'announced',
-  probe: 'answered a knock',
+  get mdns() { return t('admin.found.by.mdns'); },
+  get probe() { return t('admin.found.by.probe'); },
 };
 
 /** "announced", "answered a knock", or both. */
@@ -120,10 +121,10 @@ export function foundByWords(device: FoundScreen): string {
 }
 
 const ACTION_WORDS: Record<Exclude<SetUpFlow, 'kiosk'>, string> = {
-  tv: 'Set up as a TV',
-  tablet: 'Set up as a tablet',
-  pi: 'Set up as a wall screen',
-  code: 'Enter its code',
+  get tv() { return t('admin.found.action.tv'); },
+  get tablet() { return t('admin.found.action.tablet'); },
+  get pi() { return t('admin.found.action.pi'); },
+  get code() { return t('admin.found.action.code'); },
 };
 
 /** The address a guide should start from for this device. */

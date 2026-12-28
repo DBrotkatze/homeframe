@@ -215,7 +215,7 @@
   "admin.health.check.update.amazon": "يعمل بالإصدار {version}، ويُبقيه Amazon Appstore محدَّثًا.",
   "admin.health.fact.remote": "الوصول عن بُعد",
   "admin.health.remote.on": "مفعّل (SSH). أوقفه من تبويب الجهاز في الشاشة.",
-  "admin.health.check.alerts.in_app": "تظهر الجرس والكاميرات والرسائل فقط أثناء ظهور Homeframe على الشاشة: لم يسمح هذا التلفزيون له بالعرض فوق التطبيقات الأخرى. على التلفزيون، افتح إعدادات Homeframe، ثم «التنبيهات فوق التطبيقات الأخرى».",
+  "admin.health.check.alerts.in_app": "تظهر الجرس والكاميرات والرسائل فقط أثناء ظهور Homeframe على الشاشة: لم يسمح هذا التلفاز له بالعرض فوق التطبيقات الأخرى. على التلفاز، افتح إعدادات Homeframe، ثم «التنبيهات فوق التطبيقات الأخرى».",
   "admin.health.check.alerts.in_app_fire_tv": "يظهر جرس الباب والكاميرات والرسائل فقط أثناء ظهور Homeframe على الشاشة. ليس في Fire TV إعداد يتيح للتطبيق العرض فوق التطبيقات الأخرى؛ ويمكن لحاسوب السماح بذلك عبر ADB (راجع قسم Fire TV في الوثائق).",
   "admin.health.check.remote_access.on": "الوصول عن بُعد (SSH) مفعّل، إلى أن يوقفه أحد.",
   "admin.health.check.remote_access.on_timed": "الوصول عن بُعد (SSH) مفعّل. يتوقف تلقائيًا بعد {since}."

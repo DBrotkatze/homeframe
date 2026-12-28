@@ -7,7 +7,7 @@
   "admin.pair.handedCheck": "تحقق من أنه يعرض {code}: فهذا هو الجهاز الذي تُعدّه.",
   "admin.pair.isPaired": "تم اقتران {name}.",
   "admin.pair.name.screen": "اسم الشاشة",
-  "admin.pair.name.tv": "اسم التلفزيون",
+  "admin.pair.name.tv": "اسم التلفاز",
   "admin.pair.room": "الغرفة",
   "admin.pair.board": "اللوحة",
   "admin.pair.byHand.name": "اسم الشاشة الجديدة"

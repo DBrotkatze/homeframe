@@ -460,3 +460,32 @@ describe('the house-wide shapes', () => {
     ]);
   });
 });
+
+describe('in the admin\'s language (#332)', () => {
+  it('says the list, its columns and a Test\'s reach in German, and its buttons in Arabic', async () => {
+    const { registerCatalog, setLocale } = await import('../../src/core/i18n.js');
+    const { translatedAdmin } = await import('../../src/i18n/translated-admin');
+    registerCatalog('de', translatedAdmin('de'));
+    registerCatalog('ar', translatedAdmin('ar'));
+    try {
+      await setLocale('de');
+      seed([doorbell]);
+      testRule.mockResolvedValue({ ok: true, panels_reached: 2 });
+      const view = render(<Rules dashboards={boards} />);
+      await screen.findByText('Doorbell shows the camera');
+      expect(screen.getByRole('columnheader', { name: 'Letzter Test' })).toBeTruthy();
+      expect(screen.getByLabelText('Doorbell shows the camera aktiviert')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Testen' }));
+      expect(await screen.findByText('„Doorbell shows the camera“ hat 2 Bildschirme erreicht.')).toBeTruthy();
+      expect(document.body.textContent).not.toMatch(/Last test|Add a rule|Start from a shape|reached/);
+      view.unmount();
+      await setLocale('ar');
+      render(<Rules dashboards={boards} />);
+      await screen.findByText('Doorbell shows the camera');
+      expect(screen.getByRole('button', { name: 'أضف قاعدة' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'تعديل' })).toBeTruthy();
+    } finally {
+      await setLocale('en-US');
+    }
+  });
+});

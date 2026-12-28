@@ -130,7 +130,7 @@ export function RoomWindow({ roomId, onDirty }: {
     || JSON.stringify(scenes) !== JSON.stringify(plan.pick.scenes)
   );
   useEffect(() => onDirty?.(dirty), [dirty, onDirty]);
-  useUnsaved(dirty, 'this room’s tiles and scenes');
+  useUnsaved(dirty, t('admin.roomWindow.unsaved'));
 
   /* The preview of picks not published yet (#332): the board as Publish would make
      it, composed by the server and saved nowhere, drawn in the frame's draft. A
