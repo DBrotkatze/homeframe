@@ -233,3 +233,29 @@ describe('the jump palette (#332)', () => {
     expect(screen.getAllByRole('option').map((el) => el.textContent)).toEqual(['Language and units']);
   });
 });
+
+describe('the rail foot (#357)', () => {
+  function Foot({ vitals }: { vitals: import('./Shell').Vitals }) {
+    const [section, setSection] = useSection();
+    return <Shell section={section} onSection={setSection} vitals={vitals}><p>showing {section}</p></Shell>;
+  }
+
+  it('makes Home Assistant not connected a way to its address', () => {
+    render(<Foot vitals={{ haConnected: false }} />);
+    fireEvent.click(within(rail()).getByRole('link', { name: 'Home Assistant: not connected' }));
+    expect(screen.getByText('showing settings')).toBeTruthy();
+  });
+
+  it('opens the one screen that needs attention, and the list for more', () => {
+    const { unmount } = render(<Foot vitals={{ screens: 8, attention: 1, attentionHref: '#/screens/panel/hall' }} />);
+    expect(within(rail()).getByRole('link', { name: '1 of 8 screens needs attention' }).getAttribute('href')).toBe('#/screens/panel/hall');
+    unmount();
+    render(<Foot vitals={{ screens: 8, attention: 2, attentionHref: '#/screens/panel/hall' }} />);
+    expect(within(rail()).getByRole('link', { name: '2 of 8 screens need attention' }).getAttribute('href')).toBe('#/screens');
+  });
+
+  it('says screens being set up are among them', () => {
+    render(<Foot vitals={{ screens: 10, attention: 0, setup: 2 }} />);
+    expect(within(rail()).getByText('10 screens, 2 setting up')).toBeTruthy();
+  });
+});

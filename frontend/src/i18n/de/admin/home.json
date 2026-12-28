@@ -1,5 +1,6 @@
 {
   "admin.home.screensWorking": "{working} von {total, plural, one {# Bildschirm} other {# Bildschirmen}} funktionieren",
+  "admin.home.screensWorkingSetup": "{working} von {total, plural, one {# Bildschirm} other {# Bildschirmen}} funktionieren, {setup} in Einrichtung",
   "admin.home.integration.screens": "{count, plural, one {# Bildschirm ist darauf angewiesen.} other {# Bildschirme sind darauf angewiesen.}}",
   "admin.home.integration.noScreens": "Gerade ist kein Bildschirm darauf angewiesen.",
   "admin.home.haPlace.title": "Standort und Zeitzone von Home Assistant sind offenbar nicht gesetzt",
@@ -8,7 +9,7 @@
   "admin.home.ha.connect.title": "Home Assistant verbinden",
   "admin.home.ha.connect.detail": "Ohne Verbindung kann nichts das Haus anzeigen oder steuern.",
   "admin.home.ha.down.title": "Home Assistant ist nicht verbunden",
-  "admin.home.ha.down.detail": "Die Bildschirme zeigen ihren letzten bekannten Zustand, bis die Verbindung wieder steht.",
+  "admin.home.ha.down.detail": "Die Bildschirme zeigen ihren letzten bekannten Zustand, bis die Verbindung wieder steht. Prüfe, ob Home Assistant läuft, und dann seine Adresse unter Verbindungen.",
   "admin.home.alert.fromHa": "Von Home Assistant ausgelöst.",
   "admin.home.alert.fromRule": "Von einer Warnregel ausgelöst.",
   "admin.home.screen.setup": "Richte {name} fertig ein",

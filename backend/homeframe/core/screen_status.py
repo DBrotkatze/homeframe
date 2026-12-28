@@ -691,15 +691,16 @@ def esp_status(screen: dict[str, Any], now: datetime) -> ScreenStatus:
 
 
 def counts(states: Iterable[str]) -> dict[str, int]:
-    """Totals every reader shows the same way: screens still being set up are
-    to-dos, not screens that work or fail, so they stay out of the total."""
+    """Totals every reader shows the same way. A screen still being set up is
+    one of the house's screens, so it is in the total (a list of ten said "8
+    screens", #357); it is a to-do, not one that works or fails, so it is in
+    neither `working` nor `attention` but counted on its own."""
     tally = {"total": 0, "working": 0, "attention": 0, "setup": 0}
     for state in states:
+        tally["total"] += 1
         if state == "setup":
             tally["setup"] += 1
-            continue
-        tally["total"] += 1
-        if state in ("working", "asleep"):
+        elif state in ("working", "asleep"):
             tally["working"] += 1
         else:
             tally["attention"] += 1

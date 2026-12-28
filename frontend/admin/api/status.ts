@@ -33,7 +33,7 @@ export interface StatusScreen {
 
 export interface HouseStatus {
   screens: StatusScreen[];
-  /** `total` leaves out screens still being set up; `working` counts asleep ones. */
+  /** `total` is every screen listed, `setup` the ones still being set up among them (#357); `working` counts asleep ones. */
   counts: { total: number; working: number; attention: number; setup: number };
   ha: { configured: boolean; connected: boolean };
 }

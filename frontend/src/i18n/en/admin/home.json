@@ -1,5 +1,6 @@
 {
   "admin.home.screensWorking": "{working} of {total, plural, one {# screen} other {# screens}} working",
+  "admin.home.screensWorkingSetup": "{working} of {total, plural, one {# screen} other {# screens}} working, {setup} setting up",
   "admin.home.integration.screens": "{count, plural, one {# screen relies on it.} other {# screens rely on it.}}",
   "admin.home.integration.noScreens": "No screen relies on it right now.",
   "admin.home.haPlace.title": "Home Assistant’s location and time zone look unset",
@@ -8,7 +9,7 @@
   "admin.home.ha.connect.title": "Connect Home Assistant",
   "admin.home.ha.connect.detail": "Nothing can show or control the house until it is connected.",
   "admin.home.ha.down.title": "Home Assistant is not connected",
-  "admin.home.ha.down.detail": "Screens show their last known state until it is back.",
+  "admin.home.ha.down.detail": "Screens show their last known state until it is back. Check that Home Assistant is running, then check its address under Connections.",
   "admin.home.alert.fromHa": "Raised by Home Assistant.",
   "admin.home.alert.fromRule": "Raised by an alert rule.",
   "admin.home.screen.setup": "Finish setting up {name}",
