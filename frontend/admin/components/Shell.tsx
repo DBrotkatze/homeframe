@@ -27,8 +27,9 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Blocks, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
+import { Blocks, CircleHelp, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
 import { isOn, useFeatures } from './features/useFeatures';
+import { openHelp } from './help/HelpSheet';
 import { registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
 // The admin's words (docs/TRANSLATING.md); the screens' are bundled with
 // core/i18n.js. English bundles the rail's, signing in's and a few more; the
@@ -393,6 +394,13 @@ export function Shell({
               </a>
             </li>
           ))}
+          {/* Help is a place in the menu too (#358), not only a link on the page that needed it. */}
+          <li>
+            <button type="button" className="hda-rail__item" title={t('admin.help.open')} aria-haspopup="dialog" onClick={() => openHelp()}>
+              <CircleHelp aria-hidden="true" />
+              <span>{t('admin.help.open')}</span>
+            </button>
+          </li>
         </ul>
         <div className="hda-rail__foot">
           {vitals.haConnected === undefined || vitals.haConnected === null ? null : (
@@ -426,6 +434,9 @@ export function Shell({
         <div className="hda-topbar__end">
           <button type="button" className="hda-btn hda-btn--quiet hda-btn--icon" aria-label={t('admin.nav.jump.label')} onClick={() => setJumping(true)}>
             <Search aria-hidden="true" />
+          </button>
+          <button type="button" className="hda-btn hda-btn--quiet hda-btn--icon" aria-label={t('admin.help.open')} aria-haspopup="dialog" onClick={() => openHelp()}>
+            <CircleHelp aria-hidden="true" />
           </button>
           {vitals.account ? (
             <a className="hda-btn hda-btn--quiet hda-btn--icon" href="#/account" onClick={go('account')} aria-label={t('admin.nav.account.aria', { name: vitals.account.name })}>
@@ -464,6 +475,12 @@ export function Shell({
                 </a>
               </li>
             ))}
+            <li>
+              <button type="button" aria-haspopup="dialog" onClick={() => { setMore(false); openHelp(); }}>
+                <CircleHelp aria-hidden="true" />
+                <span>{t('admin.help.open')}</span>
+              </button>
+            </li>
           </ul>
         </div>
       ) : null}

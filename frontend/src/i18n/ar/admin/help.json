@@ -1,3 +1,11 @@
 {
-  "admin.help.noMatch": "لا شيء يطابق «{query}». جرّب كلمة أخرى."
+  "admin.help.noMatch": "لا شيء يطابق «{query}». جرّب كلمة أخرى.",
+  "admin.help.title": "المساعدة",
+  "admin.help.open": "المساعدة",
+  "admin.help.close": "إغلاق المساعدة",
+  "admin.help.search": "البحث في المساعدة",
+  "admin.help.all": "كل مقالات المساعدة",
+  "admin.help.results": "نتائج البحث",
+  "admin.help.missing": "مقالة المساعدة هذه غير موجودة. ابحث عمّا تحتاجه.",
+  "admin.help.group.more": "المزيد"
 }

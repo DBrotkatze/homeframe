@@ -1,3 +1,11 @@
 {
-  "admin.help.noMatch": "Nothing matches “{query}”. Try another word."
+  "admin.help.noMatch": "Nothing matches “{query}”. Try another word.",
+  "admin.help.title": "Help",
+  "admin.help.open": "Help",
+  "admin.help.close": "Close help",
+  "admin.help.search": "Search help",
+  "admin.help.all": "All help articles",
+  "admin.help.results": "Search results",
+  "admin.help.missing": "That help article is not there. Search for what you need.",
+  "admin.help.group.more": "More"
 }
