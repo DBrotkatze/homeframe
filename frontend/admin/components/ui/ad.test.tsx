@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useEffect, useReducer } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { registerCatalog } from '../../../src/core/i18n.js';
+import { onWords, registerCatalog, registerEnglishParts, t } from '../../../src/core/i18n.js';
 import adminWords from '../../../src/i18n/en/admin';
 import { Button, Table } from './ad';
 
@@ -51,5 +52,39 @@ describe('a table wider than its box', () => {
       wide.mockRestore();
       box.mockRestore();
     }
+  });
+});
+
+describe('a table opened before its words arrive', () => {
+  it('labels its cells with the heads once the words are in (#357)', async () => {
+    // A page opened directly: its English part is still on its way, so its
+    // heads say nothing at first, and the phone-width cards' labels with them.
+    let arrive: (words: Record<string, string>) => void = () => {};
+    registerEnglishParts({
+      '../i18n/en/admin/late357.json': () => new Promise<Record<string, string>>((resolve) => { arrive = resolve; }),
+    });
+    function Page() {
+      const [, redraw] = useReducer((n: number) => n + 1, 0);
+      useEffect(() => onWords(() => redraw()), []);
+      return (
+        <Table>
+          <thead><tr><th>{t('admin.late357.who')}</th><th>{t('admin.late357.may')}</th></tr></thead>
+          <tbody><tr><td>Sam</td><td>Yes</td></tr></tbody>
+        </Table>
+      );
+    }
+    const { container } = render(<Page />);
+    const cells = () => [...container.querySelectorAll('tbody td')].map((cell) => cell.getAttribute('data-label'));
+    expect(cells()).toEqual(['', '']);
+
+    arrive({ 'admin.late357.who': 'Person', 'admin.late357.may': 'Can open doors' });
+    await waitFor(() => expect(cells()).toEqual(['Person', 'Can open doors']));
+  });
+
+  it('keeps a label the page set itself', () => {
+    const { container } = render(
+      <Table><thead><tr><th>Name</th></tr></thead><tbody><tr><td data-label="Own">Hall</td></tr></tbody></Table>,
+    );
+    expect(container.querySelector('td')?.getAttribute('data-label')).toBe('Own');
   });
 });
