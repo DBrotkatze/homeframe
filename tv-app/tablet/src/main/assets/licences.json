@@ -433,21 +433,21 @@
     },
     {
      "name": "com.google.protobuf:protobuf-javalite",
-     "version": "4.37.0",
+     "version": "4.37.1",
      "licence": "BSD-3-Clause",
      "copyright": "",
      "url": "https://developers.google.com/protocol-buffers/"
     },
     {
      "name": "com.google.protobuf:protobuf-kotlin-lite",
-     "version": "4.37.0",
+     "version": "4.37.1",
      "licence": "BSD-3-Clause",
      "copyright": "",
      "url": "https://developers.google.com/protocol-buffers/"
     },
     {
      "name": "com.google.zxing:core",
-     "version": "3.5.4",
+     "version": "3.6.0",
      "licence": "Apache-2.0",
      "copyright": "",
      "url": "https://github.com/zxing/zxing"
