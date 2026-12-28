@@ -309,6 +309,14 @@ def test_dependency_names_read_as_part_of_a_sentence() -> None:
     assert in_sentence("Home Assistant") == "Home Assistant"
     sso = "Single sign-on (Authelia, Authentik)"
     assert in_sentence(sso) == "single sign-on (Authelia, Authentik)"
+    # Common nouns read lowercase mid-sentence; names keep their capitals.
+    assert in_sentence("Cameras in Home Assistant") == "cameras in Home Assistant"
+    assert in_sentence("Calendar links") == "calendar links"
+    assert in_sentence("Watch targets for other TVs") == "watch targets for other TVs"
+    assert in_sentence("A thermostat") == "a thermostat"
+    for name in ("Plex Media Server", "Kroger cart", "Homeframe's own lists", "Frigate+ models",
+                 "Music Assistant", "MQTT broker", "Open-Meteo weather", "Bluetooth proxies"):
+        assert in_sentence(name) == name
 
 
 def test_a_service_list_that_leaves_out_a_domain_does_not_break_weather_or_calendars() -> None:

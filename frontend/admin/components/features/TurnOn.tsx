@@ -12,6 +12,7 @@ import { HelpLink } from '../help/HelpSheet';
 import { Button } from '../ui/ad';
 import { CONNECTION_FOR } from './connectionFor';
 import { DependencyState, inSentence } from './DependencyBadge';
+import { depName, featureName } from './names';
 import { featureById, refreshFeatures, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
 
@@ -22,13 +23,14 @@ export function TurnOn({ feature, onClose }: { feature: FeatureInfo; onClose: ()
   const [checking, setChecking] = useState(false);
   const steps = now.needs.filter((need) => need.required && !need.satisfied);
   const ready = steps.length === 0;
+  const name = featureName(now);
 
   return (
     <section className="hda-walk" aria-labelledby={`walk-${feature.id}`}>
-      <h3 id={`walk-${feature.id}`}>{ready ? `${now.name} is ready` : `Set up what ${now.name} needs`}</h3>
+      <h3 id={`walk-${feature.id}`}>{ready ? t('admin.features.walk.ready', { name }) : t('admin.features.walk.title', { name })}</h3>
       {ready ? (
         <p className="hda-walk__done">
-          {now.name} is on and has what it needs.{now.where ? ` Try it: ${now.where}.` : ''}
+          {t('admin.features.walk.done', { name })}{now.where ? <>{' '}{t('admin.features.walk.tryIt', { where: now.where })}</> : null}
         </p>
       ) : (
         <ol className="hda-walk__steps">
@@ -38,13 +40,13 @@ export function TurnOn({ feature, onClose }: { feature: FeatureInfo; onClose: ()
             return (
               <li key={need.ids.join('|')} className="hda-walk__step">
                 <header>
-                  <span>{dep.name}</span>
+                  <span>{depName(dep)}</span>
                   <DependencyState dep={dep} />
                 </header>
                 <p className="m-0 text-sm text-ink-2">{need.explanation || dep.what_it_is}</p>
                 {form ? <form.Form /> : (
                   <p className="m-0 text-sm">
-                    This is set up in Home Assistant, not here.{' '}
+                    {t('admin.features.walk.inHa')}{' '}
                     {need.help ? <HelpLink article={need.help}>{t('admin.features.howToSetUp', { what: inSentence(dep) })}</HelpLink> : null}
                   </p>
                 )}
@@ -63,10 +65,10 @@ export function TurnOn({ feature, onClose }: { feature: FeatureInfo; onClose: ()
               setChecking(false);
             }}
           >
-            {checking ? 'Checking…' : 'Check again'}
+            {checking ? t('admin.features.walk.checking') : t('admin.features.walk.checkAgain')}
           </Button>
         ) : null}
-        <Button variant={ready ? 'primary' : 'quiet'} onClick={onClose}>{ready ? 'Done' : 'Finish later'}</Button>
+        <Button variant={ready ? 'primary' : 'quiet'} onClick={onClose}>{ready ? t('admin.features.walk.close') : t('admin.features.walk.later')}</Button>
       </div>
     </section>
   );
