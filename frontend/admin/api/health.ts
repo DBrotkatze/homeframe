@@ -102,7 +102,7 @@ export interface DeviceHealthFleet {
 
 export type CheckId =
   | 'reachable' | 'drawing' | 'board' | 'ha' | 'storage' | 'update'
-  | 'battery' | 'wifi' | 'temperature' | 'restarts';
+  | 'battery' | 'wifi' | 'temperature' | 'restarts' | 'adb';
 export type CheckResult = 'ok' | 'warn' | 'fail' | 'unknown';
 
 export interface HealthCheck {

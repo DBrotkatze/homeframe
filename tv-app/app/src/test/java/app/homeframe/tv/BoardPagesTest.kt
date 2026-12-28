@@ -3,6 +3,10 @@ package app.homeframe.tv
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Test
 
 /** The room board's pages on the TV (#309), and the order of the home rows (#310). */
@@ -53,5 +57,39 @@ class BoardPagesTest {
         assertEquals(true, HomeRows.rowAbovePlex(listOf("apps", "plex", "live_tv"), plex = true, live = false))
         assertEquals(false, HomeRows.rowAbovePlex(listOf("live_tv", "plex", "apps"), plex = true, live = false))
         assertEquals(false, HomeRows.rowAbovePlex(listOf("apps", "plex", "live_tv"), plex = false, live = true))
+    }
+
+    @Test fun `Row order starts with the house's, picked while the TV has none of its own`() {
+        assertEquals(null, HomeRows.CHOICES.first())
+        assertEquals(HomeRows.ORDERS, HomeRows.CHOICES.drop(1))
+        assertEquals(null, HomeRows.picked(TvConfig(home_rows = listOf("apps", "plex", "live_tv"), home_rows_own = false)))
+        assertEquals(listOf("apps", "plex", "live_tv"), HomeRows.picked(TvConfig(home_rows = listOf("apps", "plex", "live_tv"), home_rows_own = true)))
+    }
+
+    @Test fun `the house's choice clears the TV's own order, the others set it`() {
+        assertEquals(JsonObject(mapOf("home_rows" to JsonNull)), HomeRows.patch(null))
+        assertEquals(JsonObject(mapOf("home_rows" to JsonArray(listOf("live_tv", "plex", "apps").map { JsonPrimitive(it) }))),
+            HomeRows.patch(listOf("live_tv", "plex", "apps")))
+    }
+
+    @Test fun `until the hub answers, a cleared order shows the house's`() {
+        val house = listOf("apps", "live_tv", "plex")
+        val cleared = HomeRows.echo(HomeRows.patch(null), house)
+        assertEquals(JsonArray(house.map { JsonPrimitive(it) }), cleared["home_rows"])
+        assertEquals(JsonPrimitive(false), cleared["home_rows_own"])
+        val set = HomeRows.echo(HomeRows.patch(HomeRows.USUAL), house)
+        assertEquals(JsonArray(HomeRows.USUAL.map { JsonPrimitive(it) }), set["home_rows"])
+        assertEquals(JsonPrimitive(true), set["home_rows_own"])
+        val other = JsonObject(mapOf("theme" to JsonPrimitive("warm")))
+        assertEquals(other, HomeRows.echo(other, house))
+    }
+
+    @Test fun `the hub's answer decodes as the TV's own order or the house's`() {
+        val c = json.decodeFromString(TvConfig.serializer(),
+            """{"home_rows":["apps","plex","live_tv"],"home_rows_own":false,"house_home_rows":["apps","plex","live_tv"]}""")
+        assertEquals(null, HomeRows.picked(c))
+        assertEquals(listOf("apps", "plex", "live_tv"), c.house_home_rows)
+        // an older hub sends neither: the house's, the usual order
+        assertEquals(HomeRows.USUAL, json.decodeFromString(TvConfig.serializer(), "{}").house_home_rows)
     }
 }

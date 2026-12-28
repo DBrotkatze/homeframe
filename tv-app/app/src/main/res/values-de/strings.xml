@@ -682,6 +682,7 @@
     <string name="settings_home_rows">Reihenfolge der Reihen</string>
     <string name="rows_plex">Plex</string>
     <string name="rows_apps">Apps</string>
+    <string name="rows_house">Standard des Hauses (%1$s)</string>
     <string name="live_guide">Programm</string>
     <string name="live_group_antenna">Antenne</string>
     <string name="live_group_home">Eigene Sender</string>

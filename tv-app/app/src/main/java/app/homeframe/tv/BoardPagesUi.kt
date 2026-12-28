@@ -11,6 +11,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
 import kotlinx.coroutines.delay
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 
 /**
  * The room board's named pages on the TV (#309): Home, Cameras, Kids, as the wall's rail or
@@ -107,5 +112,30 @@ object HomeRows {
     fun order(picked: List<String>): List<String> {
         val known = picked.filter { it in USUAL }.distinct()
         return known + USUAL.filter { it !in known }
+    }
+
+    /** Settings → Row order's choices (#315): null is the house's order (none of the TV's own), then the six. */
+    val CHOICES: List<List<String>?> = listOf<List<String>?>(null) + ORDERS
+
+    /** The choice a TV is on: null while it follows the house's order, else its own. */
+    fun picked(c: TvConfig): List<String>? =
+        if (!c.home_rows_own) null else order(c.home_rows).takeIf { it in ORDERS } ?: USUAL
+
+    /** What the TV sends the hub for a choice: its own order, or null to go back to the house's. */
+    fun patch(choice: List<String>?): JsonObject = buildJsonObject {
+        put("home_rows", choice?.let { o -> JsonArray(o.map { JsonPrimitive(it) }) }
+            ?: JsonNull)
+    }
+
+    /**
+     * A config patch as the hub answers it (tv_api.py `bundle_for`), for the TV to show before the
+     * answer comes (Repo.patchConfig) and for the demo house: a row order set is the TV's own; null
+     * is the house's order ([house]) again.
+     */
+    fun echo(patch: JsonObject, house: List<String>): JsonObject {
+        val rows = patch["home_rows"] ?: return patch
+        val own = rows is JsonArray
+        val shown = if (own) rows else JsonArray(order(house).map { JsonPrimitive(it) })
+        return JsonObject(patch + mapOf("home_rows" to shown, "home_rows_own" to JsonPrimitive(own)))
     }
 }

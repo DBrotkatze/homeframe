@@ -67,6 +67,15 @@ in your hand. Each step names the exact menu items on the TV.
 Each TV then has its own page under **Screens** (layout, apps, the remote, and
 **Restore Google home** to undo the install).
 
+Wireless debugging takes a new port every time a Google TV restarts. Homeframe
+follows it: when the port it knows is refused, it tries network debugging on
+5555, then looks for the new port (at most every five minutes per TV), and
+switches the TV to 5555, which keeps through a Wi-Fi drop until the next
+restart. If it still can't reach the TV (Wireless debugging turned off, a
+reset, another network), Diagnose says so; turn Wireless debugging back on, or
+press **Connect again** under **Install and manage** on the TV's page to pair
+it again.
+
 ## Updating the app
 
 A Homeframe update brings the TV app it was released with (on a server built
@@ -261,4 +270,5 @@ is under **Settings → My Fire TV → About → Network**. Then either:
 | The TV is not letting this computer in | Go back to *Connect* and accept on the TV. |
 | The TV did not accept that code | Pair again on the TV for a new code. |
 | The TV stopped answering | Check it is on and on a network the server can reach (the same one, or another the router passes between); try again. |
+| Updates fail with "Connection refused" (a Google TV) | Turn *Wireless debugging* back on in *Developer options*; Homeframe finds the new port within a few minutes. Still failing: **Connect again** on the TV's page. |
 | Never checks in | Check port 8520 is open on the server and the address under **Settings → Network & sign-in → TVs** is one the TV can reach. |

@@ -244,6 +244,9 @@ def copied_config(source: dict[str, Any], facts: dict[str, Any] | None = None) -
     fresh = default_config("", facts)
     for key in ROOM_KEYS:
         cfg[key] = fresh.get(key, cfg.get(key))
+    # Not the other TV's own row order (#315): the new one follows the house's
+    # (`home_rows_for`) until it picks one.
+    cfg.pop("home_rows", None)
     return cfg
 
 

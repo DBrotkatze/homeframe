@@ -36,7 +36,7 @@ vi.mock('../api', async (importOriginal) => {
   return { ...real, api: { ...real.api, listRooms: mocks.listRooms } };
 });
 
-import { AddTv, CHECK_MS, PATIENCE_MS, TvSetup, parseAddress, plainError } from './TvSetup';
+import { AddTv, CHECK_MS, PATIENCE_MS, TvSetup, guessDevice, parseAddress, parseTvAddress, plainError } from './TvSetup';
 
 const ROOMS: RoomInfo[] = [
   { id: 'office', name: 'Office', occupancy_sources: [] },
@@ -82,6 +82,28 @@ afterEach(() => {
 });
 
 describe('the pieces', () => {
+  it('guesses the device from what the TV said it is, and from its port only when it said nothing (#333)', () => {
+    const tv = (state: TvInfo['state'], adb_port: number): TvInfo => ({ ...NEW_TV, last_ip: '10.0.0.5', adb_port, state });
+    // A Google TV is switched to 5555 by the server: the port says nothing about it.
+    expect(guessDevice(tv({ model: 'Chromecast' }, 5555))).toBe('google');
+    expect(guessDevice(tv({ model: 'Google TV Streamer' }, 5555))).toBe('google');
+    expect(guessDevice(tv({ model: 'SHIELD Android TV' }, 5555))).toBe('shield');
+    expect(guessDevice(tv({ model: 'AFTMM', fire_os: true }, 37123))).toBe('shield');
+    expect(guessDevice(tv({}, 5555))).toBe('shield');
+    expect(guessDevice(tv({ model: 'BRAVIA 4K' }, 37123))).toBe('google');
+    expect(guessDevice({ ...NEW_TV })).toBeNull();
+  });
+
+  it('reads the TV page address: empty, an address, or an address and a port from 1 to 65535', () => {
+    expect(parseTvAddress('')).toEqual({ ip: '', port: null });
+    expect(parseTvAddress('192.0.2.7')).toEqual({ ip: '192.0.2.7', port: null });
+    expect(parseTvAddress(' tv.local:37123 ')).toEqual({ ip: 'tv.local', port: 37123 });
+    expect(parseTvAddress('192.0.2.7:0')).toBeNull();
+    expect(parseTvAddress('192.0.2.7:65536')).toBeNull();
+    expect(parseTvAddress('192.0.2.7:')).toBeNull();
+    expect(parseTvAddress('http://tv')).toBeNull();
+  });
+
   it('reads an address with or without its port', () => {
     expect(parseAddress('192.0.2.120', 5555)).toEqual({ ip: '192.0.2.120', port: 5555 });
     expect(parseAddress(' 192.0.2.120:37123 ', null)).toEqual({ ip: '192.0.2.120', port: 37123 });

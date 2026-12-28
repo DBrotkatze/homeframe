@@ -30,7 +30,7 @@ import { useAction } from './action';
 import { ScreensaverPicker } from './Screensavers';
 import { clockFaces } from './screen/clockFaces';
 import { THEMES, themeLabel, TvPreview } from './TvPreview';
-import { TvSetup } from './TvSetup';
+import { TvSetup, parseTvAddress } from './TvSetup';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 import { TvTheme } from './themes/TvTheme';
@@ -425,16 +425,23 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
   // The cameras are Home Assistant ones (a house without Frigate).
   const [haCameras, setHaCameras] = useState(false);
   const [ip, setIp] = useState('');
+  const address = parseTvAddress(ip);
   const [adbOut, setAdbOut] = useState<string | null>(null);
   const save = useAction();
   /** An ADB step is running: one at a time, so a double click cannot start two installs. */
   const [adbBusy, setAdbBusy] = useState(false);
-  /** The setup guide, open on this page: how a TV added but never installed is finished. */
-  const [guide, setGuide] = useState(false);
+  /** The setup guide, open on this page: how a TV added but never installed is finished,
+   *  and (`reconnect`, from the top) how one Homeframe lost its ADB link to is paired again (#333). */
+  const [guide, setGuide] = useState<boolean | 'reconnect'>(false);
   /** The house's language, named by "Use the house’s". */
   const house = useHouseLanguage();
   /** The house's row order (#315), named by "Use the house default". */
   const [houseRows, setHouseRows] = useState(undefined as string[] | undefined);
+
+  useEffect(() => {
+    // The guide opens at the top of the page; Connect again is at the bottom.
+    if (guide === 'reconnect') document.getElementById('tv-setup')?.scrollIntoView?.({ block: 'start' });
+  }, [guide]);
 
   useEffect(() => {
     let live = true;
@@ -511,7 +518,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
     setAdbBusy(true);
     setAdbOut(t('admin.tv.adb.working', { step: label }));
     try {
-      const result = await tvHub.adb(id, what, { ip: ip || null });
+      const result = await tvHub.adb(id, what, { ip: address?.ip || null, ...(address?.port ? { port: address.port } : {}) });
       setAdbOut(JSON.stringify(result, null, 2));
     } catch (cause) {
       setAdbOut(`✕ ${cause instanceof ApiError ? cause.message : String(cause)}`);
@@ -525,7 +532,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
     setAdbBusy(true);
     setAdbOut(t('admin.tv.keyboard.working'));
     try {
-      const result = await tvHub.adbKeyboard(id, { ip: ip || null });
+      const result = await tvHub.adbKeyboard(id, { ip: address?.ip || null, ...(address?.port ? { port: address.port } : {}) });
       setTv((current) => (current ? { ...current, keyboard: { default: result.keyboard, on_screen: true } } : current));
       setAdbOut(t('admin.tv.keyboard.done'));
     } catch (cause) {
@@ -548,7 +555,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
       for (const [what, label] of steps) {
         setAdbOut(`${label}…`);
         try {
-          await tvHub.adb(id, what, { ip: ip || null });
+          await tvHub.adb(id, what, { ip: address?.ip || null, ...(address?.port ? { port: address.port } : {}) });
         } catch (cause) {
           setAdbOut(t('admin.tv.restore.failed', { step: label, error: cause instanceof ApiError ? cause.message : String(cause) }));
           return;
@@ -597,7 +604,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
 
       {guide ? (
         <Section id="tv-setup" title={t('admin.tv.setup.title')}>
-          <TvSetup tv={tv} onClose={() => setGuide(false)} />
+          <TvSetup tv={tv} start={guide === 'reconnect' ? 'device' : undefined} onClose={() => setGuide(false)} />
         </Section>
       ) : !tv.app_version && (
         <div className="hda-row">
@@ -1051,16 +1058,20 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
           </Section>
 
           <Section title={t('admin.tv.section.install')} hint={t('admin.tv.install.hint')}>
-            <Field label={t('admin.tv.address.label')} hint={t('admin.tv.address.hint')}>
+            <Field
+              label={t('admin.tv.address.label')}
+              hint={t('admin.tv.address.hint')}
+              error={address ? undefined : t('admin.tv.addressBad')}
+            >
               <Input mono value={ip} placeholder={t('admin.tv.address.placeholder')} onChange={(event) => setIp(event.target.value)} />
             </Field>
             <div className="hda-row">
-              <Button size="sm" disabled={adbBusy} onClick={() => adb('discover', t('admin.tv.adb.step.discover'))}>{t('admin.tv.install.discover')}</Button>
-              <Button size="sm" disabled={adbBusy} onClick={() => adb('deploy', t('admin.tv.adb.step.deploy'))}>{t('admin.tv.install.deploy')}</Button>
-              <Button size="sm" disabled={adbBusy} onClick={() => adb('open', t('admin.tv.adb.step.open'))}>{t('admin.tv.install.open')}</Button>
+              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('discover', t('admin.tv.adb.step.discover'))}>{t('admin.tv.install.discover')}</Button>
+              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('deploy', t('admin.tv.adb.step.deploy'))}>{t('admin.tv.install.deploy')}</Button>
+              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('open', t('admin.tv.adb.step.open'))}>{t('admin.tv.install.open')}</Button>
               <Button
                 size="sm"
-                disabled={adbBusy}
+                disabled={adbBusy || !address}
                 onClick={async () => {
                   if (await confirmDialog({
                     title: t('admin.tv.makeDefault.title'),
@@ -1075,7 +1086,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
               <Button
                 size="sm"
                 variant="danger"
-                disabled={adbBusy}
+                disabled={adbBusy || !address}
                 onClick={async () => {
                   if (await confirmDialog({
                     title: t('admin.tv.rollback.title'),
@@ -1087,7 +1098,9 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
               </Button>
             </div>
             <p className="hda-dim hda-small">{t('admin.tv.restore.note')}</p>
-            <div><Button size="sm" disabled={adbBusy} onClick={restore}>{t('admin.tv.restore.button')}</Button></div>
+            <div><Button size="sm" disabled={adbBusy || !address} onClick={restore}>{t('admin.tv.restore.button')}</Button></div>
+            <p className="hda-dim hda-small">{t('admin.tv.connectAgainHint')}</p>
+            <div><Button size="sm" disabled={adbBusy} onClick={() => setGuide('reconnect')}>{t('admin.tv.connectAgain')}</Button></div>
             {adbOut && <pre className="m-0 max-h-65 overflow-auto rounded-(--radius-chip) border border-rule bg-paper-3 p-xs font-mono text-xs/[1.45] break-words whitespace-pre-wrap" data-testid="adb-output">{adbOut}</pre>}
           </Section>
         </div>

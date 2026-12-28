@@ -369,7 +369,7 @@ async def ensure_key_service(target: str, service: str) -> str:
 async def key_service_watch() -> list[str]:
     """Every TV: if the app's key service is crashed or unbound while enabled, turn it on
     again (the same re-set an install does). The app cannot do this from a dead process."""
-    from homeframe.tv import adb, migrate
+    from homeframe.tv import adb, migrate, reach
 
     fixed: list[str] = []
     for t in db.q(
@@ -378,7 +378,7 @@ async def key_service_watch() -> list[str]:
         if tv_platform.is_apple(t):
             continue  # no ADB, and no key service: the Siri Remote is the app's own
         try:
-            target = await adb.connect(t["last_ip"], int(t.get("adb_port") or 5555))
+            target = await reach.target(t, background=True)
             package = await migrate.app_package(target)
             service = adb.key_service(package)
             enabled = await adb.shell(target, "settings get secure enabled_accessibility_services")

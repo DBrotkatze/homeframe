@@ -20,9 +20,13 @@ import os
 import re
 import shlex
 import time
+from collections.abc import Callable
 from typing import Any
 
+from homeframe.core.logging import get_logger
 from homeframe.tv import store
+
+log = get_logger(__name__)
 
 #: The TV app's id. A TV still on an older id is moved to this one by an
 #: update (migrate.py).
@@ -253,6 +257,73 @@ async def tcpip(target: str, ip: str, port: int = TCPIP_PORT, wait: float = 8.0)
         except AdbError as exc:
             last = exc
     raise last or AdbError(f"{ip}:{port} did not answer after tcpip")
+
+
+def port_of(target: str) -> int:
+    return int(target.rpartition(":")[2])
+
+
+async def reach(
+    ip: str,
+    port: int,
+    *,
+    fallback: bool = True,
+    scan: bool | Callable[[AdbError], bool] = True,
+) -> str:
+    """A connected target for a device this server has paired with (a TV or a
+    tablet): the address it answered at last, else classic network ADB on
+    5555, else (with `scan`) the port Wireless debugging moved to. Reached on
+    a wireless-debugging port, adbd is switched to 5555 at once (`hold`).
+
+    Without `fallback` the port is taken as given (one someone typed). `scan`
+    may be a test of the first connect's error (tv/reach.py scans only a TV
+    that refused, and only so often). Raises the first `AdbError` when nothing
+    answers."""
+    try:
+        target = await connect(ip, port)
+    except AdbError as exc:
+        if not fallback:
+            raise
+        found: str | None = None
+        # Classic network ADB, held across Wi-Fi reconnects until a restart.
+        if port != TCPIP_PORT:
+            with contextlib.suppress(AdbError):
+                found = await connect(ip, TCPIP_PORT)
+        # Wireless debugging takes a new port at every restart (and comes back
+        # off after a Wi-Fi reconnect until someone turns it on). A device this
+        # server has paired with still trusts its key, so the port it moved to
+        # is the one that connects.
+        if found is None and (scan(exc) if callable(scan) else scan):
+            found = await find_wireless_port(ip)
+        if found is None:
+            raise
+        target = found
+    return await hold(target, ip)
+
+
+async def hold(target: str, ip: str) -> str:
+    """Reached on a wireless-debugging port: adbd switched to classic network
+    ADB on 5555 (`tcpip`), which survives the device's Wi-Fi dropping and
+    coming back, where Wireless debugging turns itself off. The tablet living
+    room lost its link mid-pass on 2026-11-28 and could not be reached again
+    without a hand on it; a Chromecast that restarted lost its updates (#333).
+    On any failure the wireless target stands."""
+    if port_of(target) == TCPIP_PORT:
+        return target
+    try:
+        held = await tcpip(target, ip)
+    except AdbError as exc:
+        log.info("adb_tcpip_failed", target=target, reason=str(exc)[:200])
+        # The switch may have dropped the wireless link even though 5555 never
+        # answered: whatever connects now is the target.
+        with contextlib.suppress(AdbError):
+            return await connect(ip, port_of(target))
+        found = await find_wireless_port(ip)
+        if found is None:
+            raise AdbError(f"lost {target} switching it to network ADB: {exc}") from exc
+        return found
+    log.info("adb_tcpip_held", was=target, now=held)
+    return held
 
 
 async def pair(ip: str, pair_port: int, code: str) -> str:

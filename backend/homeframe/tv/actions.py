@@ -52,7 +52,7 @@ from typing import Any
 from homeframe.core.logging import get_logger
 from homeframe.ha.entity_ids import valid_entity_id
 from homeframe.seasons.plex import PlexError
-from homeframe.tv import adb, config, defaults, health
+from homeframe.tv import adb, config, defaults, health, reach
 from homeframe.tv import platform as tv_platform
 from homeframe.tv import store as db
 from homeframe.tv.pubsub import hub
@@ -442,7 +442,7 @@ class TvActions:
         if not ip:
             raise ActionError("The TV's address is not known yet")
         try:
-            target = await adb.connect(ip, tv.get("adb_port") or 5555)
+            target = await reach.target(tv)
             await adb.shell(target, "input keyevent KEYCODE_SLEEP", timeout=10)
         except adb.AdbError as exc:
             raise ActionError(f"Could not reach the TV over ADB: {exc}") from exc
