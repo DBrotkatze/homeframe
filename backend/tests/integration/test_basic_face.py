@@ -276,14 +276,14 @@ def test_a_tile_the_board_guards_with_a_pin_is_a_reading(
     admin_client: AdminClient, ha: MockHA
 ) -> None:
     """With no PIN set in the house there is nothing to ask for: the page shows
-    the light, and may not switch it."""
+    the light, may not switch it, and says to set a PIN."""
     guard = {"tap": {"action": "toggle", "entity_id": "light.kitchen_main", "require_pin": True}}
     token = make_house(admin_client, ha, actions=guard)
     with without_session(admin_client) as raw:
         lights = next(t for t in face(raw, token)["tiles"] if t["label"] == "Lights")
         answer = tap(raw, token, lights["key"], False)
     assert lights["can"] is False and lights["on"] is True
-    assert answer.json()["code"] == "not_allowed"
+    assert answer.json()["code"] == "pin_not_configured"
     assert switched(ha) == []
 
 
@@ -399,7 +399,7 @@ def test_a_scene_the_board_guards_with_a_pin_is_not_offered(
         model = face(raw, token)
         answer = run(raw, token, "scene:scene.movie_night")
     assert model["scenes"] == []
-    assert answer.json()["code"] == "not_allowed"
+    assert answer.json()["code"] == "pin_not_configured"
     assert switched(ha) == []
 
 

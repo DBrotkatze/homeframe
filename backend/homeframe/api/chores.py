@@ -763,8 +763,15 @@ def add_kid_profile(body: ProfileBody, ctx: AppContext = Depends(get_context),
     person = ctx.people.save(
         Person(id=f"{LOCAL_PREFIX}{candidate}", entity_id="", display_name=name, kid=True)
     )
+    # A child is a Kid under Permissions too, as one added under People is.
+    from homeframe.api.people import _follow_kid
+
+    profile = _follow_kid(ctx, person, _admin)
     chores_of(ctx).refresh()
-    return {"id": person.id, "name": name, "kid": True}
+    out: dict = {"id": person.id, "name": name, "kid": True}
+    if profile is not None:
+        out["profile"] = profile
+    return out
 
 
 @router.post("/setup/new-id")

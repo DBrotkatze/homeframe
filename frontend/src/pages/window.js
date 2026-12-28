@@ -152,6 +152,10 @@ function createWindowFace(ctx) {
       // Home Assistant is away: the words its grayed tiles carry (window-away.js),
       // for a control that is not a tile (a sheet's switch, a dock's button).
       if (code === 'not_connected') return w.showNote(awayWords(), 'info');
+      // A door from a shared wall with no PIN in the house: where to set one.
+      if (code === 'pin_not_configured') {
+        return w.showNote(what ? t('window.note.thingPinNotSet', { what }) : t('window.note.pinNotSet'), 'info');
+      }
       w.showNote(code === 'rate_limited' ? t('window.note.rateLimited')
         : code === 'not_allowed' ? t('window.note.notAllowed')
           : what ? t(slow ? 'window.note.thingSlow' : 'window.note.thingFailed', { what })
