@@ -10,6 +10,51 @@ follow semantic versioning (docs/VERSIONING.md).
 Changes on the main branch since the last release. Each pull request a user
 would notice adds a line here; the release moves them under a new version.
 
+## [0.3.10]
+
+TVs paired over Wireless debugging (Chromecast with Google TV, Google TV
+Streamer) keep their link after a restart, a house-wide default row order on
+every TV, talking over an answer no longer cuts it off at its start, and most
+of the admin (Settings → Connections, Features, a screen's page, the TV editor
+and more) in German and Arabic.
+
+- **One row order for every TV (#315):** the order of the TV home screen's
+  rows is now set for the whole house under Settings → System → TV home
+  screen. A TV still can have its own (its page, Extras, or Settings on the
+  TV); "Use the house default" there puts it back on the house's order. A TV
+  that already picked an order keeps it.
+- **TV app build:** the opt-in FFmpeg audio decoder switch (`-PffmpegAudio`)
+  is gone. It was off in every release, so the app is unchanged.
+- **"House default" on the TV (#315):** the TV's own Settings → Row order
+  now starts with "House default", which shows the house's order and puts
+  the TV back on it. A TV made as a copy of another follows the house's
+  order instead of taking the other TV's own.
+- **Talking over an answer, at its start (#325):** a screen no longer stops its
+  own answer in the first moment it plays. It waits for the answer to really
+  come out of the speaker and gives echo cancellation about 0.7 s to catch up
+  before anyone can talk over it; talking over it after that works as before.
+- **More of the admin in German and Arabic (#332):** a screen's page and its tabs, the TV editor's sections, Accounts (Invite to phone, Guest access on the LAN), Travel limits, Chores, Account (PIN for sensitive actions), a person's face name and calendars, and the rule presets now follow the admin's language, and the Features page's "set up in" paths use the same words. Arabic also gets clearer names for Device health and the tablet's voice satellite, and one word for a tile everywhere.
+- **The admin in German or Arabic loads its words a page at a time (#332):** each language's admin words are now one file per feature, like English's, and a page fetches only the ones it says (the rest follow in quiet moments). The page waits for them rather than flashing English. "4 minutes ago" and "just now" are said in the admin's language everywhere (Seasons, Plex, TV notes, e-ink, Connections), "How to set up …" and "… needs …" name the connection the way the language does ("eine smarte Steckdose"), and what a Home Assistant test found is listed the language's way ("14 areas and 2 people").
+- **Connection forms in your language (#332):** every form under Settings → Connections, including the ones folded under "More connections" (Immich, Mealie and its meal plan list, Overseerr, Plex, Music Assistant, MQTT, Frigate and camera names, your own Home Assistant scripts, the Home Assistant integration's tokens), now says its labels, buttons, hints, states and messages in the admin's language (German and Arabic so far). A feature's "About …" and "Learn more" links are translated too, and a long "Used by" line ends with "and 3 more" the language's own way.
+- **Connections in your language (#332):** Settings → Connections names each connection, its state, and the features in its "Used by" and "Optional for" lines in the admin's language (German and Arabic so far), instead of in English. The Watch targets form is translated too, and lists a TV running the Homeframe app as needing no target: it no longer said "1 target" while folded away as not set up.
+- **The rest of the Features page in the admin's language (#332):** what a connection adds once it's set up, what each connection is and why you might want it, beta notes and what a feature keeps without Home Assistant are now in German and Arabic too. Home's "… can't work right now" rows say their names and fallback advice in the admin's language. "Set up in" paths now match the menu: Where is everyone is under People, Seasons under Household, Rooms its own area.
+- **Features page fully in the admin's language (#332):** each feature's summary, where it's set up and why it needs a connection ("Needs Music Assistant to play.") are now in German and Arabic too, not English. Mid-sentence connection names take an article where they need one ("How to set up an MQTT broker", "your Kroger cart").
+- **Features page in your language (#332):** the Features page, its turn-on walk-through, the Beta badge and the "is off" page of a turned-off feature say their states, buttons and messages in the admin's language (German and Arabic so far). Where is everyone says "for 10 minutes" and "12 minutes ago" in the admin's language instead of "10 min", and connection names read lowercase mid-sentence where they are ordinary words ("How to set up cameras in Home Assistant").
+- **Optional connections folded away (#332):** Settings no longer says "Not set up" for a service only a feature's optional extra uses, like Kroger for Lists, on every house. Those wait under a closed "More connections", each marked "Optional for" the feature it helps. Once one is set up, or a feature that is on needs it, it is back in the main list.
+- **Connect again guesses the TV from what it reported (#333):** the setup
+  guide picks NVIDIA Shield or Google TV from the TV's model, not its port
+  (a Google TV is switched to 5555 now). The TV address on a TV's page also
+  takes a port after a colon (192.0.2.7:37123), and Homeframe keeps it once
+  the TV answers on it.
+- **TVs paired over Wireless debugging keep their link (#333):** a Chromecast
+  with Google TV or Google TV Streamer takes a new Wireless debugging port at
+  every restart, so Homeframe lost it ("Connection refused") and updates,
+  the phone remote and turning it off stopped working. Homeframe now tries
+  network debugging on 5555, then finds the TV's new port by itself, switches
+  it to 5555 so a Wi-Fi drop keeps it, and remembers it. Diagnose now says
+  when Homeframe can't reach a TV over ADB and what to do, and a TV's page
+  has Connect again (under Install and manage) to pair it again.
+
 ## [0.3.9]
 
 Named pages on a board, sports scores, clock faces, Live TV channels from

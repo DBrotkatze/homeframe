@@ -1,1 +1,0 @@
-- **Features page fully in the admin's language (#332):** each feature's summary, where it's set up and why it needs a connection ("Needs Music Assistant to play.") are now in German and Arabic too, not English. Mid-sentence connection names take an article where they need one ("How to set up an MQTT broker", "your Kroger cart").
