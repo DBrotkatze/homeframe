@@ -1,0 +1,14 @@
+{
+  "admin.featureSolo.boards": "Boards have the clock, calendar, weather, photos, lists, chores and notes, but no devices to control.",
+  "admin.featureSolo.rooms": "Rooms are made in Homeframe by hand; there are no devices in them to control.",
+  "admin.featureSolo.phone_view": "Each person gets one board; it does not switch when they leave home.",
+  "admin.featureSolo.night_mode": "Screens dim and sleep on a clock schedule, not when the house goes to bed.",
+  "admin.featureSolo.battery_care": "Only on tablets that limit their own charge (Samsung); a smart plug needs Home Assistant.",
+  "admin.featureSolo.esp_touchscreens": "The screen shows the time, the date, the weather and the alert of the moment, with no buttons: an ESPHome device can only press things through Home Assistant.",
+  "admin.featureSolo.morning_brief": "The weather, events, countdowns and notes, for the whole house; no leave-by or sleep.",
+  "admin.featureSolo.guest_board": "The guest board shows the clock, weather and photos, with no controls.",
+  "admin.featureSolo.camera_popups": "Popups from Frigate work; the room checks that use occupancy sensors do not.",
+  "admin.featureSolo.greeting_by_name": "The greeting works; showing that person's own brief needs Home Assistant.",
+  "admin.featureSolo.alarms": "Alarms ring on the screens; they cannot turn on lights or speakers.",
+  "admin.featureSolo.ok_to_wake": "The clock shows on the screen by its times. No light follows it, and it cannot start early from a sleep signal."
+}

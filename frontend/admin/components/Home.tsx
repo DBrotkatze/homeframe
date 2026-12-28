@@ -15,7 +15,7 @@ import { api, type Integration, type IntegrationsView, type LiveAlert, type Setu
 import type { AttentionItem, FeatureCatalog, FeatureInfo } from '../api/features';
 import type { HaPlace, MovedPort } from '../api/system';
 import { useFeatures } from './features/useFeatures';
-import { featureName, featureSummary } from './features/names';
+import { attentionLine, featureName, featureSummary } from './features/names';
 import { setupStep, skippedSteps } from '../lib/setupSteps';
 import { statusLine, useHouseStatus, useHouseStatusError } from '../lib/houseStatus';
 import { problemSentence } from '../lib/integrations';
@@ -145,9 +145,10 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
   // (§16.2): what it stops, what is wrong, what to do. Screens are not here:
   // their own rows above say which screen and since when.
   for (const item of state.features ?? []) {
+    const { title, detail } = attentionLine(item);
     list.push({
       key: `feature-${item.feature}-${item.dependency ?? ''}`, tone: 'alert',
-      title: item.text, detail: item.detail || item.fix || t('admin.home.feature.open'),
+      title, detail: detail || t('admin.home.feature.open'),
       href: `#/features/${item.feature}`,
     });
   }

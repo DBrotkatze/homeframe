@@ -1,0 +1,14 @@
+{
+  "admin.featureSolo.boards": "تحتوي اللوحات على الساعة والتقويم والطقس والصور والقوائم والمهام المنزلية والملاحظات، لكن دون أجهزة للتحكم بها.",
+  "admin.featureSolo.rooms": "تُنشأ الغرف في Homeframe يدويًا، ولا توجد فيها أجهزة للتحكم بها.",
+  "admin.featureSolo.phone_view": "يحصل كل شخص على لوحة واحدة، ولا تتبدل حين يغادر البيت.",
+  "admin.featureSolo.night_mode": "تخفت الشاشات وتنام وفق جدول زمني، لا حين ينام البيت.",
+  "admin.featureSolo.battery_care": "فقط على الأجهزة اللوحية التي تحدّ شحنها بنفسها (Samsung)، أما المقبس الذكي فيحتاج إلى Home Assistant.",
+  "admin.featureSolo.esp_touchscreens": "تعرض الشاشة الوقت والتاريخ والطقس وتنبيه اللحظة، دون أزرار: فجهاز ESPHome لا يستطيع الضغط على شيء إلا عبر Home Assistant.",
+  "admin.featureSolo.morning_brief": "الطقس والمواعيد والعدّ التنازلي والملاحظات، للبيت كله، دون وقت المغادرة أو النوم.",
+  "admin.featureSolo.guest_board": "تعرض لوحة الضيوف الساعة والطقس والصور، دون أدوات تحكم.",
+  "admin.featureSolo.camera_popups": "تعمل النوافذ المنبثقة من Frigate، أما فحوص الغرف التي تعتمد على مستشعرات الإشغال فلا تعمل.",
+  "admin.featureSolo.greeting_by_name": "تعمل التحية، لكن عرض موجز ذلك الشخص نفسه يحتاج إلى Home Assistant.",
+  "admin.featureSolo.alarms": "تَرنّ المنبّهات على الشاشات، ولا تستطيع تشغيل الأضواء أو السماعات.",
+  "admin.featureSolo.ok_to_wake": "تظهر الساعة على الشاشة في أوقاتها. لا يتبعها ضوء، ولا تستطيع البدء مبكرًا من إشارة نوم."
+}

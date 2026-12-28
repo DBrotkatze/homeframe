@@ -976,7 +976,7 @@ features:
     summary: Each screen shows a board of its room's lights, blinds, speakers, scenes and sensors, which you can tap to control.
     devices: [wall, tablet, phone, tv]
     enable:
-      admin: "Boards; a screen's board comes from its room"
+      admin: "Design → Boards; a screen's board comes from its room"
     help_article: getting-started
     depends_on:
       - id: home_assistant
@@ -999,7 +999,7 @@ features:
     summary: Rooms come from Home Assistant's areas. A screen in a room shows that room's board and gets that room's alerts.
     devices: [admin]
     enable:
-      admin: "Household → Rooms"
+      admin: "Rooms"
     help_article: rooms-and-areas
     depends_on:
       - id: ha_areas
@@ -1017,7 +1017,7 @@ features:
     summary: Each person signs in on their phone and gets their own home and away boards.
     devices: [phone]
     enable:
-      admin: "People → invite a person"
+      admin: "People → Accounts → Invite to phone"
     help_article: getting-started
     depends_on:
       - id: ha_people
@@ -1045,7 +1045,7 @@ features:
     summary: Screens show what needs attention, such as a door left unlocked, the garage open, a leak, smoke or a screen that went offline.
     devices: [wall, tablet, tv, phone]
     enable:
-      admin: "Alerts (built-in rules are on from the start)"
+      admin: "Automations → Alerts (built-in rules are on from the start)"
     help_article: getting-started
     depends_on:
       - id: home_assistant
@@ -1076,7 +1076,7 @@ features:
     summary: When nobody is using a screen it shows photos, a clock or a calm picture, and TVs get a photo screensaver.
     devices: [wall, tablet, tv]
     enable:
-      admin: "Look → Resting screen; Pictures"
+      admin: "Design → Screensavers; Design → Pictures"
     help_article: immich
     depends_on:
       - id: immich
@@ -1093,7 +1093,7 @@ features:
     summary: Send a photo from your phone to one screen or every screen.
     devices: [phone, wall, tablet, tv]
     enable:
-      admin: "People (each person can send from their phone)"
+      admin: "People → Accounts (each person can send from their phone)"
     help_article: getting-started
     depends_on: []
 
@@ -1105,7 +1105,7 @@ features:
     summary: A short note ("Pick up milk") shown quietly on screens and TVs until it expires.
     devices: [wall, tablet, tv, eink, phone]
     enable:
-      admin: "Household → Notes"
+      admin: "Household → Messages → Notes"
     help_article: homeframe-integration
     depends_on:
       - id: homeframe_integration
@@ -1123,7 +1123,7 @@ features:
     summary: Screens dim at night and bedroom screens go fully dark, waking on a touch.
     devices: [wall, tablet, tv]
     enable:
-      admin: "Household → Bedtime; each screen's Night"
+      admin: "Design → Look → Night; each screen's Night and resting"
     help_article: sleep-sensors
     depends_on:
       - id: bed_sensor
@@ -1145,7 +1145,7 @@ features:
     summary: Unlocking, opening the garage or disarming from a screen asks for a PIN.
     devices: [wall, tablet, phone]
     enable:
-      admin: "your account → PIN; the board's action → Ask for PIN"
+      admin: "Account → PIN for sensitive actions"
     help_article: getting-started
     depends_on: []
 
@@ -1157,7 +1157,7 @@ features:
     summary: Export the whole setup to a file and restore it on a new server.
     devices: [admin]
     enable:
-      admin: "Settings → Backup"
+      admin: "Settings → Backups"
     help_article: getting-started
     depends_on: []
 
@@ -1246,7 +1246,7 @@ features:
     summary: An Android tablet becomes a screen that turns off, wakes when you walk up or look at it, and looks after its battery.
     devices: [tablet]
     enable:
-      admin: "Screens → Add a screen → Android tablet"
+      admin: "Screens → Add a screen → Tablet"
     help_article: android-tablet
     depends_on:
       - id: android_tablet
@@ -1273,7 +1273,7 @@ features:
     devices: [tablet]
     builds_on: [tablet_app]
     enable:
-      admin: "Screens → the tablet → Battery care"
+      admin: "Screens → the tablet → Device → Battery care"
     help_article: smart-plug
     depends_on:
       - any_of: [builtin_charge_limit, smart_plug]
@@ -1291,7 +1291,7 @@ features:
     summary: Run a tablet with Fully Kiosk Browser instead of the Homeframe app.
     devices: [tablet]
     enable:
-      admin: "Screens → Add a screen → Fully Kiosk tablet"
+      admin: "Screens → Add a screen → Tablet → Add a Fully Kiosk tablet"
     help_article: fully-kiosk
     depends_on:
       - id: fully_kiosk
@@ -1338,7 +1338,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → Buttons"
+      admin: "Screens → the TV → One-press buttons and pop-ups"
     help_article: home-assistant-helpers
     depends_on:
       - id: ha_helpers
@@ -1384,7 +1384,7 @@ features:
     summary: A battery e-ink display shows the day (weather, calendar, who is home, open doors, the note) and refreshes a few times an hour.
     devices: [eink]
     enable:
-      admin: "Screens → Add a screen → E-ink"
+      admin: "Screens → Add a screen → E-ink display, or the E-ink tab"
     help_article: eink-displays
     depends_on:
       - id: eink_device
@@ -1440,7 +1440,7 @@ features:
     summary: A screen with nothing to touch (an old monitor, a TV, a lobby display) shows your photos full screen, with an optional clock, weather, next event and caption in one corner.
     devices: [wall, tablet]
     enable:
-      admin: "Screens → Add a screen → A Frame; or a screen's page → Frame"
+      admin: "Screens → Add a screen → What it shows → A Frame; or a screen's page → Frame"
     help_article: frames
     depends_on:
       - id: immich
@@ -1504,7 +1504,7 @@ features:
     summary: The weather now and the forecast on screens, TVs and e-ink.
     devices: [wall, tablet, tv, phone, eink]
     enable:
-      admin: "Look → Weather (picks your weather entity)"
+      admin: "Settings → Calendars & weather → Weather (with Home Assistant, its first weather entity is used)"
     help_article: weather
     depends_on:
       - any_of: [ha_weather, open_meteo, weather_services]
@@ -1520,7 +1520,7 @@ features:
     summary: Today's and the week's events from your calendars, on screens and phones.
     devices: [wall, tablet, phone, eink, tv]
     enable:
-      admin: "Boards → Calendar tile; People → each person's calendars"
+      admin: "on from Home Assistant's calendars; People → a person → Advanced → Their calendars"
     help_article: calendars
     depends_on:
       - any_of: [ha_calendar, calendar_links, calendar_accounts]
@@ -1538,7 +1538,7 @@ features:
     devices: [wall, tablet, phone]
     builds_on: [calendar]
     enable:
-      admin: "Boards → the board → Allow calendar edits"
+      admin: "Design → Boards → the board → Settings → This room → Can add and edit events here"
     help_article: calendars
     depends_on:
       - id: ha_calendar
@@ -1582,7 +1582,7 @@ features:
     summary: The shopping list on the kitchen screen, with check-off and add, grouped by aisle once a meal's ingredients go on it.
     devices: [wall, tablet, phone]
     enable:
-      admin: "Boards → To-do tile"
+      admin: "on from Home Assistant's to-do lists"
     help_article: todo-lists
     depends_on:
       - any_of: [homeframe_lists, ha_todo]
@@ -1654,7 +1654,7 @@ features:
     summary: "\"Lisbon in 4 days\" on screens and in the brief, from a travel calendar."
     devices: [wall, tablet, tv, phone, eink]
     enable:
-      admin: "Look → Trips (pick travel calendars)"
+      admin: "Design → Look → Trips (pick travel calendars)"
     help_article: calendars
     depends_on:
       - any_of: [ha_calendar, calendar_links, calendar_accounts]
@@ -1698,7 +1698,7 @@ features:
     summary: How long the drive takes now, on a tile and in the brief.
     devices: [wall, tablet, tv, phone]
     enable:
-      admin: "Boards → Commute tile"
+      admin: "Household → Morning brief → Commutes"
     help_article: travel-time
     depends_on:
       - id: travel_time
@@ -1714,7 +1714,7 @@ features:
     summary: The car's battery, range, charging and lock on screens and the TV.
     devices: [wall, tablet, tv, phone]
     enable:
-      admin: "Boards → Car tile; Screens → the TV → Car"
+      admin: "on from Home Assistant's car; Screens → the TV → What the info lines read → Car"
     help_article: car
     depends_on:
       - id: car_integration
@@ -1734,7 +1734,7 @@ features:
     summary: Open and close blinds, shades and the garage door from a screen, with safe limits for each.
     devices: [wall, tablet, phone, tv]
     enable:
-      admin: "on when the room has blinds; limits under Household → Blinds"
+      admin: "on when the room has blinds; limits under Rooms → Travel limits"
     help_article: blinds-and-covers
     depends_on:
       - id: covers
@@ -1751,7 +1751,7 @@ features:
     summary: See and set the temperature from a screen.
     devices: [wall, tablet, phone]
     enable:
-      admin: "Boards → Climate tile"
+      admin: "Rooms → a room → Tiles & scenes → Climate"
     help_article: thermostat
     depends_on:
       - id: climate
@@ -1767,7 +1767,7 @@ features:
     summary: Start, pause and send the vacuum home from a screen.
     devices: [wall, tablet, phone]
     enable:
-      admin: "Boards → add the vacuum"
+      admin: "Rooms → a room → Tiles & scenes → Add a device"
     help_article: vacuum
     depends_on:
       - id: vacuum_integration
@@ -1783,7 +1783,7 @@ features:
     summary: Today's electricity use and cost on a screen.
     devices: [wall, tablet, phone]
     enable:
-      admin: "Boards → Energy tile"
+      admin: "Rooms → a room → Tiles & scenes → Energy"
     help_article: energy
     depends_on:
       - id: ha_energy
@@ -1799,7 +1799,7 @@ features:
     summary: Make screens react, for example wake the screen when someone walks in or switch the board when someone is home.
     devices: [wall, tablet, tv, phone]
     enable:
-      admin: "Rules"
+      admin: "Automations → Rules"
     help_article: getting-started
     depends_on:
       - id: home_assistant
@@ -1821,7 +1821,7 @@ features:
     summary: Anyone on your home Wi-Fi can open a simple board without an account.
     devices: [phone, tablet]
     enable:
-      admin: "Household → Guests"
+      admin: "People → Accounts → Guest access on the LAN → Guest board (home network: Settings → Network & sign-in)"
     help_article: home-network
     depends_on:
       - id: trusted_network
@@ -1841,7 +1841,7 @@ features:
     summary: Homeframe works out which room each person is in, so screens greet the right person and alerts reach you where you are.
     devices: [wall, tablet, tv, phone, admin]
     enable:
-      admin: "Household → Where is everyone; People → each person's watch or phone"
+      admin: "People → Where is everyone; People → each person's watch or phone"
     help_article: room-presence
     depends_on:
       - any_of: [bermuda, bed_sensor]
@@ -1877,7 +1877,7 @@ features:
     summary: Knows when a room is occupied and when the people in it are asleep, so screens go dark, calls wait and the brief knows how you slept.
     devices: [wall, tablet, tv, admin]
     enable:
-      admin: "Household → Rooms → the room → Sleep"
+      admin: "People → Where is everyone → a person's devices → Sleep (the house's: Design → Look → Night → Sleep state)"
     help_article: sleep-sensors
     depends_on:
       - any_of: [bed_sensor, mmwave]
@@ -1909,7 +1909,7 @@ features:
     devices: [tablet]
     builds_on: [tablet_app]
     enable:
-      admin: "Screens → the tablet → Presence"
+      admin: "on for tablets with the Homeframe app; Screens → the tablet → Overview → Night and resting → Wake when someone is here"
     help_article: android-tablet
     depends_on:
       - id: mqtt_broker
@@ -1952,7 +1952,7 @@ features:
     devices: [wall, tablet, tv, phone]
     builds_on: [cameras]
     enable:
-      admin: "Rules → \"Person at a camera\""
+      admin: "Automations → Rules → Add a rule → \"Person at a camera → show it where people are\""
     help_article: frigate
     depends_on:
       - id: frigate
@@ -2029,7 +2029,7 @@ features:
     summary: A screen with a camera facing it says "Hello" to the person looking, with their next event, and shows their view for ten minutes.
     devices: [tablet, wall]
     enable:
-      admin: "Screens → the screen → Who's looking; People → face name"
+      admin: "Screens → the screen → Device → Who's looking; People → a person → Advanced → Face name in Frigate"
     help_article: face-recognition
     depends_on:
       - id: frigate_face_recognition
@@ -2058,7 +2058,7 @@ features:
     devices: [tablet]
     builds_on: [tablet_app]
     enable:
-      admin: "Screens → the tablet → Camera"
+      admin: "Screens → the tablet → Device → Security camera"
     help_article: go2rtc
     depends_on:
       - id: go2rtc
@@ -2091,7 +2091,7 @@ features:
     devices: [wall]
     builds_on: [wall_screens]
     enable:
-      admin: "Screens → the screen → Security camera"
+      admin: "Screens → the screen → Device → Security camera"
     help_article: go2rtc
     depends_on:
       - id: go2rtc
@@ -2116,7 +2116,7 @@ features:
     summary: Call another room from a tablet or phone; on a voice speaker the message plays and you can reply.
     devices: [tablet, phone, speaker]
     enable:
-      admin: "Screens → the tablet → Intercom"
+      admin: "Screens → the tablet → Audio → Intercom"
     help_article: getting-started
     depends_on:
       - id: android_tablet
@@ -2137,7 +2137,7 @@ features:
       - id: speaker_address
         required: false
         adds: Speakers can fetch the recorded message.
-        user_explanation: Add the server's local IP address under Settings → Network.
+        user_explanation: Add the server's local IP address under Settings → Network & sign-in.
         when_missing: Calling a speaker fails with "No address a speaker can fetch from".
       - id: bed_sensor
         required: false
@@ -2170,7 +2170,7 @@ features:
       - id: speaker_address
         required: false
         adds: Speakers can fetch the alarm sound.
-        user_explanation: Add the server's local IP address under Settings → Network, or speakers stay silent.
+        user_explanation: Add the server's local IP address under Settings → Network & sign-in, or speakers stay silent.
         when_missing: Speakers are skipped without a word today (see gaps).
       - id: covers
         required: false
@@ -2304,7 +2304,7 @@ features:
     devices: [wall]
     builds_on: [music_mode, wall_screens]
     enable:
-      admin: "Screens → the screen → Sound in other rooms (which speakers play in the screen's own room)"
+      admin: "Screens → the screen → Overview → Sound in other rooms (which speakers play in the screen's own room)"
     help_article: screen-sound-in-rooms
     depends_on:
       - id: music_assistant
@@ -2325,7 +2325,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → Speakers on the music card"
+      admin: "Screens → the TV → One-press buttons and pop-ups → Speakers on the music card"
     help_article: music-assistant
     depends_on:
       - id: ha_music_assistant
@@ -2371,7 +2371,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → Seasons (Plex address and token)"
+      admin: "Household → Seasons (Plex itself: Settings → Connections → Plex)"
     help_article: plex
     depends_on:
       - id: plex
@@ -2394,12 +2394,12 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → Plex row (Plex itself: Connections → Plex)"
+      admin: "Screens → the TV → Extras → Plex row (Plex itself: Settings → Connections → Plex)"
     help_article: plex-rows-publisher
     depends_on:
       - id: plex
         required: true
-        user_explanation: Homeframe builds the rows from your Plex server (its address and token, set once in Connections → Plex).
+        user_explanation: Homeframe builds the rows from your Plex server (its address and token, set once in Settings → Connections → Plex).
         when_missing: The rows stay empty. Off by default.
       - id: overseerr
         required: false
@@ -2467,7 +2467,7 @@ features:
     summary: Request a film from the TV or a screen, and see what is on its way.
     devices: [tv, wall, tablet, phone]
     enable:
-      admin: "Settings → Connections → Overseerr; the TV → Coming soon"
+      admin: "Settings → Connections → Overseerr; Screens → the TV → Extras → Coming soon"
     help_article: overseerr
     depends_on:
       - id: overseerr
@@ -2483,12 +2483,12 @@ features:
     summary: Pick a film on a tablet and it starts on the room's TV, turning the TV on first.
     devices: [tablet, wall, phone, tv]
     enable:
-      admin: "on for rooms with a Homeframe TV; other TVs under Advanced"
+      admin: "on for rooms with a Homeframe TV; other TVs under Settings → Connections → Watch targets"
     help_article: plex
     depends_on:
       - id: plex
         required: true
-        user_explanation: Needs Plex connected under Screens → Seasons.
+        user_explanation: Needs Plex connected under Settings → Connections → Plex.
         when_missing: The first step says "Plex is not set up on this server".
       - id: adb_debugging
         required: false
@@ -2520,7 +2520,7 @@ features:
     summary: Recently added films and shows, with search and requests, on a screen.
     devices: [wall, tablet, phone]
     enable:
-      admin: "Boards → Media center tile"
+      admin: "Settings → Connections → Overseerr"
     help_article: overseerr
     depends_on:
       - id: ha_plex
@@ -2603,7 +2603,7 @@ features:
     devices: [wall, tablet]
     builds_on: [chores]
     enable:
-      admin: "Household → Chores → Add a child"
+      admin: "Household → Chores → Add a kid profile"
     help_article: getting-started
     depends_on: []
 
@@ -2724,7 +2724,7 @@ features:
       - id: speaker_address
         required: false
         adds: Homeframe's own chime before listening.
-        user_explanation: Add the server's local IP address under Settings → Network.
+        user_explanation: Add the server's local IP address under Settings → Network & sign-in.
         when_missing: Uses Home Assistant's chime.
 
   - id: tablet_voice
@@ -2739,7 +2739,7 @@ features:
     devices: [tablet]
     builds_on: [tablet_app]
     enable:
-      admin: "Screens → the tablet → Voice"
+      admin: "Screens → the tablet → Device → Voice satellite"
     help_article: esphome
     depends_on:
       - id: esphome
@@ -2768,7 +2768,7 @@ features:
     devices: [tablet]
     builds_on: [tablet_app]
     enable:
-      admin: "Screens → the tablet → Speaker"
+      admin: "Screens → the tablet → Audio → Speaker"
     help_article: tablet-speaker
     depends_on:
       - id: music_assistant
@@ -2789,7 +2789,7 @@ features:
     summary: Swap Homeframe's built-in behavior for your own Home Assistant scripts, one hook at a time.
     devices: [admin]
     enable:
-      admin: "Settings → Connections → Home Assistant → Your own scripts"
+      admin: "Settings → Connections → Your own Home Assistant scripts"
     help_article: your-own-scripts
     depends_on:
       - id: ha_hook_scripts
@@ -2853,7 +2853,7 @@ features:
     summary: Open your boards and the admin from anywhere, over HTTPS.
     devices: [phone, admin]
     enable:
-      admin: "Settings → Network"
+      admin: "Settings → Network & sign-in"
     help_article: remote-access
     depends_on:
       - id: reverse_proxy

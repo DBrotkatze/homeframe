@@ -7,6 +7,7 @@
  */
 
 import type { FeatureInfo } from '../../api/features';
+import { betaNote } from './names';
 import { t } from '../../../src/core/i18n.js';
 
 type Maturing = Pick<FeatureInfo, 'id' | 'maturity' | 'maturity_note'>;
@@ -39,7 +40,7 @@ export function BetaNote({ feature, open = true }: { feature: Maturing; open?: b
   if (!isBeta(feature)) return null;
   return (
     <p className="hda-beta-note" id={betaNoteId(feature)} hidden={!open}>
-      <strong>{t('admin.features.gate.beta')}</strong> {feature.maturity_note}
+      <strong>{t('admin.features.gate.beta')}</strong> {betaNote(feature)}
     </p>
   );
 }

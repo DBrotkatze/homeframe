@@ -12,7 +12,7 @@ import { HelpLink } from '../help/HelpSheet';
 import { Button } from '../ui/ad';
 import { CONNECTION_FOR } from './connectionFor';
 import { DependencyState, inSentence } from './DependencyBadge';
-import { depName, featureName, featureWhere, needExplanation } from './names';
+import { depName, depWhat, featureName, featureWhere, needExplanation } from './names';
 import { featureById, refreshFeatures, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
 
@@ -43,7 +43,7 @@ export function TurnOn({ feature, onClose }: { feature: FeatureInfo; onClose: ()
                   <span>{depName(dep)}</span>
                   <DependencyState dep={dep} />
                 </header>
-                <p className="m-0 text-sm text-ink-2">{needExplanation(now.id, need) || dep.what_it_is}</p>
+                <p className="m-0 text-sm text-ink-2">{needExplanation(now.id, need) || depWhat(dep)}</p>
                 {form ? <form.Form /> : (
                   <p className="m-0 text-sm">
                     {t('admin.features.walk.inHa')}{' '}

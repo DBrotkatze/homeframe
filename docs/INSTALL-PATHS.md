@@ -99,7 +99,7 @@ TVs reach Frigate and go2rtc directly. Keep go2rtc's RTSP server without a passw
 `sleep_detection`, `night_mode`
 
 1. A [bed sensor or a presence sensor](help/sleep-sensors.md) in the bedroom.
-2. Household → Rooms → the bedroom → Sleep.
+2. People → Where is everyone → a person's devices → Sleep (the house's: Design → Look → Night → Sleep state).
 3. Optional: [MQTT](help/mqtt.md) for the room's sleep and occupancy sensors in Home Assistant; a Frigate camera at the bedroom door.
 
 ### "I want whole-home music"
@@ -125,7 +125,7 @@ TVs reach Frigate and go2rtc directly. Keep go2rtc's RTSP server without a passw
 `seasons`, `requests`, `watch_on_tv`, `plex_rows`, `media_center`
 
 1. Homeframe on the TV.
-2. [Plex](help/plex.md): address and token under Screens → Seasons. This gives seasonal rows and Watch on TV.
+2. [Plex](help/plex.md): address and token under Settings → Connections → Plex. This gives seasonal rows and Watch on TV.
 3. Optional: [Overseerr](help/overseerr.md) to request missing titles and show Coming soon.
 4. Optional: the Plex integration in Home Assistant for the media center tile.
 5. Plex (Connections → Plex) for the TVs' New, Continue and Watchlist rows; a [Plex rows publisher](help/plex-rows-publisher.md) of your own is optional.
