@@ -32,5 +32,7 @@
   "admin.tv.face.photos": "Fotos",
   "admin.tv.sportsLine": "Sport auf dem Startbildschirm: das Spiel eines verfolgten Teams, wenn eines läuft oder heute ist",
   "admin.tv.connectAgainHint": "Homeframe erreicht den Fernseher nicht mehr (ein neues WLAN, ein Zurücksetzen oder kabelloses Debugging ausgeschaltet)? Verbinde ihn erneut: Die Anleitung koppelt ihn und behält seine Einstellungen.",
-  "admin.tv.connectAgain": "Erneut verbinden"
+  "admin.tv.connectAgain": "Erneut verbinden",
+  "admin.tv.addressHint": "Nur vor dem ersten Check-in des Fernsehers nötig; leer nimmt die zuletzt gemeldete. Einen Port nach einem Doppelpunkt (192.0.2.7:37123) nur angeben, wenn ihn der Bildschirm für kabelloses Debugging zeigt.",
+  "admin.tv.addressBad": "Gib eine Adresse wie 192.0.2.7 ein, oder mit Port: 192.0.2.7:37123 (1 bis 65535)."
 }

@@ -16,7 +16,7 @@ import io
 import json
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from homeframe.core.errors import BadRequest, Conflict
 from homeframe.tv import adb, migrate, reach, tvs
@@ -25,7 +25,7 @@ from homeframe.tv import store as db
 
 class AdbTarget(BaseModel):
     ip: str | None = None  # only before the TV's first heartbeat
-    port: int | None = None
+    port: int | None = Field(default=None, ge=1, le=65535)
     disable_stock: bool = False  # Method B: only with the owner's explicit OK
     uninstall: bool = False
 
@@ -37,9 +37,12 @@ async def _target(tv: dict[str, Any], body: AdbTarget) -> str:
     if not ip:
         raise BadRequest("no address yet: give the TV's IP for its first discovery")
     try:
-        return await reach.target(tv, ip=ip, port=body.port)
+        found = await reach.target(tv, ip=ip, port=body.port)
     except adb.AdbError as exc:
         raise Conflict(str(exc)) from exc
+    if body.port:  # a typed port that answered is the TV's from now on
+        _remember(tv["id"], ip, body.port)
+    return found
 
 
 async def discover(tv_id: str, body: AdbTarget) -> dict[str, Any]:

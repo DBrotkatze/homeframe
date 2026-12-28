@@ -56,6 +56,24 @@ export function parseAddress(text: string, defaultPort: number | null): Address 
   return { ip, port };
 }
 
+/** What the TV is, as far as the server knows it: the model its app reported, else the port. */
+export function guessDevice(tv: TvInfo): Device | null {
+  if (!tv.last_ip) return null;
+  const model = String(tv.state.model ?? '');
+  if (tv.state.fire_os || /shield/i.test(model)) return 'shield';
+  if (/chromecast|google tv|sabrina|boreal|kirkwood/i.test(model)) return 'google';
+  return tv.adb_port === 5555 ? 'shield' : 'google';
+}
+
+/** The TV page's address box: "", an address, or an address and its port (1-65535); null when neither. */
+export function parseTvAddress(text: string): { ip: string; port: number | null } | null {
+  if (!text.trim()) return { ip: '', port: null };
+  const match = /^\s*([A-Za-z0-9.-]+)(?::(\d{1,5}))?\s*$/.exec(text);
+  if (!match) return null;
+  const port = match[2] ? Number(match[2]) : null;
+  return port !== null && (port < 1 || port > 65535) ? null : { ip: match[1] as string, port };
+}
+
 const message = (cause: unknown) =>
   cause instanceof ApiError ? cause.message : String(cause instanceof Error ? cause.message : cause);
 
@@ -220,7 +238,7 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
     start ?? (tv ? saved.step && saved.step !== 'room' ? saved.step : tv.last_ip ? 'connect' : 'device' : 'room'),
   );
   const [device, setDevice] = useState<Device | null>(
-    saved.device ?? (tv?.last_ip ? (tv.adb_port === 5555 ? 'shield' : 'google') : null)
+    saved.device ?? (tv ? guessDevice(tv) : null)
       // Wireless debugging's own port is a Google TV's way in.
       ?? (foundAt?.includes(':') ? 'google' : null),
   );

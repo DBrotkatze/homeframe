@@ -30,7 +30,7 @@ import { useAction } from './action';
 import { ScreensaverPicker } from './Screensavers';
 import { clockFaces } from './screen/clockFaces';
 import { THEMES, TvPreview } from './TvPreview';
-import { TvSetup } from './TvSetup';
+import { TvSetup, parseTvAddress } from './TvSetup';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 import { TvTheme } from './themes/TvTheme';
@@ -444,6 +444,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
   // The cameras are Home Assistant ones (a house without Frigate).
   const [haCameras, setHaCameras] = useState(false);
   const [ip, setIp] = useState('');
+  const address = parseTvAddress(ip);
   const [adbOut, setAdbOut] = useState<string | null>(null);
   const save = useAction();
   /** An ADB step is running: one at a time, so a double click cannot start two installs. */
@@ -536,7 +537,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
     setAdbBusy(true);
     setAdbOut(`Working: ${label}…`);
     try {
-      const result = await tvHub.adb(id, what, { ip: ip || null });
+      const result = await tvHub.adb(id, what, { ip: address?.ip || null, ...(address?.port ? { port: address.port } : {}) });
       setAdbOut(JSON.stringify(result, null, 2));
     } catch (cause) {
       setAdbOut(`✕ ${cause instanceof ApiError ? cause.message : String(cause)}`);
@@ -550,7 +551,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
     setAdbBusy(true);
     setAdbOut(t('admin.tv.keyboard.working'));
     try {
-      const result = await tvHub.adbKeyboard(id, { ip: ip || null });
+      const result = await tvHub.adbKeyboard(id, { ip: address?.ip || null, ...(address?.port ? { port: address.port } : {}) });
       setTv((current) => (current ? { ...current, keyboard: { default: result.keyboard, on_screen: true } } : current));
       setAdbOut(t('admin.tv.keyboard.done'));
     } catch (cause) {
@@ -573,7 +574,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
       for (const [what, label] of steps) {
         setAdbOut(`${label}…`);
         try {
-          await tvHub.adb(id, what, { ip: ip || null });
+          await tvHub.adb(id, what, { ip: address?.ip || null, ...(address?.port ? { port: address.port } : {}) });
         } catch (cause) {
           setAdbOut(`✕ ${label} failed: ${cause instanceof ApiError ? cause.message : String(cause)}`);
           return;
@@ -1076,16 +1077,20 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
           </Section>
 
           <Section title="Install and manage" hint="Discovery is read-only and saves a backup of the TV's current settings first; rollback restores exactly that backup.">
-            <Field label="TV address" hint="Only needed before the TV's first check-in; empty uses the last one it reported.">
+            <Field
+              label="TV address"
+              hint={t('admin.tv.addressHint')}
+              error={address ? undefined : t('admin.tv.addressBad')}
+            >
               <Input mono value={ip} placeholder="from the TV's last check-in" onChange={(event) => setIp(event.target.value)} />
             </Field>
             <div className="hda-row">
-              <Button size="sm" disabled={adbBusy} onClick={() => adb('discover', 'discover')}>1. Discover + back up</Button>
-              <Button size="sm" disabled={adbBusy} onClick={() => adb('deploy', 'deploy')}>2. Install / update</Button>
-              <Button size="sm" disabled={adbBusy} onClick={() => adb('open', 'open')}>Open Homeframe</Button>
+              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('discover', 'discover')}>1. Discover + back up</Button>
+              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('deploy', 'deploy')}>2. Install / update</Button>
+              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('open', 'open')}>Open Homeframe</Button>
               <Button
                 size="sm"
-                disabled={adbBusy}
+                disabled={adbBusy || !address}
                 onClick={async () => {
                   if (await confirmDialog({
                     title: "Make Homeframe this TV's home screen?",
@@ -1100,7 +1105,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
               <Button
                 size="sm"
                 variant="danger"
-                disabled={adbBusy}
+                disabled={adbBusy || !address}
                 onClick={async () => {
                   if (await confirmDialog({
                     title: 'Restore the Google home screen and screensaver on this TV?',
@@ -1115,7 +1120,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
               After a factory reset: turn on network debugging on the TV, then one click puts Homeframe back exactly as it
               was (its settings live here on the server).
             </p>
-            <div><Button size="sm" disabled={adbBusy} onClick={restore}>Set this TV up again</Button></div>
+            <div><Button size="sm" disabled={adbBusy || !address} onClick={restore}>Set this TV up again</Button></div>
             <p className="hda-dim hda-small">{t('admin.tv.connectAgainHint')}</p>
             <div><Button size="sm" disabled={adbBusy} onClick={() => setGuide('reconnect')}>{t('admin.tv.connectAgain')}</Button></div>
             {adbOut && <pre className="m-0 max-h-65 overflow-auto rounded-(--radius-chip) border border-rule bg-paper-3 p-xs font-mono text-xs/[1.45] break-words whitespace-pre-wrap" data-testid="adb-output">{adbOut}</pre>}

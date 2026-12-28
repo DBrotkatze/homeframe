@@ -32,5 +32,7 @@
   "admin.tv.cameras.notInFrigate": "{camera} (ليست في Frigate)",
   "admin.tv.cameras.notInHa": "{camera} (ليست في Home Assistant)",
   "admin.tv.connectAgainHint": "لم يعد Homeframe يصل إلى التلفاز (شبكة Wi-Fi جديدة، أو إعادة ضبط، أو أُطفئ تصحيح الأخطاء اللاسلكي)؟ اتصل به من جديد: يقرنه الدليل ويحتفظ بإعداداته.",
-  "admin.tv.connectAgain": "الاتصال من جديد"
+  "admin.tv.connectAgain": "الاتصال من جديد",
+  "admin.tv.addressHint": "مطلوب فقط قبل أول اتصال للتلفاز؛ إن تُرك فارغًا يُستخدم آخر عنوان أبلغ عنه. أضف منفذًا بعد نقطتين (192.0.2.7:37123) فقط إذا عرضته شاشة التصحيح اللاسلكي في التلفاز.",
+  "admin.tv.addressBad": "اكتب عنوانًا مثل 192.0.2.7، أو مع منفذ: 192.0.2.7:37123 (من 1 إلى 65535)."
 }

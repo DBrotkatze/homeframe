@@ -32,5 +32,7 @@
   "admin.tv.houseRows.saved": "Saved. TVs using the house default have it now.",
   "admin.tv.sportsLine": "Sports on the home screen: a followed team's game, when one is on or today",
   "admin.tv.connectAgainHint": "Homeframe can’t reach the TV any more (a new Wi-Fi network, a reset, or Wireless debugging turned off)? Connect to it again: the guide pairs it and keeps its settings.",
-  "admin.tv.connectAgain": "Connect again"
+  "admin.tv.connectAgain": "Connect again",
+  "admin.tv.addressHint": "Only needed before the TV’s first check-in; empty uses the last one it reported. Add a port after a colon (192.0.2.7:37123) only if the TV’s Wireless debugging screen shows one.",
+  "admin.tv.addressBad": "Use an address like 192.0.2.7, or with a port, 192.0.2.7:37123 (1 to 65535)."
 }
