@@ -223,7 +223,19 @@ def bind(ctx: Any) -> None:
     # or Android kept it behind another app (tv/acks.py).
     from homeframe.tv.acks import acks
 
-    hub.after_command = acks.sent
+    # A TV on another input (a console, a cable box) sends its alerts on to the
+    # fallbacks it was given (tv/other_input.py, #340).
+    from homeframe.tv.other_input import OtherInput
+
+    ctx.tv_other_input = OtherInput(ctx)
+
+    def after_command(tv_id: str, message: dict[str, Any], delivered: bool) -> None:
+        try:
+            acks.sent(tv_id, message, delivered)
+        finally:
+            ctx.tv_other_input.after_command(tv_id, message, delivered)
+
+    hub.after_command = after_command
     acks.send = hub.send
     ha_proxy.bind(ctx)
 

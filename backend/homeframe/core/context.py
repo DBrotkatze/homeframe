@@ -277,6 +277,9 @@ class AppContext:
     # a TV that asked shows, and waking one that asked. Set when the TV
     # runtime is wired (tv/server.py); None without it.
     tv_weather: Any = None
+    # A TV's alerts on to its fallbacks while it shows another input (tv/other_input.py,
+    # #340). Set when the TV runtime is wired (tv/server.py); None without it.
+    tv_other_input: Any = None
     # What each optional dependency is doing, for the admin (core/dependency_status.py).
     status: StatusBoard = field(default_factory=StatusBoard)
     # What the forwarded-headers middleware saw of a proxy in front (core/forwarded.py).

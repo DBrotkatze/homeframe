@@ -157,6 +157,29 @@ export interface TvQuickAction {
  * save shallowly — top-level keys replace — so nested objects are always sent
  * whole. Unknown keys ride along untouched.
  */
+/** Alerts while another input is on (#340): how the TV knows, and where its alerts go then. */
+export interface TvOtherInput {
+  enabled: boolean;
+  /** A Home Assistant entity that says the source ("" none: the app and the set decide). */
+  entity: string;
+  /** Its attribute to read ("source" of a media player); "" its state. */
+  attribute: string;
+  /** What that value is when another source is on, or (`match: 'homeframe'`) Homeframe's own input. */
+  values: string[];
+  match: 'other' | 'homeframe';
+  /** notify entities or notify actions (an LG webOS TV's pop-up). */
+  notify: string[];
+  /** A media_player or assist_satellite that announces urgent alerts. */
+  speaker: string;
+  tts: string;
+  /** Lights flashed briefly for urgent alerts. */
+  flash: string[];
+  /** person.* whose phones are told. */
+  phones: string[];
+  /** What a non-urgent alert does: wait on the TV, go to the phones, or only the TV pop-up. */
+  non_urgent: 'hold' | 'phones' | 'popup';
+}
+
 export interface TvConfig {
   /** Its screensaver profile (Screensavers); missing is the default. */
   screensaver_id?: string;
@@ -202,6 +225,8 @@ export interface TvConfig {
   wake_for_weather?: boolean;
   /** ...in its quiet hours too, for Extreme alerts only. */
   wake_for_weather_at_night?: boolean;
+  /** Where its alerts go while another input is on (#340, tv/other_input.py); missing or null: nowhere else. */
+  other_input?: TvOtherInput | null;
   /** The morning brief's rotating notes ("{pets}" names the pets); empty: the app's built-in ones. */
   morning_notes?: string[];
   /** The night board's rotating notes, the same way. */
