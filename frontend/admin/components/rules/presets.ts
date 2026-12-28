@@ -1,5 +1,6 @@
 import type { ContextRule } from '../../api';
 import { emptyCameraWatch, emptyRule } from './model';
+import { t } from '../../../src/core/i18n.js';
 
 /**
  * The shapes a house actually wants, as full valid rules. Each lands in the
@@ -15,10 +16,10 @@ import { emptyCameraWatch, emptyRule } from './model';
 export function presets(firstBoard: string | null): { label: string; build: () => ContextRule }[] {
   return [
     {
-      label: 'Doorbell → show the camera',
+      label: t('admin.rulePresets.doorbell.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'Doorbell shows the camera',
+        name: t('admin.rulePresets.doorbell.name'),
         trigger: { type: 'entity_state', entity_id: null, to: 'on' },
         action: {
           type: 'popup_widget',
@@ -34,10 +35,10 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
-      label: 'Motion → wake the screen',
+      label: t('admin.rulePresets.motion.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'Motion wakes the screen',
+        name: t('admin.rulePresets.motion.name'),
         trigger: { type: 'entity_state', entity_id: null, to: 'on' },
         action: { type: 'wake_screen' },
         // The screen in the room the motion is in, not every screen in the house.
@@ -49,10 +50,10 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
-      label: 'Bedtime → the night screen',
+      label: t('admin.rulePresets.bedtime.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'Bedtime shows the night screen',
+        name: t('admin.rulePresets.bedtime.name'),
         trigger: { type: 'entity_state', entity_id: null, to: 'on' },
         action: { type: 'set_screensaver', label: 'night' },
         scope: { kind: 'global' },
@@ -61,10 +62,10 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
-      label: 'Someone home → a board',
+      label: t('admin.rulePresets.home.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'Someone home switches the board',
+        name: t('admin.rulePresets.home.name'),
         trigger: { type: 'presence', entity_id: null, to: 'home' },
         action: { type: 'switch_dashboard', dashboard_id: firstBoard },
         scope: { kind: 'global' },
@@ -73,10 +74,10 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
-      label: 'Quiet hours → dim the screens',
+      label: t('admin.rulePresets.quiet.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'Quiet hours dim the screens',
+        name: t('admin.rulePresets.quiet.name'),
         trigger: { type: 'entity_state', entity_id: null, to: 'on' },
         action: { type: 'set_screensaver', label: 'black' },
         scope: { kind: 'global' },
@@ -88,10 +89,10 @@ export function presets(firstBoard: string | null): { label: string; build: () =
     {
       // The camera rule (rules/camera.py): it lands with every gate on its
       // default and every extra off; the cameras are the one thing to pick.
-      label: 'Person at a camera → show it where people are',
+      label: t('admin.rulePresets.camera.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'Someone at a camera shows it where people are',
+        name: t('admin.rulePresets.camera.name'),
         trigger: { type: 'frigate', entity_id: null, to: null },
         action: { type: 'camera_alert' },
         scope: { kind: 'occupied-room' },
@@ -101,61 +102,61 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
-      label: 'Package delivered → note on screens',
+      label: t('admin.rulePresets.package.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'A delivered package leaves a note',
+        name: t('admin.rulePresets.package.name'),
         // Whatever says a parcel arrived: a camera's package sensor, a carrier's.
         trigger: { type: 'entity_state', entity_id: null, to: 'on' },
-        action: { type: 'note', message: 'A package was delivered', hours: 6 },
+        action: { type: 'note', message: t('admin.rulePresets.package.message'), hours: 6 },
         scope: { kind: 'global' },
         cooldown: 600,
       }),
     },
     {
-      label: 'Door or garage open after dark → alert',
+      label: t('admin.rulePresets.openAfterDark.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'Open after dark raises an alert',
+        name: t('admin.rulePresets.openAfterDark.name'),
         trigger: { type: 'entity_state', entity_id: null, to: 'open', for_seconds: 120 },
         // Home Assistant's own sun: dark is "below the horizon".
         conditions: [{ type: 'entity_state', entity_id: 'sun.sun', state: 'below_horizon' }],
-        action: { type: 'house_alert', title: 'Left open after dark', message: '', kind: 'info', seconds: 900 },
+        action: { type: 'house_alert', title: t('admin.rulePresets.openAfterDark.title'), message: '', kind: 'info', seconds: 900 },
         scope: { kind: 'global' },
         cooldown: 900,
         priority: 5,
       }),
     },
     {
-      label: 'Appliance finished → note on every screen',
+      label: t('admin.rulePresets.appliance.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'A finished appliance leaves a note',
+        name: t('admin.rulePresets.appliance.name'),
         // A power sensor dropping to idle, and staying there: a wash pauses
         // between cycles, so two minutes under the line is "done".
         trigger: { type: 'entity_state', entity_id: null, to: null, below: 5, for_seconds: 120 },
-        action: { type: 'note', message: 'The machine is done', hours: 4 },
+        action: { type: 'note', message: t('admin.rulePresets.appliance.message'), hours: 4 },
         scope: { kind: 'global' },
         cooldown: 600,
       }),
     },
     {
-      label: 'Pet outside too long → alert',
+      label: t('admin.rulePresets.pet.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'A pet outside too long raises an alert',
+        name: t('admin.rulePresets.pet.name'),
         trigger: { type: 'entity_state', entity_id: null, to: 'on', for_seconds: 1200 },
-        action: { type: 'house_alert', title: 'Still outside', message: '', kind: 'dogs', seconds: 900 },
+        action: { type: 'house_alert', title: t('admin.rulePresets.pet.title'), message: '', kind: 'dogs', seconds: 900 },
         scope: { kind: 'global' },
         cooldown: 1800,
         priority: 5,
       }),
     },
     {
-      label: 'First person up → morning brief',
+      label: t('admin.rulePresets.brief.label'),
       build: () => ({
         ...emptyRule(),
-        name: 'The first one up gets the morning brief',
+        name: t('admin.rulePresets.brief.name'),
         trigger: { type: 'entity_state', entity_id: null, to: 'on' },
         // Mornings only, and once: the cooldown outlasts the morning.
         conditions: [{ type: 'time_window', after: '05:00', before: '10:00' }],

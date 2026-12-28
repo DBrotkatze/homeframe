@@ -13,6 +13,7 @@ import type { ApiError, PersonInfo } from '../api';
 import { Field, Input, SavedTick, useSavedTick } from './ui/ad';
 import { showUndo } from './ui/UndoToast';
 import { isolate } from '../../src/core/format.js';
+import { t } from '../../src/core/i18n.js';
 
 type Status = { tone: 'ok' | 'error'; message: string };
 
@@ -59,8 +60,8 @@ export function PersonLooking({
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-sm" aria-label={`Who's looking for ${isolate(person.name)}`}>
-      <Field label="Face name in Frigate" className="max-w-56">
+    <div className="flex flex-wrap items-end gap-sm" aria-label={t('admin.looking.person.aria', { name: isolate(person.name) })}>
+      <Field label={t('admin.looking.person.face')} className="max-w-56">
         <Input
           size="sm"
           value={face}
@@ -69,28 +70,28 @@ export function PersonLooking({
           onBlur={() => {
             if (face.trim() === (person.frigate_face ?? '')) return;
             void save({ frigate_face: face.trim() },
-              face.trim() ? `Frigate's “${isolate(face.trim())}” is ${isolate(person.name)}.`
-                : `${isolate(person.name)} is matched as “${person.frigate_face_default ?? ''}”.`);
+              face.trim() ? t('admin.looking.person.faceSaved', { face: isolate(face.trim()), name: isolate(person.name) })
+                : t('admin.looking.person.faceDefault', { name: isolate(person.name), face: person.frigate_face_default ?? '' }));
           }}
         />
       </Field>
-      <Field label="Their calendars" className="max-w-80">
+      <Field label={t('admin.looking.person.calendars')} className="max-w-80">
         <Input
           mono
           size="sm"
           value={calendars}
-          placeholder="the screen's calendars"
+          placeholder={t('admin.looking.person.calendarsPlaceholder')}
           onChange={(event) => setCalendars(event.target.value)}
           onBlur={() => {
             if (!calendarsOk || list.join(',') === saved.join(',')) return;
             void save({ calendars: list },
-              list.length ? `${isolate(person.name)}'s greeting and morning brief read ${list.join(', ')}.`
-                : `${isolate(person.name)}'s greeting reads the screen's calendars.`);
+              list.length ? t('admin.looking.person.calendarsSaved', { name: isolate(person.name), calendars: list.join(', ') })
+                : t('admin.looking.person.calendarsDefault', { name: isolate(person.name) }));
           }}
         />
       </Field>
       <SavedTick show={tick} />
-      {!calendarsOk && <span className="hda-field__hint text-alert">calendar.* entities, separated by commas</span>}
+      {!calendarsOk && <span className="hda-field__hint text-alert">{t('admin.looking.person.calendarsInvalid')}</span>}
     </div>
   );
 }

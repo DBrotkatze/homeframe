@@ -54,21 +54,21 @@ function SignIn() {
       })
       .catch((cause) => {
         // Said: the fields below stay disabled, and a quiet reason is no reason.
-        setStatus({ tone: 'error', message: `Could not read your account: ${cause instanceof ApiError ? cause.message : String(cause)}` });
+        setStatus({ tone: 'error', message: t('admin.account.signIn.readFailed', { error: cause instanceof ApiError ? cause.message : String(cause) }) });
       });
   }, []);
 
   const saveName = async () => {
     if (!user || name.trim() === user.name || !name.trim()) return;
     setSavingName(true);
-    setStatus({ tone: 'busy', message: 'Saving…' });
+    setStatus({ tone: 'busy', message: t('admin.account.signIn.saving') });
     try {
       const { user: updated } = await api.updateUser(user.id, { name: name.trim() });
       setUser((current) => (current ? { ...current, name: updated.name } : current));
       setName(updated.name);
-      setStatus({ tone: 'ok', message: 'Saved.' });
+      setStatus({ tone: 'ok', message: t('admin.account.signIn.saved') });
     } catch (cause) {
-      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : 'Could not save the name' });
+      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : t('admin.account.signIn.nameFailed') });
     } finally {
       setSavingName(false);
     }
@@ -79,19 +79,19 @@ function SignIn() {
   return (
     <Section
       id="account-signin"
-      title="Sign-in"
-      hint="Who this admin session belongs to."
+      title={t('admin.account.signIn.title')}
+      hint={t('admin.account.signIn.hint')}
       actions={user?.role ? <Chip tone="ok">{user.role}</Chip> : null}
     >
       <div className="hda-fields hda-fields--pair">
         {/* Read-only, so not a `Field`: a label with nothing to label is a lie
             to a screen reader. Same classes, a `div`. */}
         <div className="hda-field">
-          <span className="hda-field__label">Username</span>
+          <span className="hda-field__label">{t('admin.account.signIn.username')}</span>
           <p className="m-0 flex min-h-(--control-h) items-center text-base"><Id className="text-base text-ink">{user?.id ?? '—'}</Id></p>
-          <span className="hda-field__hint">Changed together with the password, below.</span>
+          <span className="hda-field__hint">{t('admin.account.signIn.usernameHint')}</span>
         </div>
-        <Field label="Display name" hint="How the band and the audit trail name you.">
+        <Field label={t('admin.account.signIn.displayName')} hint={t('admin.account.signIn.displayNameHint')}>
           <div className="hda-row flex-nowrap">
             <Input
               value={name}
@@ -104,7 +104,7 @@ function SignIn() {
               disabled={user === null}
             />
             <Button onClick={saveName} disabled={!nameDirty || savingName} state={savingName ? 'loading' : 'idle'}>
-              {savingName ? 'Saving…' : 'Save'}
+              {savingName ? t('admin.account.signIn.saving') : t('admin.account.signIn.save')}
             </Button>
           </div>
         </Field>
@@ -121,13 +121,13 @@ function SignIn() {
             // Says what actually happened rather than "Saved": everyone else
             // being signed out is a consequence people should hear about from
             // us rather than discover on another device.
-            setStatus({ tone: 'ok', message: 'Password changed. Every other session has been signed out.' });
+            setStatus({ tone: 'ok', message: t('admin.account.signIn.passwordChanged') });
           }}
         />
       ) : (
         <div className="hda-row">
           <Button onClick={() => setOpen(true)} disabled={user === null}>
-            Change password
+            {t('admin.account.signIn.changePassword')}
           </Button>
         </div>
       )}
@@ -144,31 +144,31 @@ function Sessions() {
 
   const signOutEverywhere = async () => {
     const agreed = await confirmDialog({
-      title: 'Sign out everywhere?',
-      body: 'Every browser and phone signed in as this account is signed out, this one included, and every AI assistant this account connected is disconnected. You sign in again next.',
-      action: 'Sign out everywhere',
+      title: t('admin.account.sessions.confirm.title'),
+      body: t('admin.account.sessions.confirm.body'),
+      action: t('admin.account.sessions.everywhere'),
     });
     if (!agreed) return;
     setPending(true);
-    setStatus({ tone: 'busy', message: 'Signing out…' });
+    setStatus({ tone: 'busy', message: t('admin.account.signingOut') });
     try {
       const out = await api.logoutEverywhere();
       leave(out?.redirect);
     } catch (cause) {
       setPending(false);
-      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : 'Could not sign out' });
+      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : t('admin.account.sessions.failed') });
     }
   };
 
   return (
     <Section
       id="account-sessions"
-      title="Sessions"
-      hint="A session is a signed cookie, so a phone you lent out or a browser you forgot stays signed in until it expires — or until this."
+      title={t('admin.account.sessions.title')}
+      hint={t('admin.account.sessions.hint')}
     >
       <div className="hda-row">
         <Button variant="danger" onClick={signOutEverywhere} disabled={pending} state={pending ? 'loading' : 'idle'}>
-          {pending ? 'Signing out…' : 'Sign out everywhere'}
+          {pending ? t('admin.account.signingOut') : t('admin.account.sessions.everywhere')}
         </Button>
         <Status status={status} className="hda-grow" />
       </div>
@@ -198,7 +198,7 @@ function Pin() {
       // Unknown, not "no PIN": a PIN that exists must not be reported missing.
       .catch((cause) => setStatus({
         tone: 'error',
-        message: `Could not read whether a PIN is set: ${cause instanceof ApiError ? cause.message : String(cause)}`,
+        message: t('admin.account.pin.readFailed', { error: cause instanceof ApiError ? cause.message : String(cause) }),
       }));
   }, []);
 
@@ -211,15 +211,15 @@ function Pin() {
   const set = async () => {
     if (!valid) return;
     setPending('set');
-    setStatus({ tone: 'busy', message: 'Setting…' });
+    setStatus({ tone: 'busy', message: t('admin.account.pin.setting') });
     try {
       const body = await api.setPin(pin);
       setPinSet(body.pin_set);
       setPin('');
       void api.pinStatus().then((now) => setHouseholdPin(Boolean(now.household_pin))).catch(() => undefined);
-      setStatus({ tone: 'ok', message: pinSet ? 'PIN replaced.' : 'PIN set. Screens now ask for it before sensitive actions.' });
+      setStatus({ tone: 'ok', message: pinSet ? t('admin.account.pin.replaced') : t('admin.account.pin.setDone') });
     } catch (cause) {
-      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : 'Could not set the PIN' });
+      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : t('admin.account.pin.setFailed') });
     } finally {
       setPending(null);
     }
@@ -227,20 +227,20 @@ function Pin() {
 
   const clear = async () => {
     const agreed = await confirmDialog({
-      title: 'Clear the PIN?',
-      body: 'Screens stop asking for one before sensitive actions.',
-      action: 'Clear PIN',
+      title: t('admin.account.pin.confirm.title'),
+      body: t('admin.account.pin.confirm.body'),
+      action: t('admin.account.pin.clear'),
     });
     if (!agreed) return;
     setPending('clear');
-    setStatus({ tone: 'busy', message: 'Clearing…' });
+    setStatus({ tone: 'busy', message: t('admin.account.pin.clearing') });
     try {
       const body = await api.clearPin();
       setPinSet(body.pin_set);
       setPin('');
-      setStatus({ tone: 'ok', message: 'PIN cleared.' });
+      setStatus({ tone: 'ok', message: t('admin.account.pin.cleared') });
     } catch (cause) {
-      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : 'Could not clear the PIN' });
+      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : t('admin.account.pin.clearFailed') });
     } finally {
       setPending(null);
     }
@@ -249,9 +249,9 @@ function Pin() {
   return (
     <Section
       id="account-pin"
-      title="PIN for sensitive actions"
+      title={t('admin.account.pin.title')}
       hint={t('admin.account.pin.hint')}
-      actions={pinSet === null ? null : pinSet ? <Chip tone="ok">PIN set</Chip> : <Chip>No PIN</Chip>}
+      actions={pinSet === null ? null : pinSet ? <Chip tone="ok">{t('admin.account.pin.isSet')}</Chip> : <Chip>{t('admin.account.pin.none')}</Chip>}
     >
       {householdPin ? (
         <Note tone="alert">
@@ -266,9 +266,9 @@ function Pin() {
         }}
       >
         <Field
-          label={pinSet ? 'New PIN' : 'PIN'}
-          hint={tooShort ? `${PIN_MIN - pin.length} more to go` : `${PIN_MIN} to ${PIN_MAX} digits.`}
-          error={digits ? undefined : 'Digits only.'}
+          label={pinSet ? t('admin.account.pin.new') : t('admin.account.pin.label')}
+          hint={tooShort ? t('admin.account.pin.moreToGo', { count: PIN_MIN - pin.length }) : t('admin.account.pin.length', { min: PIN_MIN, max: PIN_MAX })}
+          error={digits ? undefined : t('admin.account.pin.digitsOnly')}
           // A PIN is twelve digits at most; the field says so by its width.
           className="max-w-56"
         >
@@ -287,11 +287,11 @@ function Pin() {
         </Field>
         <div className="hda-row">
           <Button type="submit" variant="primary" disabled={!valid || pending !== null} state={pending === 'set' ? 'loading' : 'idle'}>
-            {pending === 'set' ? 'Setting…' : pinSet ? 'Replace PIN' : 'Set PIN'}
+            {pending === 'set' ? t('admin.account.pin.setting') : pinSet ? t('admin.account.pin.replace') : t('admin.account.pin.set')}
           </Button>
           {pinSet ? (
             <Button variant="danger" onClick={clear} disabled={pending !== null} state={pending === 'clear' ? 'loading' : 'idle'}>
-              {pending === 'clear' ? 'Clearing…' : 'Clear PIN'}
+              {pending === 'clear' ? t('admin.account.pin.clearing') : t('admin.account.pin.clear')}
             </Button>
           ) : null}
         </div>
@@ -352,7 +352,7 @@ function Language() {
 function SignOut() {
   const [pending, setPending] = useState(false);
   return (
-    <Section id="account-signout" title="Sign out" hint="This browser only. Other sessions stay signed in.">
+    <Section id="account-signout" title={t('admin.account.signOut.title')} hint={t('admin.account.signOut.hint')}>
       <div className="hda-row">
         <Button
           onClick={async () => {
@@ -365,7 +365,7 @@ function SignOut() {
           disabled={pending}
           state={pending ? 'loading' : 'idle'}
         >
-          {pending ? 'Signing out…' : 'Sign out'}
+          {pending ? t('admin.account.signingOut') : t('admin.account.signOut.title')}
         </Button>
       </div>
     </Section>

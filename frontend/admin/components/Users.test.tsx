@@ -52,7 +52,8 @@ vi.mock('qrcode', () => ({
 import { api } from '../api';
 import type { AccountInfo, DashboardSummary } from '../api';
 import { Users } from './Users';
-import { registerCatalog } from '../../src/core/i18n.js';
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
 import adminWords from '../../src/i18n/en/admin';
 
 registerCatalog('en', adminWords);
@@ -335,4 +336,22 @@ describe('guest access on the LAN', () => {
     render(<Users dashboards={boards} />);
     expect(await screen.findByText(/Set your home network first/)).toBeTruthy();
   });
+});
+
+describe("in the admin's language (#332)", () => {
+  afterEach(async () => { await setLocale('en-US'); });
+  for (const tag of ['de', 'ar'] as const) {
+    it(`says Invite to phone and Guest access on the LAN in ${tag}`, async () => {
+      const words = translatedAdmin(tag);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      seedList();
+      render(<Users dashboards={boards} />);
+      expect((await screen.findAllByRole('button', { name: words['admin.accounts.invite.action']! })).length).toBe(2);
+      expect(screen.getByText(words['admin.accounts.guest.title']!)).toBeTruthy();
+      expect(screen.getByRole('columnheader', { name: words['admin.accounts.col.boards']! })).toBeTruthy();
+      expect(screen.queryByText('Invite to phone')).toBeNull();
+      expect(screen.queryByText('Guest access on the LAN')).toBeNull();
+    });
+  }
 });

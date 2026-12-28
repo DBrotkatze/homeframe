@@ -10,6 +10,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
+import arWhere from '../../src/i18n/ar/admin/featureWhere.json';
+import deWhere from '../../src/i18n/de/admin/featureWhere.json';
 import type { TvConfig, TvInfo } from '../tvhub';
 
 const mocks = vi.hoisted(() => ({
@@ -326,4 +330,30 @@ describe('the TV editor', () => {
     expect(configPatch(CONFIG, after)).toEqual({ wallpaper: { albums: ['bundled'], rotate_minutes: 5 } });
     expect(configPatch(CONFIG, { ...CONFIG })).toEqual({});
   });
+});
+
+describe("the TV editor in the admin's language (#332)", () => {
+  afterEach(async () => { await setLocale('en-US'); });
+
+  for (const tag of ['de', 'ar'] as const) {
+    it(`names its sections, the layouts and the buttons in ${tag}, as Features' set-up paths do`, async () => {
+      const words = translatedAdmin(tag);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      render(<TvEditor id="office" onBack={() => {}} />);
+      const layout = within(await waitFor(() => group(words['admin.tv.layout.label']!)));
+      for (const id of ['look', 'info', 'entities', 'buttons', 'extras', 'install']) sectionTitled(words[`admin.tv.section.${id}`]!);
+      expect(layout.getByRole('button', { name: new RegExp(`^${words['admin.tv.layout.minimal.name']}`) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.tv.rollback.action'] })).toBeTruthy();
+      // The set-up paths on the Features page name these sections by the same words.
+      const where: Record<string, string> = tag === 'de' ? deWhere : arWhere;
+      expect(where['admin.featureWhere.tv_buttons']).toContain(words['admin.tv.section.buttons']);
+      expect(where['admin.featureWhere.car']).toContain(words['admin.tv.section.entities']);
+      expect(where['admin.featureWhere.plex_rows']).toContain(words['admin.tv.section.extras']);
+      expect(where['admin.featureWhere.tv_music']).toContain(words['admin.tv.speakers.label']);
+      for (const english of ['One-press buttons and pop-ups', 'What the info lines read', 'Install and manage', 'Restore Google home']) {
+        expect(screen.queryByText(english)).toBeNull();
+      }
+    });
+  }
 });

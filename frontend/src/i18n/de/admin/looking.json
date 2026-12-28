@@ -16,5 +16,14 @@
   "admin.looking.last.seen": "Letztes Bild, {time}: erkannt. Keine neue Begrüßung: Vor kurzem wurde eine gezeigt, oder es ist Nacht.",
   "admin.looking.last.unavailable": "Letztes Bild, {time}: Frigate konnte nicht gefragt werden. Prüfe, ob Frigate läuft und seine Gesichtserkennung an ist (Frigate 0.16 oder neuer).",
   "admin.looking.state.house_camera": "Die Kamera dieses Bildschirms streamt als Hauskamera, daher erkennt Frigate Gesichter aus dem Stream. Benenne seine Frigate-Kamera als Gesichtskamera.",
-  "admin.looking.state.gestures": "Die Kamera dieses Bildschirms achtet auf Handgesten, daher wartet „Wer schaut“, solange der Bildschirm leuchtet."
+  "admin.looking.state.gestures": "Die Kamera dieses Bildschirms achtet auf Handgesten, daher wartet „Wer schaut“, solange der Bildschirm leuchtet.",
+  "admin.looking.person.aria": "„Wer schaut“: {name}",
+  "admin.looking.person.face": "Gesichtsname in Frigate",
+  "admin.looking.person.faceSaved": "„{face}“ in Frigate ist {name}.",
+  "admin.looking.person.faceDefault": "{name} wird als „{face}“ erkannt.",
+  "admin.looking.person.calendars": "Ihre Kalender",
+  "admin.looking.person.calendarsPlaceholder": "die Kalender des Bildschirms",
+  "admin.looking.person.calendarsSaved": "Begrüßung und Morgenbriefing von {name} lesen {calendars}.",
+  "admin.looking.person.calendarsDefault": "Die Begrüßung von {name} liest die Kalender des Bildschirms.",
+  "admin.looking.person.calendarsInvalid": "calendar.*-Entitäten, durch Kommas getrennt"
 }

@@ -16,5 +16,14 @@
   "admin.looking.last.unavailable": "آخر صورة، {time}: تعذّر سؤال Frigate. تأكد من أن Frigate يعمل وأن التعرّف على الوجوه مفعّل فيه (Frigate 0.16 أو أحدث).",
   "admin.looking.state.failed": "لم تُعطِ كاميرا هذه الشاشة صورة. «التقاط صورة واحدة» في صفحة الجهاز يبيّن السبب.",
   "admin.looking.state.house_camera": "كاميرا هذه الشاشة تبث ككاميرا للبيت، فيتعرّف Frigate على الوجوه من البث. اكتب اسم كاميرتها في Frigate ككاميرا الوجه.",
-  "admin.looking.state.gestures": "كاميرا هذه الشاشة تبحث عن إيماءات اليد، لذا ينتظر «من ينظر» ما دامت الشاشة مضاءة."
+  "admin.looking.state.gestures": "كاميرا هذه الشاشة تبحث عن إيماءات اليد، لذا ينتظر «من ينظر» ما دامت الشاشة مضاءة.",
+  "admin.looking.person.aria": "«من ينظر»: {name}",
+  "admin.looking.person.face": "اسم الوجه في Frigate",
+  "admin.looking.person.faceSaved": "«{face}» في Frigate هو {name}.",
+  "admin.looking.person.faceDefault": "يُتعرَّف على {name} باسم «{face}».",
+  "admin.looking.person.calendars": "تقويماته",
+  "admin.looking.person.calendarsPlaceholder": "تقويمات الشاشة",
+  "admin.looking.person.calendarsSaved": "تقرأ تحية {name} وموجز صباحه من {calendars}.",
+  "admin.looking.person.calendarsDefault": "تقرأ تحية {name} من تقويمات الشاشة.",
+  "admin.looking.person.calendarsInvalid": "كيانات calendar.*، مفصولة بفواصل"
 }

@@ -13,7 +13,7 @@
   "admin.featureNeed.notes.homeframe_integration": "ثبّت تكامل Homeframe لإضافة ملاحظات من الأتمتة.",
   "admin.featureNeed.night_mode.bed_sensor": "اختر مستشعر نوم أو سرير ليتبع الوضع الليلي حال الأسرة بدلًا من الساعة.",
   "admin.featureNeed.night_mode.raspberry_pi": "تستطيع شاشة Raspberry Pi إطفاء إضاءتها الخلفية.",
-  "admin.featureNeed.custom_tiles.home_assistant": "تعرض البلاطة المخصصة أشياء من Home Assistant وتبدّل حالتها.",
+  "admin.featureNeed.custom_tiles.home_assistant": "يعرض المربع المخصص أشياء من Home Assistant ويبدّل حالتها.",
   "admin.featureNeed.wall_screens.raspberry_pi": "تحتاج إلى Raspberry Pi 5 أو 4 أو 3 بنظام Raspberry Pi OS Lite (64 بت).",
   "admin.featureNeed.wall_screens.mqtt_broker": "اربط وسيط MQTT للتحكم بالشاشات من Home Assistant.",
   "admin.featureNeed.wall_screens.host_networking": "شغّل Homeframe بشبكة المضيف لتجده الشاشات.",
