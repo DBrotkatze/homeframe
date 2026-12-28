@@ -198,6 +198,22 @@ dependencies:
       found: {method: ha_entity_domain, domain: weather}
       working: {method: ha_service, domain: weather, service: get_forecasts}
 
+  - id: air_sensors
+    name: Air quality, pollen or UV sensors
+    kind: ha_integration
+    core: false
+    what_it_is: Sensors in Home Assistant for the air outside (AirNow, WAQI, Google Air Quality, PurpleAir), pollen (Google Pollen, Tomorrow.io, Pollen.com), the UV index (OpenUV, OpenWeatherMap), or the air in a room (a PM2.5 or CO2 sensor).
+    why_you_might_want_it: A calm line on the screens when the air is bad, the pollen is high or the sun is strong, and a nudge to open or shut the windows.
+    setup_link: https://www.home-assistant.io/integrations/airnow/
+    help_article: air-quality
+    detect:
+      found:
+        method: any_of
+        checks:
+          - {method: ha_device_class, domain: sensor, device_classes: [aqi, pm25, carbon_dioxide]}
+          - {method: ha_entity_pattern, pattern: "sensor.*pollen*"}
+          - {method: ha_entity_pattern, pattern: "sensor.*uv_index*"}
+
   - id: ha_cameras
     name: Cameras in Home Assistant
     kind: ha_integration
@@ -1511,6 +1527,26 @@ features:
         required: true
         user_explanation: Pick your town (Open-Meteo, no key needed; or your national weather service, or OpenWeatherMap with your key), or use a weather service in Home Assistant. New Home Assistant installs have Met.no.
         when_missing: The weather tile and lines are left out. A forecast that fails keeps the last good one.
+
+  - id: air_quality
+    name: Air quality, pollen and UV
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet run in a real house. The screens say when the air outside or in a room is bad, the pollen is high or the UV is strong, from your Home Assistant sensors, and the morning brief says the day's. Sensors named in unusual ways may not be found; add them by hand. Report anything odd on GitHub."
+    standalone: "no"
+    summary: A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
+    devices: [wall, tablet]
+    builds_on: [weather]
+    enable:
+      admin: "Settings → Calendars & weather → Air, pollen and UV"
+    help_article: air-quality
+    depends_on:
+      - id: air_sensors
+        required: true
+        user_explanation: Add an air quality, pollen or UV integration in Home Assistant (AirNow, Google Pollen, OpenUV), or a PM2.5 or CO2 sensor.
+        when_missing: No air, pollen or UV lines. A sensor that stops answering is left out until it answers again.
 
   - id: calendar
     name: Calendar

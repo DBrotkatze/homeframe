@@ -68,5 +68,6 @@
   "admin.depWhat.smart_plug": "مقبس ذكي في Home Assistant يوصَل به شاحن الجهاز اللوحي.",
   "admin.depWhat.builtin_charge_limit": "حد الشحن المدمج في بعض الأجهزة اللوحية، مثل «حماية البطارية» في Samsung، ويفعّله Homeframe لك.",
   "admin.depWhat.eink_device": "شاشة حبر إلكتروني تعمل بالبطارية وببرنامج TRMNL الثابت، أو لوحة ESPHome مثل Seeed reTerminal E1001 أو لوحة Waveshare مقاس 7.5 بوصة.",
-  "admin.depWhat.esp_touch_panel": "شاشة لمس ESP32 رخيصة يستطيع ESPHome تشغيلها، مثل Guition ESP32-S3-4848S040 أو Sunton ESP32-8048S043C أو ESP32-2432S028R مقاس 2.8 بوصة أو M5Stack Tab5."
+  "admin.depWhat.esp_touch_panel": "شاشة لمس ESP32 رخيصة يستطيع ESPHome تشغيلها، مثل Guition ESP32-S3-4848S040 أو Sunton ESP32-8048S043C أو ESP32-2432S028R مقاس 2.8 بوصة أو M5Stack Tab5.",
+  "admin.depWhat.air_sensors": "مستشعرات في Home Assistant للهواء في الخارج (AirNow وWAQI وGoogle Air Quality وPurpleAir)، أو حبوب اللقاح (Google Pollen وTomorrow.io وPollen.com)، أو مؤشر الأشعة فوق البنفسجية (OpenUV وOpenWeatherMap)، أو الهواء في غرفة (مستشعر PM2.5 أو CO2)."
 }

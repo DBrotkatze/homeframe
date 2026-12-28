@@ -68,5 +68,6 @@
   "admin.depName.smart_plug": "A smart plug for the tablet's charger",
   "admin.depName.builtin_charge_limit": "The tablet's own charge limit",
   "admin.depName.eink_device": "An e-ink display (TRMNL or ESPHome)",
-  "admin.depName.esp_touch_panel": "A small ESP32 touchscreen"
+  "admin.depName.esp_touch_panel": "A small ESP32 touchscreen",
+  "admin.depName.air_sensors": "Air quality, pollen or UV sensors"
 }

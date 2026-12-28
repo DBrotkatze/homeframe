@@ -5,6 +5,7 @@
  */
 
 import { alertLine, alertsOf } from '../core/weather-alerts.js';
+import { airLines } from './window-air.js';
 import { previewPins } from '../runtime/preview-pins.js';
 import { settleRepaint } from '../core/motion.js';
 import { el, setText } from '../core/dom.js';
@@ -110,6 +111,13 @@ export function installGlance(w) {
     const alerts = alertsOf(states?.[weatherId]);
     const alertEntry = alerts.length ? ['alert', alertLine(alerts)] : null;
     if (alertEntry) out.splice(out.findIndex(([icon]) => icon === 'weather') + 1, 0, alertEntry);
+    // The air, pollen and UV when they matter (window-air.js, #350), under the
+    // weather and its alert; in the morning with the brief's for the day.
+    const air = airLines(w.air, morning ? w.brief?.air : null, w.roomy() ? 2 : 1);
+    if (air.length) {
+      const after = Math.max(out.findIndex(([icon]) => icon === 'alert'), out.findIndex(([icon]) => icon === 'weather'));
+      out.splice(after + 1, 0, ...air);
+    }
     // A washer or dryer running, with how long it has left (#307): "Dryer 14 min",
     // from the same machines the done tile watches; timely, so ahead of the countdowns.
     // Its code is on demand: asked for once the board has a machine, then the lines again.
@@ -296,6 +304,7 @@ export function installGlance(w) {
     w.trip = await w.live.api.trip();
     if (typeof w.live.api?.countdowns === 'function') w.countdowns = await w.live.api.countdowns();
     if (typeof w.live.api?.trashDay === 'function') w.trash = await w.live.api.trashDay();
+    if (typeof w.live.api?.air === 'function') w.air = await w.live.api.air();
     paintLines(w.live.states);
   }
 

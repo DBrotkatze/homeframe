@@ -216,6 +216,7 @@ nav:
       - Custom tiles: CUSTOM-TILES.md
       - The day:
           - Weather: help/weather.md
+          - Air quality, pollen and UV: help/air-quality.md
           - Calendars: help/calendars.md
           - Calendar on your phone: help/calendar-feed.md
           - Household inbox: help/household-inbox.md

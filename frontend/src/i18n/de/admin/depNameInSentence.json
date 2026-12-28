@@ -68,5 +68,6 @@
   "admin.depNameInSentence.smart_plug": "eine smarte Steckdose für das Tablet-Ladegerät",
   "admin.depNameInSentence.builtin_charge_limit": "das eigene Ladelimit des Tablets",
   "admin.depNameInSentence.eink_device": "ein E-Ink-Display (TRMNL oder ESPHome)",
-  "admin.depNameInSentence.esp_touch_panel": "einen kleinen ESP32-Touchscreen"
+  "admin.depNameInSentence.esp_touch_panel": "einen kleinen ESP32-Touchscreen",
+  "admin.depNameInSentence.air_sensors": "Sensoren für Luftqualität, Pollen oder UV"
 }

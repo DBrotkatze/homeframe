@@ -59,6 +59,7 @@ import { lazyPage } from '../lib/lazyPage';
 
 // The pages a person goes to for one errand, each loaded on demand
 // (lib/lazyPage.tsx): the first load carries the sections' everyday pages only.
+const AirQuality = lazyPage(() => import('./AirQuality').then((m) => m.AirQuality));
 const Alerts = lazyPage(() => import('./Alerts').then((m) => m.Alerts));
 const Chores = lazyPage(() => import('./Chores').then((m) => m.Chores));
 const HouseRecords = lazyPage(() => import('./HouseRecords').then((m) => m.HouseRecords));
@@ -154,7 +155,7 @@ export function SettingsSection({
       return tab === 'rules' ? <><DependencyBadge feature="rules" /><Rules dashboards={dashboards} /></> : <Alerts />;
     case 'settings':
       if (tab === 'services') return <><Integrations /><YouTubeSearch /></>;
-      if (tab === 'sources') return <><StandaloneSources /><FocusSection id={route[1]} /></>;
+      if (tab === 'sources') return <><StandaloneSources /><AirQuality /><FocusSection id={route[1]} /></>;
       if (tab === 'network') return <><NetworkAndSignIn /><OidcSignInSection /><ProxySignInSection /><TvLink /></>;
       if (tab === 'backup') {
         return (

@@ -281,6 +281,20 @@ export function createApi() {
       }
     },
 
+    /**
+     * The air, pollen and UV worth saying now (backend air/levels.py `notices`):
+     * `[{ kind, band, aqi?, uv?, pollen?, room? }]`, most pressing first; [] with
+     * the feature off, nothing to say, or when it cannot be read.
+     */
+    async air() {
+      try {
+        const body = await getJson('/api/air/now');
+        return Array.isArray(body?.air) ? body.air : [];
+      } catch {
+        return [];
+      }
+    },
+
     /** The room's TV (api/tv_remote.py): status, its remote keys, its own apps. */
     roomTv: (room) => getJson(`/api/rooms/${encodeURIComponent(room)}/tv`),
     roomTvKey: (room, key) => postJson(`/api/rooms/${encodeURIComponent(room)}/tv/key`, { key }),

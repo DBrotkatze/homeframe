@@ -325,6 +325,19 @@ class BriefService:
                 shown = []
             if shown:
                 brief["countdowns"] = shown
+        # Bad air, high pollen or UV for the day (air/, #350), when the feature is on.
+        try:
+            from homeframe.air.service import air_of
+
+            uv_today = (brief.get("weather") or {}).get("uv_index")
+            if not isinstance(uv_today, (int, float)):
+                uv_today = None
+            air = await air_of(self._ctx).for_brief(uv_today)
+        except Exception as exc:  # noqa: BLE001 - a brief without the air is still a brief
+            log.info("brief_air_failed", error=str(exc))
+            air = []
+        if air:
+            brief["air"] = air
         return brief
 
     async def _house_trip(self) -> dict[str, Any] | None:
