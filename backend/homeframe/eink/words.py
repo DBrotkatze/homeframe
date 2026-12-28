@@ -812,7 +812,9 @@ WORDS: dict[str, dict[str, str]] = {
         ),
         "basic_unavailable": "Nicht verfügbar",
         "basic_not_allowed": "Auf diesem Bildschirm nicht erlaubt",
-        "basic_pin_not_set": "Braucht die PIN eines Erwachsenen: lege im Admin unter Konto eine fest",
+        "basic_pin_not_set": (
+            "Braucht die PIN eines Erwachsenen: lege im Admin unter Konto eine fest"
+        ),
         "basic_failed": "Das hat nicht geklappt. Versuch es noch mal.",
         "trash_tomorrow": "Morgen Müll rausstellen",
         "trash_tomorrow_recycling": "Morgen Müll und Wertstoffe rausstellen",
