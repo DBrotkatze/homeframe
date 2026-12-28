@@ -31,8 +31,20 @@ export interface StatusScreen {
   status: ScreenStatus;
 }
 
+/** A published board naming a device Home Assistant no longer has (backend core/board_devices.py, #357). */
+export interface GoneDevice {
+  board_id: string;
+  board_name: string;
+  /** A window tile (`label` is its label), a setting of the window (`label` is its key), or another widget. */
+  place: 'tile' | 'setting' | 'widget';
+  label: string;
+  entity_id: string;
+}
+
 export interface HouseStatus {
   screens: StatusScreen[];
+  /** Absent from an older server. */
+  gone_devices?: GoneDevice[];
   /** `total` is every screen listed, `setup` the ones still being set up among them (#357); `working` counts asleep ones. */
   counts: { total: number; working: number; attention: number; setup: number };
   ha: { configured: boolean; connected: boolean };

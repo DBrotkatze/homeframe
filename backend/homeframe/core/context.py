@@ -273,6 +273,9 @@ class AppContext:
     # Who may do what: kid, guest and simple profiles (permissions/,
     # docs/PERMISSIONS.md). Built in `build`; its check is `services.gate`.
     permissions: Any = None
+    # Published boards that use a device Home Assistant no longer has (#357,
+    # core/board_devices.py).
+    board_devices: Any = None
     # Official weather alerts on the TVs (tv/weather_alerts.py, #240): the line
     # a TV that asked shows, and waking one that asked. Set when the TV
     # runtime is wired (tv/server.py); None without it.
@@ -546,6 +549,12 @@ class AppContext:
         # and whenever its registries change (#65, permissions/scenes.py).
         ha.on_connect(context.permissions.scenes.schedule)
         registry.on_change(context.permissions.scenes.schedule)
+        # Published boards against the registry (#357): on the same two edges.
+        from homeframe.core.board_devices import BoardDevices
+
+        context.board_devices = BoardDevices(context)
+        ha.on_connect(context.board_devices.schedule)
+        registry.on_change(context.board_devices.schedule)
         # After the context for the same reason as the Fully bridge below:
         # the MQTT screen commands route through the scheduler's applied-target
         # cache, and the scheduler was only just created.

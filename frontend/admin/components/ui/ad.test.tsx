@@ -60,9 +60,8 @@ describe('a table opened before its words arrive', () => {
     // A page opened directly: its English part is still on its way, so its
     // heads say nothing at first, and the phone-width cards' labels with them.
     let arrive: (words: Record<string, string>) => void = () => {};
-    registerEnglishParts({
-      '../i18n/en/admin/late357.json': () => new Promise<Record<string, string>>((resolve) => { arrive = resolve; }),
-    });
+    const words = new Promise<Record<string, string>>((resolve) => { arrive = resolve; });
+    registerEnglishParts({ '../i18n/en/admin/late357.json': () => words });
     function Page() {
       const [, redraw] = useReducer((n: number) => n + 1, 0);
       useEffect(() => {

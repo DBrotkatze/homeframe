@@ -11,7 +11,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { api, type Integration, type IntegrationsView, type LiveAlert, type ScreenHealth, type SetupProgress, type StatusScreen } from '../api';
+import { api, type GoneDevice, type Integration, type IntegrationsView, type LiveAlert, type ScreenHealth, type SetupProgress, type StatusScreen } from '../api';
 import type { AttentionItem, FeatureCatalog, FeatureInfo } from '../api/features';
 import type { HaPlace, MovedPort } from '../api/system';
 import { useFeatures } from './features/useFeatures';
@@ -25,6 +25,7 @@ import { Chip, EmptyState, Status, StatusWord } from './ui/ad';
 import { Section } from './Shell';
 import { IntegrationsBanner } from './IntegrationsBanner';
 import { ScreenFix } from './health/HealthCard';
+import { nameFromId } from './EntityPicker';
 import { t } from '../../src/core/i18n.js';
 
 type Tone = 'alert' | 'warn' | 'idle';
@@ -46,6 +47,8 @@ export interface HouseState {
   haConfigured?: boolean;
   /** Every screen and its verdict, from /api/status. */
   screens: StatusScreen[];
+  /** Published boards naming a device Home Assistant no longer has, from /api/status (#357). */
+  goneDevices?: GoneDevice[];
   alerts: LiveAlert[];
   checkin: TvCheckin | null;
   /** The house's date from the server (its zone), which a check-in's `day` is named in. */
@@ -97,6 +100,13 @@ export function placeLooksUnset(place: HaPlace | null | undefined, browserZone?:
 
 const RANK: Record<Tone, number> = { alert: 0, warn: 1, idle: 2 };
 
+/** The window settings that name devices, in words; any other is the board's settings. */
+const GONE_WHERE = ['speakers', 'locks', 'climate', 'people', 'calendars', 'weather', 'morning', 'night', 'car', 'scenes', 'rooms'];
+
+function goneWhere(gone: GoneDevice): string {
+  return t(`admin.home.goneDevice.where.${gone.place === 'setting' && GONE_WHERE.includes(gone.label) ? gone.label : 'other'}`);
+}
+
 /** Everything worth somebody's attention, worst first. Pure, so it is tested on its own. */
 /**
  * Whether Home opens the guided setup instead (#296): the server asks once, for
@@ -144,6 +154,19 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
       detail: statusLine(screen, now),
       href: screen.href,
       ...(verdict === 'setup' ? {} : { screen: { source: screen.source, id: screen.id } }),
+    });
+  }
+  // A published board naming a device Home Assistant no longer has (#357):
+  // which board, where on it and which device, linked to the board to change it.
+  for (const gone of state.goneDevices ?? []) {
+    const device = nameFromId(gone.entity_id);
+    list.push({
+      key: `gone-${gone.board_id}-${gone.place}-${gone.label}-${gone.entity_id}`, tone: 'warn',
+      title: t('admin.home.goneDevice.title', { board: gone.board_name }),
+      detail: gone.place === 'tile' && gone.label
+        ? t('admin.home.goneDevice.tile', { tile: gone.label, device })
+        : t('admin.home.goneDevice.setting', { where: goneWhere(gone), device }),
+      href: `#/design/board/${encodeURIComponent(gone.board_id)}`,
     });
   }
   // Features that are on and stopped, one row per broken thing they need
@@ -380,6 +403,7 @@ export function Home() {
     features: features?.attention ?? [],
     recommended: (features?.features ?? []).filter((feature) => feature.tier === 'recommended' && !feature.enabled && !declined.has(feature.id)),
     screens: house.screens,
+    goneDevices: house.gone_devices ?? [],
     haConnected: house.ha.connected,
     haConfigured: house.ha.configured,
   });

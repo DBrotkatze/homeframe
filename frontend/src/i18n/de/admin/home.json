@@ -52,5 +52,20 @@
   "admin.home.next.people.title": "Füge die Menschen hinzu, die hier wohnen",
   "admin.home.next.people.detail": "Namen und Fotos, damit die Bildschirme den Tag jeder Person zeigen können.",
   "admin.home.next.calendar.title": "Einen Kalender hinzufügen",
-  "admin.home.next.calendar.detail": "Füge einen Link von Google, iCloud oder Outlook ein. Die Bildschirme zeigen, was ansteht."
+  "admin.home.next.calendar.detail": "Füge einen Link von Google, iCloud oder Outlook ein. Die Bildschirme zeigen, was ansteht.",
+  "admin.home.goneDevice.title": "Das Board „{board}“ nutzt ein Gerät, das es nicht mehr gibt",
+  "admin.home.goneDevice.tile": "Die Kachel „{tile}“ nutzt {device}, das es in Home Assistant nicht mehr gibt. Öffne das Board, um ein anderes zu wählen oder die Kachel zu entfernen.",
+  "admin.home.goneDevice.setting": "{where}: {device} gibt es in Home Assistant nicht mehr. Öffne das Board, um ein anderes zu wählen.",
+  "admin.home.goneDevice.where.speakers": "Lautsprecher",
+  "admin.home.goneDevice.where.locks": "Türen und Schlösser",
+  "admin.home.goneDevice.where.climate": "Heizung und Kühlung",
+  "admin.home.goneDevice.where.people": "Personen",
+  "admin.home.goneDevice.where.calendars": "Kalender",
+  "admin.home.goneDevice.where.weather": "Wetter",
+  "admin.home.goneDevice.where.morning": "Morgenansicht",
+  "admin.home.goneDevice.where.night": "Nacht",
+  "admin.home.goneDevice.where.car": "Auto",
+  "admin.home.goneDevice.where.scenes": "Szenen",
+  "admin.home.goneDevice.where.rooms": "Raummenü",
+  "admin.home.goneDevice.where.other": "Board-Einstellungen"
 }

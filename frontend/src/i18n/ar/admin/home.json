@@ -52,5 +52,20 @@
   "admin.home.next.people.title": "أضف من يعيشون هنا",
   "admin.home.next.people.detail": "أسماء وصور، لتعرض الشاشات يوم كل شخص.",
   "admin.home.next.calendar.title": "أضف تقويمًا",
-  "admin.home.next.calendar.detail": "الصق رابطًا من Google أو iCloud أو Outlook. تعرض الشاشات ما هو قادم."
+  "admin.home.next.calendar.detail": "الصق رابطًا من Google أو iCloud أو Outlook. تعرض الشاشات ما هو قادم.",
+  "admin.home.goneDevice.title": "لوحة «{board}» تستخدم جهازًا لم يعد موجودًا",
+  "admin.home.goneDevice.tile": "البلاطة «{tile}» تستخدم {device}، ولم يعد موجودًا في Home Assistant. افتح اللوحة لتختار جهازًا آخر أو تزيل البلاطة.",
+  "admin.home.goneDevice.setting": "{where}: لم يعد {device} موجودًا في Home Assistant. افتح اللوحة لتختار جهازًا آخر.",
+  "admin.home.goneDevice.where.speakers": "مكبرات الصوت",
+  "admin.home.goneDevice.where.locks": "الأبواب والأقفال",
+  "admin.home.goneDevice.where.climate": "التدفئة والتبريد",
+  "admin.home.goneDevice.where.people": "الأشخاص",
+  "admin.home.goneDevice.where.calendars": "التقويمات",
+  "admin.home.goneDevice.where.weather": "الطقس",
+  "admin.home.goneDevice.where.morning": "عرض الصباح",
+  "admin.home.goneDevice.where.night": "الليل",
+  "admin.home.goneDevice.where.car": "السيارة",
+  "admin.home.goneDevice.where.scenes": "المشاهد",
+  "admin.home.goneDevice.where.rooms": "قائمة الغرف",
+  "admin.home.goneDevice.where.other": "إعدادات اللوحة"
 }

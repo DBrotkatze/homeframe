@@ -52,5 +52,20 @@
   "admin.home.next.people.title": "Add the people who live here",
   "admin.home.next.people.detail": "Names and photos, so screens can show each person’s day.",
   "admin.home.next.calendar.title": "Add a calendar",
-  "admin.home.next.calendar.detail": "Paste a link from Google, iCloud or Outlook. Screens show what is coming up."
+  "admin.home.next.calendar.detail": "Paste a link from Google, iCloud or Outlook. Screens show what is coming up.",
+  "admin.home.goneDevice.title": "The “{board}” board uses a device that’s gone",
+  "admin.home.goneDevice.tile": "The tile “{tile}” uses {device}, which is no longer in Home Assistant. Open the board to choose another or remove the tile.",
+  "admin.home.goneDevice.setting": "{where}: {device} is no longer in Home Assistant. Open the board to choose another.",
+  "admin.home.goneDevice.where.speakers": "Speakers",
+  "admin.home.goneDevice.where.locks": "Doors and locks",
+  "admin.home.goneDevice.where.climate": "Heating and cooling",
+  "admin.home.goneDevice.where.people": "People",
+  "admin.home.goneDevice.where.calendars": "Calendars",
+  "admin.home.goneDevice.where.weather": "Weather",
+  "admin.home.goneDevice.where.morning": "Morning view",
+  "admin.home.goneDevice.where.night": "Night",
+  "admin.home.goneDevice.where.car": "Car",
+  "admin.home.goneDevice.where.scenes": "Scenes",
+  "admin.home.goneDevice.where.rooms": "Rooms menu",
+  "admin.home.goneDevice.where.other": "Board settings"
 }

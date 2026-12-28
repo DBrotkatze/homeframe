@@ -111,6 +111,35 @@ describe('what needs attention', () => {
     });
   });
 
+  it('names a board using a device that is gone, where on it and which, linked to the board (#357)', () => {
+    const list = concerns({
+      ...BASE,
+      goneDevices: [
+        { board_id: 'kitchen', board_name: 'Kitchen', place: 'tile', label: 'Coffee', entity_id: 'switch.old_coffee' },
+        { board_id: 'kitchen', board_name: 'Kitchen', place: 'setting', label: 'locks', entity_id: 'lock.side_gate' },
+      ],
+    }, NOW);
+    expect(list.map((c) => [c.title, c.detail, c.href, c.tone])).toEqual([
+      ['The “Kitchen” board uses a device that’s gone',
+        'The tile “Coffee” uses Old coffee, which is no longer in Home Assistant. Open the board to choose another or remove the tile.',
+        '#/design/board/kitchen', 'warn'],
+      ['The “Kitchen” board uses a device that’s gone',
+        'Doors and locks: Side gate is no longer in Home Assistant. Open the board to choose another.',
+        '#/design/board/kitchen', 'warn'],
+    ]);
+  });
+
+  it('says what to try when Home Assistant is down (#357)', () => {
+    const [row] = concerns({ ...BASE, haConnected: false }, NOW);
+    expect(row!.detail).toMatch(/Check that Home Assistant is running, then check its address under Connections/);
+  });
+
+  it('puts Diagnose and Restart only beside a screen in trouble, not one being set up (#357)', () => {
+    const garage = screen({ id: 'garage', name: 'Garage TV', state: 'setup' });
+    const list = concerns({ ...BASE, screens: [TV, garage] }, NOW);
+    expect(list.map((c) => c.screen)).toEqual([{ source: 'tv', id: 'office' }, undefined]);
+  });
+
   it('names a screen that needs attention after itself', () => {
     const kitchen = screen({ id: 'k', source: 'panel', kind: 'wall', name: 'Kitchen screen', href: '#/screens/k', state: 'attention' });
     const [row] = concerns({ ...BASE, screens: [kitchen] }, NOW);
