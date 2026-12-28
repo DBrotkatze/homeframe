@@ -363,9 +363,13 @@ in the session's first message (`hello`) and to every wall's agent in its
 **Talking over an answer the browser did not play.** The satellite plays
 Home Assistant's answer outside the browser, so the browser's echo
 cancellation cannot take it out of the microphone. The detector follows the
-answer's own level instead: it learns it over the answer's first third of a
-second, follows it after, and needs speech `ECHO_MARGIN` (2.5) times that for
-a fifth of a second. A wall whose microphone cancels the speaker itself (an
+answer's own level instead: it learns it over the first ~0.7 s the
+microphone actually hears the answer (the median, so a start-up burst does
+not count), lets nobody talk over it until then, follows it after, and needs
+speech `ECHO_MARGIN` (2.5) times that for a fifth of a second. The same
+hold-off covers a tablet's answer, where the first chunks are silent (the
+speaker's delay) and echo cancellation lags the answer's first half second
+(#325). A wall whose microphone cancels the speaker itself (an
 array with its own echo canceling) hears the person far better.
 
 What depends on versions:
