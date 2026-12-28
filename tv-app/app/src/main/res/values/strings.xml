@@ -684,6 +684,7 @@
     <string name="settings_home_rows">Row order</string>
     <string name="rows_plex">Plex</string>
     <string name="rows_apps">Apps</string>
+    <string name="rows_house">House default (%1$s)</string>
     <string name="live_guide">Guide</string>
     <string name="live_group_antenna">Antenna</string>
     <string name="live_group_home">Home channels</string>

@@ -538,7 +538,10 @@ def test_a_tv_is_renamed_and_moved_to_a_room_from_the_house_list(admin_client, a
 def test_a_new_tv_can_start_as_a_copy_of_another(admin_client, tv) -> None:
     _new_tv(admin_client, "office")
     assert (
-        admin_client.put("/api/tv-hub/tvs/office/config", json={"theme": "warm"}).status_code == 200
+        admin_client.put(
+            "/api/tv-hub/tvs/office/config", json={"theme": "warm", "home_rows": ["apps", "plex"]}
+        ).status_code
+        == 200
     )
 
     made = admin_client.post(
@@ -549,6 +552,7 @@ def test_a_new_tv_can_start_as_a_copy_of_another(admin_client, tv) -> None:
     assert made.status_code == 200, made.text
     cfg = admin_client.get("/api/tv-hub/tvs/garage").json()["config"]
     assert cfg["theme"] == "warm"
+    assert "home_rows" not in cfg, "no row order of its own: it follows the house's (#315)"
     assert (
         admin_client.post(
             "/api/tv-hub/tvs",
@@ -853,11 +857,16 @@ def test_the_house_row_order_is_every_tv_s_until_it_sets_its_own(
     def rows() -> list[str]:
         return tv.get("/api/tv/config", headers=headers).json()["config"]["home_rows"]
 
+    def ownership() -> tuple[bool, list[str]]:
+        cfg = tv.get("/api/tv/config", headers=headers).json()["config"]
+        return cfg["home_rows_own"], cfg["house_home_rows"]
+
     assert admin_client.get("/api/tv-hub/home-rows").json() == {
         "home_rows": ["plex", "live_tv", "apps"]
     }
     assert "home_rows" not in admin_client.get("/api/tv-hub/tvs/office").json()["config"]
     assert rows() == ["plex", "live_tv", "apps"]
+    assert ownership() == (False, ["plex", "live_tv", "apps"])
 
     with tv.websocket_connect(f"/api/tv/ws?token={token}") as ws:
         ws.receive_json()
@@ -874,6 +883,8 @@ def test_the_house_row_order_is_every_tv_s_until_it_sets_its_own(
     assert admin_client.get("/api/tv-hub/tvs/office").json()["config"]["home_rows"] == [
         "apps", "plex", "live_tv"
     ]
+    # The TV's Settings shows it has its own, and which order the house's is.
+    assert ownership() == (True, ["plex", "apps", "live_tv"])
     # Back to the house's: the TV's own is gone.
     r = admin_client.put("/api/tv-hub/tvs/office/config", json={"home_rows": None})
     assert "home_rows" not in r.json()["config"]
@@ -884,9 +895,11 @@ def test_the_house_row_order_is_every_tv_s_until_it_sets_its_own(
         ws.receive_json()
         ws.send_json({"type": "config_patch", "patch": {"home_rows": ["live_tv", "plex", "apps"]}})
         assert ws.receive_json()["config"]["home_rows"] == ["live_tv", "plex", "apps"]
-    assert admin_client.get("/api/tv-hub/tvs/office").json()["config"]["home_rows"] == [
-        "live_tv", "plex", "apps"
-    ]
+        # "House default" on the TV (#315): null clears its own.
+        ws.send_json({"type": "config_patch", "patch": {"home_rows": None}})
+        back = ws.receive_json()["config"]
+        assert (back["home_rows"], back["home_rows_own"]) == (["plex", "apps", "live_tv"], False)
+    assert "home_rows" not in admin_client.get("/api/tv-hub/tvs/office").json()["config"]
 
 
 def test_a_row_order_a_tv_stored_before_the_house_had_one_stays_its_own(

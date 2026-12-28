@@ -103,7 +103,10 @@ class DemoHouse(raw: String, private val zone: ZoneId = ZoneId.systemDefault(), 
 
     /** A change made on the TV (favorites, layout, theme): merged as the server merges it, kept until the demo ends. */
     @Synchronized fun patchConfig(patch: JsonObject) {
-        config = JsonObject(config + patch.mapValues { (k, v) ->
+        // the hub's answer to a row order (#315): null is the house's order again
+        val house = (config["house_home_rows"] as? JsonArray)
+            ?.mapNotNull { (it as? JsonPrimitive)?.content } ?: HomeRows.USUAL
+        config = JsonObject(config + HomeRows.echo(patch, house).mapValues { (k, v) ->
             val base = config[k]
             if (v is JsonObject && base is JsonObject) JsonObject(base + v) else v
         })
