@@ -1,0 +1,20 @@
+{
+  "admin.coverLimits.title": "Fahrgrenzen",
+  "admin.coverLimits.hint": "Wie weit jede Jalousie auf- und zufahren darf. Bildschirme fahren eine Jalousie nie über diese Grenzen hinaus, auch nicht bei „Alle öffnen“.",
+  "admin.coverLimits.save": "Grenzen speichern",
+  "admin.coverLimits.saving": "Wird gespeichert…",
+  "admin.coverLimits.saved": "Gespeichert",
+  "admin.coverLimits.loading": "Wird geladen…",
+  "admin.coverLimits.col.cover": "Abdeckung",
+  "admin.coverLimits.col.closed": "Geschlossen bei",
+  "admin.coverLimits.col.open": "Offen bei",
+  "admin.coverLimits.col.range": "Bereich",
+  "admin.coverLimits.col.actions": "Aktionen",
+  "admin.coverLimits.every": "Jede Jalousie",
+  "admin.coverLimits.everyHint": "Der Standard, außer eine Abdeckung unten legt etwas anderes fest",
+  "admin.coverLimits.closedAtFor": "{name} – geschlossen bei",
+  "admin.coverLimits.openAtFor": "{name} – offen bei",
+  "admin.coverLimits.useDefault": "Standard verwenden",
+  "admin.coverLimits.addOne": "Einer Jalousie eine eigene Grenze geben",
+  "admin.coverLimits.invalid": "Die geschlossene Position muss unter der offenen liegen."
+}

@@ -73,11 +73,12 @@ import { ScreenNowRow } from './ScreenNow';
 import { ScreenAudio } from './ScreenAudio';
 
 type Tab = '' | 'device' | 'audio' | 'diagnostics';
-const TABS: Array<{ value: Tab; label: string }> = [
-  { value: '', label: 'Overview' },
-  { value: 'device', label: 'Device' },
-  { value: 'audio', label: 'Audio' },
-  { value: 'diagnostics', label: 'Diagnostics' },
+/** Each tab's words are said at render, in the admin's language. */
+const TABS: Array<{ value: Tab; label: () => string }> = [
+  { value: '', label: () => t('admin.screen.tab.overview') },
+  { value: 'device', label: () => t('admin.screen.tab.device') },
+  { value: 'audio', label: () => t('admin.screen.tab.audio') },
+  { value: 'diagnostics', label: () => t('admin.screen.tab.diagnostics') },
 ];
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
@@ -112,7 +113,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
       setPanel(await api.getPanel(id));
       setMissing(null);
     } catch (cause) {
-      setMissing((cause as ApiError).status === 404 ? 'There is no screen here. It may have been removed.' : (cause as Error).message);
+      setMissing((cause as ApiError).status === 404 ? t('admin.screen.page.missing') : (cause as Error).message);
     }
   }, [id, setPanel]);
   useEffect(() => {
@@ -123,12 +124,12 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
   if (missing) {
     return (
       <div className="hda-object">
-        <a className="hda-back" href="#/screens"><ArrowLeft className="hda-flip-rtl" aria-hidden="true" />Screens</a>
+        <a className="hda-back" href="#/screens"><ArrowLeft className="hda-flip-rtl" aria-hidden="true" />{t('admin.screen.page.back')}</a>
         <Status status={{ tone: 'error', message: missing }} />
       </div>
     );
   }
-  if (!panel) return <p className="hda-empty" data-nothing-to-do="">Loading the screen…</p>;
+  if (!panel) return <p className="hda-empty" data-nothing-to-do="">{t('admin.screen.page.loading')}</p>;
 
   const roomOf = (roomId: string | null | undefined) => rooms.find((room) => room.id === roomId);
   const boardName = (boardId: string | null | undefined) => dashboards.find((board) => board.id === boardId)?.name ?? null;
@@ -139,7 +140,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
       ? 'tablet' : (screen?.kind as DeviceKind | undefined) ?? 'wall';
   const viewport = panel.browser_report?.viewport;
   const kindLine = [
-    panel.kind === 'fully' ? 'Tablet (Fully Kiosk)'
+    panel.kind === 'fully' ? t('admin.screen.page.fullyKind')
       : panel.kind === 'kiosk' ? kioskKindLine(panel)
         : KIND_WORDS[screen?.kind ?? (kind === 'tablet' || kind === 'phone' ? kind : 'wall')],
     viewport?.w && viewport?.h ? `${viewport.w} × ${viewport.h}` : null,
@@ -149,7 +150,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
   async function save(patch: Partial<PanelInfo>, said: (next: PanelInfo) => string, before: Partial<PanelInfo>, expectBoard?: string | null) {
     const current = latest.current;
     if (!current) return;
-    setFeedback({ tone: 'busy', message: 'Saving…' });
+    setFeedback({ tone: 'busy', message: t('admin.screen.rotation.saving') });
     try {
       const next = await api.updatePanel(current.id, patch, current.revision);
       setPanel(next);
@@ -158,7 +159,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
       setUndo({
         onUndo: () => {
           setUndo(null);
-          void save(before, () => 'Undone.', patch, before.dashboard_id ?? null);
+          void save(before, () => t('admin.screen.page.undone'), patch, before.dashboard_id ?? null);
         },
       });
       sent(expectBoard);
@@ -172,7 +173,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
   const worn = library ? wornBy(library.assignments, panel.id, panel.room_id ?? null) : null;
   const themeRow = library ? (
     <div className="hda-frow">
-      <label className="hda-frow__label" htmlFor="screen-theme">Theme</label>
+      <label className="hda-frow__label" htmlFor="screen-theme">{t('admin.screen.page.theme')}</label>
       <div className="hda-frow__control">
         <ThemePick
           id="screen-theme"
@@ -188,19 +189,20 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
       </div>
     </div>
   ) : null;
-  const previewTitle = `${panel.name}, showing ${panel.frame ? 'its photos' : boardName(shownBoard) ?? 'nothing yet'}`;
+  const previewBoard = panel.frame ? null : boardName(shownBoard);
+  const previewTitle = t('admin.screen.page.previewTitle', { name: panel.name, shows: panel.frame ? 'photos' : previewBoard ? 'board' : 'nothing', board: previewBoard ?? '' });
 
   return (
     <div className="hda-object">
       <a className="hda-back" href="#/screens" onClick={(event) => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); go(''); }}>
-        <ArrowLeft className="hda-flip-rtl" aria-hidden="true" />Screens
+        <ArrowLeft className="hda-flip-rtl" aria-hidden="true" />{t('admin.screen.page.back')}
       </a>
       <ObjectHead panel={panel} word={screen?.status.word} tone={screen?.status.tone} detail={screen ? statusLine(screen, Date.now()) : ''}
         onRenamed={(next, before) => {
           setPanel(next);
           refreshHouse();
-          setFeedback({ tone: 'ok', message: `Renamed to ${next.name}.` });
-          setUndo({ onUndo: () => { setUndo(null); void save({ name: before }, (p) => `Renamed back to ${p.name}.`, { name: next.name }); } });
+          setFeedback({ tone: 'ok', message: t('admin.screen.page.renamed', { name: next.name }) });
+          setUndo({ onUndo: () => { setUndo(null); void save({ name: before }, (p) => t('admin.screen.page.renamedBack', { name: p.name }), { name: next.name }); } });
         }}
         onError={(message) => setFeedback({ tone: 'error', message })}
         onIdentified={(message) => setFeedback({ tone: 'ok', message })}
@@ -209,7 +211,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
       <p className="hda-object__kind">{kindLine}</p>
       <BasicFaceNote report={panel.basic_face} />
 
-      <nav className="hda-pagetabs" aria-label={`${isolate(panel.name)} pages`}>
+      <nav className="hda-pagetabs" aria-label={t('admin.screen.page.tabs', { name: isolate(panel.name) })}>
         {TABS.map((entry) => (
           <a
             key={entry.value || 'overview'}
@@ -221,7 +223,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
               go(`panel/${panel.id}${entry.value ? `/${entry.value}` : ''}`);
             }}
           >
-            {entry.label}
+            {entry.label()}
           </a>
         ))}
       </nav>
@@ -256,7 +258,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
             <Diagnostics panel={panel} onChanged={() => void load()} />
           )}
         </div>
-        <aside className="hda-split__aside" aria-label="Preview">
+        <aside className="hda-split__aside" aria-label={t('admin.screen.page.preview')}>
           <DevicePreview
             boardId={shownBoard}
             kind={kind}
@@ -267,7 +269,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
             state={screen?.status.state === 'offline' ? 'offline' : undefined}
             theme={worn?.theme}
           />
-          <StageStrip value={stage} onChange={setStage} label="Show it at" resting={Boolean(worn)} />
+          <StageStrip value={stage} onChange={setStage} label={t('admin.screen.page.showAt')} resting={Boolean(worn)} />
           <ApplyStatus line={line} />
         </aside>
       </div>
@@ -306,8 +308,8 @@ function ObjectHead({ panel, word, tone, detail, onRenamed, onError, onIdentifie
     try {
       const { delivered } = await api.identifyPanel(panel.id);
       onIdentified(delivered
-        ? `${panel.name} is showing its name now.`
-        : `${panel.name} is not connected right now, so it cannot show its name.`);
+        ? t('admin.screen.identify.done', { name: panel.name })
+        : t('admin.screen.identify.offline', { name: panel.name }));
     } catch (cause) {
       onError((cause as ApiError).message);
     } finally {
@@ -321,7 +323,7 @@ function ObjectHead({ panel, word, tone, detail, onRenamed, onError, onIdentifie
         <Input
           autoFocus
           className="hda-objhead__rename"
-          aria-label={`Name of ${isolate(panel.name)}`}
+          aria-label={t('admin.screen.rename.field', { name: isolate(panel.name) })}
           value={draft}
           maxLength={64}
           onChange={(event) => setDraft(event.target.value)}
@@ -334,7 +336,7 @@ function ObjectHead({ panel, word, tone, detail, onRenamed, onError, onIdentifie
       ) : (
         <h1 className="hda-h1 hda-objhead__name">
           <bdi>{panel.name}</bdi>
-          <Button variant="quiet" icon aria-label={`Rename ${isolate(panel.name)}`} onClick={() => { setDraft(panel.name); setRenaming(true); }}>
+          <Button variant="quiet" icon aria-label={t('admin.screen.rename.button', { name: isolate(panel.name) })} onClick={() => { setDraft(panel.name); setRenaming(true); }}>
             <Pencil aria-hidden="true" />
           </Button>
         </h1>
@@ -347,12 +349,12 @@ function ObjectHead({ panel, word, tone, detail, onRenamed, onError, onIdentifie
       ) : null}
       <div className="hda-objhead__actions">
         <Button state={identifying ? 'loading' : 'idle'} onClick={() => void identify()}>
-          <Locate aria-hidden="true" />{identifying ? 'Asking…' : 'Identify'}
+          <Locate aria-hidden="true" />{identifying ? t('admin.screen.identify.busy') : t('admin.screen.identify.action')}
         </Button>
         <RowMenu
           name={panel.name}
           actions={[
-            { label: 'Rename', onSelect: () => { setDraft(panel.name); setRenaming(true); } },
+            { label: t('admin.screen.rename.action'), onSelect: () => { setDraft(panel.name); setRenaming(true); } },
             {
               label: t('admin.screen.reload.action'),
               onSelect: async () => {
@@ -365,20 +367,18 @@ function ObjectHead({ panel, word, tone, detail, onRenamed, onError, onIdentifie
               },
             },
             {
-              label: `Remove ${panel.name}`,
+              label: t('admin.screen.remove.menu', { name: panel.name }),
               danger: true,
               onSelect: async () => {
                 if (!(await confirmDialog({
-                  title: `Remove ${panel.name}?`,
-                  body: 'Its key stops working and it shows the pairing code. Its Home Assistant device goes too. '
-                    + 'The device itself is not touched. Its settings can be put back for 7 days under Settings → Activity; '
-                    + 'it then pairs again.',
-                  action: 'Remove screen',
+                  title: t('admin.screen.remove.title', { name: panel.name }),
+                  body: t('admin.screen.remove.body'),
+                  action: t('admin.screen.remove.action'),
                 }))) return;
                 try {
                   const { undo } = await api.deletePanel(panel.id);
                   onRemoved();
-                  showUndo(`Removed the screen “${panel.name}”.`, undo);
+                  showUndo(t('admin.screen.remove.done', { name: panel.name }), undo);
                 } catch (cause) {
                   onError((cause as ApiError).message);
                 }
@@ -391,11 +391,9 @@ function ObjectHead({ panel, word, tone, detail, onRenamed, onError, onIdentifie
   );
 }
 
-const TEXT_SIZES: Array<{ value: TextSize; label: string }> = [
-  { value: 'standard', label: 'Standard' },
-  { value: 'large', label: 'Large' },
-  { value: 'larger', label: 'Larger' },
-];
+const TEXT_SIZES: TextSize[] = ['standard', 'large', 'larger'];
+/** The text sizes with their words, said at render in the admin's language. */
+const textSizes = (): Array<{ value: TextSize; label: string }> => TEXT_SIZES.map((value) => ({ value, label: t(`admin.screen.textSize.${value}`) }));
 /** A short side this small (CSS px) reads small from across a room: 800×480, 1024×600 (#332). */
 const SMALL_SHORT_SIDE = 600;
 
@@ -411,9 +409,6 @@ export function suggestsLargeText(panel: Pick<PanelInfo, 'text_size' | 'form' | 
   return Math.min(viewport.w, viewport.h) <= SMALL_SHORT_SIDE ? { width: viewport.w, height: viewport.h } : null;
 }
 
-const TEXT_SIZE_SAID: Record<TextSize, string> = {
-  standard: 'its standard text', large: 'large text', larger: 'larger text',
-};
 
 /** Going back home after a quiet spell (runtime/home-return.js): the server's default and the choices, in seconds. */
 const HOME_AFTER_DEFAULT_S = 120;
@@ -513,7 +508,7 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
         <ScreenNowRow panel={panel} />
         {(panel.platform === 'android' || panel.platform === 'ios') && !panel.frame ? <UseRow panel={panel} onSave={onSave} /> : null}
         {personal ? null : <div className="hda-frow">
-          <label className="hda-frow__label" htmlFor="screen-room">Room</label>
+          <label className="hda-frow__label" htmlFor="screen-room">{t('admin.screen.list.col.room')}</label>
           <div className="hda-frow__control">
             <Select
               id="screen-room"
@@ -526,15 +521,15 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
                     const where = roomName(next.room_id);
                     const shows = boardName(next.dashboard_id ?? boardOfRoom(next.room_id));
                     return where
-                      ? `${next.name} is in ${where} now${shows ? ` and shows ${shows}` : ''}.`
-                      : `${next.name} is in no room now.`;
+                      ? t('admin.screen.room.saved', { name: next.name, room: where, shows: shows ? 'yes' : 'no', board: shows ?? '' })
+                      : t('admin.screen.room.savedNone', { name: next.name });
                   },
                   { room_id: panel.room_id ?? null },
                   panel.dashboard_id ?? boardOfRoom(room),
                 );
               }}
             >
-              <option value="">No room</option>
+              <option value="">{t('admin.screen.list.noRoom')}</option>
               {rooms.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}
             </Select>
           </div>
@@ -542,14 +537,14 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
 
         {personal ? null : panel.frame ? (
           <div className="hda-frow">
-            <span className="hda-frow__label">Shows</span>
+            <span className="hda-frow__label">{t('admin.screen.list.col.shows')}</span>
             <div className="hda-frow__control">
               <p className="m-0">{t('admin.frame.shows')}</p>
             </div>
           </div>
         ) : (
           <div className="hda-frow">
-            <label className="hda-frow__label" htmlFor="screen-board">Shows</label>
+            <label className="hda-frow__label" htmlFor="screen-board">{t('admin.screen.list.col.shows')}</label>
             <div className="hda-frow__control">
               <Select
                 id="screen-board"
@@ -559,8 +554,8 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
                   void onSave(
                     { dashboard_id: board },
                     (next) => (board
-                      ? `${next.name} shows ${boardName(board) ?? 'that board'} now.`
-                      : `${next.name} shows its room's board now.`),
+                      ? t('admin.screen.board.saved', { name: next.name, board: boardName(board) ?? t('admin.screen.board.that') })
+                      : t('admin.screen.board.savedRoom', { name: next.name })),
                     { dashboard_id: panel.dashboard_id ?? null },
                     board ?? roomBoard,
                   );
@@ -569,21 +564,21 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
                 {/* No board of its own: its room's (rules/presence.py). Offered only
                     when the room has one: the server refuses a screen with nothing. */}
                 <option value="" disabled={!roomBoard && !!panel.dashboard_id}>
-                  {roomBoard ? `The room's board (${boardName(roomBoard) ?? 'its board'})` : 'Its room has no board'}
+                  {roomBoard ? t('admin.screen.board.roomOption', { board: boardName(roomBoard) ?? t('admin.screen.board.its') }) : t('admin.screen.board.noRoomBoard')}
                 </option>
-                {retired ? <option value={retired} disabled>A retired grid board</option> : null}
+                {retired ? <option value={retired} disabled>{t('admin.screen.board.retired')}</option> : null}
                 {windowBoards.map((board) => (
                   <option key={board.id} value={board.id} disabled={!board.published}>
-                    {board.name}{board.published ? '' : ' (not published yet)'}
+                    {board.published ? board.name : t('admin.screen.board.unpublished', { name: board.name })}
                   </option>
                 ))}
               </Select>
               <p className="hda-frow__from">
                 {panel.dashboard_id
-                  ? 'Its own pick. Choose the room’s board to follow the room again.'
+                  ? t('admin.screen.board.from.own')
                   : roomBoard
-                    ? 'From the room. Every screen in the room shows it unless it picks another.'
-                    : 'Its room has no board yet. Build one under Rooms.'}
+                    ? t('admin.screen.board.from.room')
+                    : t('admin.screen.board.from.none')}
                 {panel.board?.reason ? ` ${capitalise(panel.board.reason)}.` : ''}
               </p>
             </div>
@@ -593,16 +588,16 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
         {themeRow}
 
         <div className="hda-frow">
-          <span className="hda-frow__label">Text size</span>
+          <span className="hda-frow__label">{t('admin.screen.textSize.label')}</span>
           <div className="hda-frow__control">
             <Segmented<TextSize>
-              label="Text size"
+              label={t('admin.screen.textSize.label')}
               value={panel.text_size ?? 'standard'}
-              options={TEXT_SIZES}
+              options={textSizes()}
               onChange={(value) => {
                 void onSave(
                   { text_size: value },
-                  (next) => `${isolate(next.name)} draws ${TEXT_SIZE_SAID[next.text_size ?? 'standard']} now.`,
+                  (next) => t('admin.screen.textSize.saved', { name: isolate(next.name), size: next.text_size ?? 'standard' }),
                   { text_size: panel.text_size ?? 'standard' },
                 );
               }}
@@ -615,7 +610,7 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
                   <Button size="sm" onClick={() => {
                     void onSave(
                       { text_size: 'large' },
-                      (next) => `${isolate(next.name)} draws ${TEXT_SIZE_SAID[next.text_size ?? 'standard']} now.`,
+                      (next) => t('admin.screen.textSize.saved', { name: isolate(next.name), size: next.text_size ?? 'standard' }),
                       { text_size: 'standard' },
                     );
                   }}>{t('admin.screen.textSize.useLarge')}</Button>
@@ -623,8 +618,7 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
               ) : null;
             })()}
             <p className="hda-frow__from">
-              Bigger words, the same layout: what no longer fits is left out rather than cut off. A person’s own
-              text size (under People) wins on their phone, and a phone follows its own text-size setting too.
+              {t('admin.screen.textSize.hint')}
             </p>
           </div>
         </div>
@@ -687,7 +681,7 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
           together. A Frame's own form sets these, so it has no second one. */}
       {panel.frame ? null : (
         <>
-          <h2 className="hda-h2">When it rests and at night</h2>
+          <h2 className="hda-h2">{t('admin.screen.rest.title')}</h2>
           <ScreenPolicyEditor panel={panel} onClose={() => undefined} onSaved={onPolicySaved} />
         </>
       )}
@@ -707,7 +701,7 @@ function DeviceTab({ panel, onChanged }: { panel: PanelInfo; onChanged: () => vo
     // update, its touchscreen, its sound, video on the screen).
     return (
       <>
-        <h2 className="hda-sr-only">Device</h2>
+        <h2 className="hda-sr-only">{t('admin.screen.tab.device')}</h2>
         <p className="m-0 max-w-(--measure) text-sm text-ink-2">{t('admin.screen.iosApp.note', { device: panel.form === 'phone' ? 'iPhone' : 'iPad' })}</p>
         <DeviceHealth panel={panel} />
         <PanelConsole panel={panel} onClose={() => undefined} hideAudio />
@@ -717,7 +711,7 @@ function DeviceTab({ panel, onChanged }: { panel: PanelInfo; onChanged: () => vo
   if (panel.kind === 'kiosk') {
     return (
       <>
-        <h2 className="hda-sr-only">Device</h2>
+        <h2 className="hda-sr-only">{t('admin.screen.tab.device')}</h2>
         <AdoptedDevice panel={panel} onChanged={onChanged} />
         <DeviceHealth panel={panel} />
       </>
@@ -726,10 +720,10 @@ function DeviceTab({ panel, onChanged }: { panel: PanelInfo; onChanged: () => vo
   return (
     <>
       {/* The tab's own heading, so the sections below (h3) sit under one. */}
-      <h2 className="hda-sr-only">Device</h2>
+      <h2 className="hda-sr-only">{t('admin.screen.tab.device')}</h2>
       <div className="hda-row flex-wrap gap-sm">
         <Button onClick={() => setInstalling((open) => !open)} aria-expanded={installing}>
-          {fully ? 'Switch to the Homeframe app' : tablet ? 'Set up the app again' : panel.health?.agent_version ? 'Reinstall the agent' : 'Install the agent'}
+          {t('admin.screen.install.action', { kind: fully ? 'fully' : tablet ? 'tablet' : panel.health?.agent_version ? 'reinstall' : 'install' })}
         </Button>
       </div>
       {!fully && !tablet ? <ScreenSoftwareLine panelId={panel.id} /> : null}
@@ -821,42 +815,42 @@ function Diagnostics({ panel, onChanged }: { panel: PanelInfo; onChanged: () => 
   return (
     <div data-diagnostics="" className="grid gap-md">
       <dl className="hda-facts">
-        <dt>Id</dt><dd><Id>{panel.id}</Id></dd>
-        {fully && panel.fully_host ? <><dt>Fully address</dt><dd><Id>{panel.fully_host}</Id></dd></> : null}
+        <dt>{t('admin.screen.facts.id')}</dt><dd><Id>{panel.id}</Id></dd>
+        {fully && panel.fully_host ? <><dt>{t('admin.screen.facts.fully')}</dt><dd><Id>{panel.fully_host}</Id></dd></> : null}
         {panel.kind === 'kiosk' && panel.kiosk_ref ? (
           <><dt>{t('admin.kiosk.device.ref', { app: kioskAppName(panel) })}</dt><dd><Id>{panel.kiosk_ref}</Id></dd></>
         ) : null}
-        {typeof fps === 'number' ? <><dt>Frames per second</dt><dd>{Math.round(fps)}</dd></> : null}
-        {typeof memory === 'number' ? <><dt>Memory</dt><dd>{Math.round(memory)} MB</dd></> : null}
-        <dt>{panel.platform === 'android' || panel.platform === 'ios' ? 'App' : 'Agent'}</dt><dd>{panel.health?.agent_version ? <Id>{panel.health.agent_version}</Id> : 'none'}</dd>
+        {typeof fps === 'number' ? <><dt>{t('admin.screen.facts.fps')}</dt><dd>{Math.round(fps)}</dd></> : null}
+        {typeof memory === 'number' ? <><dt>{t('admin.screen.facts.memory')}</dt><dd>{t('admin.screen.facts.mb', { mb: Math.round(memory) })}</dd></> : null}
+        <dt>{panel.platform === 'android' || panel.platform === 'ios' ? t('admin.screen.facts.app') : t('admin.screen.facts.agent')}</dt><dd>{panel.health?.agent_version ? <Id>{panel.health.agent_version}</Id> : t('admin.screen.facts.none')}</dd>
       </dl>
       <div className="hda-row flex-wrap gap-sm">
         <Button onClick={async () => {
           if (!(await confirmDialog({
-            title: `A new token for ${panel.name}?`,
-            body: 'Its current token stops working the moment this succeeds.',
-            action: 'Issue new token',
+            title: t('admin.screen.token.new.title', { name: panel.name }),
+            body: t('admin.screen.token.new.body'),
+            action: t('admin.screen.token.new.action'),
           }))) return;
-          run('Issuing…', async () => {
+          run(t('admin.screen.token.new.busy'), async () => {
             const result = await api.rotatePanelToken(panel.id);
             setIssued({ id: panel.id, token: result.token, url: result.kiosk_url, note: result.note });
             onChanged();
-            return `New token for ${panel.name}. The old one no longer works.`;
+            return t('admin.screen.token.new.done', { name: panel.name });
           });
-        }}>New token</Button>
+        }}>{t('admin.screen.token.new.button')}</Button>
         {panel.has_token ? (
           <Button variant="danger" onClick={async () => {
             if (!(await confirmDialog({
-              title: `Revoke the token for ${panel.name}?`,
-              body: 'It loses its sign-in the moment this succeeds and shows its last board until it gets a new token.',
-              action: 'Revoke token',
+              title: t('admin.screen.token.revoke.title', { name: panel.name }),
+              body: t('admin.screen.token.revoke.body'),
+              action: t('admin.screen.token.revoke.action'),
             }))) return;
-            run('Revoking…', async () => {
+            run(t('admin.screen.token.revoke.busy'), async () => {
               await api.revokePanelToken(panel.id);
               onChanged();
-              return `${panel.name} has no token now. Issue a new one when it should come back.`;
+              return t('admin.screen.token.revoke.done', { name: panel.name });
             });
-          }}>Revoke token</Button>
+          }}>{t('admin.screen.token.revoke.action')}</Button>
         ) : null}
       </div>
       {issued ? <TokenReveal issued={issued} onDone={() => setIssued(null)} /> : null}

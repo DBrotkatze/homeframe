@@ -16,5 +16,14 @@
   "admin.looking.last.seen": "Last picture, {time}: recognized. No new greeting: one was shown a short while ago, or it is night.",
   "admin.looking.last.unavailable": "Last picture, {time}: Frigate could not be asked. Check that Frigate is running and that its face recognition is on (Frigate 0.16 or later).",
   "admin.looking.state.house_camera": "This screen’s camera is streaming as a house camera, so Frigate recognizes faces from the stream. Name its Frigate camera as the face camera.",
-  "admin.looking.state.gestures": "This screen’s camera is looking for hand gestures, so Who’s looking waits while the screen is lit."
+  "admin.looking.state.gestures": "This screen’s camera is looking for hand gestures, so Who’s looking waits while the screen is lit.",
+  "admin.looking.person.aria": "Who's looking for {name}",
+  "admin.looking.person.face": "Face name in Frigate",
+  "admin.looking.person.faceSaved": "Frigate’s “{face}” is {name}.",
+  "admin.looking.person.faceDefault": "{name} is matched as “{face}”.",
+  "admin.looking.person.calendars": "Their calendars",
+  "admin.looking.person.calendarsPlaceholder": "the screen’s calendars",
+  "admin.looking.person.calendarsSaved": "{name}’s greeting and morning brief read {calendars}.",
+  "admin.looking.person.calendarsDefault": "{name}’s greeting reads the screen’s calendars.",
+  "admin.looking.person.calendarsInvalid": "calendar.* entities, separated by commas"
 }

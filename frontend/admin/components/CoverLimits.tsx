@@ -22,6 +22,7 @@ import { Button, Input, Status, Table } from './ui/ad';
 import { Section } from './Shell';
 import { EntityPicker } from './EntityPicker';
 import { isolate } from '../../src/core/format.js';
+import { t } from '../../src/core/i18n.js';
 
 type Feedback = { tone: 'ok' | 'error'; message: string } | null;
 
@@ -46,7 +47,7 @@ function RangeCells({
           inputMode="numeric"
           min={0}
           max={100}
-          aria-label={`${isolate(label)} — closed at`}
+          aria-label={t('admin.coverLimits.closedAtFor', { name: isolate(label) })}
           aria-invalid={invalid || undefined}
           value={value.min}
           onChange={(event) => onChange({ ...value, min: clamp(event.target.value) })}
@@ -59,7 +60,7 @@ function RangeCells({
           inputMode="numeric"
           min={0}
           max={100}
-          aria-label={`${isolate(label)} — open at`}
+          aria-label={t('admin.coverLimits.openAtFor', { name: isolate(label) })}
           aria-invalid={invalid || undefined}
           value={value.max}
           onChange={(event) => onChange({ ...value, max: clamp(event.target.value) })}
@@ -102,7 +103,7 @@ export function CoverLimits() {
       const next = await api.saveCoverLimits(draft);
       setSaved(next);
       setDraft(next);
-      setStatus({ tone: 'ok', message: 'Saved' });
+      setStatus({ tone: 'ok', message: t('admin.coverLimits.saved') });
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
     } finally {
@@ -121,8 +122,8 @@ export function CoverLimits() {
   return (
     <Section
       id="travel-limits"
-      title="Travel limits"
-      hint="How far each blind may open and close. Screens never move a blind past these limits, not even for “Open all”."
+      title={t('admin.coverLimits.title')}
+      hint={t('admin.coverLimits.hint')}
       actions={
         <Button
           variant="primary"
@@ -130,31 +131,31 @@ export function CoverLimits() {
           disabled={!dirty || invalid || saving}
           onClick={() => void save()}
         >
-          {saving ? 'Saving…' : 'Save limits'}
+          {saving ? t('admin.coverLimits.saving') : t('admin.coverLimits.save')}
         </Button>
       }
     >
-      {draft === null && !status && <p className="hda-empty">Loading…</p>}
+      {draft === null && !status && <p className="hda-empty">{t('admin.coverLimits.loading')}</p>}
 
       {draft !== null && (
         <Table className="min-[641px]:[&_td:nth-child(4)]:w-[32%]">
           <thead>
             <tr>
-              <th scope="col">Cover</th>
-              <th scope="col" className="hda-num">Closed at</th>
-              <th scope="col" className="hda-num">Open at</th>
-              <th scope="col">Range</th>
-              <th scope="col"><span className="hda-sr-only">Actions</span></th>
+              <th scope="col">{t('admin.coverLimits.col.cover')}</th>
+              <th scope="col" className="hda-num">{t('admin.coverLimits.col.closed')}</th>
+              <th scope="col" className="hda-num">{t('admin.coverLimits.col.open')}</th>
+              <th scope="col">{t('admin.coverLimits.col.range')}</th>
+              <th scope="col"><span className="hda-sr-only">{t('admin.coverLimits.col.actions')}</span></th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>
-                <span className="hda-table__name">Every blind</span>
-                <span className="hda-table__meta">The default, unless a cover below says otherwise</span>
+                <span className="hda-table__name">{t('admin.coverLimits.every')}</span>
+                <span className="hda-table__meta">{t('admin.coverLimits.everyHint')}</span>
               </td>
               <RangeCells
-                label="Every blind"
+                label={t('admin.coverLimits.every')}
                 value={draft.default}
                 onChange={(next) => setDraft({ ...draft, default: next })}
               />
@@ -180,7 +181,7 @@ export function CoverLimits() {
                         setDraft({ ...draft, per_entity: rest });
                       }}
                     >
-                      Use the default
+                      {t('admin.coverLimits.useDefault')}
                     </Button>
                   </div>
                 </td>
@@ -193,7 +194,7 @@ export function CoverLimits() {
       {draft !== null && (
         <div className="hda-fields hda-fields--pair">
           <EntityPicker
-            label="Give one blind its own limit"
+            label={t('admin.coverLimits.addOne')}
             value={null}
             domains={['cover']}
             onChange={(entityId) => {
@@ -208,7 +209,7 @@ export function CoverLimits() {
       )}
 
       {invalid && (
-        <p className="hda-field__error" role="alert">A closed position has to be below its open position.</p>
+        <p className="hda-field__error" role="alert">{t('admin.coverLimits.invalid')}</p>
       )}
       <Status status={status} />
     </Section>

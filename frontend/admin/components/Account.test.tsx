@@ -45,6 +45,8 @@ vi.mock('../api/inbox', () => ({
 import { ApiError, api } from '../api';
 import { Account } from './Account';
 import { ChangePassword, PasswordForm } from './ChangePassword';
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
 
 const mocked = api as unknown as Record<keyof typeof api, ReturnType<typeof vi.fn>>;
 const me = { id: 'alex', name: 'Alex', role: 'admin', must_change_password: false };
@@ -212,4 +214,22 @@ describe('Sessions and sign out', () => {
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/login'));
     expect(confirm).not.toHaveBeenCalled();
   });
+});
+
+describe("in the admin's language (#332)", () => {
+  afterEach(async () => { await setLocale('en-US'); });
+  for (const tag of ['de', 'ar'] as const) {
+    it(`names its sections and the PIN's buttons in ${tag}`, async () => {
+      const words = translatedAdmin(tag);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      render(<Account />);
+      expect(await screen.findByText(words['admin.account.pin.title']!)).toBeTruthy();
+      expect(screen.getByText(words['admin.account.sessions.title']!)).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.account.pin.set']! })).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.account.sessions.everywhere']! })).toBeTruthy();
+      expect(screen.queryByText('PIN for sensitive actions')).toBeNull();
+      expect(screen.queryByText('Sessions')).toBeNull();
+    });
+  }
 });

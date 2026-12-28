@@ -1,0 +1,20 @@
+{
+  "admin.coverLimits.title": "حدود الحركة",
+  "admin.coverLimits.hint": "إلى أي حد يمكن لكل ستارة أن تُفتح وتُغلق. لا تحرّك الشاشات أي ستارة أبعد من هذه الحدود، ولا حتى مع «فتح الكل».",
+  "admin.coverLimits.save": "حفظ الحدود",
+  "admin.coverLimits.saving": "جارٍ الحفظ…",
+  "admin.coverLimits.saved": "تم الحفظ",
+  "admin.coverLimits.loading": "جارٍ التحميل…",
+  "admin.coverLimits.col.cover": "الستارة",
+  "admin.coverLimits.col.closed": "مغلقة عند",
+  "admin.coverLimits.col.open": "مفتوحة عند",
+  "admin.coverLimits.col.range": "النطاق",
+  "admin.coverLimits.col.actions": "الإجراءات",
+  "admin.coverLimits.every": "كل الستائر",
+  "admin.coverLimits.everyHint": "الإعداد الافتراضي، ما لم تحدد ستارة أدناه غير ذلك",
+  "admin.coverLimits.closedAtFor": "{name} — مغلقة عند",
+  "admin.coverLimits.openAtFor": "{name} — مفتوحة عند",
+  "admin.coverLimits.useDefault": "استخدام الافتراضي",
+  "admin.coverLimits.addOne": "حدّد لستارة واحدة حدًا خاصًا بها",
+  "admin.coverLimits.invalid": "يجب أن يكون موضع الإغلاق أدنى من موضع الفتح."
+}

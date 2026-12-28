@@ -66,7 +66,7 @@
   "admin.featureAdds.music_mode.universal_remote": "يشغّل إعداد التلفاز كله في الغرفة لصوت التلفاز.",
   "admin.featureAdds.music_follow.bed_sensor": "يبتعد عن غرفة فيها شخص في السرير أو نائم.",
   "admin.featureAdds.screen_sound.sonos": "تجميع موثوق لسماعات Sonos، فتبقى الغرف متزامنة.",
-  "admin.featureAdds.seasons.overseerr": "تظهر الأفلام الكلاسيكية التي لا تملكها كبلاطات يمكنك طلبها.",
+  "admin.featureAdds.seasons.overseerr": "تظهر الأفلام الكلاسيكية التي لا تملكها كمربعات يمكنك طلبها.",
   "admin.featureAdds.plex_rows.overseerr": "تبويب «قيد التنزيل» بما يجلبه Overseerr.",
   "admin.featureAdds.plex_rows.plex_publisher": "قوائم ناشرك الخاص بدل قوائم Homeframe.",
   "admin.featureAdds.plex_rows.ha_hook_scripts": "نصوصك الخاصة للبحث في Plex ولإجراءات Plex بدل نصوص Homeframe.",

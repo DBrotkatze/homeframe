@@ -6,7 +6,7 @@
   "admin.nav.screens.tab.main.label": "الشاشات",
   "admin.nav.screens.tab.add.label": "إضافة شاشة",
   "admin.nav.screens.tab.eink.label": "الحبر الإلكتروني",
-  "admin.nav.screens.tab.health.label": "فحص التلفزيون",
+  "admin.nav.screens.tab.health.label": "صحة الأجهزة",
   "admin.nav.rooms.label": "الغرف",
   "admin.nav.rooms.hint": "الغرف القادمة من Home Assistant. تعرض شاشات كل غرفة لوحة الغرفة ما لم تختر لوحة أخرى.",
   "admin.nav.people.label": "الأشخاص",

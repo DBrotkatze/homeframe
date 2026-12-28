@@ -1,0 +1,20 @@
+{
+  "admin.coverLimits.title": "Travel limits",
+  "admin.coverLimits.hint": "How far each blind may open and close. Screens never move a blind past these limits, not even for “Open all”.",
+  "admin.coverLimits.save": "Save limits",
+  "admin.coverLimits.saving": "Saving…",
+  "admin.coverLimits.saved": "Saved",
+  "admin.coverLimits.loading": "Loading…",
+  "admin.coverLimits.col.cover": "Cover",
+  "admin.coverLimits.col.closed": "Closed at",
+  "admin.coverLimits.col.open": "Open at",
+  "admin.coverLimits.col.range": "Range",
+  "admin.coverLimits.col.actions": "Actions",
+  "admin.coverLimits.every": "Every blind",
+  "admin.coverLimits.everyHint": "The default, unless a cover below says otherwise",
+  "admin.coverLimits.closedAtFor": "{name} — closed at",
+  "admin.coverLimits.openAtFor": "{name} — open at",
+  "admin.coverLimits.useDefault": "Use the default",
+  "admin.coverLimits.addOne": "Give one blind its own limit",
+  "admin.coverLimits.invalid": "A closed position has to be below its open position."
+}

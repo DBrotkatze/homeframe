@@ -51,6 +51,8 @@ import { scheduleWords } from './chores/ChoreForms';
 import { choose } from './menu.testutil';
 import { windowWords } from './chores/ChoreForms';
 import { _resetClockFormat, setClockFormat } from '../../src/core/format.js';
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
 
 const daily = { kind: 'daily', days: [], date: null };
 
@@ -684,4 +686,25 @@ describe('chore times follow the house clock (#332)', () => {
     setClock({ hour12: true });
     expect(windowWords({ start: null, end: '18:30' }).replace(/\s/g, ' ')).toBe('by 6:30 PM');
   });
+});
+
+describe('in the admin\'s language (#332)', () => {
+  afterEach(async () => { await setLocale('en-US'); });
+  for (const tag of ['de', 'ar'] as const) {
+    it(`names the lists, their columns and the kid profile in ${tag}`, async () => {
+      const words = translatedAdmin(tag);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      render(<Chores />);
+      await screen.findByText('Dishes');
+      expect(screen.getByLabelText(new RegExp(words['admin.chores.kid.add']!))).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.chores.chore.add']! })).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.chores.routine.add']! })).toBeTruthy();
+      expect(screen.getByText(words['admin.chores.ledger.title']!)).toBeTruthy();
+      expect(screen.getByText(words['admin.chores.reward.anybody']!)).toBeTruthy();
+      expect(screen.getAllByRole('columnheader', { name: words['admin.chores.col.points']! }).length).toBeGreaterThan(0);
+      expect(screen.queryByText('Add a kid profile')).toBeNull();
+      expect(screen.queryByText('Points ledger')).toBeNull();
+    });
+  }
 });

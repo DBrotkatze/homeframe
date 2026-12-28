@@ -34,6 +34,8 @@ vi.mock('../api', () => {
 
 import { api } from '../api';
 import { CoverLimits } from './CoverLimits';
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
 
 const mocked = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -98,4 +100,23 @@ describe('CoverLimits', () => {
       expect(mocked.saveCoverLimits).toHaveBeenCalledWith({ default: { min: 0, max: 100 }, per_entity: {} }),
     );
   });
+});
+
+describe("in the admin's language (#332)", () => {
+  afterEach(async () => { await setLocale('en-US'); });
+  for (const tag of ['de', 'ar'] as const) {
+    it(`says Travel limits and its columns in ${tag}`, async () => {
+      const words = translatedAdmin(tag);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      mocked.coverLimits?.mockResolvedValue(LIMITS);
+      render(<CoverLimits />);
+      expect(await screen.findByText('cover.big_main_window')).toBeTruthy();
+      expect(screen.getByText(words['admin.coverLimits.title']!)).toBeTruthy();
+      expect(screen.getByRole('columnheader', { name: words['admin.coverLimits.col.closed']! })).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.coverLimits.save']! })).toBeTruthy();
+      expect(screen.queryByText('Travel limits')).toBeNull();
+      expect(screen.queryByText('Every blind')).toBeNull();
+    });
+  }
 });
