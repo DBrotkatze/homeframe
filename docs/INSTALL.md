@@ -176,7 +176,9 @@ take that sign-in instead of asking again: see
 
 A built-in Caddy proxy for HTTPS on your home network only is included as the
 `tls` profile (`docker compose --profile tls up -d`, with `HOMEFRAME_HOSTNAME` set
-in `.env`); see [Known limits](#known-limits).
+in `.env`, and `HOMEFRAME_TLS` set to your email for a Let's Encrypt certificate);
+it is in both `docker-compose.yml` and the quick-start `compose.yml`. See
+[HTTPS and your own domain](help/https-and-domain.md) and [Known limits](#known-limits).
 
 ## What stays in `.env`
 

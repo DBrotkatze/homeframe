@@ -1,0 +1,1 @@
+- **HTTPS from the quick-start file (#362):** the quick-start `compose.yml` now has the `tls` profile the HTTPS steps use. Set `HOMEFRAME_TLS` to your email for a Let's Encrypt certificate; leave it unset for a home-network certificate.
