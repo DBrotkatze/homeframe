@@ -17,6 +17,7 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from typing import Any
 
 from homeframe.permissions.grants import GrantRule
 from homeframe.permissions.model import (
@@ -464,6 +465,35 @@ def is_sensitive(entity_id: str, fact: Fact | None) -> bool:
         if "start" in words and words & CAR_START_WORDS:
             return True
     return False
+
+
+#: What a door, gate, garage, alarm or car start is left *safer* by: locking,
+#: closing, stopping and arming. Anything else on one of them (unlock, open,
+#: disarm, toggle, a position, a press) opens it, and on a shared screen that
+#: is an adult's PIN (`opens_sensitive`).
+SECURING: frozenset[tuple[str, str]] = frozenset({
+    ("lock", "lock"),
+    ("cover", "close_cover"),
+    ("cover", "stop_cover"),
+    ("cover", "close_cover_tilt"),
+    ("cover", "stop_cover_tilt"),
+})
+
+
+def opens_sensitive(domain: str, service: str, refs: Iterable[str],
+                    facts: Any) -> bool:
+    """Whether this call opens a lock, a door, a gate, a garage door, the alarm
+    or a car's remote start: anything on one of them but making it safer.
+
+    `facts(entity_id)` is the house's knowledge of an entity (`Fact` or None).
+    """
+    domain = (domain or "").lower()
+    service = (service or "").lower()
+    if (domain, service) in SECURING:
+        return False
+    if domain == "alarm_control_panel" and service.startswith("alarm_arm"):
+        return False
+    return any(is_sensitive(ref, facts(ref)) for ref in refs)
 
 
 def is_destructive(domain: str, service: str) -> bool:

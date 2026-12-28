@@ -186,7 +186,12 @@ class ServiceCallMixin:
         # flag is still honored, so a client may ask for the check on more
         # than the board demands, never less.
         guard = None
-        if message.get("require_pin") or refs & self._pin_entities:
+        # A door, gate, garage, the alarm or a car start opened from a shared
+        # wall is an adult's PIN whatever the board says.
+        permissions = getattr(self._ctx, "permissions", None)
+        door = permissions is not None and permissions.wall_pin_needed(
+            self._caller, domain, service, refs)
+        if message.get("require_pin") or refs & self._pin_entities or door:
             # Any adult's own PIN, and the one it is is who did it (#239).
             from homeframe.chores.household import pin_owner, wall_pin_set
 

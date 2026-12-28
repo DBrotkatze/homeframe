@@ -51,6 +51,7 @@ from homeframe.permissions.policy import (
     is_sensitive,
     may_play_next,
     music_level,
+    opens_sensitive,
     policy_for,
     with_allows,
     with_denials,
@@ -409,6 +410,30 @@ class Permissions:
                 "cells": row_cells,
             })
         return rows
+
+    # --- a door from a shared screen ----------------------------------
+
+    def wall_pin_needed(self, caller: str, domain: str, service: str,
+                        refs: set[str]) -> bool:
+        """Whether a screen's call needs an adult's PIN whatever its board says:
+        it opens a lock, a door, a gate, a garage door, the alarm or a car's
+        remote start (`opens_sensitive`), from a screen in a room.
+
+        A shared wall knows nobody, so a door it opened was opened by anyone in
+        the hall: two taps were all it took. Locking, closing and
+        arming stay one tap. A person's own app (#90) is signed in as them and
+        is not asked; a kid's or a guest's screen never gets this far (the
+        profile refuses it first)."""
+        kind, _, ident = (caller or "").partition(":")
+        if kind != "panel" or not ident:
+            return False
+        if not opens_sensitive(domain, service, refs, self.facts):
+            return False
+        from homeframe.panels.personal import owner
+
+        panels = getattr(self._ctx, "panels", None)
+        panel = panels.get(ident) if panels is not None else None
+        return owner(self._ctx, panel) is None
 
     # --- what the check knows about the house --------------------------------
 
