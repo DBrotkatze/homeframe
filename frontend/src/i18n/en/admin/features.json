@@ -10,5 +10,9 @@
   "admin.features.group.setup": "Needs setup ({count})",
   "admin.features.group.setup.hint": "On, but each is waiting on something. Open “What it needs” to see what.",
   "admin.features.group.off": "Off ({count})",
-  "admin.features.group.off.hint": "Turn on what fits your home, recommended ones first. Each says what it needs."
+  "admin.features.group.off.hint": "Turn on what fits your home, recommended ones first. Each says what it needs.",
+  "admin.features.learnMore": "Learn more",
+  "admin.features.needsWhat": "{feature} needs {what}.",
+  "admin.features.orAnother": "{name} (or another that does the same)",
+  "admin.features.optional": "Optional"
 }

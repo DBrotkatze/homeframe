@@ -1,0 +1,13 @@
+{
+  "admin.mqtt.hint": "Optional. Shows each screen in Home Assistant as a device, and carries camera events.",
+  "admin.mqtt.host": "Host",
+  "admin.mqtt.port": "Port",
+  "admin.mqtt.passwordStored": "Stored. Type a new one to replace it.",
+  "admin.mqtt.prefix": "Topic prefix",
+  "admin.mqtt.prefixHint": "Change it only if another Homeframe server uses the same broker.",
+  "admin.mqtt.prefixError": "No + or # — they are MQTT wildcards.",
+  "admin.mqtt.tls": "TLS (the broker's encrypted port, usually 8883)",
+  "admin.mqtt.notAnswering": "Saved, but the broker did not answer. Check the host, port and credentials.",
+  "admin.mqtt.connected": "Connected. Screens will appear in Home Assistant as devices.",
+  "admin.mqtt.consequence": "Screens stop appearing in Home Assistant as devices. The broker itself is untouched."
+}

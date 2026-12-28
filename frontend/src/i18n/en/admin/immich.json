@@ -1,0 +1,6 @@
+{
+  "admin.immich.hint": "Optional — lets Pictures link Immich albums and the TVs show its On this day memories.",
+  "admin.immich.keyHint": "Immich → Account settings → API keys.",
+  "admin.immich.consequence": "Linked Immich albums stop showing on the screens until Immich is connected again.",
+  "admin.immich.connected": "Connected. {count, plural, one {# album} other {# albums}} in Immich."
+}

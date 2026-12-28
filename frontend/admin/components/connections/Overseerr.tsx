@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api';
+import { t } from '../../../src/core/i18n.js';
 import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Field, Input } from '../ui/ad';
@@ -34,7 +35,7 @@ export function Overseerr() {
 
   const save = () =>
     track('save', () =>
-      run('Testing…', async () => {
+      run(t('admin.connections.form.testing'), async () => {
         const result = await api.saveOverseerr({
           base_url: baseUrl,
           api_key: apiKey || undefined,
@@ -42,7 +43,7 @@ export function Overseerr() {
         if (!result.ok) {
           setConfigured(true);
           setVerified(false);
-          throw new Error(result.error ?? 'Could not reach Overseerr');
+          throw new Error(result.error ?? t('admin.connections.form.couldNotReach', { service: 'Overseerr' }));
         }
         setApiKey('');
         setConfigured(true);
@@ -51,23 +52,23 @@ export function Overseerr() {
         // The version is the evidence that it worked — "saved" with no
         // proof is the state that has you debugging the panel when the
         // problem is a typo in a hostname.
-        return result.version ? `Connected. Overseerr ${result.version}.` : 'Connected.';
+        return result.version ? t('admin.connections.form.connectedVersion', { name: 'Overseerr', version: result.version }) : t('admin.connections.form.connected');
       }));
 
   const forgetOverseerr = () =>
     track('forget', () =>
-      run('Forgetting…', async () => {
+      run(t('admin.connections.form.forgetting'), async () => {
         const done = await forget(
           'Overseerr',
-          'The media center widget loses search, requests and the recently-added rail, and the TVs their request tiles and Coming soon, until Overseerr is connected again.',
+          t('admin.overseerr.consequence'),
           () => api.forgetOverseerr(),
         );
-        if (!done) return 'Nothing changed.';
+        if (!done) return t('admin.connections.form.nothingChanged');
         setConfigured(false);
         setVerified(false);
         setVersion(null);
         setApiKey('');
-        return 'Forgotten. Nothing is stored for Overseerr.';
+        return t('admin.connections.form.forgotten', { service: 'Overseerr' });
       }));
 
   const state: ConnectionState = configured ? (verified ? 'connected' : 'configured') : 'unconfigured';
@@ -76,11 +77,11 @@ export function Overseerr() {
     <Section
       id="connection-overseerr"
       title="Overseerr"
-      hint="Optional — Seerr, Overseerr or Jellyseerr. For the media center widget (search, requests, the recently-added rail) and the TVs' request tiles in the seasonal rows and Coming soon."
+      hint={t('admin.overseerr.hint')}
       actions={<StateChip state={state} detail={version ? `Overseerr ${version}` : null} />}
     >
       <div className="hda-fields hda-fields--pair">
-        <Field label="Address">
+        <Field label={t('admin.connections.form.address')}>
           <Input
             mono
             value={baseUrl}
@@ -90,8 +91,8 @@ export function Overseerr() {
           />
         </Field>
         <Field
-          label="API key"
-          hint={configured ? 'A key is stored. Type a new one to replace it.' : 'Overseerr → Settings → General → API key.'}
+          label={t('admin.connections.form.apiKey')}
+          hint={configured ? t('admin.connections.form.keyStored') : t('admin.overseerr.keyHint')}
         >
           <Input
             type="password"
@@ -110,11 +111,11 @@ export function Overseerr() {
           onClick={save}
           state={pending === 'save' ? 'loading' : 'idle'}
         >
-          {pending === 'save' ? 'Testing…' : 'Save'}
+          {pending === 'save' ? t('admin.connections.form.testing') : t('admin.connections.form.save')}
         </Button>
         {configured ? (
           <Button variant="danger" onClick={forgetOverseerr} disabled={pending !== null} state={pending === 'forget' ? 'loading' : 'idle'}>
-            {pending === 'forget' ? 'Forgetting…' : 'Forget'}
+            {pending === 'forget' ? t('admin.connections.form.forgetting') : t('admin.connections.form.forget')}
           </Button>
         ) : null}
       </ActionRow>

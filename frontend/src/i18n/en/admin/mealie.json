@@ -1,0 +1,5 @@
+{
+  "admin.mealie.hint": "Optional — for Recipes and Meals: search the library, read a recipe on a wall, plan the week and send its ingredients to the shopping list. Saving asks Mealie for its version.",
+  "admin.mealie.tokenHint": "Mealie → Profile → API tokens.",
+  "admin.mealie.notAnswering": "Saved, but Mealie did not answer. Check the address and the token."
+}

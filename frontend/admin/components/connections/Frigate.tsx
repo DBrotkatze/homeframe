@@ -5,6 +5,7 @@ import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Check, Field, Id, Input, Table } from '../ui/ad';
 import { ActionRow, StateChip, forget, usePending, type ConnectionState } from './shared';
+import { t } from '../../../src/core/i18n.js';
 
 // --- Frigate ---------------------------------------------------------------
 
@@ -59,7 +60,7 @@ export function Frigate({ onConnected }: { onConnected?: () => void } = {}) {
   const rtspTouched = rtspUsername.trim() !== savedRtspUsername || Boolean(rtspPassword);
   const save = () =>
     track('save', () =>
-      run('Testing…', async () => {
+      run(t('admin.connections.form.testing'), async () => {
         const result = await api.saveFrigate({
           base_url: baseUrl,
           username: username || undefined,
@@ -76,7 +77,7 @@ export function Frigate({ onConnected }: { onConnected?: () => void } = {}) {
         if (!result.ok) {
           setConfigured(true);
           setVerified(false);
-          throw new Error(result.error ?? 'Could not reach Frigate');
+          throw new Error(result.error ?? t('admin.connections.form.couldNotReach', { service: 'Frigate' }));
         }
         setCredentialsSet(Boolean(password) || (credentialsSet && !clearLogin));
         setPassword('');
@@ -89,18 +90,18 @@ export function Frigate({ onConnected }: { onConnected?: () => void } = {}) {
         const { cameras } = await api.listCameras();
         setCameraCount(cameras.length);
         onConnected?.();
-        return `Connected. ${cameras.length} camera${cameras.length === 1 ? '' : 's'}.`;
+        return t('admin.frigate.connected', { count: cameras.length });
       }));
 
   const forgetFrigate = () =>
     track('forget', () =>
-      run('Forgetting…', async () => {
+      run(t('admin.connections.form.forgetting'), async () => {
         const done = await forget(
           'Frigate',
-          'Camera widgets stop streaming until Frigate is connected again.',
+          t('admin.frigate.consequence'),
           () => api.forgetFrigate(),
         );
-        if (!done) return 'Nothing changed.';
+        if (!done) return t('admin.connections.form.nothingChanged');
         setConfigured(false);
         setVerified(false);
         setCredentialsSet(false);
@@ -110,24 +111,24 @@ export function Frigate({ onConnected }: { onConnected?: () => void } = {}) {
         setRtspUsername('');
         setSavedRtspUsername('');
         setRtspPassword('');
-        return 'Forgotten. Nothing is stored for Frigate.';
+        return t('admin.connections.form.forgotten', { service: 'Frigate' });
       }));
 
   const halfLogin = Boolean(username) !== Boolean(password);
   // A password alone, or a new username with no password stored to keep.
   const halfRtsp = rtspUsername.trim() ? !rtspPassword && !rtspAuth : Boolean(rtspPassword);
   const state: ConnectionState = configured ? (verified ? 'connected' : 'configured') : 'unconfigured';
-  const detail = cameraCount === null ? null : `${cameraCount} camera${cameraCount === 1 ? '' : 's'}`;
+  const detail = cameraCount === null ? null : t('admin.frigate.cameras', { count: cameraCount });
 
   return (
     <Section
       id="connection-frigate"
       title="Frigate"
-      hint="Optional: Home Assistant’s cameras show without it. Frigate adds its own cameras, what they spot, and faces. Saving tests the address and counts the cameras."
+      hint={t('admin.frigate.hint')}
       actions={<StateChip state={state} detail={detail} />}
     >
       <div className="hda-fields">
-        <Field label="Address">
+        <Field label={t('admin.connections.form.address')}>
           <Input
             mono
             value={baseUrl}
@@ -139,13 +140,13 @@ export function Frigate({ onConnected }: { onConnected?: () => void } = {}) {
         {/* The credential is the pair here, not the address: an open Frigate
             needs neither, and a locked one needs both. */}
         <div className="hda-fields hda-fields--pair">
-          <Field label="Username" hint="Only if Frigate asks for one.">
+          <Field label={t('admin.connections.form.username')} hint={t('admin.frigate.usernameHint')}>
             <Input value={username} autoComplete="off" onChange={(event) => setUsername(event.target.value)} />
           </Field>
           <Field
-            label="Password"
-            hint={credentialsSet ? 'A login is stored and kept. Type a new pair to replace it.' : undefined}
-            error={halfLogin ? 'Give both a username and a password, or neither.' : undefined}
+            label={t('admin.connections.form.password')}
+            hint={credentialsSet ? t('admin.frigate.loginStored') : undefined}
+            error={halfLogin ? t('admin.frigate.halfLogin') : undefined}
           >
             <Input
               type="password"
@@ -158,22 +159,22 @@ export function Frigate({ onConnected }: { onConnected?: () => void } = {}) {
         </div>
         {credentialsSet ? (
           <Check
-            label="Remove the stored login (for a Frigate that no longer asks for one)"
+            label={t('admin.frigate.clearLogin')}
             checked={clearLogin}
             onChange={(event) => setClearLogin(event.target.checked)}
           />
         ) : null}
         <div className="hda-fields hda-fields--pair">
           <Field
-            label="go2rtc RTSP username"
-            hint="Only if go2rtc's RTSP server asks for a password (go2rtc → rtsp → username/password in Frigate's config)."
+            label={t('admin.frigate.rtspUsername')}
+            hint={t('admin.frigate.rtspUsernameHint')}
           >
             <Input value={rtspUsername} autoComplete="off" onChange={(event) => setRtspUsername(event.target.value)} />
           </Field>
           <Field
-            label={rtspAuth ? 'go2rtc RTSP password (change)' : 'go2rtc RTSP password'}
-            hint={rtspAuth ? 'A password is stored and kept. Type a new one to change it; empty both to remove the login.' : undefined}
-            error={halfRtsp ? 'Give both an RTSP username and password, or neither.' : undefined}
+            label={rtspAuth ? t('admin.frigate.rtspPasswordChange') : t('admin.frigate.rtspPassword')}
+            hint={rtspAuth ? t('admin.frigate.rtspStored') : undefined}
+            error={halfRtsp ? t('admin.frigate.halfRtsp') : undefined}
           >
             <Input
               type="password"
@@ -188,11 +189,11 @@ export function Frigate({ onConnected }: { onConnected?: () => void } = {}) {
 
       <ActionRow>
         <Button variant="primary" disabled={!baseUrl || halfLogin || halfRtsp || pending !== null} onClick={save} state={pending === 'save' ? 'loading' : 'idle'}>
-          {pending === 'save' ? 'Testing…' : 'Save'}
+          {pending === 'save' ? t('admin.connections.form.testing') : t('admin.connections.form.save')}
         </Button>
         {configured ? (
           <Button variant="danger" onClick={forgetFrigate} disabled={pending !== null} state={pending === 'forget' ? 'loading' : 'idle'}>
-            {pending === 'forget' ? 'Forgetting…' : 'Forget'}
+            {pending === 'forget' ? t('admin.connections.form.forgetting') : t('admin.connections.form.forget')}
           </Button>
         ) : null}
       </ActionRow>
@@ -222,12 +223,12 @@ export function CameraNames() {
       .catch(() => setNames({}));
   }, []);
   if (!names || !cameras.length) return null;
-  const save = () => run('Saving…', async () => {
+  const save = () => run(t('admin.connections.form.saving'), async () => {
     const out = await api.saveCameraNames(names);
-    return `Saved ${Object.keys(out.names).length} names. Republish a room's window to pick them up.`;
+    return t('admin.frigate.names.saved', { count: Object.keys(out.names).length });
   });
   return (
-    <Section id="connection-camera-names" title="Camera names" hint="What the house calls each camera, on screens and by voice.">
+    <Section id="connection-camera-names" title={t('admin.frigate.names.title')} hint={t('admin.frigate.names.hint')}>
       <Table>
         <tbody>
           {cameras.map((cam) => (
@@ -236,7 +237,7 @@ export function CameraNames() {
               <td>
                 <Input
                   size="sm"
-                  aria-label={`Name for ${cam}`}
+                  aria-label={t('admin.frigate.names.nameFor', { camera: cam })}
                   value={names[cam] ?? ''}
                   onChange={(event) => setNames((current) => ({ ...(current ?? {}), [cam]: event.target.value }))}
                 />
@@ -247,7 +248,7 @@ export function CameraNames() {
       </Table>
       <ActionRow>
         <Button variant="primary" onClick={save} disabled={busy} state={busy ? 'loading' : 'idle'}>
-          Save names
+          {t('admin.frigate.names.save')}
         </Button>
       </ActionRow>
       <StatusLine status={status} />

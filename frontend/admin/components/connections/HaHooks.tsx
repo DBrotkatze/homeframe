@@ -6,6 +6,15 @@ import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Note, Status } from '../ui/ad';
 import { ActionRow } from './shared';
+import { hasMessage, t } from '../../../src/core/i18n.js';
+
+/** What a hook is for, in the admin's language: the server sends its English,
+ * the catalogs hold it by id (`admin.haHooks.hook.<id>`); a hook from a newer server
+ * that no catalog holds says the server's own words. */
+function hookLabel(hook: { id: string; label: string }): string {
+  const id = `admin.haHooks.hook.${hook.id}`;
+  return hasMessage(id) ? t(id) : hook.label;
+}
 
 /**
  * The house's own Home Assistant scripts, for the few things that are each
@@ -32,23 +41,23 @@ export function HaHooks() {
 
   const changed = hooks !== null && JSON.stringify(draft) !== JSON.stringify(hooks.scripts);
   const save = () =>
-    run('Saving…', async () => {
+    run(t('admin.connections.form.saving'), async () => {
       const saved = await api.saveHaHooks(draft, hooks?.revision);
       setHooks(saved);
       setDraft(saved.scripts);
-      return 'Saved. The TVs have been sent the change.';
+      return t('admin.haHooks.saved');
     });
 
   return (
     <Section
       id="connection-ha-hooks"
-      title="Your own Home Assistant scripts"
-      hint="Optional. Homeframe does all of this itself; name one of your scripts here only where you want your own behavior instead — what Goodnight does, how a TV is switched off, which voice assistant listens for a TV search."
+      title={t('admin.depName.ha_hook_scripts')}
+      hint={t('admin.haHooks.hint')}
     >
       {loadError ? (
         <div className="hda-row">
-          <Status status={{ tone: 'error', message: `Could not read them: ${loadError}` }} className="hda-grow" />
-          <Button onClick={load}>Try again</Button>
+          <Status status={{ tone: 'error', message: t('admin.haHooks.couldNotRead', { error: loadError }) }} className="hda-grow" />
+          <Button onClick={load}>{t('admin.connections.form.tryAgain')}</Button>
         </div>
       ) : hooks === null ? null : (
         <>
@@ -56,7 +65,7 @@ export function HaHooks() {
             {hooks.hooks.map((hook) => (
               <EntityPicker
                 key={hook.id}
-                label={hook.label}
+                label={hookLabel(hook)}
                 domains={['script']}
                 value={draft[hook.id] || null}
                 onChange={(id) =>
@@ -70,13 +79,10 @@ export function HaHooks() {
               />
             ))}
           </div>
-          <Note>
-            Each script is called with the fields its old Homeframe script took (docs/HOME-ASSISTANT.md, “Your own
-            scripts”). Without a Plex search or Plex action script, Homeframe answers those itself from Plex.
-          </Note>
+          <Note>{t('admin.haHooks.note')}</Note>
           <ActionRow>
             <Button variant="primary" disabled={!changed || busy} onClick={save} state={busy ? 'loading' : 'idle'}>
-              Save
+              {t('admin.connections.form.save')}
             </Button>
           </ActionRow>
         </>

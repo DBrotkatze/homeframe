@@ -1,0 +1,21 @@
+{
+  "admin.frigate.hint": "Optional: Home Assistant’s cameras show without it. Frigate adds its own cameras, what they spot, and faces. Saving tests the address and counts the cameras.",
+  "admin.frigate.usernameHint": "Only if Frigate asks for one.",
+  "admin.frigate.loginStored": "A login is stored and kept. Type a new pair to replace it.",
+  "admin.frigate.halfLogin": "Give both a username and a password, or neither.",
+  "admin.frigate.clearLogin": "Remove the stored login (for a Frigate that no longer asks for one)",
+  "admin.frigate.rtspUsername": "go2rtc RTSP username",
+  "admin.frigate.rtspUsernameHint": "Only if go2rtc's RTSP server asks for a password (go2rtc → rtsp → username/password in Frigate's config).",
+  "admin.frigate.rtspPassword": "go2rtc RTSP password",
+  "admin.frigate.rtspPasswordChange": "go2rtc RTSP password (change)",
+  "admin.frigate.rtspStored": "A password is stored and kept. Type a new one to change it; empty both to remove the login.",
+  "admin.frigate.halfRtsp": "Give both an RTSP username and password, or neither.",
+  "admin.frigate.cameras": "{count, plural, one {# camera} other {# cameras}}",
+  "admin.frigate.connected": "Connected. {count, plural, one {# camera} other {# cameras}}.",
+  "admin.frigate.consequence": "Camera widgets stop streaming until Frigate is connected again.",
+  "admin.frigate.names.title": "Camera names",
+  "admin.frigate.names.hint": "What the house calls each camera, on screens and by voice.",
+  "admin.frigate.names.saved": "Saved {count, plural, one {# name} other {# names}}. Republish a room's window to pick them up.",
+  "admin.frigate.names.nameFor": "Name for {camera}",
+  "admin.frigate.names.save": "Save names"
+}

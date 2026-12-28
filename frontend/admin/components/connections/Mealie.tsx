@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api';
+import { t } from '../../../src/core/i18n.js';
 import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Field, Input } from '../ui/ad';
@@ -42,7 +43,7 @@ export function Mealie() {
 
   const save = () =>
     track('save', () =>
-      run('Saving…', async () => {
+      run(t('admin.connections.form.saving'), async () => {
         await api.saveMealie({ base_url: baseUrl, token: token || undefined });
         setToken('');
         setConfigured(true);
@@ -54,9 +55,9 @@ export function Mealie() {
         setAvailable(health.available);
         setVersion(health.version || null);
         if (!health.available) {
-          throw new Error('Saved, but Mealie did not answer. Check the address and the token.');
+          throw new Error(t('admin.mealie.notAnswering'));
         }
-        return health.version ? `Connected. Mealie ${health.version}.` : 'Connected.';
+        return health.version ? t('admin.connections.form.connectedVersion', { name: 'Mealie', version: health.version }) : t('admin.connections.form.connected');
       }));
 
   const state: ConnectionState = configured ? (available ? 'connected' : 'configured') : 'unconfigured';
@@ -65,11 +66,11 @@ export function Mealie() {
     <Section
       id="connection-mealie"
       title="Mealie"
-      hint="Optional — for Recipes and Meals: search the library, read a recipe on a wall, plan the week and send its ingredients to the shopping list. Saving asks Mealie for its version."
+      hint={t('admin.mealie.hint')}
       actions={<StateChip state={state} detail={version ? `Mealie ${version}` : null} />}
     >
       <div className="hda-fields hda-fields--pair">
-        <Field label="Address">
+        <Field label={t('admin.connections.form.address')}>
           <Input
             mono
             value={baseUrl}
@@ -79,8 +80,8 @@ export function Mealie() {
           />
         </Field>
         <Field
-          label="API token"
-          hint={configured ? 'A token is stored. Type a new one to replace it.' : 'Mealie → Profile → API tokens.'}
+          label={t('admin.connections.form.apiToken')}
+          hint={configured ? t('admin.connections.form.tokenStored') : t('admin.mealie.tokenHint')}
         >
           <Input
             type="password"
@@ -99,7 +100,7 @@ export function Mealie() {
           onClick={save}
           state={pending === 'save' ? 'loading' : 'idle'}
         >
-          {pending === 'save' ? 'Saving…' : 'Save'}
+          {pending === 'save' ? t('admin.connections.form.saving') : t('admin.connections.form.save')}
         </Button>
       </ActionRow>
       <StatusLine status={status} />

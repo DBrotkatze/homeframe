@@ -1,0 +1,6 @@
+{
+  "admin.musicAssistant.hint": "Optional — needed only for the music widget. Music Assistant is its own server, separate from the Home Assistant add-on.",
+  "admin.musicAssistant.tokenHint": "Only if the server asks for one.",
+  "admin.musicAssistant.notAnswering": "Saved, but Music Assistant did not answer: {error}. The address is kept; fix it and test again.",
+  "admin.musicAssistant.consequence": "The music widget goes quiet until a server is connected again."
+}

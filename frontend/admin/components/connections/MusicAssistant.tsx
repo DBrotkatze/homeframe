@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api';
+import { t } from '../../../src/core/i18n.js';
 import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Field, Input } from '../ui/ad';
@@ -28,37 +29,35 @@ export function MusicAssistant() {
 
   const save = () =>
     track('save', () =>
-      run('Testing…', async () => {
+      run(t('admin.connections.form.testing'), async () => {
         // The save verifies by actually connecting: a reachable server that
         // rejects the token looks identical from the outside, so "saved"
         // against a broken credential is the least useful thing this can say.
         const result = await api.saveMusic({ base_url: baseUrl, token: token || undefined });
         if (result.error) {
           setCurrent({ configured: true, verified: false });
-          throw new Error(
-            `Saved, but Music Assistant did not answer: ${result.error}. The address is kept; fix it and test again.`,
-          );
+          throw new Error(t('admin.musicAssistant.notAnswering', { error: result.error }));
         }
         setToken('');
         setCurrent({ configured: true, verified: result.verified });
         const health = await api.musicStatus().catch(() => ({ server: '' }));
         setServer(health.server || null);
-        return health.server ? `Connected. Music Assistant ${health.server}.` : 'Connected.';
+        return health.server ? t('admin.connections.form.connectedVersion', { name: t('admin.depName.music_assistant'), version: health.server }) : t('admin.connections.form.connected');
       }));
 
   const forgetMusic = () =>
     track('forget', () =>
-      run('Forgetting…', async () => {
+      run(t('admin.connections.form.forgetting'), async () => {
         const done = await forget(
-          'Music Assistant',
-          'The music widget goes quiet until a server is connected again.',
+          t('admin.depName.music_assistant'),
+          t('admin.musicAssistant.consequence'),
           () => api.forgetMusic(),
         );
-        if (!done) return 'Nothing changed.';
+        if (!done) return t('admin.connections.form.nothingChanged');
         setCurrent({ configured: false, verified: false });
         setServer(null);
         setToken('');
-        return 'Forgotten. Nothing is stored for Music Assistant.';
+        return t('admin.connections.form.forgotten', { service: t('admin.depName.music_assistant') });
       }));
 
   const state: ConnectionState = current?.configured ? (current.verified ? 'connected' : 'configured') : 'unconfigured';
@@ -66,12 +65,12 @@ export function MusicAssistant() {
   return (
     <Section
       id="connection-music"
-      title="Music Assistant"
-      hint="Optional — needed only for the music widget. Music Assistant is its own server, separate from the Home Assistant add-on."
-      actions={<StateChip state={state} detail={server ? `Music Assistant ${server}` : null} />}
+      title={t('admin.depName.music_assistant')}
+      hint={t('admin.musicAssistant.hint')}
+      actions={<StateChip state={state} detail={server ? `${t('admin.depName.music_assistant')} ${server}` : null} />}
     >
       <div className="hda-fields hda-fields--pair">
-        <Field label="Address">
+        <Field label={t('admin.connections.form.address')}>
           <Input
             mono
             value={baseUrl}
@@ -81,8 +80,8 @@ export function MusicAssistant() {
           />
         </Field>
         <Field
-          label="Token"
-          hint={current?.configured ? 'A token is stored. Type a new one to replace it.' : 'Only if the server asks for one.'}
+          label={t('admin.connections.form.token')}
+          hint={current?.configured ? t('admin.connections.form.tokenStored') : t('admin.musicAssistant.tokenHint')}
         >
           <Input
             type="password"
@@ -96,11 +95,11 @@ export function MusicAssistant() {
 
       <ActionRow>
         <Button variant="primary" disabled={!baseUrl || pending !== null} onClick={save} state={pending === 'save' ? 'loading' : 'idle'}>
-          {pending === 'save' ? 'Testing…' : current?.configured ? 'Test and save' : 'Save'}
+          {pending === 'save' ? t('admin.connections.form.testing') : current?.configured ? t('admin.connections.form.testAndSave') : t('admin.connections.form.save')}
         </Button>
         {current?.configured ? (
           <Button variant="danger" onClick={forgetMusic} disabled={pending !== null} state={pending === 'forget' ? 'loading' : 'idle'}>
-            {pending === 'forget' ? 'Forgetting…' : 'Forget'}
+            {pending === 'forget' ? t('admin.connections.form.forgetting') : t('admin.connections.form.forget')}
           </Button>
         ) : null}
       </ActionRow>
