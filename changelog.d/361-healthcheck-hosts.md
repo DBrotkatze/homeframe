@@ -1,0 +1,1 @@
+- **Docker health check with named hosts (#361):** setting "Names this server answers to" no longer makes Docker report a healthy server as unhealthy.

@@ -445,6 +445,16 @@ def test_a_foreign_host_header_is_a_400_once_hosts_are_named(tmp_path: Path) -> 
     assert refused.headers["x-content-type-options"] == "nosniff"
 
 
+def test_the_containers_own_health_check_passes_a_named_host_list(tmp_path: Path) -> None:
+    """Docker's health check asks 127.0.0.1 (deploy/Dockerfile): naming the
+    house's hosts must not turn a healthy server unhealthy (#361)."""
+    app = make_app(tmp_path, allowed_hosts="screens.example.com")
+    client = TestClient(app)
+    for host in ("127.0.0.1:8080", "localhost:8080", "127.0.0.1"):
+        assert client.get("/healthz", headers={"Host": host}).status_code == 200, host
+    assert client.get("/healthz", headers={"Host": "evil.example"}).status_code == 400
+
+
 def test_unset_hosts_are_named_at_boot_and_a_set_list_is_quiet(
     tmp_path: Path, monkeypatch
 ) -> None:
