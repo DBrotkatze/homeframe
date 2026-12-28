@@ -1202,7 +1202,7 @@
   "name": "com.google.protobuf:protobuf-javalite",
   "shipped": true,
   "url": "https://developers.google.com/protocol-buffers/",
-  "version": "4.37.0",
+  "version": "4.37.1",
   "where": "tablet app (APK)"
  },
  {
@@ -1211,7 +1211,7 @@
   "name": "com.google.protobuf:protobuf-kotlin-lite",
   "shipped": true,
   "url": "https://developers.google.com/protocol-buffers/",
-  "version": "4.37.0",
+  "version": "4.37.1",
   "where": "tablet app (APK)"
  },
  {
@@ -1220,7 +1220,7 @@
   "name": "com.google.zxing:core",
   "shipped": true,
   "url": "https://github.com/zxing/zxing",
-  "version": "3.5.4",
+  "version": "3.6.0",
   "where": "tablet app (APK)"
  },
  {

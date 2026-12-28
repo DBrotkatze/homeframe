@@ -14,7 +14,7 @@ java {
 
 kotlin { jvmToolchain(17) }
 
-val protobufVersion = "4.37.0"
+val protobufVersion = "4.37.1"
 
 protobuf {
     protoc { artifact = "com.google.protobuf:protoc:$protobufVersion" }
