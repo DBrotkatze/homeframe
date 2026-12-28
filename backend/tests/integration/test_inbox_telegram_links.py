@@ -219,10 +219,10 @@ def test_nobody_sends_until_linked_and_a_code_works_once(
     assert early.status_code == 422, "no code while Telegram is off"
     _turn_on(admin_client)
 
-    fake.message(555, text="hello, let me in")
-    fake.message(555, text="another try")
+    fake.message(918273645, text="hello, let me in")
+    fake.message(918273645, text="another try")
     _poll(app, fake)
-    assert fake.replies(555) == [telegram.WELCOME], "a stranger is told once"
+    assert fake.replies(918273645) == [telegram.WELCOME], "a stranger is told once"
     assert admin_client.get("/api/inbox").json()["items"] == []
 
     code = _code(admin_client)
@@ -232,16 +232,16 @@ def test_nobody_sends_until_linked_and_a_code_works_once(
     stored = json.dumps(bot_of(app.state.ctx)._col.list_all())  # noqa: SLF001
     assert code not in stored, "a code is kept only as its hash"
 
-    fake.message(555, text=f"/start {code.lower()}")
+    fake.message(918273645, text=f"/start {code.lower()}")
     fake.message(777, text=f"/start {code}")  # someone else, too late
     fake.message(888, text=f"/link {code}", chat_type="group")  # a group: ignored
     _poll(app, fake)
-    assert fake.replies(555)[-1].startswith("Linked as Sam.")
+    assert fake.replies(918273645)[-1].startswith("Linked as Sam.")
     assert fake.replies(777) == [telegram.WRONG_CODE]
     assert fake.replies(888) == []
     linked = admin_client.get("/api/inbox-settings/telegram").json()["linked"]
     assert [(p["user"], p["name"]) for p in linked] == [("sam", "Sam")]
-    assert "555" not in json.dumps(linked), "a chat id is never shown"
+    assert "918273645" not in json.dumps(linked), "a chat id is never shown"
 
 
 def test_wrong_guesses_are_cut_off_and_old_codes_do_not_work(
@@ -250,11 +250,11 @@ def test_wrong_guesses_are_cut_off_and_old_codes_do_not_work(
     _person(admin_client)
     _turn_on(admin_client)
     for _ in range(telegram.TRIES_PER_HOUR):
-        fake.message(555, text="/start WRONG123")
+        fake.message(918273645, text="/start WRONG123")
     code = _code(admin_client)
-    fake.message(555, text=f"/start {code}")
+    fake.message(918273645, text=f"/start {code}")
     _poll(app, fake)
-    assert fake.replies(555)[-1] == telegram.TOO_MANY_TRIES
+    assert fake.replies(918273645)[-1] == telegram.TOO_MANY_TRIES
     assert admin_client.get("/api/inbox-settings/telegram").json()["linked"] == []
 
     old = _code(admin_client)
@@ -270,24 +270,24 @@ def test_a_linked_person_sends_photos_pdfs_words_and_links(
 ) -> None:
     _person(admin_client)
     _turn_on(admin_client)
-    fake.message(555, text=f"/start {_code(admin_client)}")
+    fake.message(918273645, text=f"/start {_code(admin_client)}")
     _poll(app, fake)
 
     fake.files["photos/p-big.bin"] = JPEG
     fake.files["photos/doc-1.bin"] = PDF
-    fake.message(555, photo=[{"file_id": "p-small", "width": 90, "file_size": 10},
+    fake.message(918273645, photo=[{"file_id": "p-small", "width": 90, "file_size": 10},
                              {"file_id": "p-big", "width": 1280, "file_size": len(JPEG)}],
                  caption="school flyer")
-    fake.message(555, document={"file_id": "doc-1", "mime_type": "application/pdf",
+    fake.message(918273645, document={"file_id": "doc-1", "mime_type": "application/pdf",
                                 "file_name": "menu.pdf", "file_size": len(PDF)})
-    fake.message(555, document={"file_id": "doc-2", "mime_type": "application/zip"})
-    fake.message(555, text="Soccer on Tuesday at 5")
-    fake.message(555, text="https://photos.example.com/flyer.jpg")
-    fake.message(555, text="https://photos.example.com/page")
-    fake.message(555, sticker={"file_id": "s"})
+    fake.message(918273645, document={"file_id": "doc-2", "mime_type": "application/zip"})
+    fake.message(918273645, text="Soccer on Tuesday at 5")
+    fake.message(918273645, text="https://photos.example.com/flyer.jpg")
+    fake.message(918273645, text="https://photos.example.com/page")
+    fake.message(918273645, sticker={"file_id": "s"})
     _poll(app, fake)
 
-    replies = fake.replies(555)[1:]
+    replies = fake.replies(918273645)[1:]
     assert replies == [telegram.ADDED, telegram.ADDED,
                        "Only a photo or a PDF can go to the household inbox.",
                        telegram.ADDED, telegram.ADDED, telegram.ADDED, telegram.WHAT]
@@ -302,10 +302,10 @@ def test_a_linked_person_sends_photos_pdfs_words_and_links(
     stored = app.state.ctx._household_inbox.get(items[0]["id"])  # noqa: SLF001
     assert stored["by"] == "user:sam", "as that person: the phone's approval rules apply"
 
-    fake.message(555, text="/stop")
-    fake.message(555, text="still there?")
+    fake.message(918273645, text="/stop")
+    fake.message(918273645, text="still there?")
     _poll(app, fake)
-    assert fake.replies(555)[-2:] == [telegram.UNLINKED, telegram.WELCOME]
+    assert fake.replies(918273645)[-2:] == [telegram.UNLINKED, telegram.WELCOME]
     assert len(admin_client.get("/api/inbox").json()["items"]) == 5
 
 
@@ -321,14 +321,14 @@ def test_an_admin_unlinks_and_a_phone_links_its_own_person(
         assert made.status_code == 200, made.text
         refused = raw.post("/api/agent/personal/inbox/telegram-code")
         assert refused.status_code in (401, 403)
-    fake.message(555, text=f"/start {made.json()['code']}")
+    fake.message(918273645, text=f"/start {made.json()['code']}")
     _poll(app, fake)
-    assert fake.replies(555)[-1].startswith("Linked as Sam.")
+    assert fake.replies(918273645)[-1].startswith("Linked as Sam.")
     gone = admin_client.delete("/api/inbox-settings/telegram/links/sam")
     assert gone.json() == {"ok": True}
-    fake.message(555, text="hello")
+    fake.message(918273645, text="hello")
     _poll(app, fake)
-    assert fake.replies(555)[-1] == telegram.WELCOME
+    assert fake.replies(918273645)[-1] == telegram.WELCOME
     assert admin_client.get("/api/inbox").json()["items"] == []
 
 
@@ -423,7 +423,7 @@ def test_someone_signed_in_gets_a_code_for_themselves_only(
     _turn_on(admin_client)
     made = admin_client.post("/api/inbox-settings/telegram/me/code")
     assert made.status_code == 200, made.text
-    fake.message(555, text=f"/start {made.json()['code']}")
+    fake.message(918273645, text=f"/start {made.json()['code']}")
     _poll(app, fake)
     mine = admin_client.get("/api/inbox-settings/telegram/me").json()
     assert mine == {"enabled": True, "bot": "house_bot", "linked": True}
