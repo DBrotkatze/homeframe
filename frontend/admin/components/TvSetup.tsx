@@ -364,7 +364,10 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
           >
             <Input
               mono
-              inputMode="decimal"
+              // A port needs a colon, which an iPhone's number pad lacks (#357).
+              inputMode={device === 'shield' ? 'decimal' : 'url'}
+              autoCapitalize="off"
+              spellCheck={false}
               autoComplete="off"
               value={addressText}
               placeholder={device === 'shield' ? '192.0.2.120' : '192.0.2.120:37123'}
@@ -537,7 +540,8 @@ function PairStep({ number, id, onAddress, back, next }: {
     >
       <div className="hda-fields hda-fields--pair">
         <Field label={t('admin.tvSetup.menu.ipAndPort')} error={where.trim() && !target ? t('admin.tvSetup.pair.badAddress') : undefined}>
-          <Input mono inputMode="decimal" autoComplete="off" value={where} placeholder="192.0.2.120:41234" onChange={(event) => setWhere(event.target.value)} />
+          {/* An address and its port: a keyboard with a colon (#357). */}
+          <Input mono inputMode="url" autoCapitalize="off" spellCheck={false} autoComplete="off" value={where} placeholder="192.0.2.120:41234" onChange={(event) => setWhere(event.target.value)} />
         </Field>
         <Field label={t('admin.tvSetup.menu.pairingCode')}>
           <Input

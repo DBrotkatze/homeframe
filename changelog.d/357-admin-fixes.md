@@ -7,4 +7,5 @@
   beside a screen that is offline or not showing its board, says what to try
   when Home Assistant is not connected (the side menu's line goes to
   Connections), and names a published board that uses a device Home Assistant
-  no longer has: the board, the tile or setting, and the device.
+  no longer has: the board, the tile or setting, and the device. Pairing a
+  tablet or TV opens a keyboard with a colon, so an iPhone can type the port.

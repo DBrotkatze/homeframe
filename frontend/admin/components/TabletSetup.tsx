@@ -382,11 +382,13 @@ function PairStep({ number, id, addressText, onAddress, back, next }: {
       nextDisabled={check?.state !== 'ready'}
     >
       <div className="hda-fields hda-fields--pair">
+        {/* An address and its port: a keyboard with a colon. An iPhone's number
+            pad ("decimal") has none, so the port could not be typed (#357). */}
         <Field label={t('admin.tabletSetup.menu.address')} hint={t('admin.tabletSetup.pair.addressHint')} error={addressText.trim() && !connect ? t('admin.tabletSetup.pair.like', { example: '192.0.2.40:37123' }) : undefined}>
-          <Input mono inputMode="decimal" autoComplete="off" value={addressText} placeholder="192.0.2.40:37123" onChange={(event) => onAddress(event.target.value)} />
+          <Input mono inputMode="url" autoCapitalize="off" spellCheck={false} autoComplete="off" value={addressText} placeholder="192.0.2.40:37123" onChange={(event) => onAddress(event.target.value)} />
         </Field>
         <Field label={t('admin.tabletSetup.pair.pairingAddress')} error={where.trim() && !pairing ? t('admin.tabletSetup.pair.like', { example: '192.0.2.40:41234' }) : undefined}>
-          <Input mono inputMode="decimal" autoComplete="off" value={where} placeholder="192.0.2.40:41234" onChange={(event) => setWhere(event.target.value)} />
+          <Input mono inputMode="url" autoCapitalize="off" spellCheck={false} autoComplete="off" value={where} placeholder="192.0.2.40:41234" onChange={(event) => setWhere(event.target.value)} />
         </Field>
         <Field label={t('admin.tabletSetup.menu.code')}>
           <Input
