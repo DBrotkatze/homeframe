@@ -424,7 +424,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # refuse every wall panel, so the gap is logged rather than guessed at.
     allowed_hosts = settings.allowed_hosts_list
     if allowed_hosts:
-        app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+        # Loopback too: the container's own health check asks 127.0.0.1, and a
+        # list without it made Docker call a healthy server unhealthy (#361).
+        # A rebinding page can't arrive under these names.
+        loopback = [h for h in ("127.0.0.1", "localhost") if h not in allowed_hosts]
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=[*allowed_hosts, *loopback])
     else:
         log.warning(
             "allowed_hosts_unset",
