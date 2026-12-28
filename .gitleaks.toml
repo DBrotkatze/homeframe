@@ -28,4 +28,7 @@ regexes = [
   '''f0e1d2c3b4a5968778695a4b3c2d1e0f12345678''',
   '''0123456789abcdef0123456789abcdef01234567''',
   '''f0e1d2c3b4a59687''',
+  # frontend/src/i18n/de/admin (Frigate form): the German label for the
+  # go2rtc RTSP password field, matched by generic-api-key for its key name.
+  '''go2rtc-RTSP-Passwort''',
 ]
