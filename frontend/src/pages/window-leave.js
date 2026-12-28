@@ -17,6 +17,7 @@ import { formatTime, isolate } from '../core/format.js';
 import { t } from '../core/i18n.js';
 
 const MINUTE = 60_000;
+const listOf = (items) => (Array.isArray(items) ? items : []);
 export const SHOW_BEFORE = 60 * MINUTE;
 export const SOON = 15 * MINUTE;
 export const NOW = 5 * MINUTE;
@@ -71,9 +72,10 @@ export function leaveLine(leave, now = new Date(), { named = true } = {}) {
  * lines need no name).
  */
 export function leaveLines(items = [], now = new Date(), { count = 2, only = '' } = {}) {
-  const people = new Set(items.map((leave) => leave?.person).filter(Boolean));
+  const list = listOf(items);
+  const people = new Set(list.map((leave) => leave?.person).filter(Boolean));
   const named = !(only && people.size <= 1 && people.has(only));
-  return items
+  return list
     .map((leave) => ({ leave, stage: leaveStage(leave, now) }))
     .filter(({ stage }) => stage)
     .sort((a, b) => Number(a.leave.at_ms) - Number(b.leave.at_ms))
@@ -89,7 +91,7 @@ export function leaveLines(items = [], now = new Date(), { count = 2, only = '' 
  * a screen reader); null with none.
  */
 export function faceLeave(items = [], entityId = '', now = new Date()) {
-  const theirs = items
+  const theirs = listOf(items)
     .filter((leave) => leave?.person === entityId)
     .map((leave) => ({ leave, stage: leaveStage(leave, now) }))
     .filter(({ stage }) => stage === 'soon' || stage === 'now')
@@ -108,6 +110,6 @@ export function saidByLeave(briefLeave, items = []) {
   const event = String(briefLeave?.event ?? '').trim().toLowerCase();
   if (!event) return false;
   const name = String(briefLeave?.name ?? '').trim().toLowerCase();
-  return items.some((leave) => String(leave?.event ?? '').trim().toLowerCase() === event
+  return listOf(items).some((leave) => String(leave?.event ?? '').trim().toLowerCase() === event
     && (!name || String(leave?.name ?? '').trim().toLowerCase() === name));
 }

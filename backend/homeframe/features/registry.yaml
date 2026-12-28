@@ -413,7 +413,9 @@ dependencies:
     help_article: travel-time
     detect:
       found: {method: ha_integration, domain: waze_travel_time}
-      working: {method: ha_service, domain: waze_travel_time, service: get_travel_times}
+      # The lookup service came in Home Assistant 2024.9: an older one has the
+      # sensors (travel_time) but nothing Homeframe can ask.
+      configured: {method: ha_service, domain: waze_travel_time, service: get_travel_times}
     notes: "leave/travel.py: waze_travel_time.get_travel_times (HA 2024.9+), from Home Assistant's home location (get_config) to the event's place, region from HA's country. Cached 10 min a place, 30 an hour for the house, only for events in the next 3 hours, only while event_leave_by is on. Google Maps Travel Time has no lookup service, only sensors (travel_time)."
 
   # --- Presence and sleep ---------------------------------------------------

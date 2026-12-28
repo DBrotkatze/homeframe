@@ -458,7 +458,7 @@ function createWindowFace(ctx) {
       // The brief starts and ends by the clock; the lines' own guard keeps this free.
       w.paintLines(w.live.states);
       // A face's leave-by badge counts down (window-leave.js); its own guard too.
-      if (w.leave.length) w.paintQuiet(w.live.states);
+      if (w.leave?.length) w.paintQuiet(w.live.states);
     }
     // Camera tiles take a new snapshot each tick while somebody could see them.
     if (!isResting()) {

@@ -330,7 +330,8 @@ export function installGlance(w) {
    * The lines and the faces count down from it between reads. */
   async function refreshLeave() {
     if (typeof w.live.api?.leaveBy !== 'function') return;
-    w.leave = await w.live.api.leaveBy();
+    const got = await w.live.api.leaveBy();
+    w.leave = Array.isArray(got) ? got : [];
     paintLines(w.live.states);
     paintQuiet(w.live.states);
   }

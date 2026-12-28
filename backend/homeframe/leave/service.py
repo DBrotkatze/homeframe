@@ -261,6 +261,8 @@ class LeaveService:
 
     async def tell_tvs(self) -> None:
         """Chips for "soon" and "now", once a stage; gone when the leave-by is."""
+        if not self.items and not self._told:
+            return
         now = self._now()
         rows = self._tvs()
         targets = self._tv_targets(rows)
