@@ -18,6 +18,10 @@
     {"domain": "alarm_control_panel", "device_class": null, "unit": null, "kinds": ["alarm"]},
     {"domain": "light", "device_class": null, "unit": null, "kinds": ["light"]},
     {"domain": "media_player", "device_class": "tv", "unit": null, "kinds": ["media"]},
+    {"domain": "cover", "device_class": "blind", "unit": null, "kinds": ["cover"]},
+    {"domain": "fan", "device_class": null, "unit": null, "kinds": ["fan"]},
+    {"domain": "climate", "device_class": null, "unit": null, "kinds": ["climate"]},
+    {"domain": "camera", "device_class": null, "unit": null, "kinds": ["camera"]},
     {"domain": "input_select", "device_class": null, "unit": null, "kinds": ["sensor"]},
     {"domain": "button", "device_class": null, "unit": null, "kinds": []},
     {"domain": "event", "device_class": null, "unit": null, "kinds": []}

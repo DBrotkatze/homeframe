@@ -4,7 +4,7 @@
   "admin.roomWindow.pagesHint": "{perPage} Kacheln passen auf eine Seite. Der Rest kommt auf die nächste Seite, einen Wisch entfernt; mit „Kacheln anordnen“ verschiebst du eine Kachel auf eine andere Seite.",
   "admin.roomWindow.kindFor": "Kachel für {label}",
   "admin.roomWindow.addDevice": "Gerät hinzufügen",
-  "admin.roomWindow.addDeviceHint": "Jeder Sensor, Schalter, jedes Schloss, Haushaltsgerät, jede Steckdose, jeder Saugroboter oder Alarm. Zuerst die Geräte dieses Raums; wähle einen anderen Bereich für den Rest des Hauses.",
+  "admin.roomWindow.addDeviceHint": "Eine Lampe, ein Rollo, ein Ventilator, ein Thermostat, ein Lautsprecher oder eine Kamera, oder jeder Sensor, Schalter, jedes Schloss, Haushaltsgerät, jede Steckdose, jeder Saugroboter oder Alarm. Zuerst die Geräte dieses Raums; wähle einen anderen Bereich für den Rest des Hauses.",
   "admin.roomWindow.shows.this": "zeigt dieses Board",
   "admin.roomWindow.shows.other": "zeigt ein anderes Board",
   "admin.roomWindow.shows.nothing": "zeigt noch nichts",

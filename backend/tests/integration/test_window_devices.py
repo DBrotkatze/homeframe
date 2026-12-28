@@ -37,6 +37,16 @@ DEVICES = {
     "button.restart": _state("button.restart", "unknown", friendly_name="Restart"),
 }
 
+#: The room's own kinds, from another room (#357): picked from the list too.
+ELSEWHERE = {
+    "light.porch": _state("light.porch", "off", friendly_name="Porch light"),
+    "cover.study_blind": _state("cover.study_blind", "closed", friendly_name="Study blind"),
+    "fan.ceiling": _state("fan.ceiling", "off", friendly_name="Ceiling fan"),
+    "climate.hall": _state("climate.hall", "heat", temperature=68, friendly_name="Hall"),
+    "media_player.den": _state("media_player.den", "idle", friendly_name="Den speaker"),
+    "camera.front_door": _state("camera.front_door", "idle", friendly_name="Front door"),
+}
+
 
 @pytest.fixture
 def ha() -> MockHA:
@@ -56,6 +66,7 @@ def ha() -> MockHA:
                     friendly_name="Kitchen lights",
                 ),
                 **DEVICES,
+                **ELSEWHERE,
             }
         )
         yield server
@@ -124,6 +135,31 @@ def test_any_device_becomes_the_tile_it_suits(connected: AdminClient) -> None:
     ]
     by_key = {c["key"]: c for c in again["candidates"]}
     assert by_key["device:sensor.washer_power"]["kind"] == "power"
+
+
+def test_a_rooms_own_kinds_come_from_the_list_too(connected: AdminClient) -> None:
+    """One more light for the kitchen, a fan, a speaker or a camera from
+    another room is a pick from the list (#357), and stays on a republish."""
+    keys = ["lights", *(f"device:{eid}" for eid in ELSEWHERE)]
+    out = connected.put("/api/window/rooms/kitchen", json={"tiles": [{"key": k} for k in keys]})
+    assert out.status_code == 200, out.text
+    tiles = _tiles(connected)
+    assert [t["kind"] for t in tiles] == ["light", "light", "cover", "fan", "climate", "media", "camera"]
+    porch = tiles[1]
+    assert (porch["entity"], porch["entities"], porch["label"]) == (
+        "light.porch", ["light.porch"], "Porch light",
+    )
+    assert "light.porch" not in tiles[0].get("entities", []), "the room's lights are their own tile"
+    assert tiles[-1]["camera"] == "camera.front_door"
+    assert "entity" not in tiles[-1]
+
+    # Asked again and published as it says, the board is the same.
+    again = connected.get("/api/window/rooms/kitchen").json()
+    picked = [{"key": p["key"], "label": p.get("label")} for p in again["pick"]["tiles"]]
+    assert len(picked) == len(keys)
+    out = connected.put("/api/window/rooms/kitchen", json={"tiles": picked})
+    assert out.status_code == 200, out.text
+    assert _tiles(connected) == tiles
 
 
 def test_a_devices_kind_can_be_changed_to_another_it_suits(connected: AdminClient) -> None:

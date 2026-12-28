@@ -202,11 +202,15 @@ def device_candidate(
     name = str(attrs.get("friendly_name") or "") or entity_id.split(".", 1)[1].replace(
         "_", " "
     ).capitalize()
+    camera = chosen == "camera"
     return Candidate(
         f"{DEVICE_PREFIX}{entity_id}",
         chosen,
         label or name,
-        entity=entity_id,
+        # A camera tile names its camera, a Home Assistant one by its entity
+        # id (ha/cameras.py); every other tile its entity.
+        entity=None if camera else entity_id,
+        camera=entity_id if camera else None,
         entities=[entity_id] if chosen in ("light", "cover") else [],
         default=False,
         kinds=kinds,
@@ -317,7 +321,13 @@ def _matches(candidate: dict[str, Any], tile: dict[str, Any]) -> bool:
     if kind == "camera":
         return candidate.get("camera") == tile.get("camera")
     if candidate["key"] == "lights":
-        return True
+        # One light the room's lights do not hold is a light picked from the
+        # list (another room's lamp, #357), kept as its own tile.
+        members = tile.get("entities") or [tile.get("entity")]
+        return not (
+            len(members) == 1
+            and members[0] not in {candidate.get("entity"), *candidate.get("entities", [])}
+        )
     if candidate["key"] == "blinds":
         return bool(
             set(candidate.get("entities", [])) & set(tile.get("entities") or [tile.get("entity")])
