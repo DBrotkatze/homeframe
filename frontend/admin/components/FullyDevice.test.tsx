@@ -18,6 +18,8 @@ vi.mock('../api', () => ({
   api: {
     testFully: vi.fn(),
     createFullyPanel: vi.fn(),
+    listRooms: vi.fn(async () => ({ rooms: [] })),
+    listPanels: vi.fn(async () => ({ panels: [{ id: 'hall_tablet' }] })),
   },
 }));
 
@@ -47,7 +49,6 @@ const CREATED = {
 };
 
 function fillForm() {
-  fireEvent.change(screen.getByPlaceholderText('hall-tablet'), { target: { value: 'hall' } });
   fireEvent.change(screen.getByPlaceholderText('Hall tablet'), {
     target: { value: 'Hall tablet' },
   });
@@ -131,8 +132,9 @@ describe('the add flow', () => {
         note: 'The tablet has been pointed at its kiosk URL.',
       });
     });
+    // No id to type: made from the name, never one already taken (#358).
     expect(mocked.createFullyPanel).toHaveBeenCalledWith({
-      id: 'hall',
+      id: 'hall_tablet_2',
       name: 'Hall tablet',
       host: '192.0.2.40',
       password: 'admin-pw',

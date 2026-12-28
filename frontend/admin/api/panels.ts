@@ -102,6 +102,7 @@ export const fullyApi = {
     name: string;
     host: string;
     password: string;
+    room_id?: string;
     dashboard_id?: string;
   }) =>
     request<{

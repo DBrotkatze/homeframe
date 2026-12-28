@@ -17,6 +17,7 @@ import type { PanelInfo } from '../api';
 
 const mocks = vi.hoisted(() => ({
   listRooms: vi.fn(),
+  listPanels: vi.fn(),
   createPanel: vi.fn(),
   getPanel: vi.fn(),
   tabletApks: vi.fn(),
@@ -48,6 +49,7 @@ describe('the tablet app guide', () => {
     window.localStorage.clear();
     URL.revokeObjectURL = vi.fn();
     mocks.listRooms.mockResolvedValue({ rooms: [{ id: 'hall', name: 'Hall', occupancy_sources: [] }] });
+    mocks.listPanels.mockResolvedValue({ panels: [{ id: 'hall_tablet' }] });
     mocks.createPanel.mockResolvedValue({ panel: { id: 'hall-tablet' }, token: 'never-shown', kiosk_url: '', note: '' });
     mocks.tabletApks.mockResolvedValue({ apks: ['homeframe-tablet-1.apk'], newest: 'homeframe-tablet-1.apk' });
     mocks.tabletPair.mockResolvedValue({ paired: true, check: READY });
@@ -69,17 +71,23 @@ describe('the tablet app guide', () => {
       reason: 'The tablet has 1 account on it (com.google). Remove it first.',
     });
     render(<AddTablet />);
-    await heading('Name the tablet');
-    fireEvent.change(screen.getByPlaceholderText('hall-tablet'), { target: { value: 'hall-tablet' } });
-    fireEvent.change(screen.getByPlaceholderText('Hall tablet'), { target: { value: 'Hall tablet' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    // What it needs first, the Android version with it: nothing is made for a tablet too old (#358).
     await heading('What you need');
-    expect(mocks.createPanel).toHaveBeenCalledWith({ id: 'hall-tablet', name: 'Hall tablet' });
+    expect(screen.getByText(/Android version/)).toBeTruthy();
+    expect(mocks.createPanel).not.toHaveBeenCalled();
+    next();
+    await heading('Where it goes, and its name');
+    // The room first; the name follows from it, and the id from the name, with no id to type.
+    expect(screen.queryByText('Id')).toBeNull();
+    await screen.findByRole('option', { name: 'Hall' });
+    fireEvent.change(screen.getByLabelText('Room'), { target: { value: 'hall' } });
+    expect((screen.getByPlaceholderText('Hall tablet') as HTMLInputElement).value).toBe('Hall tablet');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await heading('Turn on Wireless debugging');
+    // hall_tablet is taken: the next free id.
+    expect(mocks.createPanel).toHaveBeenCalledWith({ id: 'hall_tablet_2', name: 'Hall tablet', room_id: 'hall' });
     // The token creation returned is never put on the page.
     expect(screen.queryByText(/never-shown/)).toBeNull();
-
-    next();
-    await heading('Turn on Wireless debugging');
     next();
     await heading('Pair with the tablet');
     expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
@@ -119,7 +127,7 @@ describe('the tablet app guide', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show the screen' }));
     expect(await screen.findByAltText('What Hall tablet is showing')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    await heading('Name the tablet');
+    await heading('What you need');
     expect(window.localStorage.getItem('hda-tablet-setup:hall-tablet')).toBeNull();
   });
 
@@ -133,19 +141,18 @@ describe('the tablet app guide', () => {
     });
     mocks.updatePanel.mockResolvedValue({});
     render(<AddTablet />);
-    await heading('Name the tablet');
+    await heading('What you need');
+    next();
+    await heading('Where it goes, and its name');
     const device = await screen.findByLabelText(/^Device/) as HTMLSelectElement;
     // Only devices that take the app are offered here.
     expect(Array.from(device.options).map((option) => option.textContent)).toEqual(['An ordinary tablet', 'Shelly Wall Display XL']);
     fireEvent.change(device, { target: { value: 'shelly_wall_display_xl' } });
-    fireEvent.change(screen.getByPlaceholderText('hall-tablet'), { target: { value: 'hall-tablet' } });
     fireEvent.change(screen.getByPlaceholderText('Hall tablet'), { target: { value: 'Hall tablet' } });
     next();
-    await heading('What you need');
+    await heading('Turn on Wireless debugging');
     // The server knows which device it is before any step could change its home app.
     expect(mocks.updatePanel).toHaveBeenCalledWith('hall-tablet', { device_model: 'shelly_wall_display_xl' });
-    next();
-    await heading('Turn on Wireless debugging');
     next();
     await heading('Pair with the tablet');
     fireEvent.change(screen.getByPlaceholderText('192.0.2.40:37123'), { target: { value: '192.0.2.40:5555' } });
