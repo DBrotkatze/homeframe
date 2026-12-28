@@ -427,6 +427,7 @@ function PersonRow({
   // person is under Advanced, one fold per person, so a household of six
   // reads as six lines rather than a page of forms.
   const roleId = `person-role-${person.id}`;
+  const role = local.kid ? 'kid' : local.profile === 'guest' || local.profile === 'simple' ? local.profile : 'adult';
   return (
     <li aria-label={local.name} className={`grid min-w-0 gap-sm border-b border-rule py-md last:border-b-0${local.in_ha || local.local ? '' : ' is-orphan'}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-md max-[720px]:grid-cols-1">
@@ -448,15 +449,18 @@ function PersonRow({
             <Select
               id={roleId}
               className="hda-input--sm"
-              value={local.kid ? 'kid' : 'adult'}
-              onChange={(event) => void setKid(event.target.value === 'kid')}
+              value={role}
+              onChange={(event) => { if (event.target.value !== role) void setKid(event.target.value === 'kid'); }}
             >
               <option value="adult">{t('admin.permissions.profile.adult')}</option>
               <option value="kid">{t('admin.permissions.profile.kid')}</option>
+              {/* A Guest or Simple person reads as theirs (#358), not as Adult; it is changed under Permissions. */}
+              {role === 'guest' || role === 'simple' ? <option value={role}>{t(`admin.permissions.profile.${role}`)}</option> : null}
             </Select>
           </Field>
-          {local.local ? <Chip tone="accent">kid profile</Chip>
-            : !local.in_ha && <Chip tone="warn">not in Home Assistant</Chip>}
+          {/* Added here, with no Home Assistant person: said as that, whatever their age (#358). */}
+          {local.local ? <Chip tone="idle">{t('admin.people.addedHere')}</Chip>
+            : !local.in_ha && <Chip tone="warn">{t('admin.people.notInHa')}</Chip>}
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2xs max-[720px]:justify-start">

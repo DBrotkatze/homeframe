@@ -202,10 +202,12 @@ def list_people(
     """
     people = []
     seen: set[str] = set()
+    admins = _admin_people(ctx)
     for entity_id, name in _household(ctx):
         person = _load_or_new(ctx, entity_id)
         seen.add(person.id)
-        people.append({**_person_out(person, name=name, entity_id=entity_id), "in_ha": True})
+        people.append({**_person_out(person, name=name, entity_id=entity_id), "in_ha": True,
+                       **_profile_out(ctx, person.id, admins)})
 
     for orphan in ctx.people.list():
         if orphan.id in seen:
@@ -214,9 +216,37 @@ def list_people(
             **_person_out(orphan, name=orphan.display_name or orphan.entity_id,
                           entity_id=orphan.entity_id),
             "in_ha": False,
+            **_profile_out(ctx, orphan.id, admins),
         })
 
     return {"people": people}
+
+
+def _admin_people(ctx: AppContext) -> set[str]:
+    """The people whose own account is an admin's (their profile is Admin)."""
+    users = getattr(ctx, "users", None)
+    if users is None:
+        return set()
+    out: set[str] = set()
+    for user_id in users.list_ids():
+        account = users.get(user_id)
+        if account is not None and account.role == "admin" and account.person_entity_id:
+            out.add(person_id_for(account.person_entity_id))
+    return out
+
+
+def _profile_out(ctx: AppContext, person_id: str, admins: set[str]) -> dict:
+    """`{"profile": ...}`, the profile Permissions gives them (#358: the People
+    list said Adult for a Guest), or nothing when it cannot be read."""
+    permissions = getattr(ctx, "permissions", None)
+    if permissions is None:
+        return {}
+    try:
+        assignment = permissions.person_assignment(person_id, admin=person_id in admins)
+        return {"profile": assignment.profile}
+    except Exception:  # noqa: BLE001 - the list still shows; the role reads from Kid
+        log.exception("people_profile_unread", person=person_id)
+        return {}
 
 
 @router.post("/{person_id}/photo")
@@ -521,12 +551,7 @@ def _follow_kid(ctx: AppContext, person: Person, actor: User) -> str | None:
     permissions = getattr(ctx, "permissions", None)
     if permissions is None:
         return None
-    admin = False
-    for user_id in ctx.users.list_ids():
-        account = ctx.users.get(user_id)
-        if (account is not None and account.role == "admin" and account.person_entity_id
-                and person_id_for(account.person_entity_id) == person.id):
-            admin = True
+    admin = person.id in _admin_people(ctx)
     before = permissions.person_assignment(person.id, admin=admin).profile
     try:
         after = permissions.follow_kid(person.id, person.kid, admin=admin)

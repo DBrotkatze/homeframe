@@ -293,3 +293,17 @@ def test_a_panel_can_read_a_photo_with_its_device_token(
         )
     assert response.status_code == 200, response.text
     assert response.headers["content-type"] == "image/png"
+
+
+def test_the_list_says_each_persons_profile(admin_client: AdminClient) -> None:
+    # #358: a Guest read as Adult on People, and a grown-up added by hand wore
+    # a "kid profile" tag. The list says the profile Permissions gives them.
+    added = admin_client.post("/api/people", json={"name": "Nana"}).json()
+    kid = admin_client.post("/api/people", json={"name": "Robin", "kid": True}).json()
+    current = admin_client.get("/api/permissions").json()["config"]
+    assigned = admin_client.put("/api/permissions", json={
+        **current, "people": {**current.get("people", {}), added["id"]: {"profile": "guest"}}})
+    assert assigned.status_code == 200, assigned.text
+    people = {p["id"]: p for p in admin_client.get("/api/people").json()["people"]}
+    assert (people[added["id"]]["profile"], people[added["id"]]["kid"]) == ("guest", False)
+    assert people[kid["id"]]["profile"] == "kid"

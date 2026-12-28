@@ -44,5 +44,7 @@
   "admin.people.kidProfile.off": "عاد {name} إلى ملف البالغ.",
   "admin.people.role.label": "الدور",
   "admin.people.role.permissions": "ما يُسمح لهم به: الأذونات",
-  "admin.people.advanced": "متقدم: تقاويم {name} وموجزه ورسائله ومهامه والمزيد"
+  "admin.people.advanced": "متقدم: تقاويم {name} وموجزه ورسائله ومهامه والمزيد",
+  "admin.people.addedHere": "أُضيف هنا",
+  "admin.people.notInHa": "ليس في Home Assistant"
 }
