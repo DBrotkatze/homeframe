@@ -18,5 +18,6 @@
   "admin.roomWindow.preview.changes": "مع تغييراتك. تحصل عليها الشاشات عند النشر.",
   "admin.roomWindow.preview.toDesign": "المظهر والتخطيط في التصميم",
   "admin.roomWindow.toRooms": "المربعات والمشاهد في الغرف",
-  "admin.roomWindow.toRoomsNote": "ما تعرضه اللوحة (مربعاتها ومشاهدها ومكبرات صوتها) يُختار لغرفتها في الغرف. وكل ما عدا ذلك عن هذه اللوحة هنا."
+  "admin.roomWindow.toRoomsNote": "ما تعرضه اللوحة (مربعاتها ومشاهدها ومكبرات صوتها) يُختار لغرفتها في الغرف. وكل ما عدا ذلك عن هذه اللوحة هنا.",
+  "admin.roomWindow.unsaved": "مربعات هذه الغرفة ومشاهدها"
 }

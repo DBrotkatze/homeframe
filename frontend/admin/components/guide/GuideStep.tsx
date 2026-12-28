@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import { Button } from '../ui/ad';
 import { t } from '../../../src/core/i18n.js';
 
-export function GuideStep({ number, total, labelId, title, lines, children, back, next, nextLabel = 'Next', nextDisabled }: {
+export function GuideStep({ number, total, labelId, title, lines, children, back, next, nextLabel, nextDisabled }: {
   number: number;
   total: number;
   /** The heading's id, which the step's group is labeled by. */
@@ -37,8 +37,8 @@ export function GuideStep({ number, total, labelId, title, lines, children, back
       {children}
       {(back || next) && (
         <div className="hda-row">
-          {back && <Button variant="quiet" onClick={back}>Back</Button>}
-          {next && <Button variant="primary" disabled={nextDisabled} onClick={next}>{nextLabel}</Button>}
+          {back && <Button variant="quiet" onClick={back}>{t('admin.guide.back')}</Button>}
+          {next && <Button variant="primary" disabled={nextDisabled} onClick={next}>{nextLabel ?? t('admin.guide.next')}</Button>}
         </div>
       )}
     </div>

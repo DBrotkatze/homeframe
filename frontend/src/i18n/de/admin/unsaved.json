@@ -1,0 +1,6 @@
+{
+  "admin.unsaved.title": "Ohne Speichern verlassen?",
+  "admin.unsaved.body": "Noch nicht gespeichert: {what}. Wenn du gehst, gehen die Änderungen verloren.",
+  "admin.unsaved.action": "Ohne Speichern verlassen",
+  "admin.unsaved.these": "diese Änderungen"
+}

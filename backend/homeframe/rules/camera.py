@@ -663,7 +663,8 @@ class CameraRules:
         frigate = getattr(ctx, "frigate_config", None)
         if frigate is not None and not getattr(frigate, "is_configured", True):
             return {"state": "needs", "missing": "frigate", "help": "frigate",
-                    "message": "Needs Frigate: connect it in Connections."}
+                    "message": "Needs Frigate: connect it in Connections.",
+                    "message_id": "admin.status.camera.needsFrigate"}
         mqtt_config = getattr(ctx, "mqtt_config", None)
         if not self._attached or (
             mqtt_config is not None and not getattr(mqtt_config, "is_configured", True)
@@ -671,13 +672,16 @@ class CameraRules:
             return {"state": "needs", "missing": "mqtt", "help": "mqtt",
                     "message": "Needs MQTT (Frigate events): camera rules hear Frigate on "
                     "your MQTT broker. Connect the broker Frigate publishes to in "
-                    "Connections."}
+                    "Connections.", "message_id": "admin.status.camera.needsMqtt"}
         if not getattr(getattr(ctx, "mqtt", None), "connected", False):
             return {"state": "degraded", "missing": "mqtt", "help": "mqtt",
                     "message": "The MQTT broker is not connected, so Frigate's events are "
-                    "not arriving. Check the broker in Connections."}
+                    "not arriving. Check the broker in Connections.",
+                    "message_id": "admin.status.camera.mqttDown"}
         return {"state": "ok", "missing": "", "help": "",
-                "message": f"Listening for Frigate's events on {self._prefix}/events."}
+                "message": f"Listening for Frigate's events on {self._prefix}/events.",
+                "message_id": "admin.status.camera.listening",
+                "params": {"topic": f"{self._prefix}/events"}}
 
     def test(self, rule: ContextRule) -> dict[str, Any]:
         """Show it now, as a person on the rule's first camera would be shown —

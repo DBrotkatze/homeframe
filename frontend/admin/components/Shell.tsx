@@ -29,11 +29,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Blocks, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
 import { isOn, useFeatures } from './features/useFeatures';
-import { registerCatalog, registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
-import adminWords from '../../src/i18n/en/admin';
-
-// The admin's words (docs/TRANSLATING.md); the screens' are bundled with core/i18n.js.
-registerCatalog('en', adminWords);
+import { registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
+// The admin's words (docs/TRANSLATING.md); the screens' are bundled with
+// core/i18n.js. English bundles the rail's, signing in's and a few more; the
+// rest come a page's at a time (lib/adminEnglishWords.ts, hooks/useAdminWords.ts).
+import '../lib/adminEnglishWords';
 // The admin's own catalog decides its direction: a right-to-left language with
 // no admin words yet leaves the admin in English, left to right (core/i18n.js).
 setSurface('admin');

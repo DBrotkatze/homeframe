@@ -23,6 +23,15 @@ A status is one of four states:
 Read by GET /api/status/dependencies (admin) and, as bare states, /healthz.
 No message carries a secret, a hostname beyond what the admin typed, or a
 person's name: they are shown on the admin's pages and in support logs.
+
+The admin says a status in its own language (#332): `message_id` and
+`fix_id` are word ids in its catalogs (`admin.status.*`,
+frontend/src/i18n/<lang>/admin/status.json) and `params` what goes in them.
+A param is a plain value, a list (joined the language's way: "A, B and C"),
+or a word of its own, `{"id": ..., "params": {...}}` (or a list of those).
+`message` and `fix` stay the English, for an admin older than an id, and for
+logs and support reports. A message that is only an error a library gave
+(no id) is shown as it came.
 """
 
 from __future__ import annotations
@@ -49,6 +58,10 @@ class DependencyStatus:
     # The help article (docs/help/<name>.md) that explains the dependency.
     help: str = ""
     since: float = field(default_factory=time.time)
+    # The admin's word ids for `message` and `fix`, and what goes in them (module docstring).
+    message_id: str = ""
+    fix_id: str = ""
+    params: dict[str, Any] = field(default_factory=dict)
 
     def public(self) -> dict[str, Any]:
         return asdict(self)
@@ -63,7 +76,8 @@ class StatusBoard:
         self._checks: dict[str, Check] = {}
 
     def report(
-        self, key: str, state: str, message: str = "", *, fix: str = "", help: str = ""
+        self, key: str, state: str, message: str = "", *, fix: str = "", help: str = "",
+        message_id: str = "", fix_id: str = "", params: dict[str, Any] | None = None,
     ) -> DependencyStatus:
         """Record what `key` is doing. The same state again keeps its `since`, so the
         admin can say how long Immich has been down, not when it was last asked."""
@@ -71,15 +85,20 @@ class StatusBoard:
             raise ValueError(f"unknown state {state!r}")
         before = self._pushed.get(key)
         since = before.since if before is not None and before.state == state else time.time()
-        status = DependencyStatus(key, state, message, fix, help, since)
+        status = DependencyStatus(
+            key, state, message, fix, help, since, message_id, fix_id, dict(params or {})
+        )
         self._pushed[key] = status
         if before is None or before.state != state:
             # Once per change, not per call: the library asks Immich for every picture.
             log.info("dependency_status", key=key, state=state, message=message)
         return status
 
-    def ok(self, key: str, message: str = "") -> DependencyStatus:
-        return self.report(key, "ok", message)
+    def ok(
+        self, key: str, message: str = "", *, message_id: str = "",
+        params: dict[str, Any] | None = None,
+    ) -> DependencyStatus:
+        return self.report(key, "ok", message, message_id=message_id, params=params)
 
     def clear(self, key: str) -> None:
         self._pushed.pop(key, None)
@@ -114,7 +133,16 @@ class StatusBoard:
 
 
 def status(
-    key: str, state: str, message: str = "", *, fix: str = "", help: str = ""
+    key: str, state: str, message: str = "", *, fix: str = "", help: str = "",
+    message_id: str = "", fix_id: str = "", params: dict[str, Any] | None = None,
 ) -> DependencyStatus:
     """A status for a check function to return."""
-    return DependencyStatus(key, state, message, fix, help)
+    return DependencyStatus(
+        key, state, message, fix, help, message_id=message_id, fix_id=fix_id,
+        params=dict(params or {}),
+    )
+
+
+def word(id: str, **params: Any) -> dict[str, Any]:
+    """A word of its own inside a status's params (module docstring)."""
+    return {"id": id, "params": params} if params else {"id": id}

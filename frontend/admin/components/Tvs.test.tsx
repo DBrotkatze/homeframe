@@ -222,3 +222,30 @@ describe("the house's TV row order (#315)", () => {
     expect(select.value).toBe('apps,live_tv,plex');
   });
 });
+
+describe('in German and Arabic (#332)', () => {
+  it('says a TV row, the app updates and the queue in the admin’s language', async () => {
+    const { registerCatalog, setLocale } = await import('../../src/core/i18n.js');
+    const { translatedAdmin } = await import('../../src/i18n/translated-admin');
+    registerCatalog('de', translatedAdmin('de'));
+    registerCatalog('ar', translatedAdmin('ar'));
+    try {
+      await setLocale('de');
+      const { el } = row(GARAGE);
+      expect(within(el).getByText(/Homeframe noch nicht installiert/)).toBeTruthy();
+      expect(within(el).getByRole('link', { name: 'Einrichtung abschließen' })).toBeTruthy();
+      expect(within(el).getByRole('combobox', { name: 'Raum von Garage' })).toBeTruthy();
+      expect(within(el).getByRole('button', { name: 'Fernbedienung' })).toBeTruthy();
+      expect(document.body.textContent).not.toMatch(/Finish setting up|not installed yet/);
+
+      await setLocale('ar');
+      mocks.deployWhenIdle.mockResolvedValue({ queued: ['office'] });
+      render(<Updates tvs={[OFFICE]} onChanged={vi.fn()} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'التحديث عند الخمول' }));
+      expect(await screen.findByText(/في قائمة الانتظار: \u2068?Office\u2069?\./)).toBeTruthy();
+      expect(screen.getByText(/Homeframe 1\.4\.2 على التلفاز/)).toBeTruthy();
+    } finally {
+      await setLocale('en-US');
+    }
+  });
+});

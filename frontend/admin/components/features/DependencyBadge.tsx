@@ -18,6 +18,7 @@ import { Note } from '../ui/ad';
 import { featureById, useFeatures } from './useFeatures';
 import { depName, depNameInSentence, depWhat, depWhy, featureName, needAdds, needExplanation } from './names';
 import { t } from '../../../src/core/i18n.js';
+import { statusMessage } from '../../lib/statusWords';
 
 // The words are `admin.depState.<key>` (#332: Arabic said "Not set up").
 const WORDS: Record<DepState['state'], { key: string; tone: 'ok' | 'idle' | 'warn' | 'alert' }> = {
@@ -73,7 +74,7 @@ export function NeedLine({ feature, need }: { feature: string; need: FeatureNeed
       </div>
       <p className="hda-need__text">
         {need.satisfied ? (needAdds(feature, need) || depWhy(dep)) : (needExplanation(feature, need) || depWhat(dep))}
-        {dep.message && !need.satisfied ? ` ${dep.message}` : ''}
+        {dep.message && !need.satisfied ? ` ${statusMessage(dep)}` : ''}
       </p>
       {need.help ? <HelpLink article={need.help}>{t('admin.features.howToSetUp', { what: inSentence(dep) })}</HelpLink> : null}
     </li>
@@ -88,7 +89,7 @@ export function DependencyBadge({ feature }: { feature: string }) {
   // Only what it needs: an optional extra is listed on the Features page, not
   // announced at the top of the feature's settings.
   const missing = info.needs.find((need) => need.required && !need.satisfied);
-  const sentence = info.problem?.message
+  const sentence = (info.problem?.message ? statusMessage(info.problem) : '')
     || (missing ? needExplanation(info.id, missing) : '')
     || (missing ? t('admin.features.needsWhat', { feature: featureName(info), what: inSentence(missing.dependency) }) : '');
   if (!sentence) return null;

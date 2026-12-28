@@ -39,12 +39,15 @@
  * tells the runtime to redraw.
  *
  * The admin's words are one file per feature in every language,
- * i18n/<tag>/admin/<group>.json holding the ids `admin.<group>.*` (English's
- * merged and bundled by i18n/en/admin.ts). Another language's are parts
- * (`registerCatalogParts`): each is fetched the first time a sentence of its
- * group is asked for, so a page fetches the words it says and no others.
- * Until a part arrives that sentence is English (`wordsPending` says one is
- * on its way; the admin holds the page back for it, admin/hooks/useAdminWords.ts).
+ * i18n/<tag>/admin/<group>.json holding the ids `admin.<group>.*`. Another
+ * language's are parts (`registerCatalogParts`): each is fetched the first
+ * time a sentence of its group is asked for, so a page fetches the words it
+ * says and no others. Until a part arrives that sentence is English
+ * (`wordsPending` says one is on its way; the admin holds the page back for
+ * it, admin/hooks/useAdminWords.ts). English bundles only the groups every
+ * page needs; its others are parts too (`registerEnglishParts`,
+ * admin/lib/adminEnglishWords.ts), and until one arrives its sentences say
+ * nothing, never their ids.
  *
  * `en-XA` is the pseudo-locale: every catalog sentence with its letters
  * accented and padded by a third, in brackets, so a crawl at `?locale=en-XA`
@@ -165,12 +168,30 @@ export function registerCatalogLoaders(found) {
 /**
  * A catalog in parts, one file per group of ids, each fetched the first time
  * one of its sentences is asked for: `import.meta.glob` output, keyed by path,
- * `../i18n/de/admin/nav.json` holding German's `admin.nav.*`. The English
- * folder is bundled, never fetched.
+ * `../i18n/de/admin/nav.json` holding German's `admin.nav.*`. An English
+ * folder is skipped here (`registerEnglishParts` takes those).
  *
  * @param {Record<string, () => Promise<unknown>>} found
  */
 export function registerCatalogParts(found) {
+  addParts(found, false);
+}
+
+/**
+ * US English's own parts (`../i18n/en/admin/tv.json`), for an admin that
+ * bundles only the words every page needs (admin/lib/adminEnglishWords.ts,
+ * #332): fetched like another language's the first time one of their
+ * sentences is asked for. Until one arrives its sentences say nothing (`t`
+ * gives '' rather than the id) and `wordsPending` says it is on its way; a
+ * British admin's words are spelled from them as they come.
+ *
+ * @param {Record<string, () => Promise<unknown>>} found
+ */
+export function registerEnglishParts(found) {
+  addParts(found, true);
+}
+
+function addParts(found, source) {
   for (const [path, load] of Object.entries(found ?? {})) {
     const pieces = path.split('/');
     const group = (pieces.at(-1) ?? '').replace(/\.json$/, '');
@@ -181,7 +202,7 @@ export function registerCatalogParts(found) {
     } catch {
       continue; // a folder that is not a language tag
     }
-    if (!name || name === SOURCE_LOCALE || !group || !surface) continue;
+    if (!name || (name === SOURCE_LOCALE) !== source || !group || !surface) continue;
     const own = parts.get(name) ?? new Map();
     own.set(`${surface}.${group}.`, load);
     parts.set(name, own);
@@ -610,7 +631,11 @@ function britishParts(parts) {
  */
 export function t(id, values = {}) {
   const found = lookup(id);
-  if (!found) return id;
+  if (!found) {
+    // Its English on its way (registerEnglishParts): nothing rather than an id.
+    const english = partFor(SOURCE_LOCALE, id);
+    return english && inFlight.has(english) ? '' : id;
+  }
   const key = `${found.name}\u0000${id}`;
   let ast = parsed.get(key);
   if (!ast) {

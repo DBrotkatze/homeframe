@@ -19,5 +19,17 @@
   "admin.found.waiting.none": "Noch zeigt nichts einen Code. Er erscheint hier ein paar Sekunden, nachdem ihn der Bildschirm zeigt.",
   "admin.found.list.summary": "In deinem Netzwerk gefunden ({count})",
   "admin.found.list.looking": "In deinem Netzwerk gefunden (suche…)",
-  "admin.found.list.hint": "TVs, Tablets und Computer, die sich melden oder an den Ports eines Bildschirms antworten. Jedes öffnet die Anleitung zur Einrichtung."
+  "admin.found.list.hint": "TVs, Tablets und Computer, die sich melden oder an den Ports eines Bildschirms antworten. Jedes öffnet die Anleitung zur Einrichtung.",
+  "admin.found.kind.tv": "Fernseher",
+  "admin.found.kind.tablet": "Android-Gerät, Debugging über WLAN an",
+  "admin.found.kind.computer": "Computer, der SSH annimmt – ein neuer Raspberry Pi?",
+  "admin.found.kind.eink": "E-Ink-Display (ESPHome)",
+  "admin.found.kind.screen": "Homeframe-Bildschirm, der auf seinen Code wartet",
+  "admin.found.kind.unknown": "Gerät",
+  "admin.found.by.mdns": "hat sich gemeldet",
+  "admin.found.by.probe": "hat auf Anklopfen geantwortet",
+  "admin.found.action.tv": "Als Fernseher einrichten",
+  "admin.found.action.tablet": "Als Tablet einrichten",
+  "admin.found.action.pi": "Als Wandbildschirm einrichten",
+  "admin.found.action.code": "Seinen Code eingeben"
 }

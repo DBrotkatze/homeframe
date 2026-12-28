@@ -1,6 +1,7 @@
 import { Button, Input, Select } from '../ui/ad';
 import type { RuleCondition } from '../../api';
 import { EntityPicker } from '../EntityPicker';
+import { t } from '../../../src/core/i18n.js';
 
 /** One line while there is room: the fields, then the remove. */
 const ROW =
@@ -25,26 +26,26 @@ export function ConditionRows({
 
   return (
     <div className="grid gap-xs">
-      <span className="hda-field__label">Only when — optional extra gates</span>
+      <span className="hda-field__label">{t('admin.ruleEditor.onlyWhen')}</span>
       {conditions.map((condition, index) => {
         if (condition.type === 'time_window') {
           return (
             <div className={ROW} key={index}>
               <Input
                 type="time"
-                aria-label={`Condition ${index + 1} from`}
+                aria-label={t('admin.ruleEditor.condition.from', { n: index + 1 })}
                 value={condition.after ?? ''}
                 onChange={(event) => update(index, { ...condition, after: event.target.value || null })}
               />
-              <span className="hda-dim self-center">until</span>
+              <span className="hda-dim self-center">{t('admin.ruleEditor.condition.until.word')}</span>
               <Input
                 type="time"
-                aria-label={`Condition ${index + 1} until`}
+                aria-label={t('admin.ruleEditor.condition.until', { n: index + 1 })}
                 value={condition.before ?? ''}
                 onChange={(event) => update(index, { ...condition, before: event.target.value || null })}
               />
-              <Button size="tiny" variant="quiet" aria-label={`Remove condition ${index + 1}`} onClick={() => remove(index)}>
-                Remove
+              <Button size="tiny" variant="quiet" aria-label={t('admin.ruleEditor.condition.removeLabel', { n: index + 1 })} onClick={() => remove(index)}>
+                {t('admin.ruleEditor.condition.remove')}
               </Button>
             </div>
           );
@@ -60,7 +61,7 @@ export function ConditionRows({
               onChange={(entityId) => update(index, { ...condition, entity_id: entityId })}
             />
             <Select
-              aria-label={`Condition ${index + 1} comparison`}
+              aria-label={t('admin.ruleEditor.condition.comparison', { n: index + 1 })}
               value={isNot ? 'is_not' : 'is'}
               onChange={(event) => {
                 const value = condition.state ?? condition.state_not ?? '';
@@ -72,13 +73,13 @@ export function ConditionRows({
                 );
               }}
             >
-              <option value="is">is</option>
-              <option value="is_not">is not</option>
+              <option value="is">{t('admin.ruleEditor.condition.is')}</option>
+              <option value="is_not">{t('admin.ruleEditor.condition.isNot')}</option>
             </Select>
             <Input
               type="text"
               mono
-              aria-label={`Condition ${index + 1} value`}
+              aria-label={t('admin.ruleEditor.condition.value', { n: index + 1 })}
               placeholder="home"
               value={condition.state ?? condition.state_not ?? ''}
               onChange={(event) => {
@@ -91,8 +92,8 @@ export function ConditionRows({
                 );
               }}
             />
-            <Button size="tiny" variant="quiet" aria-label={`Remove condition ${index + 1}`} onClick={() => remove(index)}>
-              Remove
+            <Button size="tiny" variant="quiet" aria-label={t('admin.ruleEditor.condition.removeLabel', { n: index + 1 })} onClick={() => remove(index)}>
+              {t('admin.ruleEditor.condition.remove')}
             </Button>
           </div>
         );
@@ -104,7 +105,7 @@ export function ConditionRows({
             onChange([...conditions, { type: 'entity_state', entity_id: null, state: '' }])
           }
         >
-          Add a condition
+          {t('admin.ruleEditor.condition.add')}
         </Button>
         <Button
           size="sm"
@@ -112,7 +113,7 @@ export function ConditionRows({
             onChange([...conditions, { type: 'time_window', after: '05:00', before: '10:00' }])
           }
         >
-          Add a time window
+          {t('admin.ruleEditor.condition.addWindow')}
         </Button>
       </div>
     </div>

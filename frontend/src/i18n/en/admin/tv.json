@@ -290,5 +290,13 @@
   "admin.tv.makeDefault.action": "Make default",
   "admin.tv.makeDefault.button": "3. Make default",
   "admin.tv.rollback.title": "Restore the Google home screen and screensaver on this TV?",
-  "admin.tv.rollback.action": "Restore Google home"
+  "admin.tv.rollback.action": "Restore Google home",
+  "admin.tv.unsaved": "{name}'s settings",
+  "admin.tv.unsavedThis": "this TV's settings",
+  "admin.tv.theme.night": "Night",
+  "admin.tv.theme.frost": "Frost",
+  "admin.tv.theme.warm": "Warm",
+  "admin.tv.theme.mono": "Mono",
+  "admin.tv.preview": "Home screen preview",
+  "admin.tv.preview.allApps": "All apps"
 }

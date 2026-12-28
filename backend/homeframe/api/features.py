@@ -90,7 +90,20 @@ def _board_feature(ctx: AppContext, feature_id: str) -> dict[str, Any] | None:
     )
     if found is None or found.state in ("ok", "off"):
         return None
-    return {"state": found.state, "message": found.message, "fix": found.fix, "help": found.help}
+    return {"state": found.state, "message": found.message, "fix": found.fix, "help": found.help,
+            **_words(found)}
+
+
+def _words(found: Any) -> dict[str, Any]:
+    """A status's word ids and params for the admin (#332), only those it has."""
+    out: dict[str, Any] = {}
+    if getattr(found, "message_id", ""):
+        out["message_id"] = found.message_id
+    if getattr(found, "fix_id", ""):
+        out["fix_id"] = found.fix_id
+    if getattr(found, "params", None):
+        out["params"] = found.params
+    return out
 
 
 def catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
@@ -252,7 +265,7 @@ def _attention(
         "detail": f"{wrong} {action}",
         "fix": action,
         "help": dep.help_article,
-        "said": {"message": state.message, "fix": state.fix},
+        "said": {"message": state.message, "fix": state.fix, **_words(state)},
     }
 
 
@@ -267,7 +280,10 @@ def _board_attention(f: registry.Feature, board: dict[str, Any]) -> dict[str, An
         "detail": f"{board['message']} {action}".strip() if board["message"] else action,
         "fix": action,
         "help": board["help"] or f.help_article,
-        "said": {"message": board["message"] or "", "fix": board["fix"] or ""},
+        "said": {
+            "message": board["message"] or "", "fix": board["fix"] or "",
+            **{k: board[k] for k in ("message_id", "fix_id", "params") if board.get(k)},
+        },
     }
 
 

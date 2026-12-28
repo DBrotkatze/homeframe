@@ -1,5 +1,5 @@
 {
-  "admin.plex.hint": "المصدر الذي تأخذ منه صفوف Plex على التلفزيونات (جديد، متابعة، هذا الأسبوع، قائمة المشاهدة، يغادر قريبًا) وصفوف المواسم عناوينها. ناشرك الخاص اختياري.",
+  "admin.plex.hint": "المصدر الذي تأخذ منه صفوف Plex على أجهزة التلفاز (جديد، متابعة، هذا الأسبوع، قائمة المشاهدة، يغادر قريبًا) وصفوف المواسم عناوينها. ناشرك الخاص اختياري.",
   "admin.plex.problem": "مشكلة",
   "admin.plex.connecting": "جارٍ الاتصال وقراءة المكتبة…",
   "admin.plex.reading": "جارٍ قراءة المكتبة…",
@@ -19,7 +19,7 @@
   "admin.plex.rows.active.homeframe": "يبنيها Homeframe من Plex هذا",
   "admin.plex.rows.active.publisher": "يرسلها ناشرك",
   "admin.plex.rows.active.none": "لا أحد بعد: أعِدّ Plex في الأعلى",
-  "admin.plex.rows.saved": "تم الحفظ. تتبعه التلفزيونات الآن.",
+  "admin.plex.rows.saved": "تم الحفظ. تتبعه أجهزة التلفاز الآن.",
   "admin.plex.rows.auto": "تلقائي: Homeframe، ما لم يرسلها ناشر",
   "admin.plex.rows.publisher": "ناشر فقط"
 }

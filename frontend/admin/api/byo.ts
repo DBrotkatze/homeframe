@@ -32,6 +32,10 @@ export interface ServiceConnection {
   fix: string;
   help: string;
   checked_at: number | null;
+  /** The admin's words for `message` and `fix` (#332, lib/statusWords.ts); an older server leaves them out. */
+  message_id?: string;
+  fix_id?: string;
+  params?: Record<string, unknown>;
 }
 
 /** A list in a task manager, to keep a Homeframe list with. */

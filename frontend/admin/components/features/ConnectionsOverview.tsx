@@ -11,6 +11,7 @@
 
 import type { DependencyState as DepState, FeatureCatalog, FeatureInfo } from '../../api/features';
 import { goTo } from '../../lib/utils';
+import { statusMessage } from '../../lib/statusWords';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
 import { Button, Empty } from '../ui/ad';
@@ -117,7 +118,7 @@ export function DepRow({ dep, names, optional = false }: {
           : usedBy.length
           ? t('admin.connections.usedBy', { names: usedByList(usedBy) })
           : t('admin.connections.usedByNone')}
-        {dep.message ? ` ${dep.message}` : ''}
+        {dep.message ? ` ${statusMessage(dep)}` : ''}
       </p>
       <div className="hda-dep__act">
         {form ? (

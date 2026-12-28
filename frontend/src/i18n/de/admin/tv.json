@@ -290,5 +290,13 @@
   "admin.tv.makeDefault.action": "Als Standard festlegen",
   "admin.tv.makeDefault.button": "3. Als Standard festlegen",
   "admin.tv.rollback.title": "Google-Startbildschirm und Bildschirmschoner auf diesem TV wiederherstellen?",
-  "admin.tv.rollback.action": "Google-Startbildschirm wiederherstellen"
+  "admin.tv.rollback.action": "Google-Startbildschirm wiederherstellen",
+  "admin.tv.unsaved": "die Einstellungen von {name}",
+  "admin.tv.unsavedThis": "die Einstellungen dieses Fernsehers",
+  "admin.tv.theme.night": "Nacht",
+  "admin.tv.theme.frost": "Frost",
+  "admin.tv.theme.warm": "Warm",
+  "admin.tv.theme.mono": "Mono",
+  "admin.tv.preview": "Vorschau des Startbildschirms",
+  "admin.tv.preview.allApps": "Alle Apps"
 }

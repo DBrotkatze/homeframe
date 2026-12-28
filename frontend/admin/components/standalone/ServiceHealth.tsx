@@ -10,6 +10,7 @@ import { api } from '../../api';
 import type { ServiceConnection } from '../../api/byo';
 import type { StandaloneState } from '../../api/standalone';
 import { t } from '../../../src/core/i18n.js';
+import { statusFix, statusMessage } from '../../lib/statusWords';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
 import { Chip, type ChipTone } from '../ui/ad';
@@ -36,7 +37,7 @@ export function ServiceHealth({ state }: { state: StandaloneState }) {
           <li key={item.id} className="hda-list__row hda-solo-cal">
             <span className="hda-solo-cal__lead">
               <strong>{item.name}{item.label ? ` · ${item.label}` : ''}</strong>
-              <span className="hda-hint">{[item.message, item.fix].filter(Boolean).join(' ')}</span>
+              <span className="hda-hint">{[statusMessage(item), statusFix(item)].filter(Boolean).join(' ')}</span>
             </span>
             <Chip tone={TONE[item.state]}>{t(`admin.solo.health.${item.state}`)}</Chip>
             <HelpLink article={item.help}>{t('admin.solo.health.help')}</HelpLink>

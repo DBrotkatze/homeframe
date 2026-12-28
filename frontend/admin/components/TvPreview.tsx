@@ -5,6 +5,7 @@
  */
 
 import { tvHub, type TvConfig } from '../tvhub';
+import { hasMessage, t } from '../../src/core/i18n.js';
 
 /** The TV app's themes: id, label, swatch, and the scrim drawn over a photo. */
 export const THEMES: [string, string, string, string][] = [
@@ -13,6 +14,12 @@ export const THEMES: [string, string, string, string][] = [
   ['warm', 'Warm', '#1d140c', 'rgba(40,20,0,.55)'],
   ['mono', 'Mono', '#000000', 'rgba(0,0,0,.8)'],
 ];
+
+/** A theme's name in the admin's language (`admin.tv.theme.<id>`); an unknown one says its English. */
+export function themeLabel(id: string): string {
+  const key = `admin.tv.theme.${id}`;
+  return hasMessage(key) ? t(key) : THEMES.find((entry) => entry[0] === id)?.[1] ?? id;
+}
 
 /** A small 16:9 picture of the home screen as the draft would draw it. */
 export function TvPreview({ cfg, wallpaper, labels }: { cfg: TvConfig; wallpaper?: string; labels: Map<string, string> }) {
@@ -31,7 +38,7 @@ export function TvPreview({ cfg, wallpaper, labels }: { cfg: TvConfig; wallpaper
     '--acc': cfg.accent,
   } as React.CSSProperties;
   return (
-    <div className={`hda-tvs-preview hda-tvs-preview--${cfg.theme}`} style={style} aria-label="Home screen preview" role="img">
+    <div className={`hda-tvs-preview hda-tvs-preview--${cfg.theme}`} style={style} aria-label={t('admin.tv.preview')} role="img">
       <div className="hda-tvs-preview__scrim" />
       {cfg.layout !== 'minimal' && <div className="hda-tvs-preview__time">{time}<small>{date}</small></div>}
       {cfg.layout === 'minimal' && <div className="hda-tvs-preview__big">{time}<small>54° Cloudy</small></div>}
@@ -52,7 +59,7 @@ export function TvPreview({ cfg, wallpaper, labels }: { cfg: TvConfig; wallpaper
               {labels.get(favorite.package) ?? favorite.package.split('.').slice(-2, -1)[0] ?? favorite.package}
             </span>
           ))}
-          <span>All apps</span>
+          <span>{t('admin.tv.preview.allApps')}</span>
         </div>
       )}
     </div>

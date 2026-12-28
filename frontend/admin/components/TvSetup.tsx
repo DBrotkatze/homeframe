@@ -26,8 +26,8 @@ import { Button, Field, Input, Note, Select, Status } from './ui/ad';
 import { Section } from './Shell';
 import { GuideStep, On } from './guide/GuideStep';
 import { useAction } from './action';
-import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
+import { sentence } from '../lib/sentence';
 
 export type Device = 'shield' | 'google';
 
@@ -81,22 +81,29 @@ const message = (cause: unknown) =>
 export function plainError(text: string): string {
   const said = text.toLowerCase();
   if (said.includes('no apk')) {
-    return 'The TV app has not been uploaded to this server yet. Upload it under "The TV app" (Upload APK), then try again.';
+    return t('admin.tvSetup.error.noApk');
   }
   if (said.includes('ha-tv-token')) {
-    return 'This server is missing the Home Assistant token it hands the TVs. Whoever set up the server needs to add it.';
+    return t('admin.tvSetup.error.token');
   }
   if (said.includes('wrong password') || said.includes('6 digits')) {
-    return 'The TV did not accept that code. Check the code and the IP address & Port, or close the box on the TV and pair again for a new code.';
+    return t('admin.tvSetup.error.code');
   }
   if (said.includes('allow') || said.includes('unauthorized') || said.includes('not authorized')) {
-    return 'The TV is not letting this computer in. Go back to "Connect" and accept on the TV.';
+    return t('admin.tvSetup.error.refused');
   }
   if (said.includes('timed out') || said.includes('connect') || said.includes('did not answer')) {
-    return 'The TV stopped answering. Check it is switched on and on a network this server can reach, then try again.';
+    return t('admin.tvSetup.error.silent');
   }
-  return `Something went wrong (${text}). Try again; if it keeps happening, the TV's page has the same steps one by one.`;
+  return t('admin.tvSetup.error.other', { error: text });
 }
+
+/**
+ * A new TV's name from its room's ("Office TV"): a value in a box the
+ * person edits and saves, so without the marks that isolate a name in a
+ * sentence.
+ */
+const tvName = (room: string) => t('admin.tvSetup.defaultName', { room }).replace(/[\u2066-\u2069]/g, '');
 
 /** The guide's progress for a TV, kept in this browser so a half-set-up TV can be resumed. */
 interface Saved {
@@ -173,28 +180,35 @@ export function useTvCheck(id: string, address: Address | null, active: boolean)
 
 /** The live line on the Connect step: what is happening and what to do about it. */
 export function CheckMessage({ check, device }: { check: CheckState; device: Device }) {
-  const setting = device === 'shield' ? 'Network debugging' : 'Wireless debugging';
+  const setting = device === 'shield' ? t('admin.tvSetup.menu.networkDebugging') : t('admin.tvSetup.menu.wirelessDebugging');
   switch (check.state) {
     case 'checking':
-      return <Note>Looking for the TV…</Note>;
+      return <Note>{t('admin.tvSetup.check.looking')}</Note>;
     case 'unreachable':
       return (
         <Note tone="alert">
-          <strong>Can't reach the TV yet.</strong> Check the address, and that {setting} is still on. Still trying…
+          <strong>{t('admin.tvSetup.check.unreachable')}</strong> {t('admin.tvSetup.check.unreachable.do', { setting })}
         </Note>
       );
     case 'unauthorized':
       return (
         <Note tone="accent">
-          <strong>Waiting for you to accept on the TV.</strong> Tick "Always allow from this computer", then press OK.
+          <strong>{t('admin.tvSetup.check.accept')}</strong> {t('admin.tvSetup.check.accept.do')}
         </Note>
       );
     case 'offline':
-      return <Note>The TV answered and is getting ready… </Note>;
+      return <Note>{t('admin.tvSetup.check.offline')}</Note>;
     case 'ready':
-      return <Note tone="ok"><strong>Connected</strong> to {check.model || 'the TV'}.</Note>;
+      return (
+        <Note tone="ok">
+          {sentence('admin.tvSetup.check.ready', {
+            connected: <strong>{t('admin.tvSetup.check.connected')}</strong>,
+            model: check.model || t('admin.tvSetup.theTv'),
+          })}
+        </Note>
+      );
     case 'timeout':
-      return <Note tone="alert">The TV did not answer for a few minutes. Check it is on and the steps before this one, then try again.</Note>;
+      return <Note tone="alert">{t('admin.tvSetup.check.timeout')}</Note>;
     case 'error':
       return <Note tone="alert">{t('admin.tvSetup.errorTrying', { message: plainError(check.message) })}</Note>;
   }
@@ -205,16 +219,16 @@ function Step(props: Omit<Parameters<typeof GuideStep>[0], 'total' | 'labelId'>)
   return <GuideStep total={STEPS.length} labelId="tv-setup-step" {...props} />;
 }
 
-const DEVICES: { value: Device; title: string; detail: string }[] = [
-  { value: 'shield', title: 'NVIDIA Shield or another Android TV', detail: 'Uses "Network debugging".' },
-  { value: 'google', title: 'Google TV', detail: 'Chromecast with Google TV or Google TV Streamer. Uses "Wireless debugging" and a pairing code.' },
-];
+const DEVICES: Device[] = ['shield', 'google'];
 
 const INSTALL: [AdbAction, string][] = [
-  ['discover', "Saving the TV's current settings"],
-  ['deploy', 'Installing the TV app (about a minute)'],
-  ['make-default', 'Making it the home screen'],
+  ['discover', 'admin.tvSetup.install.discover'],
+  ['deploy', 'admin.tvSetup.install.deploy'],
+  ['make-default', 'admin.tvSetup.install.default'],
 ];
+
+/** A TV's own menu name, as the TV spells it in the admin's language. */
+const menu = (name: string) => <On>{t(`admin.tvSetup.menu.${name}`)}</On>;
 
 /**
  * The guide. Without `tv` it starts at the room and creates the TV; with one it
@@ -264,25 +278,29 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
       {step === 'device' && (
         <Step
           number={at}
-          title="Which TV is it?"
-          lines={['Pick the box or TV that Homeframe goes on. The steps after this one follow its menus.']}
+          title={t('admin.tvSetup.device.title')}
+          lines={[t('admin.tvSetup.device.line')]}
           next={() => go('developer')}
           nextDisabled={!device}
           // A TV this guide just created stays created: going back would add it twice.
           back={tv ? onClose : undefined}
         >
-          <div className="grid gap-sm [grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))]" role="radiogroup" aria-label="Which TV">
+          <div className="grid gap-sm [grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))]" role="radiogroup" aria-label={t('admin.tvSetup.device.group')}>
             {DEVICES.map((option) => (
               <button
-                key={option.value}
+                key={option}
                 type="button"
                 role="radio"
-                aria-checked={device === option.value}
-                className={`hda-surface grid gap-2xs text-start ${device === option.value ? 'ring-2 ring-accent' : ''}`}
-                onClick={() => setDevice(option.value)}
+                aria-checked={device === option}
+                className={`hda-surface grid gap-2xs text-start ${device === option ? 'ring-2 ring-accent' : ''}`}
+                onClick={() => setDevice(option)}
               >
-                <span className="font-semibold text-ink">{option.title}</span>
-                <span className="hda-dim hda-small">{option.detail}</span>
+                <span className="font-semibold text-ink">{t(`admin.tvSetup.device.${option}`)}</span>
+                <span className="hda-dim hda-small">
+                  {t(`admin.tvSetup.device.${option}.detail`, {
+                    setting: t(option === 'shield' ? 'admin.tvSetup.menu.networkDebugging' : 'admin.tvSetup.menu.wirelessDebugging'),
+                  })}
+                </span>
               </button>
             ))}
           </div>
@@ -292,12 +310,12 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
       {step === 'developer' && device && (
         <Step
           number={at}
-          title="Turn on Developer options"
+          title={t('admin.tvSetup.developer.title')}
           lines={device === 'shield'
-            ? [<>On the TV, open <On>Settings → Device Preferences → About</On>.</>,
-              <>Select <On>Build</On> 7 times, until it says you are a developer.</>]
-            : [<>On the TV, open <On>Settings → System → About</On>.</>,
-              <>Select <On>Android TV OS build</On> 7 times, until it says you are a developer.</>]}
+            ? [sentence('admin.tvSetup.developer.open', { menu: menu('shieldAbout') }),
+              sentence('admin.tvSetup.developer.select', { menu: menu('build') })]
+            : [sentence('admin.tvSetup.developer.open', { menu: menu('googleAbout') }),
+              sentence('admin.tvSetup.developer.select', { menu: menu('osBuild') })]}
           back={prev('device')}
           next={() => go('debugging')}
         />
@@ -306,9 +324,9 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
       {step === 'debugging' && device === 'shield' && (
         <Step
           number={at}
-          title="Turn on Network debugging"
-          lines={[<>Go back and open <On>Settings → Device Preferences → Developer options</On>.</>,
-            <>Turn on <On>USB debugging</On>, then <On>Network debugging</On>.</>]}
+          title={t('admin.tvSetup.debugging.title', { setting: t('admin.tvSetup.menu.networkDebugging') })}
+          lines={[sentence('admin.tvSetup.debugging.open', { menu: menu('shieldDeveloper') }),
+            sentence('admin.tvSetup.debugging.turnOn', { usb: menu('usbDebugging'), network: menu('networkDebugging') })]}
           back={prev('developer')}
           next={() => go('address')}
         />
@@ -326,22 +344,22 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
       {step === 'address' && device && (
         <Step
           number={at}
-          title={device === 'shield' ? "Find the TV's IP address" : "Find the TV's IP address & Port"}
+          title={device === 'shield' ? t('admin.tvSetup.address.title') : t('admin.tvSetup.address.titlePort')}
           lines={device === 'shield'
-            ? [<>On the TV, open <On>Settings → Network & Internet</On> and select your Wi-Fi network.</>,
-              <>Type the <On>IP address</On> it shows.</>]
-            : [<>Go back to the <On>Wireless debugging</On> screen on the TV.</>,
-              <>Type the <On>IP address & Port</On> shown there. It is not the one from the pairing box.</>]}
+            ? [sentence('admin.tvSetup.address.network', { menu: menu('network') }),
+              sentence('admin.tvSetup.address.type', { menu: menu('ipAddress') })]
+            : [sentence('admin.tvSetup.address.wireless', { menu: menu('wirelessDebugging') }),
+              sentence('admin.tvSetup.address.typePort', { menu: menu('ipAndPort') })]}
           back={prev('debugging')}
           next={() => go('connect')}
           nextDisabled={!address}
         >
           <Field
-            label={device === 'shield' ? 'IP address' : 'IP address & Port'}
+            label={device === 'shield' ? t('admin.tvSetup.menu.ipAddress') : t('admin.tvSetup.menu.ipAndPort')}
             // Just the IP so far (carried over from pairing) is a step short, not a mistake.
-            hint={!address && parseAddress(addressText, 1) ? 'Now add the port: a colon and the number after it.' : undefined}
+            hint={!address && parseAddress(addressText, 1) ? t('admin.tvSetup.address.addPort') : undefined}
             error={addressText.trim() && !parseAddress(addressText, 1)
-              ? device === 'shield' ? 'Four numbers with dots, like 192.0.2.120.' : 'The address, a colon and the port, like 192.0.2.120:37123.'
+              ? device === 'shield' ? t('admin.tvSetup.address.badIp') : t('admin.tvSetup.address.badIpPort')
               : undefined}
           >
             <Input
@@ -367,7 +385,13 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
         />
       )}
       {step === 'connect' && !(device && address) && (
-        <Step number={at} title="Connect" lines={['Pick the TV and its address first.']} next={() => go('device')} nextLabel="Start again" />
+        <Step
+          number={at}
+          title={t('admin.tvSetup.connect')}
+          lines={[t('admin.tvSetup.connect.first')]}
+          next={() => go('device')}
+          nextLabel={t('admin.tvSetup.startAgain')}
+        />
       )}
 
       {step === 'keep' && address && (
@@ -378,7 +402,13 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
         <InstallStep number={at} id={id} address={address} back={prev('keep')} next={() => { writeSaved(id, null); go('done'); }} />
       )}
       {(step === 'keep' || step === 'install') && !address && (
-        <Step number={at} title="Connect first" lines={["This TV's address is missing."]} next={() => go('address')} nextLabel="Back to the address" />
+        <Step
+          number={at}
+          title={t('admin.tvSetup.connectFirst')}
+          lines={[t('admin.tvSetup.noAddress')]}
+          next={() => go('address')}
+          nextLabel={t('admin.tvSetup.backToAddress')}
+        />
       )}
 
       {step === 'done' && <DoneStep number={at} id={id} name={created?.name ?? ''} onClose={onClose} />}
@@ -404,7 +434,7 @@ function RoomStep({ number, onCreated }: { number: number; onCreated: (made: { i
     tvHub.listTvs().then(setOthers).catch(() => undefined);
     api.listRooms().then(({ rooms: list }) => {
       setRooms(list);
-      if (list[0]) { setRoom(list[0].id); setName(`${list[0].name} TV`); }
+      if (list[0]) { setRoom(list[0].id); setName(tvName(list[0].name)); }
     }).catch((cause: Error) => {
       setRooms([]);
       setRoomsError(cause.message);
@@ -412,45 +442,45 @@ function RoomStep({ number, onCreated }: { number: number; onCreated: (made: { i
   }, []);
 
   const add = () =>
-    run('Adding…', async () => {
+    run(t('admin.tvSetup.adding'), async () => {
       try {
         await tvHub.createTv({ id: room, room, name: name.trim(), copy_from: copyFrom || undefined });
       } catch (cause) {
         if (cause instanceof ApiError && cause.status === 409) {
-          throw new Error(`There is already a TV in ${rooms?.find((entry) => entry.id === room)?.name ?? room}. Open it from the list to carry on setting it up.`);
+          throw new Error(t('admin.tvSetup.room.taken', { room: rooms?.find((entry) => entry.id === room)?.name ?? room }));
         }
         throw cause;
       }
       onCreated({ id: room, name: name.trim() });
-      return `${isolate(name.trim())} added.`;
+      return t('admin.tvSetup.added', { name: name.trim() });
     });
 
   return (
     <Step
       number={number}
-      title="Which room is the TV in?"
-      lines={['One TV per room. The name is what this page calls it.']}
+      title={t('admin.tvSetup.room.title')}
+      lines={[t('admin.tvSetup.room.line')]}
     >
       <div className="hda-fields hda-fields--pair">
-        <Field label="Room">
+        <Field label={t('admin.tvSetup.room')}>
           <Select
             value={room}
             onChange={(event) => {
               setRoom(event.target.value);
-              setName(`${rooms?.find((entry) => entry.id === event.target.value)?.name ?? event.target.value} TV`);
+              setName(tvName(rooms?.find((entry) => entry.id === event.target.value)?.name ?? event.target.value));
             }}
             disabled={!rooms?.length}
           >
             {(rooms ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
           </Select>
         </Field>
-        <Field label="Name">
+        <Field label={t('admin.tvSetup.name')}>
           <Input value={name} onChange={(event) => setName(event.target.value)} />
         </Field>
         {others.length > 0 && (
-          <Field label="Start from" hint="Another TV’s layout, apps, cameras and calendars. The room’s own lights and speaker come from Home Assistant either way.">
+          <Field label={t('admin.tvSetup.startFrom')} hint={t('admin.tvSetup.startFrom.hint')}>
             <Select value={copyFrom} onChange={(event) => setCopyFrom(event.target.value)}>
-              <option value="">What Home Assistant and Frigate have</option>
+              <option value="">{t('admin.tvSetup.startFrom.house')}</option>
               {others.map((other) => <option key={other.id} value={other.id}>{t('admin.tvSetup.copyOf', { name: other.name })}</option>)}
             </Select>
           </Field>
@@ -458,12 +488,12 @@ function RoomStep({ number, onCreated }: { number: number; onCreated: (made: { i
       </div>
       <div className="hda-row">
         <Button variant="primary" findable disabled={busy || !name.trim() || !room} state={busy ? 'loading' : 'idle'} onClick={add}>
-          {busy ? 'Adding…' : 'Next'}
+          {busy ? t('admin.tvSetup.adding') : t('admin.tvSetup.next')}
         </Button>
         <Status
           status={status ?? (roomsError
-            ? { tone: 'error', message: `Could not read the rooms: ${roomsError}` }
-            : rooms?.length === 0 ? { tone: 'error', message: 'No rooms yet. Add one under Rooms first.' } : null)}
+            ? { tone: 'error', message: t('admin.tvSetup.room.unread', { error: roomsError }) }
+            : rooms?.length === 0 ? { tone: 'error', message: t('admin.tvSetup.room.none') } : null)}
           className="hda-grow"
         />
       </div>
@@ -484,7 +514,7 @@ function PairStep({ number, id, onAddress, back, next }: {
   const { status, run, busy } = useAction();
   const target = parseAddress(where, null);
   const pair = () =>
-    target && run('Pairing…', async () => {
+    target && run(t('admin.tvSetup.pairing'), async () => {
       try {
         await tvHub.adbPair(id, { ip: target.ip, pair_port: target.port, code: code.trim() });
       } catch (cause) {
@@ -492,24 +522,24 @@ function PairStep({ number, id, onAddress, back, next }: {
       }
       setPaired(true);
       onAddress(target.ip);
-      return 'Paired. The box on the TV closes by itself.';
+      return t('admin.tvSetup.paired');
     });
   return (
     <Step
       number={number}
-      title="Turn on Wireless debugging and pair"
-      lines={[<>Go back and open <On>Settings → System → Developer options → Wireless debugging</On>, and turn it on.</>,
-        <>Select <On>Pair device with pairing code</On>.</>,
-        <>Type the <On>IP address & Port</On> and the <On>Wi-Fi pairing code</On> it shows.</>]}
+      title={t('admin.tvSetup.pair.title', { setting: t('admin.tvSetup.menu.wirelessDebugging') })}
+      lines={[sentence('admin.tvSetup.pair.open', { menu: menu('googleWireless') }),
+        sentence('admin.tvSetup.pair.select', { menu: menu('pairWithCode') }),
+        sentence('admin.tvSetup.pair.type', { address: menu('ipAndPort'), code: menu('pairingCode') })]}
       back={back}
       next={next}
       nextDisabled={!paired}
     >
       <div className="hda-fields hda-fields--pair">
-        <Field label="IP address & Port" error={where.trim() && !target ? 'Like 192.0.2.120:41234.' : undefined}>
+        <Field label={t('admin.tvSetup.menu.ipAndPort')} error={where.trim() && !target ? t('admin.tvSetup.pair.badAddress') : undefined}>
           <Input mono inputMode="decimal" autoComplete="off" value={where} placeholder="192.0.2.120:41234" onChange={(event) => setWhere(event.target.value)} />
         </Field>
-        <Field label="Wi-Fi pairing code">
+        <Field label={t('admin.tvSetup.menu.pairingCode')}>
           <Input
             mono
             inputMode="numeric"
@@ -523,9 +553,9 @@ function PairStep({ number, id, onAddress, back, next }: {
       </div>
       <div className="hda-row">
         <Button findable disabled={busy || !target || code.length !== 6} state={busy ? 'loading' : 'idle'} onClick={() => void pair()}>
-          {busy ? 'Pairing…' : 'Pair'}
+          {busy ? t('admin.tvSetup.pairing') : t('admin.tvSetup.pair')}
         </Button>
-        {!paired && <Button variant="quiet" onClick={() => setPaired(true)}>It is already paired</Button>}
+        {!paired && <Button variant="quiet" onClick={() => setPaired(true)}>{t('admin.tvSetup.pair.already')}</Button>}
         <Status status={status} className="hda-grow" />
       </div>
     </Step>
@@ -544,16 +574,16 @@ function ConnectStep({ number, id, device, address, back, next }: {
   return (
     <Step
       number={number}
-      title="Connect to the TV"
+      title={t('admin.tvSetup.connect.title')}
       lines={[
-        <>Connecting to <On>{address.ip}{device === 'google' ? `:${address.port}` : ''}</On>. Keep the TV on.</>,
-        ...(device === 'shield' ? ['When the TV asks, allow this computer.'] : []),
+        sentence('admin.tvSetup.connect.to', { address: <On>{address.ip}{device === 'google' ? `:${address.port}` : ''}</On> }),
+        ...(device === 'shield' ? [t('admin.tvSetup.connect.allow')] : []),
       ]}
       back={back}
       next={check.state === 'ready' ? () => next(check) : undefined}
     >
       <CheckMessage check={check} device={device} />
-      {check.state === 'timeout' && <div><Button onClick={retry}>Try again</Button></div>}
+      {check.state === 'timeout' && <div><Button onClick={retry}>{t('admin.tvSetup.tryAgain')}</Button></div>}
     </Step>
   );
 }
@@ -569,7 +599,7 @@ function KeepStep({ number, id, address, known, back, next }: {
   const [kept, setKept] = useState<boolean | null>(known ? true : null);
   const { status, run, busy } = useAction();
   const keep = () =>
-    run('Changing the setting…', async () => {
+    run(t('admin.tvSetup.keep.changing'), async () => {
       let result = false;
       try {
         result = (await tvHub.adbKeepAuthorized(id, address)).keeps_authorization;
@@ -577,30 +607,29 @@ function KeepStep({ number, id, address, known, back, next }: {
         result = false;
       }
       setKept(result);
-      return result ? 'Done. The TV will remember this computer.' : 'The TV would not take it from here.';
+      return result ? t('admin.tvSetup.keep.done') : t('admin.tvSetup.keep.refused');
     });
   return (
     <Step
       number={number}
-      title="Keep the connection"
-      lines={['Android forgets this computer after 7 days without a visit, and the TV would ask again.',
-        'Turning that off means you never have to accept on the TV again.']}
+      title={t('admin.tvSetup.keep.title')}
+      lines={[t('admin.tvSetup.keep.why'), t('admin.tvSetup.keep.what')]}
       back={back}
       next={next}
-      nextLabel={kept ? 'Next' : 'Skip'}
+      nextLabel={kept ? t('admin.tvSetup.next') : t('admin.tvSetup.skip')}
     >
-      {kept === true && <Note tone="ok">The TV will remember this computer.</Note>}
+      {kept === true && <Note tone="ok">{t('admin.tvSetup.keep.remembered')}</Note>}
       {kept === null && (
         <div className="hda-row">
           <Button variant="primary" disabled={busy} state={busy ? 'loading' : 'idle'} onClick={() => void keep()}>
-            {busy ? 'Changing…' : 'Keep it connected'}
+            {busy ? t('admin.tvSetup.keep.busy') : t('admin.tvSetup.keep.button')}
           </Button>
           <Status status={status} className="hda-grow" />
         </div>
       )}
       {kept === false && (
         <Note tone="accent">
-          Do it on the TV instead: open <On>Developer options</On> and turn on <On>Disable adb authorization timeout</On>.
+          {sentence('admin.tvSetup.keep.onTv', { developer: menu('developerOptions'), timeout: menu('adbTimeout') })}
         </Note>
       )}
     </Step>
@@ -661,16 +690,16 @@ function InstallStep({ number, id, address, back, next }: {
   return (
     <Step
       number={number}
-      title="Install Homeframe"
-      lines={['This puts the TV app on the TV and makes it the home screen. The Google home screen stays installed.']}
+      title={t('admin.tvSetup.install.title')}
+      lines={[t('admin.tvSetup.install.line')]}
       back={running ? undefined : back}
     >
-      <ol className="m-0 grid gap-2xs ps-[1.4em] text-sm text-ink-2" aria-live="polite" aria-label="Install progress">
+      <ol className="m-0 grid gap-2xs ps-[1.4em] text-sm text-ink-2" aria-live="polite" aria-label={t('admin.tvSetup.install.progress')}>
         {INSTALL.map(([what, label], index) => {
           const at = progress[index] ?? 'waiting';
           return (
             <li key={what} className={at === 'running' ? 'text-ink' : undefined} data-progress={at}>
-              {label}{mark[at]}
+              {t(label)}{mark[at]}
             </li>
           );
         })}
@@ -678,7 +707,7 @@ function InstallStep({ number, id, address, back, next }: {
       {error && <Note tone="alert">{error}</Note>}
       <div className="hda-row">
         <Button variant="primary" disabled={running} state={running ? 'loading' : 'idle'} onClick={() => void install()}>
-          {running ? 'Installing…' : error ? 'Try again' : 'Install'}
+          {running ? t('admin.tvSetup.installing') : error ? t('admin.tvSetup.tryAgain') : t('admin.tvSetup.install')}
         </Button>
       </div>
     </Step>
@@ -720,10 +749,14 @@ function DoneStep({ number, id, name, onClose }: { number: number; id: string; n
 
   if (arrived && tv) {
     return (
-      <Step number={number} title={`${isolate(tv.name || name)} is set up`} lines={[`Homeframe ${tv.app_version} is running and checked in. Press Home on the remote to see it.`]}>
+      <Step
+        number={number}
+        title={t('admin.tvSetup.done.title', { name: tv.name || name })}
+        lines={[t('admin.tvSetup.done.line', { version: tv.app_version })]}
+      >
         <div className="hda-row">
-          <Button variant="primary" onClick={() => { window.location.hash = `#/screens/tv/${id}`; }}>Open its settings</Button>
-          {onClose && <Button variant="quiet" onClick={onClose}>Close</Button>}
+          <Button variant="primary" onClick={() => { window.location.hash = `#/screens/tv/${id}`; }}>{t('admin.tvSetup.done.open')}</Button>
+          {onClose && <Button variant="quiet" onClick={onClose}>{t('admin.tvSetup.close')}</Button>}
         </div>
       </Step>
     );
@@ -731,13 +764,13 @@ function DoneStep({ number, id, name, onClose }: { number: number; id: string; n
   return (
     <Step
       number={number}
-      title="Waiting for the TV to check in"
-      lines={['Homeframe is starting on the TV. This usually takes under a minute.']}
+      title={t('admin.tvSetup.wait.title')}
+      lines={[t('admin.tvSetup.wait.line')]}
     >
       {late ? (
         <>
-          <Note tone="alert">The TV has not checked in yet. Make sure it is on and showing Homeframe, then check again.</Note>
-          <div><Button onClick={() => setRound((value) => value + 1)}>Check again</Button></div>
+          <Note tone="alert">{t('admin.tvSetup.wait.late')}</Note>
+          <div><Button onClick={() => setRound((value) => value + 1)}>{t('admin.tvSetup.wait.again')}</Button></div>
         </>
       ) : <Note>{t('admin.tvSetup.waitingFor', { name: name || t('admin.tvSetup.theTv') })}</Note>}
     </Step>
@@ -748,7 +781,7 @@ function DoneStep({ number, id, name, onClose }: { number: number; id: string; n
 export function AddTv({ onAdded, prefill }: { onAdded: () => void; prefill?: { address: string; round: number } }) {
   const [key, setKey] = useState(0);
   return (
-    <Section id="tv-add" title="Add a TV" hint="A step-by-step guide: about ten minutes with the TV's remote in your hand.">
+    <Section id="tv-add" title={t('admin.tvSetup.add')} hint={t('admin.tvSetup.add.hint')}>
       <TvSetup key={`${key}:${prefill?.round ?? 0}`} foundAt={prefill?.address} onAdded={onAdded} onClose={() => setKey((value) => value + 1)} />
     </Section>
   );

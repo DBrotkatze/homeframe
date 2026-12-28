@@ -39,7 +39,7 @@ async def probe_frigate(ctx: Any) -> dict[str, Any] | None:
     if ok != connection.verified:
         ctx.frigate_config.save(connection.base_url, verified=ok)
     _note(ctx, "frigate", result, "Frigate", "frigate",
-          "Check that Frigate is running and its address in Connections.")
+          "Check that Frigate is running and its address in Connections.", "frigateFix")
     return result
 
 
@@ -53,7 +53,8 @@ async def probe_overseerr(ctx: Any) -> dict[str, Any] | None:
     if ok != connection.verified:
         ctx.overseerr_config.save(connection.base_url, verified=ok)
     _note(ctx, "overseerr", result, "Seerr", "overseerr",
-          "Check that Seerr (or Overseerr) is running, and its address and API key in Connections.")
+          "Check that Seerr (or Overseerr) is running, and its address and API key in Connections.",
+          "overseerrFix")
     return result
 
 
@@ -87,7 +88,8 @@ async def probe_music(ctx: Any) -> dict[str, Any] | None:
     if result["ok"] != connection.verified:
         ctx.music_config.save(connection.base_url, verified=result["ok"])
     _note(ctx, "music_assistant", result, "Music Assistant", "music-assistant",
-          "Check that Music Assistant is running, and its address and token in Connections.")
+          "Check that Music Assistant is running, and its address and token in Connections.",
+          "musicFix")
     return result
 
 
@@ -99,13 +101,22 @@ PROBES: dict[str, Callable[[Any], Awaitable[dict[str, Any] | None]]] = {
 }
 
 
-def _note(ctx: Any, key: str, result: dict[str, Any], name: str, help: str, fix: str) -> None:
+def _note(
+    ctx: Any, key: str, result: dict[str, Any], name: str, help: str, fix: str, fix_id: str
+) -> None:
+    """The answer on the status board, with the admin's words for it (#332:
+    `admin.status.service.*`; the error itself is said as it came)."""
     if result.get("ok"):
-        ctx.status.ok(key, f"{name} is answering.")
+        ctx.status.ok(key, f"{name} is answering.", message_id="admin.status.service.ok",
+                      params={"name": name})
     else:
-        error = str(result.get("error") or "no answer")
-        ctx.status.report(key, "degraded", f"{name} is not answering: {error}", fix=fix,
-                          help=help)
+        error = str(result.get("error") or "")
+        ctx.status.report(
+            key, "degraded", f"{name} is not answering: {error or 'no answer'}", fix=fix,
+            help=help,
+            message_id="admin.status.service.down" if error else "admin.status.service.noAnswer",
+            fix_id=f"admin.status.service.{fix_id}", params={"name": name, "error": error},
+        )
 
 
 async def probe_all(ctx: Any) -> dict[str, Any]:

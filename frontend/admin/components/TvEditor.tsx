@@ -29,7 +29,7 @@ import { Section } from './Shell';
 import { useAction } from './action';
 import { ScreensaverPicker } from './Screensavers';
 import { clockFaces } from './screen/clockFaces';
-import { THEMES, TvPreview } from './TvPreview';
+import { THEMES, themeLabel, TvPreview } from './TvPreview';
 import { TvSetup, parseTvAddress } from './TvSetup';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
@@ -489,7 +489,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
   }, [tv, cfg]);
 
   const dirty = Boolean(saved && cfg && Object.keys(configPatch(saved, cfg)).length > 0);
-  const leave = useUnsavedGuard(dirty, `${tv ? isolate(tv.name) : 'this TV'}'s settings`);
+  const leave = useUnsavedGuard(dirty, tv ? t('admin.tv.unsaved', { name: tv.name }) : t('admin.tv.unsavedThis'));
   const back = () => void leave(onBack);
 
   if (loadError) {
@@ -639,7 +639,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
               ))}
             </div>
             <div className="flex flex-wrap gap-xs" role="group" aria-label={t('admin.tv.theme.label')}>
-              {THEMES.map(([theme, label, swatch]) => (
+              {THEMES.map(([theme, , swatch]) => (
                 <button
                   type="button"
                   key={theme}
@@ -647,7 +647,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
                   aria-pressed={cfg.theme === theme}
                   onClick={() => set('theme', theme)}
                 >
-                  <span className="size-4.5 rounded-[4px] border border-rule" style={{ background: swatch }} />{label}
+                  <span className="size-4.5 rounded-[4px] border border-rule" style={{ background: swatch }} />{themeLabel(theme)}
                 </button>
               ))}
             </div>

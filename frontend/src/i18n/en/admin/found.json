@@ -19,5 +19,17 @@
   "admin.found.waiting.none": "Nothing is showing a code yet. It shows up here a few seconds after the screen does.",
   "admin.found.list.summary": "Found on your network ({count})",
   "admin.found.list.looking": "Found on your network (looking…)",
-  "admin.found.list.hint": "TVs, tablets and computers that announce themselves or answer on a screen's ports. Each opens the guide that sets it up."
+  "admin.found.list.hint": "TVs, tablets and computers that announce themselves or answer on a screen's ports. Each opens the guide that sets it up.",
+  "admin.found.kind.tv": "TV",
+  "admin.found.kind.tablet": "Android device, Wireless debugging on",
+  "admin.found.kind.computer": "Computer that takes SSH — a new Raspberry Pi?",
+  "admin.found.kind.eink": "E-ink display (ESPHome)",
+  "admin.found.kind.screen": "Homeframe screen waiting for its code",
+  "admin.found.kind.unknown": "Device",
+  "admin.found.by.mdns": "announced",
+  "admin.found.by.probe": "answered a knock",
+  "admin.found.action.tv": "Set up as a TV",
+  "admin.found.action.tablet": "Set up as a tablet",
+  "admin.found.action.pi": "Set up as a wall screen",
+  "admin.found.action.code": "Enter its code"
 }

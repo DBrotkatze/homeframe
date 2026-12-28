@@ -16,7 +16,7 @@ import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { useEditor } from '../state/useEditor';
 import type { Arrange, ArrangeContext, Dashboard, DeviceProfile } from '../types';
 import { isolate } from '../../src/core/format.js';
-import { t } from '../../src/core/i18n.js';
+import { formatLocale, t } from '../../src/core/i18n.js';
 import { resolveArrange, shapeOf } from '../../src/core/arrange.js';
 import { BoardArrange, restoreScope, scopeArranged, type ArrangeScope } from './BoardArrange';
 import { BoardCustomTiles } from './tiles/BoardCustomTiles';
@@ -52,9 +52,11 @@ const BAR = 'flex min-h-15 flex-nowrap items-center gap-sm border-b border-rule 
 
 /** The board name's width in `ch`: its own length (and the field's padding), within reason. */
 export const nameWidth = (name: string) => Math.max(12, Math.min(40, [...name].length + 4));
-const themeLabel = (name: string) => (THEMES as Record<string, { label: string }>)[name]?.label ?? name;
+/** A wall theme by name, in the admin's language; one the runtime does not ship, by its id. */
+const themeLabel = (name: string) =>
+  (name in THEMES ? t(`admin.board.theme.${name === 'high-contrast' ? 'highContrast' : name}`) : name);
 const profileTitle = (profile: DeviceProfile | undefined) =>
-  (profile ? t('admin.board.screenSizeTitle', { name: profile.name, width: String(profile.width), height: String(profile.height) }) : 'Screen size');
+  (profile ? t('admin.board.screenSizeTitle', { name: profile.name, width: String(profile.width), height: String(profile.height) }) : t('admin.board.screenSize'));
 
 /** A note in the frame — validate's verdict, the history, what the board is: one line and a list. */
 const NOTE = 'mx-lg mt-xs mb-0 max-w-none items-start justify-between max-[1000px]:mx-md';
@@ -82,7 +84,7 @@ export function BoardEditor({
   const editor = useEditor(initial);
   // A reload or a closed tab asks; so does "← Boards" (the badge saying
   // "Unsaved" is not a guard).
-  const leave = useUnsavedGuard(editor.dirty, 'this board');
+  const leave = useUnsavedGuard(editor.dirty, t('admin.board.unsaved'));
   /** Which of save / publish / validate is in flight — each button's own label says so. */
   const [busy, setBusy] = useState<'save' | 'publish' | 'validate' | null>(null);
   const [stage, setStage] = useState<Stage>('day');
@@ -152,13 +154,13 @@ export function BoardEditor({
     // out with the old revision and be refused as somebody else's edit.
     if (busy) return;
     setBusy('save');
-    setStatus({ tone: 'busy', message: 'Saving…' });
+    setStatus({ tone: 'busy', message: t('admin.board.saving') });
     try {
       const sent = editor.dashboard;
       const saved = await api.saveDashboard(sent, sent.revision);
       editor.markSaved(saved, sent);
       setDraftSaved((n) => n + 1);
-      setStatus({ tone: 'ok', message: 'Saved' });
+      setStatus({ tone: 'ok', message: t('admin.board.saved') });
     } catch (cause) {
       // A 409 means someone else saved while this editor was working. Offer
       // the only two honest choices — keep editing, or reload and lose local
@@ -166,17 +168,17 @@ export function BoardEditor({
       if (cause instanceof ApiError && cause.status === 409) {
         const reload = await confirmDialog({
           title: cause.message,
-          body: 'Reload their version? Your unsaved changes will be lost.',
-          action: 'Reload',
+          body: t('admin.board.conflict.body'),
+          action: t('admin.board.conflict.reload'),
         });
         if (reload) {
           editor.replaceDocument(await api.getDashboard(editor.dashboard.id));
-          setStatus({ tone: 'ok', message: 'Reloaded' });
+          setStatus({ tone: 'ok', message: t('admin.board.conflict.reloaded') });
         } else {
-          setStatus({ tone: 'error', message: 'Not saved — another editor changed this dashboard' });
+          setStatus({ tone: 'error', message: t('admin.board.conflict.kept') });
         }
       } else {
-        setStatus({ tone: 'error', message: `Save failed: ${(cause as Error).message}` });
+        setStatus({ tone: 'error', message: t('admin.board.saveFailed', { error: (cause as Error).message }) });
       }
     } finally {
       setBusy(null);
@@ -189,7 +191,7 @@ export function BoardEditor({
   const publish = useCallback(async (override?: Dashboard) => {
     if (busy) return;
     setBusy('publish');
-    setStatus({ tone: 'busy', message: 'Publishing…' });
+    setStatus({ tone: 'busy', message: t('admin.board.publishing') });
     try {
       const sent = override ?? editor.dashboard;
       const saved = await api.saveDashboard(sent, sent.revision);
@@ -209,29 +211,29 @@ export function BoardEditor({
           : undefined;
         if (!(refusal instanceof ApiError) || refusal.status !== 422 || !detail?.issues) throw refusal;
         const anyway = await confirmDialog({
-          title: 'This board has errors',
-          body: detail.issues.map((issue) => `• ${issue.message}`).join('\n')
-            + '\n\nPublish anyway? The walls will show these as broken tiles.',
-          action: 'Publish anyway',
+          title: t('admin.board.errors.title'),
+          body: `${detail.issues.map((issue) => `• ${issue.message}`).join('\n')}\n\n${t('admin.board.errors.body')}`,
+          action: t('admin.board.errors.anyway'),
           tone: 'danger',
         });
         if (!anyway) {
-          setStatus({ tone: 'error', message: 'Not published — fix the errors above' });
+          setStatus({ tone: 'error', message: t('admin.board.errors.kept') });
           return;
         }
         result = await api.publishDashboard(editor.dashboard.id, true);
       }
       setStatus({
         tone: 'ok',
-        message: `Published v${result.version}`
-          + (result.watching ? ' — watching the walls; it rolls back if they fail to render it' : ''),
+        message: result.watching
+          ? t('admin.board.published.watching', { version: result.version })
+          : t('admin.board.published', { version: result.version }),
       });
       setVersions(null);
       // A publish that carried the proposal closed it.
       setPrior(null);
       void loadProposal();
     } catch (cause) {
-      setStatus({ tone: 'error', message: `Publish failed: ${(cause as Error).message}` });
+      setStatus({ tone: 'error', message: t('admin.board.publishFailed', { error: (cause as Error).message }) });
     } finally {
       setBusy(null);
       setTimeout(() => setStatus(null), 4000);
@@ -351,13 +353,13 @@ export function BoardEditor({
             className="flex-none"
             onClick={() => void leave(onClose)}
           >
-            <span className="hda-flip-rtl" aria-hidden="true">←</span> Boards
+            <span className="hda-flip-rtl" aria-hidden="true">←</span> {t('admin.board.back')}
           </Button>
 
           <Input
             className="hda-input--title min-h-[34px] max-w-[22rem] min-w-28 flex-[0_1_auto] text-ellipsis"
             style={{ width: `${nameWidth(editor.dashboard.name)}ch` }}
-            aria-label="Board name"
+            aria-label={t('admin.board.name')}
             title={editor.dashboard.name}
             value={editor.dashboard.name}
             onChange={(event) => editor.setMeta({ name: event.target.value })}
@@ -372,7 +374,7 @@ export function BoardEditor({
           <Select
             value={editor.dashboard.profile_id}
             onChange={(event) => editor.setMeta({ profile_id: event.target.value })}
-            aria-label="Screen size"
+            aria-label={t('admin.board.screenSize')}
             title={profileTitle(profiles.find((candidate) => candidate.id === editor.dashboard.profile_id))}
           >
             {profiles.map((candidate) => (
@@ -387,7 +389,7 @@ export function BoardEditor({
           <Select
             value={editor.dashboard.theme ?? 'auto'}
             onChange={(event) => editor.setMeta({ theme: event.target.value })}
-            aria-label="Theme"
+            aria-label={t('admin.board.theme')}
             title={t('admin.board.themeTitle', { name: themeLabel(editor.dashboard.theme ?? 'auto') })}
           >
             {THEME_NAMES.map((name) => (
@@ -407,18 +409,18 @@ export function BoardEditor({
               <Status status={status} className="line-clamp-2 min-h-0 leading-tight break-words" />
             </span>
           ) : null}
-          {editor.dirty && !status ? <span className="text-sm whitespace-nowrap text-ink-2">Unsaved</span> : null}
+          {editor.dirty && !status ? <span className="text-sm whitespace-nowrap text-ink-2">{t('admin.board.unsavedMark')}</span> : null}
 
           {/* Icons, because the verbs are on the keyboard (Ctrl+Z) and the bar
               has to stay one row on a laptop; the name is on the button for
               anyone who cannot see the arrow. */}
-          <Button variant="quiet" size="sm" icon disabled={!editor.canUndo} onClick={editor.undo} aria-label="Undo" title="Undo (Ctrl+Z)">
+          <Button variant="quiet" size="sm" icon disabled={!editor.canUndo} onClick={editor.undo} aria-label={t('admin.board.undo')} title={t('admin.board.undo.title')}>
             <svg className="hda-flip-rtl" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 6 3.5 9.5 7 13" />
               <path d="M3.5 9.5H12a4 4 0 0 1 0 8H9" />
             </svg>
           </Button>
-          <Button variant="quiet" size="sm" icon disabled={!editor.canRedo} onClick={editor.redo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+          <Button variant="quiet" size="sm" icon disabled={!editor.canRedo} onClick={editor.redo} aria-label={t('admin.board.redo')} title={t('admin.board.redo.title')}>
             <svg className="hda-flip-rtl" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="m13 6 3.5 3.5L13 13" />
               <path d="M16.5 9.5H8a4 4 0 0 0 0 8h3" />
@@ -439,7 +441,7 @@ export function BoardEditor({
             state={busy === 'save' ? 'loading' : 'idle'}
             disabled={busy !== null && busy !== 'save'}
           >
-            {busy === 'save' ? 'Saving…' : 'Save'}
+            {busy === 'save' ? t('admin.board.saving') : t('admin.board.save')}
           </Button>
           <Button
             variant="primary"
@@ -448,7 +450,7 @@ export function BoardEditor({
             state={busy === 'publish' ? 'loading' : 'idle'}
             disabled={busy !== null && busy !== 'publish'}
           >
-            {busy === 'publish' ? 'Publishing…' : 'Publish'}
+            {busy === 'publish' ? t('admin.board.publishing') : t('admin.board.publish')}
           </Button>
           <Button
             variant="quiet"
@@ -458,7 +460,7 @@ export function BoardEditor({
               setVersions(versions ? null : (await api.listVersions(editor.dashboard.id)).versions)
             }
           >
-            History
+            {t('admin.board.history')}
           </Button>
         </div>
       </header>
@@ -488,20 +490,22 @@ export function BoardEditor({
             // A rollback is a publish: the walls change. Asked, by version,
             // and said plainly when it would also drop unsaved edits.
             if (busy || !(await confirmDialog({
-              title: `Put v${version} back on the walls?`,
-              body: `Every screen showing ${isolate(editor.dashboard.name)} switches to v${version} now.`
-                + (editor.dirty ? ' Your unsaved changes here are dropped.' : ''),
-              action: `Roll back to v${version}`,
+              title: t('admin.board.rollback.title', { version }),
+              body: [
+                t('admin.board.rollback.body', { name: editor.dashboard.name, version }),
+                editor.dirty ? t('admin.board.rollback.dropped') : '',
+              ].filter(Boolean).join(' '),
+              action: t('admin.board.rollback.action', { version }),
             }))) return;
             setBusy('publish');
-            setStatus({ tone: 'busy', message: `Rolling back to v${version}…` });
+            setStatus({ tone: 'busy', message: t('admin.board.rollback.busy', { version }) });
             try {
               await api.rollback(editor.dashboard.id, version);
               editor.replaceDocument(await api.getDashboard(editor.dashboard.id));
               setVersions(null);
-              setStatus({ tone: 'ok', message: `Rolled back to v${version}` });
+              setStatus({ tone: 'ok', message: t('admin.board.rollback.done', { version }) });
             } catch (cause) {
-              setStatus({ tone: 'error', message: `Roll back failed: ${(cause as Error).message}` });
+              setStatus({ tone: 'error', message: t('admin.board.rollback.failed', { error: (cause as Error).message }) });
             } finally {
               setBusy(null);
             }
@@ -512,7 +516,7 @@ export function BoardEditor({
 
       {/* The board's settings beside the signature move (§10.3): the device
           frame with the board as the screens show it now. */}
-      <main className="hda-split px-lg pt-md pb-xl max-[1000px]:px-md" aria-label="Board">
+      <main className="hda-split px-lg pt-md pb-xl max-[1000px]:px-md" aria-label={t('admin.board.main')}>
         <div className="hda-split__main">
           <div className="mb-sm flex flex-wrap items-center gap-xs">
             <Segmented
@@ -627,11 +631,11 @@ export function BoardEditor({
             <p className="hda-apply">{t('admin.arrange.previewHint')}</p>
           </aside>
         ) : (
-        <aside className="hda-split__aside" aria-label="Preview">
+        <aside className="hda-split__aside" aria-label={t('admin.board.preview')}>
           <Segmented
-            label="Show"
+            label={t('admin.board.show')}
             value={showing}
-            options={[{ value: 'live', label: 'On the screens' }, { value: 'draft', label: 'Your draft' }]}
+            options={[{ value: 'live', label: t('admin.board.show.live') }, { value: 'draft', label: t('admin.board.show.draft') }]}
             onChange={setShowing}
           />
           <DevicePreview
@@ -642,17 +646,17 @@ export function BoardEditor({
             height={profile?.height}
             stage={stage}
             title={showing === 'draft'
-              ? `${isolate(editor.dashboard.name)}, your saved draft`
-              : `${isolate(editor.dashboard.name)}, as the screens show it now`}
+              ? t('admin.board.preview.draft', { name: editor.dashboard.name })
+              : t('admin.board.preview.live', { name: editor.dashboard.name })}
             query={showing === 'draft' ? { draft: '1' } : undefined}
           />
-          <StageStrip value={stage} onChange={setStage} label="Show it at" />
+          <StageStrip value={stage} onChange={setStage} label={t('admin.board.stage')} />
           <p className="hda-apply">
             {showing === 'draft'
               ? editor.dirty
-                ? 'Your draft as last saved. Save to see your newest changes here. No screen shows it until you publish.'
-                : 'Your draft, here only. No screen shows it until you publish.'
-              : 'As the screens show it now. Publish to put your changes here and on the screens.'}
+                ? t('admin.board.apply.dirty')
+                : t('admin.board.apply.draft')
+              : t('admin.board.apply.live')}
           </p>
         </aside>
         )}
@@ -682,7 +686,7 @@ function ValidationBar({
     >
       <div className={NOTE_BODY}>
         <p>
-          <strong>{validation.ok ? 'No blocking problems' : 'Problems found'}</strong>
+          <strong>{validation.ok ? t('admin.board.validation.ok') : t('admin.board.validation.problems')}</strong>
           <span className="text-ink-2 tabular-nums">
             {t('admin.board.validationCounts', { widgets: validation.widget_count, entities: validation.entity_count, streams: validation.stream_count })}
           </span>
@@ -698,7 +702,7 @@ function ValidationBar({
         )}
       </div>
       <Button variant="quiet" size="tiny" onClick={onDismiss}>
-        Dismiss
+        {t('admin.board.dismiss')}
       </Button>
     </div>
   );
@@ -715,21 +719,21 @@ function VersionBar({
   onDismiss: () => void;
 }) {
   return (
-    <div className={`hda-note ${NOTE}`} role="region" aria-label="Published versions">
+    <div className={`hda-note ${NOTE}`} role="region" aria-label={t('admin.board.versions')}>
       <div className={NOTE_BODY}>
         <p>
-          <strong>Published versions</strong>
-          {versions.length === 0 && <span className="text-ink-2 tabular-nums">Never published</span>}
+          <strong>{t('admin.board.versions')}</strong>
+          {versions.length === 0 && <span className="text-ink-2 tabular-nums">{t('admin.board.versions.none')}</span>}
         </p>
         {versions.length > 0 && (
           <ul className={`${NOTE_LIST} tabular-nums [&>li]:inline-flex [&>li]:items-center [&>li]:gap-2xs`}>
             {versions.map((version) => (
               <li key={version.version}>
                 <span>
-                  v{version.version} · {new Date(version.updated_at).toLocaleString()}
+                  {t('admin.board.version', { version: version.version, at: new Date(version.updated_at).toLocaleString(formatLocale()) })}
                 </span>
                 <Button variant="quiet" size="tiny" onClick={() => onRollback(version.version)}>
-                  Roll back
+                  {t('admin.board.rollback')}
                 </Button>
               </li>
             ))}
@@ -737,7 +741,7 @@ function VersionBar({
         )}
       </div>
       <Button variant="quiet" size="tiny" onClick={onDismiss}>
-        Dismiss
+        {t('admin.board.dismiss')}
       </Button>
     </div>
   );

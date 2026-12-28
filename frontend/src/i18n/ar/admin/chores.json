@@ -177,7 +177,7 @@
   "admin.chores.house.unlocks.entity.hint": "مفتاح أو مساعد (input_boolean). وليس قفلًا ولا المنبّه ولا باب مرآب ولا بوّابة ولا بابًا.",
   "admin.chores.house.unlocks.form": "عندما تنتهي مهامهم",
   "admin.chores.house.unlocks.form.hint": "يجب تعليم كل ما في مخططهم لذلك اليوم: المهام والروتينات.",
-  "admin.chores.house.unlocks.hint": "عندما تُنجَز كل مهام الشخص وروتينه لذلك اليوم، يشغّل Homeframe شيئًا في Home Assistant: وقت الشاشة، أو التلفزيون، أو مقبس جهاز ألعاب. وإلغاء علامة يعيده إلى الإغلاق.",
+  "admin.chores.house.unlocks.hint": "عندما تُنجَز كل مهام الشخص وروتينه لذلك اليوم، يشغّل Homeframe شيئًا في Home Assistant: وقت الشاشة، أو التلفاز، أو مقبس جهاز ألعاب. وإلغاء علامة يعيده إلى الإغلاق.",
   "admin.chores.house.unlocks.off": "أغلقه عند",
   "admin.chores.house.unlocks.off.hint": "اختياري. المهام التي تُنجَز بعد هذا الوقت لا تشغّل شيئًا في ذلك اليوم.",
   "admin.chores.house.unlocks.person": "عندما ينتهي هذا الشخص",

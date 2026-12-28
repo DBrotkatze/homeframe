@@ -1,6 +1,10 @@
 /** The rule editor's vocabulary: the plain choices it offers and the helpers that map them to the wire model. */
 
 import type { CameraWatch, ContextRule, RuleAction, RuleScopeKind, RuleTriggerType } from '../../api';
+import { t } from '../../../src/core/i18n.js';
+
+/** A choice the editor offers: its wire value, said in the admin's language when it is asked for. */
+type Choice<V> = { value: V; label: string };
 
 export type ScreenStatus = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
@@ -11,12 +15,10 @@ export type ScreenStatus = { tone: 'ok' | 'error' | 'busy'; message: string } | 
  * here would be a rule that never runs — a rule loaded with one is shown as
  * such rather than silently edited into something else.
  */
-export const TRIGGER_CHOICES: { value: RuleTriggerType; label: string }[] = [
-  { value: 'entity_state', label: 'Something changes' },
-  { value: 'presence', label: 'Someone comes or goes' },
-  { value: 'occupancy', label: 'A room is used' },
-];
-export const FIRES: ReadonlySet<RuleTriggerType> = new Set(TRIGGER_CHOICES.map((c) => c.value));
+const TRIGGERS: RuleTriggerType[] = ['entity_state', 'presence', 'occupancy'];
+export const triggerChoices = (): Choice<RuleTriggerType>[] =>
+  TRIGGERS.map((value) => ({ value, label: t(`admin.ruleWords.trigger.${value}`) }));
+export const FIRES: ReadonlySet<RuleTriggerType> = new Set(TRIGGERS);
 
 /**
  * The action, said as a plain verb rather than as its wire type. Two of these
@@ -34,25 +36,16 @@ export type ActionKind =
   | 'note'
   | 'morning';
 
-export const ACTION_CHOICES: { value: ActionKind; label: string }[] = [
-  { value: 'popup_camera', label: 'Show a camera' },
-  { value: 'wake', label: 'Wake the screen' },
-  { value: 'switch_board', label: 'Switch to a board' },
-  { value: 'night_screen', label: 'Show the night screen' },
-  { value: 'go_dark', label: 'Go dark' },
-  { value: 'message', label: 'Show a message' },
-  // Once for the rooms in scope, on the walls and the TVs alike (rules/outputs.py).
-  { value: 'alert', label: 'Raise an alert' },
-  { value: 'note', label: 'Leave a note' },
-  { value: 'morning', label: 'Show the morning brief' },
+// An alert goes once to the rooms in scope, on the walls and the TVs alike (rules/outputs.py).
+const ACTIONS: ActionKind[] = [
+  'popup_camera', 'wake', 'switch_board', 'night_screen', 'go_dark', 'message', 'alert', 'note', 'morning',
 ];
+export const actionChoices = (): Choice<ActionKind>[] =>
+  ACTIONS.map((value) => ({ value, label: t(`admin.ruleWords.action.${value}`) }));
 
-export const SCOPE_CHOICES: { value: RuleScopeKind; label: string }[] = [
-  { value: 'global', label: 'Every screen' },
-  { value: 'occupied-room', label: 'Whichever room is in use' },
-  { value: 'room', label: 'One room' },
-  { value: 'panel', label: 'One screen' },
-];
+const SCOPES: RuleScopeKind[] = ['global', 'occupied-room', 'room', 'panel'];
+export const scopeChoices = (): Choice<RuleScopeKind>[] =>
+  SCOPES.map((value) => ({ value, label: t(`admin.ruleWords.scope.${value === 'occupied-room' ? 'occupied' : value}`) }));
 
 /** What the plain action select currently reads as, derived from the action. */
 export function kindOf(action: RuleAction): ActionKind {
@@ -168,23 +161,23 @@ export function emptyCameraWatch(): CameraWatch {
     face_window_seconds: 90,
     seconds: 120,
     announce_script: null,
-    announce_message: "Someone's at the {place}.",
+    // Said through the house, so in the admin's language; {place} is the server's to
+    // fill, quoted in the catalog so `t` keeps it as text.
+    announce_message: t('admin.ruleWords.announce'),
     notify_service: null,
     popup_on_walls: false,
   };
 }
 
 /** The labels the camera rule offers; Frigate has more, these are the door's. */
-export const CAMERA_LABELS: { value: string; label: string }[] = [
-  { value: 'person', label: 'A person' },
-  { value: 'package', label: 'A package' },
-  { value: 'car', label: 'A car' },
-  { value: 'dog', label: 'A dog' },
-  { value: 'cat', label: 'A cat' },
-];
+export const CAMERA_LABELS = ['person', 'package', 'car', 'dog', 'cat'];
+export const cameraLabels = (): Choice<string>[] =>
+  CAMERA_LABELS.map((value) => ({ value, label: t(`admin.ruleWords.label.${value}`) }));
 
-export const VERIFY_CHOICES: { value: CameraWatch['verify']; label: string }[] = [
-  { value: 'off', label: 'Off' },
-  { value: 'frigate', label: 'Frigate score only' },
-  { value: 'ai', label: 'AI check' },
-];
+/** A Frigate label inside a sentence ("a person"): one it knows by name, or the label as it is. */
+export const labelInSentence = (label: string): string =>
+  CAMERA_LABELS.includes(label) ? t(`admin.ruleWords.label.${label}.inSentence`) : label;
+
+const VERIFY: CameraWatch['verify'][] = ['off', 'frigate', 'ai'];
+export const verifyChoices = (): Choice<CameraWatch['verify']>[] =>
+  VERIFY.map((value) => ({ value, label: t(`admin.ruleWords.verify.${value}`) }));

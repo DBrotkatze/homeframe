@@ -1,9 +1,10 @@
 /** Custom tiles (#42): a manifest's kinds and actions in the household's words. */
 
-import { formatList, t } from '../../../src/core/i18n.js';
+import { formatList, hasMessage, t } from '../../../src/core/i18n.js';
 import type { RevokeReason, TileSlot } from '../../api';
 
-const known = (id: string) => t(id) !== id;
+// Asked, not said: a sentence whose English is on its way says '' (core/i18n.js).
+const known = (id: string) => hasMessage(id);
 
 /** "lights", "speakers and TVs": the kind of entity, never the domain's code where a word exists. */
 export function kindName(domain: string): string {

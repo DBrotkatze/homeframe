@@ -440,13 +440,17 @@ class AlertWatcher:
             self._notify_tasks.add(task)
             task.add_done_callback(self._notify_tasks.discard)
 
-    def _note_phone(self, state: str, message: str) -> None:
+    def _note_phone(
+        self, state: str, message: str, message_id: str, params: dict[str, Any]
+    ) -> None:
         board = getattr(self._ctx, "status", None)
         if board is not None:
             board.report("phone_notifications", state, message,
                          fix="" if state == "ok" else "Check the phone it sends to in the "
                          "alert's settings: it must be a notify action Home Assistant has.",
-                         help="phone-notifications")
+                         help="phone-notifications", message_id=message_id,
+                         fix_id="" if state == "ok" else "admin.status.phone.fix",
+                         params=params)
 
     async def _notify(self, key: NotifyKey, call: NotifyCall) -> None:
         rule_id, entity_id = key
@@ -471,9 +475,11 @@ class AlertWatcher:
                 if getattr(self._ctx.ha, "is_connected", False):
                     # Home Assistant answered and refused: a phone that is gone, an
                     # action renamed. Said where the admin looks, not only logged.
+                    error = str(getattr(result, "error", None) or result.code)
                     self._note_phone(
                         "degraded", f"An alert could not be sent to {call.notify_service}: "
-                        f"{getattr(result, 'error', None) or result.code}")
+                        f"{error}", "admin.status.phone.failed",
+                        {"service": call.notify_service, "error": error})
                 return
             if self._notify_pending.get(key) is call:
                 del self._notify_pending[key]
@@ -485,6 +491,7 @@ class AlertWatcher:
                 "alert_notified", rule=rule_id, entity=entity_id,
                 action=call.action, service=call.notify_service,
             )
-            self._note_phone("ok", f"Alerts reach {call.notify_service}.")
+            self._note_phone("ok", f"Alerts reach {call.notify_service}.",
+                             "admin.status.phone.ok", {"service": call.notify_service})
         finally:
             self._notify_in_flight.discard(key)

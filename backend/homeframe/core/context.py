@@ -762,9 +762,12 @@ class AppContext:
             if isinstance(user, dict) and user.get("is_admin") is False:
                 context.status.report("home_assistant", "degraded", NOT_ADMIN_MESSAGE,
                                       fix="Make a new token as an administrator and save it "
-                                      "under Connections.", help="home-assistant")
+                                      "under Connections.", help="home-assistant",
+                                      message_id="admin.status.ha.notAdmin",
+                                      fix_id="admin.status.ha.notAdminFix")
             else:
-                context.status.ok("home_assistant", "Connected as an administrator.")
+                context.status.ok("home_assistant", "Connected as an administrator.",
+                                  message_id="admin.status.ha.admin")
 
         ha.on_connect(check_admin)
         # The picture library reports Immich's state here (pictures/library.py).

@@ -91,7 +91,7 @@ export function ThemeEditor({ id, compare = false, dashboards, go }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftJson]);
 
-  useUnsaved(dirty, `the theme “${draft?.name ?? 'theme'}”`);
+  useUnsaved(dirty, draft?.name ? t('admin.themes.unsaved', { name: draft.name }) : t('admin.themes.unsavedUnnamed'));
 
   const boards = dashboards.filter((board) => isWindowBoard(board) && board.published);
   const board = boards.find((entry) => entry.id === boardId) ?? previewBoard(dashboards);

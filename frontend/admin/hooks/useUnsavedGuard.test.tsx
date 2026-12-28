@@ -5,6 +5,12 @@ const confirm = vi.hoisted(() => vi.fn());
 vi.mock('../components/ui/confirm', () => ({ confirmDialog: confirm }));
 
 import { _resetUnsaved, installUnsavedGuard, okToLeave, useUnsaved } from './useUnsavedGuard';
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import adminWords from '../../src/i18n/en/admin';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
+
+registerCatalog('en', adminWords);
+registerCatalog('de', translatedAdmin('de'));
 
 function Form({ dirty }: { dirty: boolean }) {
   useUnsaved(dirty, 'the night settings');
@@ -16,6 +22,27 @@ beforeEach(() => { window.location.hash = '#/screens'; uninstall = installUnsave
 afterEach(() => { uninstall(); _resetUnsaved(); });
 
 describe('the unsaved-changes guard', () => {
+  it('asks in the admin\'s language, naming each form the language\'s way (#332)', async () => {
+    confirm.mockResolvedValue(false);
+    await setLocale('de');
+    try {
+      function Two() {
+        useUnsaved(true, 'die Nachteinstellungen');
+        useUnsaved(true, 'dieses Board');
+        return null;
+      }
+      render(<Two />);
+      await okToLeave();
+      expect(confirm).toHaveBeenCalledWith({
+        title: 'Ohne Speichern verlassen?',
+        body: 'Noch nicht gespeichert: die Nachteinstellungen und dieses Board. Wenn du gehst, gehen die Änderungen verloren.',
+        action: 'Ohne Speichern verlassen',
+      });
+    } finally {
+      await setLocale('en-US');
+    }
+  });
+
   it('lets a clean page go without asking', async () => {
     expect(await okToLeave()).toBe(true);
     expect(confirm).not.toHaveBeenCalled();

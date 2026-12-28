@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Chip } from '../ui/ad';
 import { api, type RuleDecision } from '../../api';
-import { formatLocale } from '../../../src/core/i18n.js';
+import { formatLocale, t } from '../../../src/core/i18n.js';
 
 /** "4:05 PM" from the server's Unix seconds, in the browser's local time. */
 export function decisionTime(at: number): string {
@@ -15,7 +15,7 @@ export function DecisionLine({ decision, name }: { decision: RuleDecision; name?
     <li className="flex flex-wrap items-baseline gap-sm" data-testid="rule-decision">
       <span className="hda-dim tabular-nums">{decisionTime(decision.at)}</span>
       <Chip tone={decision.outcome === 'fired' ? 'ok' : 'plain'}>
-        {decision.outcome === 'fired' ? 'did it' : 'held back'}
+        {decision.outcome === 'fired' ? t('admin.engine.didIt') : t('admin.engine.held')}
       </Chip>
       {name ? <b dir="auto">{name}</b> : null}
       <span>{decision.reason}</span>
@@ -42,7 +42,7 @@ export function RuleHistory({ ruleId }: { ruleId: string }) {
   if (history === null) return null;
   return (
     <div className="grid gap-xs" data-testid="rule-history">
-      <span className="hda-field__label">Lately</span>
+      <span className="hda-field__label">{t('admin.engine.lately')}</span>
       {history.length ? (
         <ul className="m-0 grid list-none gap-2xs p-0">
           {history.slice(0, 10).map((decision, index) => (
@@ -50,7 +50,7 @@ export function RuleHistory({ ruleId }: { ruleId: string }) {
           ))}
         </ul>
       ) : (
-        <p className="hda-field__hint">Nothing yet — it has not been set off since the server started.</p>
+        <p className="hda-field__hint">{t('admin.engine.nothingYet')}</p>
       )}
     </div>
   );

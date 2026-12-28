@@ -1,0 +1,6 @@
+{
+  "admin.unsaved.title": "المغادرة دون حفظ؟",
+  "admin.unsaved.body": "تغييراتك على {what} لم تُحفظ بعد. المغادرة تتجاهلها.",
+  "admin.unsaved.action": "المغادرة دون حفظ",
+  "admin.unsaved.these": "هذه التغييرات"
+}

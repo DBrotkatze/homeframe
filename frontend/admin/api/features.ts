@@ -1,6 +1,7 @@
 /** Admin API: features, what each needs, and the help articles (backend api/features.py). */
 
 import { request } from './http';
+import type { StatusWords } from '../lib/statusWords';
 
 export type Tier = 'core' | 'recommended' | 'optional';
 /** stable: runs in real homes every day · beta: built and tested, not yet run on a real device */
@@ -24,6 +25,10 @@ export interface DependencyState {
   presence_known?: boolean;
   message?: string;
   fix?: string;
+  /** The status board's word ids for `message` and `fix`, and their values (#332, lib/statusWords.ts). */
+  message_id?: string;
+  fix_id?: string;
+  params?: Record<string, unknown>;
   since?: number;
   what_it_is: string;
   why: string;
@@ -69,7 +74,7 @@ export interface FeatureInfo {
   state: FeatureStateName;
   builds_on: string[];
   needs: FeatureNeed[];
-  problem?: { state: string; message: string; fix: string; help: string };
+  problem?: { state: string; message: string; fix: string; help: string } & StatusWords;
 }
 
 export interface AttentionItem {
@@ -86,7 +91,7 @@ export interface AttentionItem {
    * its own sentence (#332): the admin says those and `text` in its language.
    * An older server leaves it out.
    */
-  said?: { message: string; fix: string };
+  said?: { message: string; fix: string } & StatusWords;
 }
 
 export interface FeatureCatalog {

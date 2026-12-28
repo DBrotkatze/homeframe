@@ -44,17 +44,14 @@ import {
   type AlertSeverity,
   type LiveAlert,
 } from '../api';
-import { freeId, slugify } from '../lib/ids';
-import { isolate } from '../../src/core/format.js';
+import { freeId } from '../lib/ids';
 import { t } from '../../src/core/i18n.js';
 
 type ScreenStatus = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
-const SEVERITIES: { value: AlertSeverity; label: string }[] = [
-  { value: 'info', label: 'Info' },
-  { value: 'warning', label: 'Warning' },
-  { value: 'critical', label: 'Critical' },
-];
+const SEVERITY_ORDER: AlertSeverity[] = ['info', 'warning', 'critical'];
+/** A severity in the admin's language. */
+const severityWord = (severity: AlertSeverity) => t(`admin.automation.alerts.severity.${severity}`);
 
 /** Severity as the wall's chip grammar: a square red dot for the bad state,
  *  warn for what needs somebody soon, dim for what is only worth knowing. */
@@ -64,34 +61,30 @@ const SEVERITY_TONE: Record<AlertSeverity, ChipTone> = {
   info: 'idle',
 };
 
-/** Common shapes, so the usual rule is three taps rather than six fields. */
-const PRESETS: { label: string; rule: Partial<AlertRule> }[] = [
-  {
-    label: 'A lock left unlocked',
-    rule: { domain: 'lock', states: ['unlocked'], delay_seconds: 300,
-      severity: 'warning', text: '{name} is unlocked' },
-  },
-  {
-    label: 'A door or window left open',
-    rule: { domain: 'binary_sensor', device_classes: ['door', 'window'], states: ['on'],
-      delay_seconds: 600, severity: 'warning', text: '{name} is open' },
-  },
-  {
-    label: 'A garage left open',
-    rule: { domain: 'cover', device_classes: ['garage'], states: ['open', 'opening'],
-      delay_seconds: 600, severity: 'warning', text: '{name} has been open a while' },
-  },
-  {
-    label: 'Smoke, gas or water',
-    rule: { domain: 'binary_sensor', device_classes: ['smoke', 'gas', 'moisture'],
-      states: ['on'], delay_seconds: 0, severity: 'critical', text: '{name}' },
-  },
-  {
-    label: 'A battery running out',
-    rule: { domain: 'binary_sensor', device_classes: ['battery'], states: ['on'],
-      delay_seconds: 3600, severity: 'info', text: '{name} battery is low' },
-  },
+/**
+ * Common shapes, so the usual rule is three taps rather than six fields. The
+ * id is the shape's in every language (a shape already added opens, whatever
+ * language added it); its name and what the walls say are the admin's.
+ */
+const PRESETS: { id: string; key: string; says?: boolean; rule: Partial<AlertRule> }[] = [
+  { id: 'a_lock_left_unlocked', key: 'lock', says: true,
+    rule: { domain: 'lock', states: ['unlocked'], delay_seconds: 300, severity: 'warning' } },
+  { id: 'a_door_or_window_left_open', key: 'door', says: true,
+    rule: { domain: 'binary_sensor', device_classes: ['door', 'window'], states: ['on'], delay_seconds: 600, severity: 'warning' } },
+  { id: 'a_garage_left_open', key: 'garage', says: true,
+    rule: { domain: 'cover', device_classes: ['garage'], states: ['open', 'opening'], delay_seconds: 600, severity: 'warning' } },
+  { id: 'smoke_gas_or_water', key: 'smoke',
+    rule: { domain: 'binary_sensor', device_classes: ['smoke', 'gas', 'moisture'], states: ['on'], delay_seconds: 0, severity: 'critical', text: '{name}' } },
+  { id: 'a_battery_running_out', key: 'battery', says: true,
+    rule: { domain: 'binary_sensor', device_classes: ['battery'], states: ['on'], delay_seconds: 3600, severity: 'info' } },
 ];
+/**
+ * A preset's name, and its wall sentence. The sentence's {name} is the
+ * server's to fill, so the catalog quotes it ('{name}'): text, never a value
+ * of `t`, which would isolate it on a right-to-left page.
+ */
+const presetName = (key: string) => t(`admin.automation.alerts.preset.${key}`);
+const presetSays = (key: string) => t(`admin.automation.alerts.preset.${key}.says`);
 
 const EMPTY: Omit<AlertRule, 'id'> = {
   name: '',
@@ -115,19 +108,23 @@ const asList = (value: string): string[] =>
 /** "for 12 min" — how long a live alert has been true, in the units a person
  *  would use. Under a minute is said as such rather than as a count of seconds. */
 function forHowLong(seconds: number): string {
-  if (seconds < 60) return 'for under a minute';
+  if (seconds < 60) return t('admin.automation.alerts.for.underMinute');
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `for ${minutes} min`;
+  if (minutes < 60) return t('admin.automation.alerts.for.minutes', { minutes });
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest ? `for ${hours} h ${rest} min` : `for ${hours} h`;
+  return rest
+    ? t('admin.automation.alerts.for.hoursMinutes', { hours, minutes: rest })
+    : t('admin.automation.alerts.for.hours', { hours });
 }
 
 /** The delay as the row reads it: "after 5 min" or "at once". */
 function afterHowLong(seconds: number): string {
-  if (!seconds) return 'at once';
+  if (!seconds) return t('admin.automation.alerts.after.now');
   const minutes = Math.round(seconds / 60);
-  return minutes < 60 ? `after ${minutes} min` : `after ${Math.round(minutes / 60)} h`;
+  return minutes < 60
+    ? t('admin.automation.alerts.after.minutes', { minutes })
+    : t('admin.automation.alerts.after.hours', { hours: Math.round(minutes / 60) });
 }
 
 /**
@@ -157,13 +154,13 @@ function DelayField({
 }) {
   return (
     <Field
-      label="Only after"
+      label={t('admin.automation.alerts.delay')}
       hint={
         seconds === 0
           // Right for a smoke alarm and wrong for a door, and the difference is
           // invisible unless it is said.
-          ? 'Fires immediately — right for smoke, wrong for a door.'
-          : 'How long it has to hold before it is worth saying.'
+          ? t('admin.automation.alerts.delay.now')
+          : t('admin.automation.alerts.delay.hint')
       }
     >
       {/* Minutes, a number beside its unit; the input four digits wide. */}
@@ -176,7 +173,7 @@ function DelayField({
           value={Math.round(seconds / 60)}
           onChange={(event) => onChange(Math.max(0, Number(event.target.value) || 0) * 60)}
         />
-        <span className="text-sm text-ink-2">minutes</span>
+        <span className="text-sm text-ink-2">{t('admin.automation.alerts.minutes')}</span>
       </span>
     </Field>
   );
@@ -203,8 +200,8 @@ function EntityList({
               key={id}
               type="button"
               className="hda-chip hda-chip--plain hda-chip--mono group"
-              aria-label={`Stop watching ${id}`}
-              title="Stop watching"
+              aria-label={t('admin.automation.alerts.unwatchOne', { id })}
+              title={t('admin.automation.alerts.unwatch')}
               onClick={() => onChange(ids.filter((other) => other !== id))}
             >
               {id}
@@ -214,7 +211,7 @@ function EntityList({
         </div>
       ) : null}
       <EntityPicker
-        label="Add an entity"
+        label={t('admin.automation.alerts.addEntity')}
         value={null}
         allowClear={false}
         onChange={(id) => {
@@ -260,27 +257,27 @@ function Editor({
     <div className="hda-surface hda-surface--inset grid gap-lg">
       <div className="hda-fields">
         <div className="hda-fields hda-fields--pair">
-          <Field label="Name">
+          <Field label={t('admin.automation.alerts.name')}>
             <Input
               type="text"
               value={draft.name}
               maxLength={64}
-              placeholder="Garage left open"
+              placeholder={t('admin.automation.alerts.name.placeholder')}
               onChange={(event) => patch({ name: event.target.value })}
             />
           </Field>
-          <GroupField label="Severity" hint="Worst first on the wall — critical outranks warning outranks info.">
+          <GroupField label={t('admin.automation.alerts.severity')} hint={t('admin.automation.alerts.severity.hint')}>
             <Segmented
-              label="Severity"
+              label={t('admin.automation.alerts.severity')}
               value={draft.severity}
-              options={SEVERITIES}
+              options={SEVERITY_ORDER.map((value) => ({ value, label: severityWord(value) }))}
               onChange={(severity) => patch({ severity })}
             />
           </GroupField>
         </div>
 
         <div className="hda-fields hda-fields--pair">
-          <Field label="Watch this kind" hint="A domain — lock, cover, binary_sensor.">
+          <Field label={t('admin.automation.alerts.domain')} hint={t('admin.automation.alerts.domain.hint')}>
             <Input
               type="text"
               mono
@@ -289,7 +286,7 @@ function Editor({
               onChange={(event) => patch({ domain: event.target.value.trim() })}
             />
           </Field>
-          <Field label="Of these classes" hint="Blank for all of that kind.">
+          <Field label={t('admin.automation.alerts.classes')} hint={t('admin.automation.alerts.classes.hint')}>
             <Input
               type="text"
               mono
@@ -302,10 +299,10 @@ function Editor({
 
         <div className="hda-fields hda-fields--pair">
           <Field
-            label="Alert when the state is"
-            hint={noStates && !statesTouched ? 'At least one state, comma-separated.' : undefined}
+            label={t('admin.automation.alerts.states')}
+            hint={noStates && !statesTouched ? t('admin.automation.alerts.states.hint') : undefined}
             // The one rule the server refuses. Saying so here beats a 422.
-            error={noStates && statesTouched ? 'Needs at least one state to watch for' : undefined}
+            error={noStates && statesTouched ? t('admin.automation.alerts.states.needed') : undefined}
           >
             <Input
               type="text"
@@ -326,17 +323,17 @@ function Editor({
             nobody acting on it. The same rule — same delay, same enable —
             can also reach a phone. */}
         <div className="hda-fields hda-fields--pair">
-          <Field label="Beyond the wall" as="div">
+          <Field label={t('admin.automation.alerts.beyond')} as="div">
             <Check
-              label="Also notify in Home Assistant"
+              label={t('admin.automation.alerts.notify')}
               checked={draft.notify ?? false}
               onChange={(event) => patch({ notify: event.target.checked })}
             />
           </Field>
           {draft.notify && (
             <Field
-              label="Notify through"
-              hint="persistent_notification is the tray card, raised while the alert is live and dismissed when it clears. A notify.<target> service gets one message when it goes live."
+              label={t('admin.automation.alerts.notifyThrough')}
+              hint={t('admin.automation.alerts.notifyThrough.hint')}
             >
               <Input
                 type="text"
@@ -350,8 +347,8 @@ function Editor({
         </div>
 
         <Field
-          label="Ignore anything matching"
-          hint="Parts of an entity id to leave out — this house’s door sensors are mostly the car."
+          label={t('admin.automation.alerts.exclude')}
+          hint={t('admin.automation.alerts.exclude.hint')}
         >
           <Input
             type="text"
@@ -362,11 +359,11 @@ function Editor({
           />
         </Field>
 
-        <GroupField label="Also watch these exactly" hint="Optional — added to whatever the kind-match finds.">
+        <GroupField label={t('admin.automation.alerts.exactly')} hint={t('admin.automation.alerts.exactly.hint')}>
           <EntityList ids={draft.entity_ids} onChange={(entity_ids) => patch({ entity_ids })} />
         </GroupField>
 
-        <Field label="What the screen says" hint="Type {name} where the name of what changed goes: “{name} is open” says “Front door is open”.">
+        <Field label={t('admin.automation.alerts.text')} hint={t('admin.automation.alerts.text.hint')}>
           <Input
             type="text"
             value={draft.text}
@@ -383,12 +380,12 @@ function Editor({
           state={saving ? 'loading' : 'idle'}
           onClick={save}
         >
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? t('admin.automation.alerts.saving') : t('admin.automation.alerts.save')}
         </Button>
-        <Button onClick={onCancel} disabled={saving}>Cancel</Button>
+        <Button onClick={onCancel} disabled={saving}>{t('admin.automation.alerts.cancel')}</Button>
         {onDelete ? (
           <Button variant="danger" onClick={onDelete} disabled={saving} className="ms-auto">
-            Delete
+            {t('admin.automation.alerts.delete')}
           </Button>
         ) : null}
       </div>
@@ -398,14 +395,14 @@ function Editor({
 
 /** The kind-match and the explicit list, as one short phrase for the row. */
 /** What a rule watches, in the household's words: the domain is the code's. */
-const DOMAIN_WORDS: Record<string, string> = {
-  binary_sensor: 'Sensors', sensor: 'Sensors', cover: 'Doors and blinds', lock: 'Locks', light: 'Lights',
-  switch: 'Switches', climate: 'Heating', alarm_control_panel: 'Alarm', media_player: 'Speakers and TVs',
-  camera: 'Cameras', person: 'People', vacuum: 'Vacuum', water_heater: 'Water heater',
-  panel: 'Screens', panel_battery: 'Tablet batteries',
-};
+const DOMAIN_WORDS = new Set([
+  'binary_sensor', 'sensor', 'cover', 'lock', 'light', 'switch', 'climate', 'alarm_control_panel', 'media_player',
+  'camera', 'person', 'vacuum', 'water_heater', 'panel', 'panel_battery',
+]);
 export function domainWords(domain: string): string {
-  return DOMAIN_WORDS[domain] ?? domain.charAt(0).toUpperCase() + domain.slice(1).replace(/_/g, ' ');
+  return DOMAIN_WORDS.has(domain)
+    ? t(`admin.automation.alerts.domain.${domain}`)
+    : domain.charAt(0).toUpperCase() + domain.slice(1).replace(/_/g, ' ');
 }
 
 /**
@@ -431,7 +428,7 @@ function watches(rule: AlertRule) {
   if (rule.entity_ids.length) {
     parts.push(
       <span key="ids" className="hda-dim">
-        {rule.entity_ids.length === 1 ? '1 entity' : `${rule.entity_ids.length} entities`}
+        {t('admin.automation.alerts.entities', { count: rule.entity_ids.length })}
       </span>,
     );
   }
@@ -459,14 +456,14 @@ export function Alerts() {
       setRules((await api.listAlerts()).alerts);
     } catch (error) {
       setRules((current) => current ?? []);
-      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : 'Failed' });
+      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : t('admin.automation.alerts.failed') });
     }
     try {
       setLive((await api.liveAlerts()).alerts);
       setLiveError(null);
     } catch (error) {
       // Not "nothing is wrong": that is a claim, and it could not be checked.
-      setLiveError(error instanceof ApiError ? error.message : 'No answer');
+      setLiveError(error instanceof ApiError ? error.message : t('admin.automation.alerts.noAnswer'));
     }
   }, []);
 
@@ -502,30 +499,30 @@ export function Alerts() {
       await api.saveAlert(id, body);
       setEditing(null);
       setAdding(false);
-      setStatus({ tone: 'ok', message: 'Saved' });
+      setStatus({ tone: 'ok', message: t('admin.automation.alerts.saved') });
       load();
       return true;
     } catch (error) {
       // Put it back. A toggle that stayed flipped after a failed save is a
       // lie about what the panels are doing.
       setRules(before);
-      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : 'Failed' });
+      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : t('admin.automation.alerts.failed') });
       return false;
     }
   };
 
   const remove = async (rule: AlertRule) => {
     if (!(await confirmDialog({
-      title: `Delete “${isolate(rule.name)}”?`,
-      body: 'Screens stop showing it at once.',
+      title: t('admin.automation.alerts.delete.title', { name: rule.name }),
+      body: t('admin.automation.alerts.delete.body'),
     }))) return;
     try {
       await api.deleteAlert(rule.id);
       setEditing(null);
-      setStatus({ tone: 'ok', message: 'Deleted' });
+      setStatus({ tone: 'ok', message: t('admin.automation.alerts.deleted') });
       load();
     } catch (error) {
-      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : 'Failed' });
+      setStatus({ tone: 'error', message: error instanceof ApiError ? error.message : t('admin.automation.alerts.failed') });
     }
   };
 
@@ -533,21 +530,21 @@ export function Alerts() {
     <>
       <Section
         id="alerts-live"
-        title="Live now"
-        hint="Exactly what the walls are showing at this moment — the honest check on the rules below."
+        title={t('admin.automation.alerts.live')}
+        hint={t('admin.automation.alerts.live.hint')}
       >
         {liveError ? (
-          <Status status={{ tone: 'error', message: `Could not read what the walls show right now: ${liveError}` }} />
+          <Status status={{ tone: 'error', message: t('admin.automation.alerts.live.unread', { error: liveError }) }} />
         ) : live === null ? (
           <Empty nothingToDo>{t('admin.automation.alerts.liveLoading')}</Empty>
         ) : live.length === 0 ? (
-          <Empty nothingToDo>Nothing is wrong.</Empty>
+          <Empty nothingToDo>{t('admin.automation.alerts.live.none')}</Empty>
         ) : (
           <div className="hda-rows" data-testid="live-alerts">
             {live.map((alert) => (
               <div key={`${alert.rule_id}:${alert.entity_id}`} className="hda-rowitem">
                 <div className="hda-rowitem__lead">
-                  <Chip tone={SEVERITY_TONE[alert.severity]}>{alert.severity}</Chip>
+                  <Chip tone={SEVERITY_TONE[alert.severity]}>{severityWord(alert.severity)}</Chip>
                   <div className="hda-grow">
                     <div className="hda-rowitem__title">{alert.text}</div>
                     <div className="hda-rowitem__meta"><EntityName id={alert.entity_id} /></div>
@@ -563,12 +560,12 @@ export function Alerts() {
 
       <Section
         id="alerts-rules"
-        title="Rules"
-        hint="Every one is a state and a duration — “unlocked” is somebody coming in, “unlocked for ten minutes” is a door that was left."
+        title={t('admin.automation.alerts.rules')}
+        hint={t('admin.automation.alerts.rules.hint')}
         actions={
           adding ? null : (
             <Button variant="primary" onClick={() => { setEditing(null); setAdding(true); }}>
-              Add an alert
+              {t('admin.automation.alerts.add')}
             </Button>
           )
         }
@@ -577,22 +574,22 @@ export function Alerts() {
           <Empty nothingToDo>{t('admin.automation.alerts.loading')}</Empty>
         ) : rules.length === 0 && !adding ? (
           <EmptyState
-            title="No alert rules yet"
-            action={<Button variant="primary" onClick={() => { setEditing(null); setAdding(true); }}>Add an alert</Button>}
+            title={t('admin.automation.alerts.empty')}
+            action={<Button variant="primary" onClick={() => { setEditing(null); setAdding(true); }}>{t('admin.automation.alerts.add')}</Button>}
           >
-            An alert interrupts the screens when a door is left unlocked or something stays in a state too long.
+            {t('admin.automation.alerts.empty.body')}
           </EmptyState>
         ) : (
           <Table>
             <thead>
               <tr>
-                <th scope="col"><span className="hda-sr-only">On</span></th>
-                <th scope="col">Name</th>
-                <th scope="col">Watches</th>
-                <th scope="col">Severity</th>
-                <th scope="col" className="min-[641px]:max-[1100px]:hidden">Says</th>
-                <th scope="col" className="hda-num">After</th>
-                <th scope="col"><span className="hda-sr-only">Actions</span></th>
+                <th scope="col"><span className="hda-sr-only">{t('admin.automation.alerts.column.on')}</span></th>
+                <th scope="col">{t('admin.automation.alerts.column.name')}</th>
+                <th scope="col">{t('admin.automation.alerts.column.watches')}</th>
+                <th scope="col">{t('admin.automation.alerts.column.severity')}</th>
+                <th scope="col" className="min-[641px]:max-[1100px]:hidden">{t('admin.automation.alerts.column.says')}</th>
+                <th scope="col" className="hda-num">{t('admin.automation.alerts.column.after')}</th>
+                <th scope="col"><span className="hda-sr-only">{t('admin.automation.alerts.column.actions')}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -607,8 +604,8 @@ export function Alerts() {
                     <td className="hda-table__toggle">
                       <Check
                         checked={rule.enabled}
-                        aria-label={`${isolate(rule.name)} enabled`}
-                        label={<span className="hda-sr-only">On</span>}
+                        aria-label={t('admin.automation.alerts.enabled', { name: rule.name })}
+                        label={<span className="hda-sr-only">{t('admin.automation.alerts.column.on')}</span>}
                         onChange={(event) => save({ ...rule, enabled: event.target.checked })}
                       />
                     </td>
@@ -616,7 +613,7 @@ export function Alerts() {
                     {/* One line each while there is room: wrapped, a list of rules turns ragged
                         and the action buttons stop lining up. The message goes first when narrow. */}
                     <td className="min-[1101px]:whitespace-nowrap [&_.hda-id]:text-ink">{watches(rule)}</td>
-                    <td><Chip tone={SEVERITY_TONE[rule.severity]} className="capitalize">{rule.severity}</Chip></td>
+                    <td><Chip tone={SEVERITY_TONE[rule.severity]}>{severityWord(rule.severity)}</Chip></td>
                     <td className="hda-dim min-[641px]:max-w-72 min-[641px]:truncate min-[641px]:max-[1100px]:hidden">{says(rule)}</td>
                     <td className="hda-num">{afterHowLong(rule.delay_seconds)}</td>
                     <td>
@@ -627,10 +624,10 @@ export function Alerts() {
                           aria-expanded={open}
                           onClick={() => { setAdding(false); setEditing(open ? null : rule.id); }}
                         >
-                          {open ? 'Close' : 'Edit'}
+                          {open ? t('admin.automation.alerts.close') : t('admin.automation.alerts.edit')}
                         </Button>
                         {/* Delete is kept apart from Edit, behind More… as on Rooms and Boards (#332). */}
-                        <RowMenu name={rule.name} actions={[{ label: 'Delete', danger: true, onSelect: () => void remove(rule) }]} />
+                        <RowMenu name={rule.name} actions={[{ label: t('admin.automation.alerts.delete'), danger: true, onSelect: () => void remove(rule) }]} />
                       </div>
                     </td>
                   </tr>,
@@ -660,26 +657,27 @@ export function Alerts() {
           />
         ) : rules === null ? null : (
           <div className="grid gap-xs">
-            <span className="hda-field__label">Start from a shape</span>
+            <span className="hda-field__label">{t('admin.automation.alerts.shapes')}</span>
             {/* Presets rather than a blank form: the usual rule is one of five
                 shapes, and starting from one turns six fields into a name. */}
             <div className="hda-row">
               {PRESETS.map((preset) => (
                 <Button
-                  key={preset.label}
+                  key={preset.id}
                   size="sm"
                   onClick={() => {
                     // A shape already in the list opens that rule; saving it
                     // again would reset whatever was changed in it since.
-                    const id = slugify(preset.label, 'alert');
+                    const { id } = preset;
                     if ((rules ?? []).some((rule) => rule.id === id)) {
                       setEditing(id);
                       return;
                     }
-                    void save({ ...EMPTY, ...preset.rule, name: preset.label, id } as AlertRule);
+                    const text = preset.says ? presetSays(preset.key) : preset.rule.text;
+                    void save({ ...EMPTY, ...preset.rule, text, name: presetName(preset.key), id } as AlertRule);
                   }}
                 >
-                  {preset.label}
+                  {presetName(preset.key)}
                 </Button>
               ))}
             </div>

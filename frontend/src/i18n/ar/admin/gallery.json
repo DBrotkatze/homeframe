@@ -16,7 +16,7 @@
   "admin.gallery.device.wall": "جدارية",
   "admin.gallery.device.tablet": "جهاز لوحي",
   "admin.gallery.device.phone": "هاتف",
-  "admin.gallery.device.tv": "تلفزيون",
+  "admin.gallery.device.tv": "تلفاز",
   "admin.gallery.device.eink": "حبر إلكتروني",
   "admin.gallery.count": "{count, plural, =0 {لا شيء يطابق} one {يُعرض واحد} two {يُعرض اثنان} few {يُعرض #} many {يُعرض #} other {يُعرض #}}",
   "admin.gallery.kind.board": "لوحة",

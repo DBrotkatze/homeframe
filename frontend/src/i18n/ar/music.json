@@ -52,7 +52,7 @@
   "music.screenSound.leftOut": "لا يُشغَّل الآن في {rooms}.",
   "music.screenSound.silenced": "سماعات تلك الشاشة مكتومة ما دامت سماعة غرفتها تعمل.",
   "music.screenSound.whyRoom": "{room}: {why}",
-  "music.screenSound.why.tv_sound": "صوتها من التلفزيون، ولا يمكنه العمل مع السماعات في الوقت نفسه",
+  "music.screenSound.why.tv_sound": "صوتها من التلفاز، ولا يمكنه العمل مع السماعات في الوقت نفسه",
   "music.screenSound.why.asleep": "هناك من هو في السرير أو نائم",
   "music.screenSound.why.busy": "سماعتها تشغّل شيئًا آخر",
   "music.screenSound.why.unavailable": "سماعتها غير متاحة",

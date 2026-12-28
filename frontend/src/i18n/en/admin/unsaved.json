@@ -1,0 +1,6 @@
+{
+  "admin.unsaved.title": "Leave without saving?",
+  "admin.unsaved.body": "Your changes to {what} are not saved yet. Leaving drops them.",
+  "admin.unsaved.action": "Leave without saving",
+  "admin.unsaved.these": "these changes"
+}
