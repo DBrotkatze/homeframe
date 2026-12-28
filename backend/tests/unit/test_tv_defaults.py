@@ -123,6 +123,20 @@ def test_a_copy_keeps_the_settings_and_takes_its_own_rooms_bits() -> None:
     assert (garage["room_lights"], garage["music_player"], garage["quick_actions"]) == ([], "", [])
 
 
+def test_a_copy_follows_the_house_row_order_not_the_other_tv_s_own() -> None:
+    """#315: the copied TV's own row order stays with it; the new one has none."""
+    office = config.default_config("office")
+    office["home_rows"] = ["apps", "plex", "live_tv"]
+
+    garage = config.copied_config(office)
+
+    assert "home_rows" not in garage
+    assert office["home_rows"] == ["apps", "plex", "live_tv"]
+    assert config.home_rows_for(garage.get("home_rows"), ["live_tv", "plex", "apps"]) == [
+        "live_tv", "plex", "apps"
+    ]
+
+
 # --- the house's entities by role (what the info lines read) ----------------------
 
 HOME = [

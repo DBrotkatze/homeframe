@@ -401,6 +401,10 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
     cfg["clock_face"] = config.clock_face_of(cfg.get("clock_face"))
     # Its row order, or the house's (Screens → The TV app) where it has none of its own.
     house_rows = appearance.get().tv_home_rows if appearance is not None else None
+    # The TV's Settings → Row order shows "House default" (and which order that is)
+    # while it has none of its own (#315).
+    cfg["home_rows_own"] = isinstance(cfg.get("home_rows"), list)
+    cfg["house_home_rows"] = config.home_rows_of(house_rows)
     cfg["home_rows"] = config.home_rows_for(cfg.get("home_rows"), house_rows)
     # Its photo filters (favorites only, a rating, archived left out: #122),
     # and its room's photos where the room has some (core/frames.py `room_plan`).
