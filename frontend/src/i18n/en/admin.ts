@@ -12,8 +12,21 @@
  * `admin.test.js` beside this file holds the parts to their rules.
  *
  * Other languages keep one file each (`i18n/<tag>/admin.json`).
+ *
+ * Left out: what the server already says in English (`SERVER_SAID`), a
+ * feature's summary, where it is set up and why it needs a connection
+ * (features/registry.yaml through /api/features, #332). Their files are the
+ * translators' English, held to the registry by a backend test
+ * (test_feature_registry.py); bundling them would send the same words twice
+ * (about 9 KB gzipped). Another language's parts of them are fetched like any
+ * other (admin/components/features/names.ts says them).
  */
-const parts = import.meta.glob<Record<string, string>>('./admin/*.json', { eager: true, import: 'default' });
+export const SERVER_SAID = ['featureNeed.json', 'featureSummary.json', 'featureWhere.json'];
+
+const parts = import.meta.glob<Record<string, string>>(
+  ['./admin/*.json', '!./admin/featureSummary.json', '!./admin/featureWhere.json', '!./admin/featureNeed.json'],
+  { eager: true, import: 'default' },
+);
 
 const words: Record<string, string> = {};
 // By file name, so the catalog is the same whatever order the files are found in.

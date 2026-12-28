@@ -314,9 +314,12 @@ def test_dependency_names_read_as_part_of_a_sentence() -> None:
     assert in_sentence("Calendar links") == "calendar links"
     assert in_sentence("Watch targets for other TVs") == "watch targets for other TVs"
     assert in_sentence("A thermostat") == "a thermostat"
-    for name in ("Plex Media Server", "Kroger cart", "Homeframe's own lists", "Frigate+ models",
-                 "Music Assistant", "MQTT broker", "Open-Meteo weather", "Bluetooth proxies"):
+    for name in ("Plex Media Server", "Homeframe's own lists", "Frigate+ models",
+                 "Music Assistant", "Open-Meteo weather", "Bluetooth proxies"):
         assert in_sentence(name) == name
+    # A name with no article of its own takes one in a sentence.
+    assert in_sentence("MQTT broker") == "an MQTT broker"
+    assert in_sentence("Kroger cart") == "your Kroger cart"
 
 
 def test_a_service_list_that_leaves_out_a_domain_does_not_break_weather_or_calendars() -> None:

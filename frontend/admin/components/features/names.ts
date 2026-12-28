@@ -38,3 +38,28 @@ export function depNameInSentence(dep: { id: string; name: string; name_in_sente
   if (isTranslated(name)) return t(name);
   return hasMessage(own) ? t(own) : dep.name_in_sentence || dep.name;
 }
+
+/**
+ * What the server says of a feature in English (registry.yaml): its summary,
+ * where it is set up and why it needs a connection. Another language says them
+ * from `admin.featureSummary.<id>`, `admin.featureWhere.<id>` and
+ * `admin.featureNeed.<feature>.<dependency>` (#332; English held to the
+ * registry by a backend test, and not bundled: the server sends the same
+ * words). An id a language does not hold says the server's English.
+ */
+function serverSaid(id: string, english: string): string {
+  return english && isTranslated(id) ? t(id) : english;
+}
+
+export function featureSummary(feature: { id: string; summary: string }): string {
+  return serverSaid(`admin.featureSummary.${feature.id}`, feature.summary);
+}
+
+export function featureWhere(feature: { id: string; where: string }): string {
+  return serverSaid(`admin.featureWhere.${feature.id}`, feature.where);
+}
+
+/** A need's "why", by its feature and its (first) dependency. */
+export function needExplanation(feature: string, need: { ids: readonly string[]; explanation: string }): string {
+  return serverSaid(`admin.featureNeed.${feature}.${need.ids[0]}`, need.explanation);
+}

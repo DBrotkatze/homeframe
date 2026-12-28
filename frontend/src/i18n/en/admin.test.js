@@ -2,7 +2,8 @@
  * The admin's English catalog is one file per feature (admin.ts beside this,
  * docs/TRANSLATING.md): `admin/<group>.json` holds the ids that start
  * `admin.<group>.` and no others, no id is written twice, and what the admin
- * registers is exactly the files merged. Every other language keeps the same
+ * registers is exactly the files merged (less the groups the server says in
+ * English, admin.ts SERVER_SAID). Every other language keeps the same
  * layout (`i18n/<tag>/admin/<group>.json`, fetched a part at a time:
  * core/i18n.js registerCatalogParts), each part a file English has, holding
  * only its group's ids; the languages manifest counts it against the same
@@ -12,7 +13,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import adminWords from './admin';
+import adminWords, { SERVER_SAID } from './admin';
 import { build, catalogFiles, I18N } from '../../../tools/i18n-languages.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -30,6 +31,8 @@ for (const [path, messages] of Object.entries(import.meta.glob(['../*/admin/*.js
 const TRANSLATED = Object.fromEntries(
   Object.entries(TRANSLATED_PARTS).map(([tag, files]) => [tag, Object.assign({}, ...Object.values(files))]),
 );
+/** Every English part merged, the ones the admin does not bundle too (admin.ts SERVER_SAID). */
+const ENGLISH = Object.assign({}, ...names.map((name) => JSON.parse(text[name])));
 /** The languages with an admin catalog in one file, as before the split. */
 const SINGLE = readdirSync(join(here, '..')).filter((tag) => existsSync(join(here, '..', tag, 'admin.json')));
 
@@ -64,6 +67,11 @@ describe('the admin catalog, one file per feature', () => {
     });
   }
 
+  it('leaves out of the bundle only files it has, each a group the server says in English', () => {
+    expect(SERVER_SAID.every((name) => names.includes(name))).toBe(true);
+    for (const name of SERVER_SAID) expect(Object.keys(adminWords).some((id) => id.startsWith(`admin.${basename(name, '.json')}.`)), name).toBe(false);
+  });
+
   it('defines no id in two files', () => {
     const owner = new Map();
     for (const name of names) {
@@ -76,7 +84,9 @@ describe('the admin catalog, one file per feature', () => {
 
   it('is, merged, exactly what the admin registers and what the languages manifest counts', () => {
     const merged = Object.assign({}, ...names.map((name) => JSON.parse(text[name])));
-    expect(adminWords).toEqual(merged);
+    // What the server says in English is not bundled a second time (admin.ts SERVER_SAID).
+    const bundled = Object.assign({}, ...names.filter((name) => !SERVER_SAID.includes(name)).map((name) => JSON.parse(text[name])));
+    expect(adminWords).toEqual(bundled);
     expect(catalogFiles(I18N, 'en', 'admin')).toEqual(names.map((name) => join(folder, name)));
     expect(build(I18N).messages.admin).toBe(Object.keys(merged).length);
   });
@@ -105,7 +115,7 @@ describe('the admin catalog, one file per feature', () => {
   for (const [name, messages] of Object.entries(TRANSLATED)) {
     it(`${name}: translates only ids the merged English catalog holds, and is counted against it`, () => {
       const ids = Object.keys(messages);
-      for (const id of ids) expect(id in adminWords, `${name}: ${id}`).toBe(true);
+      for (const id of ids) expect(id in ENGLISH, `${name}: ${id}`).toBe(true);
       expect(build(I18N).languages[name].admin).toBe(ids.filter((id) => typeof messages[id] === 'string').length);
     });
   }

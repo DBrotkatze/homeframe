@@ -367,3 +367,37 @@ def test_every_dependency_name_in_a_sentence_is_in_the_admins_catalog() -> None:
     for lang in ("ar", "de"):
         words = json.loads((ROOT / f"frontend/src/i18n/{lang}/{part}").read_text())
         assert sorted(set(want) - set(words)) == [], f"{lang}/{part} misses connection names"
+
+
+def test_what_the_server_says_of_a_feature_is_in_the_admins_catalog() -> None:
+    """A feature's summary, where it is set up and why it needs a connection
+    come from /api/features in English; the admin says them in its language
+    (#332) from `admin.featureSummary.<id>`, `admin.featureWhere.<id>` and
+    `admin.featureNeed.<feature>.<dependency>` (a need of several, by its
+    first). The English is the server's own, word for word (the admin does
+    not bundle it: frontend/src/i18n/en/admin.ts SERVER_SAID), and every
+    translated admin catalog says each one."""
+    from homeframe.features import registry
+
+    reg = registry.load()
+    features = list(reg.features.values())
+    want = {
+        "featureSummary": {f"admin.featureSummary.{f.id}": f.summary for f in features},
+        "featureWhere": {f"admin.featureWhere.{f.id}": f.where for f in features if f.where},
+        "featureNeed": {
+            f"admin.featureNeed.{f.id}.{need.ids[0]}": need.explanation
+            for f in features
+            for need in f.needs
+            if need.explanation
+        },
+    }
+    need_keys = [f"{f.id}.{need.ids[0]}" for f in features for need in f.needs]
+    assert len(need_keys) == len(set(need_keys)), "two needs of a feature start with one dependency"
+    for group, words in want.items():
+        part = f"admin/{group}.json"
+        catalog = json.loads((ROOT / f"frontend/src/i18n/en/{part}").read_text())
+        assert catalog == words, f"en/{part}: write it from registry.yaml"
+        for lang in ("ar", "de"):
+            said = json.loads((ROOT / f"frontend/src/i18n/{lang}/{part}").read_text())
+            assert sorted(set(words) - set(said)) == [], f"{lang}/{part} misses some"
+            assert sorted(set(said) - set(words)) == [], f"{lang}/{part} has dropped ids"

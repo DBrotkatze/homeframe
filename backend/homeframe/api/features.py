@@ -183,10 +183,22 @@ _PROPER_NAMES = (
     "Sonos", "Tunarr",
 )
 _PLAIN_WORD = re.compile(r"[A-Z][a-z]*(?:-[a-z]+)*,?")
+# Names that want an article inside a sentence and have none as a name ("How
+# to set up an MQTT broker", "Lists needs your Kroger cart"): a list's or a
+# heading's "MQTT broker" stays as it is.
+_WITH_ARTICLE = {
+    "MQTT broker": "an MQTT broker",
+    "HDHomeRun tuner": "an HDHomeRun tuner",
+    "Kroger cart": "your Kroger cart",
+    "Homeframe integration for Home Assistant": "the Homeframe integration for Home Assistant",
+    "Home Assistant app on phones": "the Home Assistant app on phones",
+}
 
 
 def in_sentence(name: str) -> str:
     """A dependency's name inside a sentence: "a smart plug", not "A smart plug"."""
+    if name in _WITH_ARTICLE:
+        return _WITH_ARTICLE[name]
     for proper in _PROPER_NAMES:
         if name.startswith(proper) and not name[len(proper):len(proper) + 1].isalpha():
             return name
