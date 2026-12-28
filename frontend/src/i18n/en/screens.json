@@ -1012,5 +1012,12 @@
   "chores.screen.left": "{what} · {count, plural, one {# min left} other {# min left}}",
   "chores.screen.up": "{what} · done for today",
   "chores.screen.after": "{what} · after chores",
-  "chores.screen.line": "{what} today: {used} of {allowed} min used"
+  "chores.screen.line": "{what} today: {used} of {allowed} min used",
+  "chores.console.title": "Who's playing?",
+  "chores.console.playing": "{console}: {name} is playing",
+  "chores.console.nobody": "{console}: nobody picked",
+  "chores.console.me": "{name} on the {console}",
+  "chores.console.pin": "{name} on the {console}: a grown-up's PIN",
+  "chores.console.do": "Switch",
+  "chores.console.done": "{name} is on the {console}"
 }

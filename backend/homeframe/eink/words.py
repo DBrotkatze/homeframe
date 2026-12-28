@@ -212,6 +212,14 @@ WORDS: dict[str, dict[str, str]] = {
             "Play Store."
         ),
         "old_after": "After updating, open this screen’s address again.",
+        # Console time (#341, consoles/service.py): the heads-up and the end.
+        "console_warn": "{person}: {minutes} min of console time left",
+        "console_warn_say": "Save the game soon. The {console} has {minutes} min left today.",
+        "console_up": "{person}: console time is up",
+        "console_up_say": "Time to save and stop playing the {console}.",
+        "console_up_off": "Save now. The {console} turns off in a minute.",
+        "console_chores": "{person}: chores first, then the {console}",
+        "console_chores_say": "Finish today’s chores first. Then the {console} is yours.",
     },
     "ar": {
         "coming_up": "القادم",
@@ -339,6 +347,13 @@ WORDS: dict[str, dict[str, str]] = {
             "<strong>Android:</strong> حدّث Chrome أو Android System WebView من متجر Play."
         ),
         "old_after": "بعد التحديث، افتح عنوان هذه الشاشة مرة أخرى.",
+        "console_warn": "{person}: بقي {minutes} دقيقة من وقت اللعب",
+        "console_warn_say": "احفظ اللعبة قريبًا. بقي لـ {console} اليوم {minutes} دقيقة.",
+        "console_up": "{person}: انتهى وقت اللعب",
+        "console_up_say": "حان وقت حفظ اللعبة والتوقف عن اللعب على {console}.",
+        "console_up_off": "احفظ الآن. سيُطفأ {console} بعد دقيقة.",
+        "console_chores": "{person}: المهام أولًا، ثم {console}",
+        "console_chores_say": "أنهِ مهام اليوم أولًا. بعدها يصبح {console} لك.",
     },
     # Simplified Chinese: a MACHINE TRANSLATION no native speaker has read yet
     # (docs/TRANSLATING.md invites corrections).
@@ -470,6 +485,13 @@ WORDS: dict[str, dict[str, str]] = {
             "ndroid System WebView。"
         ),
         "old_after": "更新后，请重新打开此屏幕的地址。",
+        "console_warn": "{person}：游戏机时间还剩 {minutes} 分钟",
+        "console_warn_say": "请尽快存档。{console} 今天还剩 {minutes} 分钟。",
+        "console_up": "{person}：游戏机时间到了",
+        "console_up_say": "该存档并停止玩 {console} 了。",
+        "console_up_off": "现在存档。{console} 将在一分钟后关闭。",
+        "console_chores": "{person}：先做家务，再玩 {console}",
+        "console_chores_say": "先完成今天的家务，然后就可以玩 {console}。",
     },
     # Traditional Chinese (Taiwan, Hong Kong, Macau): a MACHINE TRANSLATION no
     # native speaker has read yet.
@@ -601,6 +623,13 @@ WORDS: dict[str, dict[str, str]] = {
             "ndroid System WebView。"
         ),
         "old_after": "更新後，請重新開啟此螢幕的網址。",
+        "console_warn": "{person}：遊戲機時間還剩 {minutes} 分鐘",
+        "console_warn_say": "請盡快存檔。{console} 今天還剩 {minutes} 分鐘。",
+        "console_up": "{person}：遊戲機時間到了",
+        "console_up_say": "該存檔並停止玩 {console} 了。",
+        "console_up_off": "現在存檔。{console} 將在一分鐘後關閉。",
+        "console_chores": "{person}：先做家務，再玩 {console}",
+        "console_chores_say": "先完成今天的家務，然後就可以玩 {console}。",
     },
     # Japanese: a MACHINE TRANSLATION no native speaker has read yet.
     "ja": {
@@ -737,6 +766,13 @@ WORDS: dict[str, dict[str, str]] = {
             "oid System WebView を更新してください。"
         ),
         "old_after": "更新後、この画面のアドレスをもう一度開いてください。",
+        "console_warn": "{person}：ゲーム時間はあと {minutes} 分",
+        "console_warn_say": "そろそろセーブしてね。{console} は今日あと {minutes} 分です。",
+        "console_up": "{person}：ゲーム時間は終わりです",
+        "console_up_say": "セーブして {console} をやめる時間です。",
+        "console_up_off": "今すぐセーブしてね。{console} は1分後に切れます。",
+        "console_chores": "{person}：先にお手伝い、それから {console}",
+        "console_chores_say": "まず今日のお手伝いを終わらせてね。そのあと {console} で遊べます。",
     },
     "de": {
         # German, machine-drafted (informal "du"); native review welcome
@@ -870,6 +906,13 @@ WORDS: dict[str, dict[str, str]] = {
             "Play Store."
         ),
         "old_after": "Öffne nach dem Update die Adresse dieses Bildschirms noch mal.",
+        "console_warn": "{person}: noch {minutes} Min. Konsolenzeit",
+        "console_warn_say": "Speichere bald. Die {console} hat heute noch {minutes} Min.",
+        "console_up": "{person}: Die Konsolenzeit ist um",
+        "console_up_say": "Zeit zum Speichern und Aufhören an der {console}.",
+        "console_up_off": "Speichere jetzt. Die {console} geht in einer Minute aus.",
+        "console_chores": "{person}: Erst die Aufgaben, dann die {console}",
+        "console_chores_say": "Mach erst die Aufgaben von heute. Dann gehört die {console} dir.",
     },
 }
 

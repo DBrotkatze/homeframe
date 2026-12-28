@@ -276,6 +276,45 @@ describe('screen time on the chart (#344)', () => {
   });
 });
 
+describe('consoles on the chart (#341)', () => {
+  const withConsole = (player = 'person_alex', name = 'Alex') => ({
+    ...today(), consoles: [{ id: 'ps5', name: 'PS5', on: true, player, player_name: name }],
+  });
+
+  it("says a kid's console time like TV's", () => {
+    const console_ = { allowed: 60, used: 40, left: 20, open: true, gate_open: true, chores_first: false };
+    expect(screenWords({ console: console_ })).toEqual(['Console · 20 min left']);
+    expect(screenLines({ console: console_ })).toEqual(['Console time today: 40 of 60 min used']);
+  });
+
+  it('a kid takes the console with a tap', async () => {
+    const io = { today: vi.fn(async () => withConsole()), player: vi.fn(async () => withConsole('local_robin', 'Robin')) };
+    const { root, say, built } = await mount(io);
+    expect([...root.querySelectorAll('.hd-chores__screen-line')].map((p) => p.textContent)).toContain('PS5: Alex is playing');
+    chipNamed(root, 'Robin on the PS5').click();
+    expect(io.player).toHaveBeenCalledWith('ps5', 'local_robin');
+    await flush();
+    expect(say).toHaveBeenCalledWith('Robin is on the PS5');
+    expect(chipNamed(root, 'on the PS5')).toBeUndefined();
+    built.destroy();
+  });
+
+  it("a grown-up on a wall takes it with their PIN, and then it isn't counted", async () => {
+    const io = { today: vi.fn(async () => withConsole('local_robin', 'Robin')), player: vi.fn(async () => withConsole()) };
+    const { root, built } = await mount(io);
+    root.querySelectorAll('.hd-chores__person')[0].click();
+    chipNamed(root, 'Alex on the PS5').click();
+    expect(io.player).not.toHaveBeenCalled();
+    expect(root.querySelector('.hd-chores__pin').textContent).toContain("Alex on the PS5: a grown-up's PIN");
+    for (const d of ['1', '2', '3', '4']) chipNamed(root, d).click();
+    chipNamed(root, 'Switch').click();
+    expect(io.player).toHaveBeenCalledWith('ps5', 'person_alex', '1234');
+    await flush();
+    expect(root.querySelector('.hd-chores__pin')).toBeNull();
+    built.destroy();
+  });
+});
+
 describe('chores the house knows about (#145)', () => {
   it('says what a sensor chore, an unlock and a feeding are', () => {
     expect(choreLine({ state: 'open', window: { start: null, end: null }, sensor: true, due_at: '2026-11-05T08:00:00', points: 2 }))

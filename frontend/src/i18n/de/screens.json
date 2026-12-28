@@ -1012,5 +1012,12 @@
   "chores.screen.left": "{what} · {count, plural, one {noch # Min.} other {noch # Min.}}",
   "chores.screen.up": "{what} · für heute vorbei",
   "chores.screen.after": "{what} · nach den Aufgaben",
-  "chores.screen.line": "{what} heute: {used} von {allowed} Min. genutzt"
+  "chores.screen.line": "{what} heute: {used} von {allowed} Min. genutzt",
+  "chores.console.title": "Wer spielt?",
+  "chores.console.playing": "{console}: {name} spielt",
+  "chores.console.nobody": "{console}: niemand gewählt",
+  "chores.console.me": "{name} an der {console}",
+  "chores.console.pin": "{name} an der {console}: PIN eines Erwachsenen",
+  "chores.console.do": "Wechseln",
+  "chores.console.done": "{name} ist an der {console}"
 }
