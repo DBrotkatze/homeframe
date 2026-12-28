@@ -19,6 +19,7 @@ import {
   countdownLines, personBriefLines, placeMarker, roomBriefLines, splitClock, todayLines, trashLine, tripLine, weatherLine, withBriefEvents,
 } from './window-day.js';
 import { faceCircle, lineWords } from './window-parts.js';
+import { faceLeave, leaveLines, saidByLeave } from './window-leave.js';
 import { contactName } from './window-sheet-values.js';
 import { setDialTime } from './window-viz.js';
 
@@ -64,8 +65,8 @@ export function installGlance(w) {
     setText(dateNode, now.toLocaleDateString(formatLocale(), { weekday: 'long', month: 'long', day: 'numeric' }) + greeting);
   }
 
-  function line(iconName, text) {
-    return el('div', { class: 'hd-win__line', children: [glyph(iconName), el('span', { text })] });
+  function line(iconName, text, mark = '') {
+    return el('div', { class: ['hd-win__line', mark].filter(Boolean), children: [glyph(iconName), el('span', { text })] });
   }
 
   let machine = null;
@@ -96,6 +97,8 @@ export function installGlance(w) {
         if (text) out.push(['car', text]);
       }
       for (const leave of w.brief?.leave_by ?? []) {
+        // Said already, and counted down, by the event's own leave-by (below).
+        if (saidByLeave(leave, w.leave)) continue;
         const text = briefLeaveLine(leave, new Date(), states);
         if (text) out.push(['car', text]);
       }
@@ -106,6 +109,20 @@ export function installGlance(w) {
       // the day; the desk's 7" keeps one line of each.
       for (const next of nextEventLines(w.events, new Date(), w.roomy() ? 2 : 1)) out.push(['calendar', next]);
     }
+    // A person's own brief already says when to leave for its first event: not twice.
+    if (morning) {
+      const theirs = [w.brief, ...(w.brief?.people ?? [])].flatMap((b) => b?.leave_by ?? []);
+      const dupes = new Set(out.filter(([icon, text]) => icon === 'car'
+        && theirs.some((leave) => saidByLeave(leave, w.leave) && text === briefLeaveLine(leave, new Date(), states))));
+      for (let i = out.length - 1; i >= 0; i -= 1) if (dupes.has(out[i])) out.splice(i, 1);
+    }
+    // Leave-by for the next events with a place (window-leave.js, #349): a quiet
+    // line after the weather an hour ahead, the first line from 15 minutes before.
+    const leaving = leaveLines(w.leave, new Date(), {
+      count: w.roomy() ? 2 : 1, only: w.brief?.person?.entity_id ?? '',
+    });
+    const afterWeather = out.findIndex(([icon]) => icon === 'weather') + 1;
+    out.splice(afterWeather, 0, ...leaving.filter((l) => !l.lead).map((l) => l.entry));
     // An official weather alert (core/weather-alerts.js), under the weather.
     const alerts = alertsOf(states?.[weatherId]);
     const alertEntry = alerts.length ? ['alert', alertLine(alerts)] : null;
@@ -131,6 +148,8 @@ export function installGlance(w) {
     // What this room is playing leads the lines, at rest too.
     const np = w.nowPlaying(states);
     if (np) out.unshift(['music', [np.title, np.artist].filter(Boolean).map(isolate).join(' · ')]);
+    // Time to leave leads even that.
+    out.unshift(...leaving.filter((l) => l.lead).map((l) => l.entry));
     // A short glass (800 x 480) holds one line at rest, and the rest were not drawn
     // (#262): a Severe or worse alert leads, else trash day, else the usual lead.
     const urgent = (root.clientHeight || globalThis.innerHeight) < 560
@@ -158,7 +177,7 @@ export function installGlance(w) {
       })));
     }
     if (!w.changed('lines', JSON.stringify(out))) return;
-    linesNode.replaceChildren(...out.map(([icon, text]) => line(icon, text)));
+    linesNode.replaceChildren(...out.map(([icon, text, mark]) => line(icon, text, mark)));
   }
 
   function paintQuiet(states) {
@@ -167,7 +186,7 @@ export function installGlance(w) {
     const signature = JSON.stringify([
       w.alerts.filter((a) => !a.popup).map((a) => a.name || a.text),
       lockIds.map((id) => states?.[id]?.state),
-      peopleIds.map((id) => [states?.[id]?.state, pictureFor(id, states?.[id])]),
+      peopleIds.map((id) => [states?.[id]?.state, pictureFor(id, states?.[id]), faceLeave(w.leave, id)?.text]),
       haAway(),
     ]);
     if (!w.changed('quiet', signature)) return;
@@ -234,10 +253,17 @@ export function installGlance(w) {
       const s = states?.[id];
       const name = w.personName(id, s);
       const img = w.faceImage(id, s);
+      // Time to leave for their next event (window-leave.js): "12 min", then "Go".
+      const leave = faceLeave(w.leave, id);
+      const badge = leave ? el('span', { class: ['hd-win__face-leave', `is-${leave.stage}`], text: leave.text, attrs: { 'aria-hidden': 'true' } }) : null;
       return el('button', {
-        class: ['hd-win__face', s?.state === 'home' ? 'is-home' : 'is-away'],
-        attrs: { type: 'button', 'data-control': '', title: `${isolate(name)} · ${s?.state === 'home' ? 'home' : 'away'}` },
-        children: [faceCircle([img])],
+        class: ['hd-win__face', s?.state === 'home' ? 'is-home' : 'is-away', leave ? 'is-leaving' : ''].filter(Boolean),
+        attrs: {
+          type: 'button', 'data-control': '',
+          title: `${isolate(name)} · ${s?.state === 'home' ? 'home' : 'away'}${leave ? ` · ${leave.label}` : ''}`,
+          ...(leave ? { 'aria-description': leave.label } : {}),
+        },
+        children: [faceCircle([img]), badge].filter(Boolean),
         on: { click: () => w.openPeople() },
       });
     });
@@ -299,5 +325,15 @@ export function installGlance(w) {
     paintLines(w.live.states);
   }
 
-  Object.assign(w, { paintClock, paintLines, paintQuiet, refreshForecast, refreshEvents, refreshBrief, refreshTrip });
+  /* Leave-by for calendar events (backend leave/): read every couple of minutes
+   * and on wake; the server works it out on its own clock, so asking is cheap.
+   * The lines and the faces count down from it between reads. */
+  async function refreshLeave() {
+    if (typeof w.live.api?.leaveBy !== 'function') return;
+    w.leave = await w.live.api.leaveBy();
+    paintLines(w.live.states);
+    paintQuiet(w.live.states);
+  }
+
+  Object.assign(w, { paintClock, paintLines, paintQuiet, refreshForecast, refreshEvents, refreshBrief, refreshTrip, refreshLeave });
 }

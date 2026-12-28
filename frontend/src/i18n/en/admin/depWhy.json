@@ -68,5 +68,6 @@
   "admin.depWhy.smart_plug": "Keeps a tablet that is always plugged in between about 40 and 80 percent, so its battery lasts.",
   "admin.depWhy.builtin_charge_limit": "Keeps a tablet that is always plugged in from sitting at 100 percent, with nothing extra to buy.",
   "admin.depWhy.eink_device": "A calm picture of the day that runs for weeks on a battery.",
-  "admin.depWhy.esp_touch_panel": "A room remote on the wall for the price of a light switch."
+  "admin.depWhy.esp_touch_panel": "A room remote on the wall for the price of a light switch.",
+  "admin.depWhy.waze_route_lookup": "\"Leave in 10 min\" before any calendar event with a place, without a sensor for each place."
 }

@@ -68,5 +68,6 @@
   "admin.depWhy.smart_plug": "Hält ein Tablet, das immer am Strom hängt, bei etwa 40 bis 80 Prozent, damit sein Akku lange hält.",
   "admin.depWhy.builtin_charge_limit": "Verhindert, dass ein Tablet, das immer am Strom hängt, bei 100 Prozent bleibt, ohne dass du etwas dazukaufen musst.",
   "admin.depWhy.eink_device": "Ein ruhiges Bild des Tages, das wochenlang mit einer Akkuladung läuft.",
-  "admin.depWhy.esp_touch_panel": "Eine Raumfernbedienung an der Wand zum Preis eines Lichtschalters."
+  "admin.depWhy.esp_touch_panel": "Eine Raumfernbedienung an der Wand zum Preis eines Lichtschalters.",
+  "admin.depWhy.waze_route_lookup": "„In 10 Min. losfahren“ vor jedem Termin mit Ort, ohne einen Sensor für jeden Ort."
 }

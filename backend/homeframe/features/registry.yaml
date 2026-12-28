@@ -403,6 +403,19 @@ dependencies:
       found: {method: ha_integration, domains: [waze_travel_time, google_travel_time]}
       configured: {method: role_assigned, role: person.brief.travel_time}
 
+  - id: waze_route_lookup
+    name: Waze route lookup
+    kind: ha_integration
+    core: false
+    what_it_is: "Home Assistant's Waze Travel Time integration, which Homeframe can ask how long the drive from home to any place is, with traffic now. Free, no API key."
+    why_you_might_want_it: "\"Leave in 10 min\" before any calendar event with a place, without a sensor for each place."
+    setup_link: https://www.home-assistant.io/integrations/waze_travel_time/
+    help_article: travel-time
+    detect:
+      found: {method: ha_integration, domain: waze_travel_time}
+      working: {method: ha_service, domain: waze_travel_time, service: get_travel_times}
+    notes: "leave/travel.py: waze_travel_time.get_travel_times (HA 2024.9+), from Home Assistant's home location (get_config) to the event's place, region from HA's country. Cached 10 min a place, 30 an hour for the house, only for events in the next 3 hours, only while event_leave_by is on. Google Maps Travel Time has no lookup service, only sensors (travel_time)."
+
   # --- Presence and sleep ---------------------------------------------------
 
   - id: bermuda
@@ -1705,6 +1718,34 @@ features:
         required: true
         user_explanation: Add Waze or Google travel time in Home Assistant.
         when_missing: The tile says "Add a travel-time sensor in Home Assistant".
+
+  - id: event_leave_by
+    name: Leave-by for events
+    tier: recommended
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet run on a real screen or TV. Before a calendar event with a place, the walls, the person's face and the TV in their room say when to leave, from the drive with traffic now. Report anything odd on GitHub."
+    standalone: "no"
+    summary: "\"Leave in 10 min\" on the walls, the person's face and the TV before a calendar event with a place, from the drive with traffic now; only for the people going."
+    devices: [wall, tablet, tv, phone]
+    builds_on: [calendar]
+    enable:
+      admin: "the Features list; People → a person → Advanced → Their calendars"
+    help_article: travel-time
+    depends_on:
+      - any_of: [waze_route_lookup, travel_time]
+        required: true
+        user_explanation: Add Waze Travel Time to Home Assistant (free, no key) so any place can be looked up, or pick a travel-time sensor for each person.
+        when_missing: No leave-by for events.
+      - id: ha_calendar
+        required: true
+        user_explanation: Pick each person's calendars under People; the leave-by is for the people an event names, or whose calendar it is on.
+        when_missing: No leave-by for events.
+      - id: bermuda
+        required: false
+        adds: The TV and screens in the room you are in say it, not only those of people who share their brief everywhere.
+        user_explanation: With room presence, the screens near you say when to leave.
+        when_missing: Only screens that recognize you, your phone, and anyone sharing their brief everywhere show it.
+        help_article: room-presence
 
   - id: car
     name: Car on the screens

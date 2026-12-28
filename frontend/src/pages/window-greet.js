@@ -124,6 +124,8 @@ export function installGreet(w) {
     if (w.root.classList.contains('is-night')) return;
     // The screen now has a viewer: in the morning the brief becomes theirs.
     w.refreshBrief?.();
+    // And their leave-by (window-leave.js), the viewer's own.
+    w.refreshLeave?.();
     const manager = w.manager ?? getSurfaceManager();
     // One greeting: a newer one replaces a waiting or shown one (same key).
     surface = manager.request({

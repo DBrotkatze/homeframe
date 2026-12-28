@@ -80,5 +80,6 @@
   "admin.featureName.ai_assistants": "AI assistants",
   "admin.featureName.household_report": "Household report",
   "admin.featureName.remote_access": "Use Homeframe away from home",
-  "admin.featureName.network_discovery": "Found on the network"
+  "admin.featureName.network_discovery": "Found on the network",
+  "admin.featureName.event_leave_by": "Leave-by for events"
 }

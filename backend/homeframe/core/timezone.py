@@ -109,6 +109,17 @@ HA_DEFAULT_ZONES = {"UTC", "Etc/UTC", "Europe/Amsterdam"}
 HA_DEFAULT_PLACE = (52.3731339, 4.8903147)
 
 
+def ha_home() -> tuple[float, float] | None:
+    """Home Assistant's home as (latitude, longitude), for a route from the
+    house (leave/travel.py); None until read, or while it is still
+    onboarding's central Amsterdam in a house not in the Netherlands."""
+    place = _ha_place
+    if place is None:
+        return None
+    default = all(abs(have - pin) < 0.01 for have, pin in zip(place, HA_DEFAULT_PLACE, strict=True))
+    return None if default and _country != "NL" else place
+
+
 def ha_place() -> dict[str, Any]:
     """Home Assistant's time zone and whether it and its location look left
     at onboarding's defaults, with the zone this server started in, for the
