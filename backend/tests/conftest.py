@@ -198,9 +198,11 @@ def _tv_store_in_tmp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     back to the production default /data/tv, or to an earlier test's folder; as root in
     a container that went unnoticed (2026-11-01, CI as the invoking user). A test or app
     that configures its own folder, or sets HOMEFRAME_TV_DATA, still wins."""
-    from homeframe.tv import store
+    from homeframe.tv import reach, store
 
     monkeypatch.setattr(store, "_configured", str(tmp_path / "tv"))
+    # What tv/reach.py remembers per TV (a scan's time, a lost link) is a test's own.
+    reach.forget()
 
 
 @pytest.fixture

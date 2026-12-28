@@ -183,3 +183,26 @@ def test_a_tv_that_is_off_fails_reachable() -> None:
 def test_three_restarts_in_a_week_warn() -> None:
     found = dc.run(item(restarts={"week": 3, "total": None, "last": None}), LIVE)
     assert by_id(found)["restarts"]["result"] == "warn"
+
+
+def test_a_tv_out_of_adb_reach_is_the_verdict_above_low_storage() -> None:
+    """#333: the Chromecast checked in, but its Wireless debugging port had
+    moved; Diagnose said only that storage was low."""
+    tv = item(source="tv", kind="tv", vitals={**item()["vitals"], "storage_free_mb": 866.0})
+    live = {**LIVE, "connected": True, "adb": False,
+            "adb_error": "can't connect to 192.0.2.200:44757: Connection refused"}
+    found = dc.run(tv, live)
+    assert found["verdict"]["id"] == "adb"
+    assert found["verdict"]["reason"] == "lost"
+    assert "Connection refused" in found["verdict"]["params"]["error"]
+    ids = [c["id"] for c in found["checks"]]
+    assert ids.index("adb") < ids.index("storage")
+    assert by_id(found)["storage"]["result"] == "warn"
+
+
+def test_a_tv_reached_over_adb_says_so_and_one_not_looked_at_says_nothing() -> None:
+    tv = item(source="tv", kind="tv")
+    assert by_id(dc.run(tv, {**LIVE, "connected": True, "adb": True}))["adb"]["result"] == "ok"
+    assert "adb" not in by_id(dc.run(tv, {**LIVE, "connected": True}))
+    # A tablet's ADB answer is the reachable check's, not this one.
+    assert "adb" not in by_id(dc.run(item(), {**LIVE, "adb": False}))

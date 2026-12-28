@@ -268,14 +268,14 @@ async def open_over_adb(tv: dict[str, Any], package: str) -> str | None:
     reaches the shell. A TV's launcher row is LEANBACK_LAUNCHER; a Fire TV app
     may have only LAUNCHER.
     """
-    from homeframe.tv import adb
+    from homeframe.tv import adb, reach
 
     if tv.get("apple"):
         return "Apps on an Apple TV can't be opened from Homeframe."
     if not tv.get("last_ip") or not _PACKAGE_RE.match(package):
         return "The TV hasn't reported an address yet."
     try:
-        target = await adb.connect(tv["last_ip"], int(tv.get("adb_port") or 5555))
+        target = await reach.target(tv)
         for category in ("LEANBACK_LAUNCHER", "LAUNCHER"):
             out = await adb.shell(
                 target, f"monkey -p {package} -c android.intent.category.{category} 1", timeout=15

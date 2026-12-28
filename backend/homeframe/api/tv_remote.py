@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 from homeframe.auth.deps import require_viewer
 from homeframe.core.logging import get_logger
-from homeframe.tv import adb
+from homeframe.tv import adb, reach
 from homeframe.tv import store as db
 from homeframe.tv.admin import REMOTE_KEYS
 
@@ -57,7 +57,7 @@ async def _target(tv: dict[str, Any]) -> str:
     if not tv.get("last_ip"):
         raise HTTPException(409, "the TV has not reported an address yet")
     try:
-        return await adb.connect(tv["last_ip"], tv.get("adb_port") or 5555)
+        return await reach.target(tv)
     except adb.AdbError as exc:
         raise HTTPException(409, str(exc)) from exc
 

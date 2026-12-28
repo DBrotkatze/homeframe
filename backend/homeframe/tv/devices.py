@@ -16,28 +16,33 @@ import io
 import json
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from homeframe.core.errors import BadRequest, Conflict
-from homeframe.tv import adb, migrate, tvs
+from homeframe.tv import adb, migrate, reach, tvs
 from homeframe.tv import store as db
 
 
 class AdbTarget(BaseModel):
     ip: str | None = None  # only before the TV's first heartbeat
-    port: int | None = None
+    port: int | None = Field(default=None, ge=1, le=65535)
     disable_stock: bool = False  # Method B: only with the owner's explicit OK
     uninstall: bool = False
 
 
 async def _target(tv: dict[str, Any], body: AdbTarget) -> str:
+    """The TV's ADB target, past a Wireless debugging port that moved (tv/reach.py);
+    a port given in the body is taken as given."""
     ip = body.ip or tv["last_ip"]
     if not ip:
         raise BadRequest("no address yet: give the TV's IP for its first discovery")
     try:
-        return await adb.connect(ip, body.port or tv["adb_port"] or 5555)
+        found = await reach.target(tv, ip=ip, port=body.port)
     except adb.AdbError as exc:
         raise Conflict(str(exc)) from exc
+    if body.port:  # a typed port that answered is the TV's from now on
+        _remember(tv["id"], ip, body.port)
+    return found
 
 
 async def discover(tv_id: str, body: AdbTarget) -> dict[str, Any]:
@@ -46,15 +51,11 @@ async def discover(tv_id: str, body: AdbTarget) -> dict[str, Any]:
     if not ip:
         raise BadRequest("no address yet")
     try:
-        info = await adb.discover(tv["room"], ip, body.port or tv["adb_port"] or 5555)
+        port = adb.port_of(await reach.target(tv, ip=ip, port=body.port))
+        info = await adb.discover(tv["room"], ip, port)
     except adb.AdbError as exc:
         raise Conflict(str(exc)) from exc
-    db.x(
-        "update tvs set last_ip = ?, adb_port = ? where id = ?",
-        ip,
-        body.port or tv["adb_port"] or 5555,
-        tv_id,
-    )
+    db.x("update tvs set last_ip = ?, adb_port = ? where id = ?", ip, port, tv_id)
     return info["summary"] | {"backup_file": info["backup_file"]}
 
 

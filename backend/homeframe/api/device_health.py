@@ -19,6 +19,7 @@ a TV's command, the screen software and tablet app updates). Admin only.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from datetime import UTC, datetime
@@ -279,6 +280,7 @@ async def _live(ctx: AppContext, item: dict[str, Any]) -> dict[str, Any]:
         from homeframe.tv.pubsub import hub
 
         live["connected"] = hub.online(str(item["id"]))
+        live.update(await _tv_adb(str(item["id"])))
         return live
     live["board"] = _board_loads(ctx, (item.get("board") or {}).get("id"))
     if item["source"] != "panel":
@@ -306,6 +308,34 @@ async def _live(ctx: AppContext, item: dict[str, Any]) -> dict[str, Any]:
         except Exception:  # noqa: BLE001 - unknown is an answer
             live["adb"] = None
     return live
+
+
+#: Diagnose waits this long for a TV's ADB answer (a port scan included).
+TV_ADB_WAIT_S = 45.0
+
+
+async def _tv_adb(tv_id: str) -> dict[str, Any]:
+    """Whether the server reaches the TV over ADB now (updates, the remote and
+    turning it off need it), past a Wireless debugging port that moved
+    (tv/reach.py), and what the failure said. Nothing for an Apple TV, or a
+    TV with no address yet. A TV can check in and still be out of ADB's
+    reach: #333's Chromecast updated nothing for days and Diagnose said only
+    that its storage was low."""
+    from homeframe.tv import adb, reach
+    from homeframe.tv import platform as tv_platform
+    from homeframe.tv import store as tv_store
+
+    rows = tv_store.q("select * from tvs where id = ?", tv_id)
+    if not rows or not rows[0].get("last_ip") or tv_platform.is_apple(rows[0]):
+        return {}
+    try:
+        await asyncio.wait_for(reach.target(rows[0]), TV_ADB_WAIT_S)
+    except (adb.AdbError, TimeoutError) as exc:
+        return {"adb": False, "adb_error": reach.lost(tv_id) or str(exc) or "no answer"}
+    except Exception:  # noqa: BLE001 - unknown is an answer
+        log.exception("device_health: TV %s ADB check failed", tv_id)
+        return {"adb": None}
+    return {"adb": True}
 
 
 @router.post("/{source}/{screen_id}/diagnose")

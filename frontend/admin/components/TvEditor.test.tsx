@@ -171,6 +171,25 @@ describe('the TV editor', () => {
     await waitFor(() => expect(mocks.saveConfig).toHaveBeenLastCalledWith('office', { locale: null }));
   });
 
+  it('connects to a TV it lost again with the setup guide, from the top (#333)', async () => {
+    render(<TvEditor id="office" onBack={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect again' }));
+    expect(await screen.findByText('Which TV is it?')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /Google TV/ })).toBeTruthy();
+  });
+
+  it('sends a port typed after the TV address, and holds back an address that is not one', async () => {
+    mocks.adb.mockResolvedValue({ ok: true });
+    render(<TvEditor id="office" onBack={() => {}} />);
+    const address = await screen.findByPlaceholderText("from the TV's last check-in");
+    fireEvent.change(address, { target: { value: '10.0.0.7:37123' } });
+    fireEvent.click(screen.getByRole('button', { name: '1. Discover + back up' }));
+    await waitFor(() => expect(mocks.adb).toHaveBeenCalledWith('office', 'discover', { ip: '10.0.0.7', port: 37123 }));
+    fireEvent.change(address, { target: { value: '10.0.0.7:70000' } });
+    expect((screen.getByRole('button', { name: '1. Discover + back up' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/1 to 65535/)).toBeTruthy();
+  });
+
   it('sets how often the background changes, in plain words and within a day', async () => {
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },

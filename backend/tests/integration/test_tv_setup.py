@@ -297,3 +297,30 @@ def test_a_check_with_no_adb_on_the_server_is_a_bad_gateway(admin_client, monkey
     monkeypatch.setattr(adb, "check", broken)
     r = admin_client.post("/api/tv-hub/tvs/office/adb/check", json={"ip": "10.0.0.5"})
     assert r.status_code == 502
+
+
+def test_a_typed_port_is_kept_once_it_answers_and_must_be_real(admin_client, monkeypatch) -> None:
+    from homeframe.tv import reach
+
+    _office(admin_client)
+
+    async def answers(tv, *, ip=None, port=None, background=False):
+        return f"{ip}:{port}"
+
+    async def kept(target):
+        return True
+
+    monkeypatch.setattr(reach, "target", answers)
+    monkeypatch.setattr(adb, "keep_authorized", kept)
+    for bad in (0, 65536, -1):
+        r = admin_client.post(
+            "/api/tv-hub/tvs/office/adb/keep-authorized", json={"ip": "10.0.0.5", "port": bad}
+        )
+        assert r.status_code == 422
+    assert admin_client.get("/api/tv-hub/tvs/office").json()["last_ip"] == ""
+    r = admin_client.post(
+        "/api/tv-hub/tvs/office/adb/keep-authorized", json={"ip": "10.0.0.5", "port": 37123}
+    )
+    assert r.status_code == 200
+    tv = admin_client.get("/api/tv-hub/tvs/office").json()
+    assert (tv["last_ip"], tv["adb_port"]) == ("10.0.0.5", 37123)

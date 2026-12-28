@@ -740,54 +740,16 @@ async def _target(ctx: AppContext, panel: Panel, ip: str | None, port: int | Non
     asked = port
     ip, port = _address(panel, ip, port)
     try:
-        target = await adb.connect(ip, port)
+        # An address someone typed is taken as given (tv/adb.py reach, which
+        # the TVs share).
+        target = await adb.reach(ip, port, fallback=asked is None)
     except adb.AdbError as exc:
-        # An address someone typed is taken as given.
-        if asked is not None:
-            raise Conflict(str(exc)) from exc
-        target = None
-        # Classic network ADB, held across Wi-Fi reconnects until a restart.
-        if port != adb.TCPIP_PORT:
-            with contextlib.suppress(adb.AdbError):
-                target = await adb.connect(ip, adb.TCPIP_PORT)
-        # Wireless debugging takes a new port at every restart (and comes back
-        # off after a Wi-Fi reconnect until someone turns it on). A tablet this
-        # server has paired with still trusts its key, so the port it moved to
-        # is the one that connects.
-        if target is None:
-            target = await adb.find_wireless_port(ip)
-        if target is None:
-            raise Conflict(str(exc)) from exc
-    target = await _hold(target, ip)
+        raise Conflict(str(exc)) from exc
     port = int(target.rpartition(":")[2])
     if panel.adb_address != f"{ip}:{port}":
         _remember(ctx, panel.id, ip, port)
     _reached(ctx, panel.id, True)
     return target
-
-
-async def _hold(target: str, ip: str) -> str:
-    """Reached on a wireless-debugging port: adbd switched to classic network
-    ADB on 5555 (tv/adb.py tcpip), which survives the tablet's Wi-Fi dropping
-    and coming back, where wireless debugging turns itself off. The tablet
-    living room lost its link mid-pass on 2026-11-28 and could not be reached
-    again without a hand on it. On any failure the wireless target stands."""
-    if target.rpartition(":")[2] == str(adb.TCPIP_PORT):
-        return target
-    try:
-        held = await adb.tcpip(target, ip)
-    except adb.AdbError as exc:
-        log.info("adb_tcpip_failed", target=target, reason=str(exc)[:200])
-        # The switch may have dropped the wireless link even though 5555 never
-        # answered: whatever connects now is the target.
-        with contextlib.suppress(adb.AdbError):
-            return await adb.connect(ip, int(target.rpartition(":")[2]))
-        found = await adb.find_wireless_port(ip)
-        if found is None:
-            raise Conflict(f"lost {target} switching it to network ADB: {exc}") from exc
-        return found
-    log.info("adb_tcpip_held", was=target, now=held)
-    return held
 
 
 def _reached(ctx: AppContext, panel_id: str, reachable: bool) -> None:
