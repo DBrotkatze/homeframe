@@ -24,6 +24,7 @@ describe('the air lines', () => {
     expect(airText({ kind: 'pollen', band: 'high', pollen: 'grass' })).toBe('Grass pollen high today');
     expect(airText({ kind: 'pollen', band: 'very_high', pollen: '' })).toBe('Pollen very high today');
     expect(airText({ kind: 'uv', band: 'high', uv: 7 })).toBe('UV high (7), wear sunscreen');
+    expect(airText({ kind: 'uv', band: 'low', uv: 1 })).toBe('');
     expect(airText({ kind: 'smoke' })).toBe('');
     expect(airText(null)).toBe('');
   });

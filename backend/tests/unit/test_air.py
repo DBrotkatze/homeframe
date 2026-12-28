@@ -251,6 +251,7 @@ def test_the_household_places_leaves_out_and_adds_sensors() -> None:
         "sensor.airnow_aqi": "off",
         "sensor.garage_air": "indoor",
         "sensor.unknown_thing": "indoor",
+        "sensor.balcony_air": "outdoor",
     }
     states = {
         "sensor.garage_air": {
@@ -258,6 +259,7 @@ def test_the_household_places_leaves_out_and_adds_sensors() -> None:
             "attributes": {"device_class": "pm25", "friendly_name": "Garage air"},
         },
         "sensor.unknown_thing": {"state": "on", "attributes": {}},
+        "sensor.balcony_air": {"state": "48", "attributes": {"unit_of_measurement": "µg/m³"}},
     }
     found = {s.entity_id: s for s in service.discover(HOUSE, placed=placed, states=states.get)}
     assert found["sensor.vindstyrka_pm25"].outdoor
@@ -267,6 +269,10 @@ def test_the_household_places_leaves_out_and_adds_sensors() -> None:
         False,
     )
     assert "sensor.unknown_thing" not in found
+    assert (found["sensor.balcony_air"].measure, found["sensor.balcony_air"].outdoor) == (
+        "pm25",
+        True,
+    )
 
 
 # --- the service ------------------------------------------------------------------------------

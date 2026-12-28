@@ -69,7 +69,7 @@
   "admin.air.now.indoorRoom": "Luft in {room}: schlecht, AQI {aqi}",
   "admin.air.now.stuffy": "Drinnen stickig, CO2 {ppm} ppm: Fenster auf",
   "admin.air.now.stuffyRoom": "Stickig in {room}, CO2 {ppm} ppm: Fenster auf",
-  "admin.air.now.pollen": "{pollen, select, tree {Baumpollen} grass {Gräserpollen} weed {Kräuterpollen} other {Pollen}}: {level}",
+  "admin.air.now.pollen": "{pollen, select, tree {Baumpollen: {level}} grass {Gräserpollen: {level}} weed {Kräuterpollen: {level}} other {Pollen: {level}}}",
   "admin.air.now.uv": "UV {uv}, {band}: denk an Sonnencreme",
   "admin.air.save": "Speichern",
   "admin.air.saving": "Wird gespeichert…",

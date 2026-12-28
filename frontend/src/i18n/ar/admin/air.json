@@ -69,7 +69,7 @@
   "admin.air.now.indoorRoom": "الهواء في {room}: سيئ، المؤشر {aqi}",
   "admin.air.now.stuffy": "الهواء خانق في الداخل، CO2 {ppm} جزء في المليون: افتح نافذة",
   "admin.air.now.stuffyRoom": "الهواء خانق في {room}، CO2 {ppm} جزء في المليون: افتح نافذة",
-  "admin.air.now.pollen": "{pollen, select, tree {حبوب لقاح الأشجار} grass {حبوب لقاح العشب} weed {حبوب لقاح الأعشاب البرية} other {حبوب اللقاح}}: {level}",
+  "admin.air.now.pollen": "{pollen, select, tree {حبوب لقاح الأشجار: {level}} grass {حبوب لقاح العشب: {level}} weed {حبوب لقاح الأعشاب البرية: {level}} other {حبوب اللقاح: {level}}}",
   "admin.air.now.uv": "الأشعة فوق البنفسجية {uv}، {band}: استخدم واقي الشمس",
   "admin.air.save": "حفظ",
   "admin.air.saving": "جارٍ الحفظ…",

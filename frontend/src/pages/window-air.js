@@ -9,6 +9,9 @@
 import { isolate } from '../core/format.js';
 import { t } from '../core/i18n.js';
 
+/** The bands the screens' words have (a lower one is never said: the admin's lowest limits). */
+const POLLEN = new Set(['moderate', 'high', 'very_high']);
+const UV = new Set(['moderate', 'high', 'very_high', 'extreme']);
 const ICON = { outdoor: 'window', indoor: 'window', stuffy: 'window', pollen: 'leaf', uv: 'sunRays' };
 
 /** One notice's words, or '' for one this screen does not know. */
@@ -23,9 +26,9 @@ export function airText(notice) {
     case 'stuffy':
       return room ? t('air.stuffy.room', { room: isolate(room) }) : t('air.stuffy');
     case 'pollen':
-      return t('air.pollen', { pollen: notice.pollen || 'any', band: notice.band });
+      return POLLEN.has(notice.band) ? t(`air.pollen.${notice.band}`, { pollen: notice.pollen || 'any' }) : '';
     case 'uv':
-      return t('air.uv', { band: notice.band, uv: Number(notice.uv) || 0 });
+      return UV.has(notice.band) ? t(`air.uv.${notice.band}`, { uv: Number(notice.uv) || 0 }) : '';
     default:
       return '';
   }

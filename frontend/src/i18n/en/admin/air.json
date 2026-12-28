@@ -69,7 +69,7 @@
   "admin.air.now.indoorRoom": "Air in {room}: poor, AQI {aqi}",
   "admin.air.now.stuffy": "Stuffy inside, CO2 {ppm} ppm: open a window",
   "admin.air.now.stuffyRoom": "Stuffy in {room}, CO2 {ppm} ppm: open a window",
-  "admin.air.now.pollen": "{pollen, select, tree {Tree pollen} grass {Grass pollen} weed {Weed pollen} other {Pollen}}: {level}",
+  "admin.air.now.pollen": "{pollen, select, tree {Tree pollen: {level}} grass {Grass pollen: {level}} weed {Weed pollen: {level}} other {Pollen: {level}}}",
   "admin.air.now.uv": "UV {uv}, {band}: wear sunscreen",
   "admin.air.save": "Save",
   "admin.air.saving": "Saving…",

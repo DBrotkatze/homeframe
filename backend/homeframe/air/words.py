@@ -22,14 +22,12 @@ WORDS: dict[str, dict[str, str]] = {
     "de": {
         "outdoor_title": "Die Luft draußen ist ungesund",
         "outdoor_message": (
-            "Luftqualitätsindex {aqi}. Mach die Fenster zu und lass sie erst "
-            "mal geschlossen."
+            "Luftqualitätsindex {aqi}. Mach die Fenster zu und lass sie erst mal geschlossen."
         ),
         "indoor_title": "{room}: Die Luft ist schlecht",
         "indoor_title_house": "Die Luft drinnen ist schlecht",
         "indoor_open": (
-            "Luftqualitätsindex {aqi}. Mach ein Fenster auf oder schalte einen "
-            "Ventilator ein."
+            "Luftqualitätsindex {aqi}. Mach ein Fenster auf oder schalte einen Ventilator ein."
         ),
         "indoor_shut": (
             "Luftqualitätsindex {aqi}. Draußen ist die Luft auch schlecht: Lass "

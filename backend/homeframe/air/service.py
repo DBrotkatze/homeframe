@@ -160,6 +160,17 @@ def discover(
             attributes.get("device_class") or getattr(info, "device_class", None),
             attributes.get("unit_of_measurement") or getattr(info, "unit_of_measurement", None),
         )
+        if measure is None and levels._number((state or {}).get("state")) is not None:
+            # Placed as air by the household: a reading in µg/m³ is PM2.5, one
+            # with no unit the index itself.
+            unit = str(attributes.get("unit_of_measurement") or "").replace(" ", "").lower()
+            measure = (
+                "pm25"
+                if unit in ("µg/m³", "μg/m³", "ug/m3")
+                else "aqi"
+                if unit in ("", "aqi")
+                else None
+            )
         if measure is not None:
             found[entity_id] = _sensor(
                 entity_id, measure, info, role, name=str(attributes.get("friendly_name") or "")
@@ -274,6 +285,9 @@ class AirService:
             log.exception("air_discover_failed")
             return
         wanted = {s.entity_id for s in self.sensors}
+        if on:
+            # Added by hand and not read yet: held, so its state says what it measures.
+            wanted |= {e for e, role in self.settings().sensors.items() if role != "off"}
         if wanted:
             wanted.add(SUN)
         states = getattr(self._ctx, "states", None)
