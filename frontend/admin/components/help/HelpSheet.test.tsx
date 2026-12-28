@@ -7,6 +7,8 @@ vi.mock('../../api', async (importOriginal) => {
   return { ...real, api: { ...real.api, ...mocks } };
 });
 
+// The sheet's words are bundled with the rail's (lib/adminEnglishWords.ts CORE).
+import '../../lib/adminEnglishWords';
 import { HelpHost, HelpLink, openHelp } from './HelpSheet';
 import { articleOf, parseBlocks } from './markdown';
 
