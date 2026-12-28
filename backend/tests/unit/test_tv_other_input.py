@@ -261,3 +261,20 @@ async def test_the_hubs_show_alert_is_what_starts_it(monkeypatch) -> None:
     for _ in range(5):
         await asyncio.sleep(0)
     assert [s["kind"] for s in router.sent] == ["notify", "speaker", "flash"]
+
+
+def test_a_ring_reaches_the_tvs_its_chip_was_not_sent_to(monkeypatch) -> None:
+    """A doorbell's chip goes only to TVs whose app is connected; the others (asleep while
+    a console plays) are handed to their fallbacks, less a sleeping room's."""
+    from homeframe.messages import world
+    from homeframe.moments import doorbell
+
+    monkeypatch.setattr(world, "tv_rows", lambda: [
+        {"id": "living", "room": "living"}, {"id": "den", "room": "den"},
+        {"id": "bed", "room": "bed"}])
+    monkeypatch.setattr(world, "room_asleep", lambda ctx, room: room == "bed")
+    seen: list[str] = []
+    router = SimpleNamespace(consider=lambda tv, chip: seen.append(tv))
+    moment = SimpleNamespace(_ctx=SimpleNamespace(tv_other_input=router))
+    doorbell.DoorbellMoment._other_input(moment, DOORBELL, {"den"})  # type: ignore[arg-type]
+    assert seen == ["living"]
