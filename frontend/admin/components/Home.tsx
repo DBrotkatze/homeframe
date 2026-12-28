@@ -434,7 +434,8 @@ export function Home() {
               <StatusWord tone={counts.attention ? 'warn' : 'ok'}>
                 {counts.attention ? (
                   // The one screen that wants somebody, when there is one; else the list (#357).
-                  <a href={oneNeedingAttention(house.screens)?.href ?? '#/screens'}>{screensWords}</a>
+                  // In a span, so the link stays inline text, not a block-sized target.
+                  <span><a href={oneNeedingAttention(house.screens)?.href ?? '#/screens'}>{screensWords}</a></span>
                 ) : screensWords}
               </StatusWord>
             ) : null}
