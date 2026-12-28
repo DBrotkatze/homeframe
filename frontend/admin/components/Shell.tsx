@@ -564,7 +564,9 @@ export function Shell({
             ...SECTIONS.flatMap((entry) => (entry.tabs ?? []).filter((tab) => tab.value && !tab.hidden && (!tab.feature || isOn(catalog, tab.feature))).map((tab) => ({
               group: entry.label,
               label: tab.label,
-              onPick: () => { window.location.hash = `#/${entry.id}/${tab.value}`; onSection(entry.id); },
+              // The address alone: the hash listener moves the section, and setting the
+              // section as well wrote `#/<section>` over the tab (#358).
+              onPick: () => { window.location.hash = `#/${entry.id}/${tab.value}`; },
             }))),
             // Everyday words and single settings (#358): "celsius" is Language and units.
             ...JUMP_PLACES.map((place) => ({

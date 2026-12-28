@@ -208,7 +208,7 @@ async def run(ctx: Any, name: str, params: Any, caller: Caller) -> dict[str, Any
         error = ActionError(
             f"This key may not {act.title.lower()}: it needs the {act.scope!r} scope. "
             "Ask for it with request_access (an adult approves it in Homeframe), or an "
-            "admin can add it under Settings → API and assistants.",
+            "admin can add it under Settings → Advanced.",
             status=403,
         )
         _refuse(ctx, act, caller, None, error)

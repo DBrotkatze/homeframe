@@ -105,7 +105,7 @@ def screen_choice(
        screen that is theirs: their phone, their browser.
     2. The screen's own (its page → "Language on this screen"; an e-ink
        display's settings). None: it uses the house's.
-    3. The house's (Design → Look → Language and units), which may be "auto":
+    3. The house's (Settings → Language and units), which may be "auto":
        each device's own language, resolved by the screen itself.
 
     A screen's address (`?locale=`) still wins over all three, in the browser.

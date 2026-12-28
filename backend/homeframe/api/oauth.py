@@ -411,7 +411,7 @@ async def _authorize(
     if ctx.oauth.grants.full():
         return _message(
             "No room for another assistant",
-            "Disconnect one you no longer use under Settings → API and assistants, "
+            "Disconnect one you no longer use under Settings → Advanced, "
             "then connect again.",
             409,
         )
@@ -550,7 +550,7 @@ async def decide(
     if ctx.oauth.grants.full():
         return _message(
             "No room for another assistant",
-            "Disconnect one you no longer use under Settings → API and assistants.", 409,
+            "Disconnect one you no longer use under Settings → Advanced.", 409,
         )
     extend = pending.get("extend")
     name = oauth.clean_name(_one(form, "name"), pending.get("grant_name") or pending["client_name"])
@@ -718,7 +718,7 @@ async def token(
 
 
 def assistants(ctx: AppContext) -> list[dict[str, Any]]:
-    """The connected assistants, as Settings → API and assistants lists them."""
+    """The connected assistants, as Settings → Advanced lists them."""
     out = []
     for grant in ctx.oauth.grants.list():
         user = ctx.users.get(grant.user_id)
