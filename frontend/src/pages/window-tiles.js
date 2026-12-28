@@ -35,7 +35,7 @@ const TILE_ICON = {
   light: 'light', cover: 'cover', media: 'music', climate: 'climate', fan: 'fan', scene: 'tune',
   camera: 'camera', page: 'list', timer: 'timer', entity: 'sensor', pets: 'food',
   sensor: 'sensor', switch: 'switch', lock: 'lock', appliance: 'autorenew', power: 'power', vacuum: 'vacuum',
-  alarm: 'shieldHome', energy: 'flash', live_tv: 'mediaPlayer',
+  alarm: 'shieldHome', energy: 'flash', live_tv: 'mediaPlayer', wifi: 'wifi',
 };
 
 /** A binary sensor's two states in words, by its class (tiles for any device). */
@@ -260,6 +260,9 @@ export function tileValue(tile, states, ctx = {}) {
       const money = summary.cost && Number.isFinite(cost) ? moneyText(cost, summary.cost.currency) : null;
       return { value: String(used >= 100 ? Math.round(used) : Math.round(used * 10) / 10), unit: ` ${summary.consumption.unit ?? 'kWh'}${money ? ` · ${money}` : ''}` };
     }
+    case 'wifi':
+      // The guests' Wi-Fi (#351): a tap opens its card with the code.
+      return { value: tr('wifi.tile') };
     case 'live_tv':
       // Tunarr's channels (#310), as the face last read them (window-live-tv.js).
       return ctx.liveTv?.tile ?? { value: '—' };

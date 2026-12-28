@@ -15,9 +15,10 @@ import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { api } from '../api';
-import type { ApiError, MomentSettings, MomentsOverview, WifiSecurity } from '../api';
+import type { ApiError, MomentSettings, MomentsOverview } from '../api';
 import { t } from '../../src/core/i18n.js';
 import { useAction } from './action';
+import { GuestWifi } from './GuestWifi';
 import { Section } from './Shell';
 import { Button, Check, Field, FieldGroup, Input, Note, Select, Status } from './ui/ad';
 
@@ -376,51 +377,4 @@ function tendingLine(room: MomentsOverview['lights_tending'][number]): string {
     case 'never': return t('admin.moments.tending.never', room_);
     default: return t('admin.moments.tending.settling', room_);
   }
-}
-
-/** The guests' Wi-Fi: its name and password go to the secret store; the
- *  password is never sent back, so the field is empty and says so. */
-function GuestWifi({ overview, onSaved }: { overview: MomentsOverview; onSaved: (body: MomentsOverview) => void }) {
-  const [ssid, setSsid] = useState(overview.wifi?.ssid ?? '');
-  const [password, setPassword] = useState('');
-  const [security, setSecurity] = useState<WifiSecurity>(overview.wifi?.security ?? 'WPA');
-  const { status, run, busy } = useAction();
-  const saveIt = (forget = false) => {
-    void run(t('admin.moments.saving'), async () => {
-      const body = forget
-        ? { ssid: '', security }
-        : { ssid: ssid.trim(), security, ...(password || security === 'nopass' ? { password: security === 'nopass' ? '' : password } : {}) };
-      const saved = await api.saveWifi(body);
-      setPassword('');
-      if (forget) setSsid('');
-      onSaved(saved);
-      return forget ? t('admin.moments.wifi.forgotten') : t('admin.moments.wifi.saved');
-    });
-  };
-  return (
-    <Section id="guest-wifi" title={t('admin.moments.wifi.title')} hint={t('admin.moments.wifi.hint')}>
-      <Field label={t('admin.moments.wifi.ssid')} htmlFor="guest-wifi-ssid">
-        <Input id="guest-wifi-ssid" maxLength={32} value={ssid} onChange={(event) => setSsid(event.target.value)} />
-      </Field>
-      <Field label={t('admin.moments.wifi.security')} htmlFor="guest-wifi-security">
-        <Select id="guest-wifi-security" value={security} onChange={(event) => setSecurity(event.target.value as WifiSecurity)}>
-          <option value="WPA">{t('admin.moments.wifi.wpa')}</option>
-          <option value="WEP">{t('admin.moments.wifi.wep')}</option>
-          <option value="nopass">{t('admin.moments.wifi.open')}</option>
-        </Select>
-      </Field>
-      {security !== 'nopass' ? (
-        <Field label={t('admin.moments.wifi.password')} htmlFor="guest-wifi-password"
-          hint={overview.wifi?.has_password ? t('admin.moments.wifi.passwordKept') : undefined}>
-          <Input id="guest-wifi-password" type="password" autoComplete="new-password" maxLength={63}
-            value={password} onChange={(event) => setPassword(event.target.value)} />
-        </Field>
-      ) : null}
-      <div className="hda-row">
-        <Button variant="primary" onClick={() => saveIt(false)} disabled={busy || !ssid.trim()}>{t('admin.moments.wifi.save')}</Button>
-        {overview.wifi ? <Button onClick={() => saveIt(true)} disabled={busy}>{t('admin.moments.wifi.forget')}</Button> : null}
-        {status ? <Status status={status} className="hda-grow" /> : null}
-      </div>
-    </Section>
-  );
 }

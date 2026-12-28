@@ -10,8 +10,9 @@
   POST /api/moments/doorbell/take-back     admin: Homeframe rings the doorbell again
   POST /api/moments/lights/{room}/take-back
                                            admin: the morning lights may light that room again
-  PUT  /api/moments/wifi                   admin: the guests' Wi-Fi (the secret store)
-  GET  /api/moments/wifi                   a Guest screen: its Wi-Fi card (404 elsewhere)
+  PUT  /api/moments/wifi                   admin: the guests' Wi-Fi (the secret store) and
+                                           where it shows (moments/wifi.py)
+  GET  /api/moments/wifi                   a screen that shows it: its Wi-Fi card (404 elsewhere)
   POST /api/moments/dinner                 a screen or a signed-in phone: "Dinner's ready"
 """
 
@@ -29,9 +30,9 @@ from homeframe.core.logging import get_logger
 from homeframe.ha.entity_ids import validate_entity_ids
 from homeframe.moments import house
 from homeframe.moments import settings as moment_settings
+from homeframe.moments import wifi as guest_wifi
 from homeframe.moments.dinner import call_dinner
 from homeframe.moments.doorbell import SPEAKER_TEST_WORDS, doorbell_of
-from homeframe.moments.guest import wifi_for_screen
 from homeframe.moments.morning import morning_of
 from homeframe.moments.settings import MomentSettings
 
@@ -45,6 +46,15 @@ class WifiBody(BaseModel):
     #: None keeps the one kept; empty removes it (an open network).
     password: str | None = Field(default=None, max_length=63)
     security: Literal["WPA", "WEP", "nopass"] = "WPA"
+    #: The admin says this is the guest network, not the one the household's
+    #: own devices use (#351): asked whenever the name changes.
+    guest_network: bool = False
+    #: Where it shows and who sees the password in words (moments/wifi.py);
+    #: None keeps what is saved.
+    screens: list[str] | None = Field(default=None, max_length=guest_wifi.MAX_SCREENS)
+    words: Literal["household", "everyone"] | None = None
+    #: A Home Assistant entity whose state is the password; empty: none.
+    source_entity: str | None = Field(default=None, max_length=255)
 
 
 class DoorbellTestBody(BaseModel):
@@ -129,7 +139,6 @@ def _speakers(ctx: AppContext) -> tuple[list[dict[str, str]], list[dict[str, str
 def _overview(ctx: AppContext) -> dict[str, Any]:
     settings = moment_settings.load(ctx)
     rooms = {room.id: room.name for room in ctx.panels.list_rooms()}
-    wifi = moment_settings.wifi(ctx)
     speakers, voices = _speakers(ctx)
     left = moment_settings.lights_left_to_house(ctx)
     cameras = _cameras(ctx)
@@ -143,8 +152,8 @@ def _overview(ctx: AppContext) -> dict[str, Any]:
         # Rooms the morning lit and still tends (moments/morning.py `tending`).
         "lights_tending": [{**v, "name": rooms.get(v["room"], v["room"])}
                            for v in morning_of(ctx).tending()],
-        "wifi": ({"ssid": wifi["ssid"], "security": wifi["security"],
-                  "has_password": bool(wifi["password"])} if wifi else None),
+        # Never the password (moments/wifi.py `admin_view`).
+        "wifi": guest_wifi.admin_view(ctx),
         "screens": [{"id": p.id, "name": p.name} for p in
                     sorted(ctx.panels.list(), key=lambda p: (p.name or "").lower())],
         "rooms": [{"id": i, "name": n} for i, n in sorted(rooms.items(), key=lambda p: p[1])],
@@ -259,25 +268,53 @@ def save_wifi(
     body: WifiBody, request: Request, ctx: AppContext = Depends(get_context),
     admin: User = Depends(require_admin),
 ) -> dict[str, Any]:
+    from homeframe.features.gates import switch_on_use
+
     ssid = body.ssid.strip()
     if body.security == "WPA" and body.password is not None and 0 < len(body.password) < 8:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
                             "A WPA password is at least 8 characters.")
+    kept = moment_settings.wifi(ctx)
+    if ssid and (kept is None or kept["ssid"] != ssid) and not body.guest_network:
+        # Never the main network (#351): the household's own Wi-Fi on a wall
+        # is every device in the house handed to whoever reads it.
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Tick that this is your guest network, not the one your own devices use.")
+    current = guest_wifi.load(ctx)
+    try:
+        wanted = guest_wifi.WifiSettings(
+            screens=current.screens if body.screens is None else body.screens,
+            words=body.words or current.words,
+            source_entity=(current.source_entity if body.source_entity is None
+                           else body.source_entity),
+        )
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            "That screen or entity cannot be used here.") from exc
+    will_have = body.password if body.password is not None else (kept or {}).get("password", "")
+    if ssid and body.security != "nopass" and not wanted.source_entity and not will_have:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            "Type the password, or pick where Home Assistant keeps it.")
     moment_settings.set_wifi(ctx, ssid, body.password, body.security)
+    guest_wifi.save(ctx, wanted if ssid else guest_wifi.WifiSettings())
+    # Saving a network is turning the feature on; forgetting it, off (#351).
+    switch_on_use(ctx, guest_wifi.FEATURE, bool(ssid))
     # The name only: the password never reaches the audit trail.
     ctx.audit.record(actor=admin.id, action="moments.wifi", target=ssid or None, request=request)
     return _overview(ctx)
 
 
 @router.get("/wifi")
-def wifi_here(
+async def wifi_here(
     ctx: AppContext = Depends(get_context),
     _viewer: Any = Depends(require_viewer),
     panel: Any = Depends(current_panel),
 ) -> dict[str, Any]:
-    """A Guest screen's Wi-Fi card: the name, the password and the text its
-    code carries. Any other screen (or nothing set) is a 404."""
-    found = wifi_for_screen(ctx, panel.id) if panel is not None else None
+    """The Wi-Fi card of a screen that shows it (moments/wifi.py): the name,
+    the text its code carries, and the password where this screen shows it in
+    words. Any other screen, or nothing set, is a 404."""
+    found = await guest_wifi.card_for_screen(ctx, panel.id if panel is not None else None)
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No Wi-Fi card here")
     return {"wifi": found}

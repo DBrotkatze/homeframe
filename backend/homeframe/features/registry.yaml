@@ -1829,6 +1829,27 @@ features:
         user_explanation: Set your home network first, so Homeframe can tell a guest at home from someone on the internet.
         when_missing: Nobody gets in without an account.
 
+  - id: guest_wifi
+    name: Guest Wi-Fi
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: saving the guest
+    # network does it (a house that set one before #351 keeps it on).
+    opt_in: true
+    maturity: beta
+    maturity_note: "The card, its code and who sees the password are tested in a browser and against recorded Home Assistant states; the code has not yet been scanned from a real wall by an iPhone and an Android phone. Tell us on GitHub if your phone does not offer to join."
+    standalone: full
+    summary: A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.
+    devices: [wall, tablet]
+    enable:
+      admin: "Settings → On its own → The guests' Wi-Fi"
+    help_article: guest-wifi
+    depends_on:
+      - id: home_assistant
+        required: false
+        adds: A password your router changes, read from Home Assistant each time the card opens.
+        user_explanation: Pick a Home Assistant entity that holds the guest password, and the card always has the current one.
+        when_missing: The card uses the password typed in the admin.
+
   # ==========================================================================
   # People and presence
   # ==========================================================================

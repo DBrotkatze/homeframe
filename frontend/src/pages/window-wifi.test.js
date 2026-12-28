@@ -3,17 +3,41 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { qrSvg, wifiSheet } from './window-wifi.js';
 import { hasWifiCard, setWifiCard } from '../core/wifi-card.js';
+import { setFeaturesOff, tileAllowed } from '../core/features.js';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe("the guests' Wi-Fi card", () => {
-  it('is there only when hello says so (a Guest screen with the Wi-Fi set)', () => {
-    setWifiCard({ profile: 'guest', wifi: true });
+  it('is there only when hello says so (a screen that shows it, the Wi-Fi set)', () => {
+    setWifiCard({ type: 'hello', wifi: true });
     expect(hasWifiCard()).toBe(true);
-    setWifiCard({ profile: 'guest' });
+    setWifiCard({ type: 'hello', access: { profile: 'guest' } });
     expect(hasWifiCard()).toBe(false);
     setWifiCard(undefined);
     expect(hasWifiCard()).toBe(false);
+  });
+
+  it('draws the Guest Wi-Fi tile only on a screen that shows the card (#351)', () => {
+    setWifiCard({ wifi: false });
+    expect(tileAllowed({ kind: 'wifi' })).toBe(false);
+    setWifiCard({ wifi: true });
+    expect(tileAllowed({ kind: 'wifi' })).toBe(true);
+    setFeaturesOff(['guest_wifi']);
+    expect(tileAllowed({ kind: 'wifi' })).toBe(false);
+    setFeaturesOff(null);
+    setWifiCard(undefined);
+  });
+
+  it('shows the code and not the password where the server sent none (a Kid or Guest screen)', async () => {
+    const wifi = vi.fn(async () => ({ wifi: { ssid: 'Guest', security: 'WPA', words: false, qr: 'WIFI:T:WPA;S:Guest;P:welcome-in;;' } }));
+    const sheet = wifiSheet({ live: { api: { wifi } } });
+    sheet.start();
+    for (let i = 0; i < 20 && !sheet.sections[0].querySelector('svg'); i += 1) await flush();
+    const root = sheet.sections[0];
+    expect(root.querySelector('svg.hd-wifi__code')).not.toBeNull();
+    expect(root.querySelector('.hd-wifi__password')).toBeNull();
+    expect(root.textContent).not.toContain('welcome-in');
+    expect(root.textContent).toContain('Ask for the password');
   });
 
   it('draws the code as SVG nodes: a white square and the dark modules', async () => {

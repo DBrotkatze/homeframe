@@ -40,6 +40,7 @@
   "admin.featureName.energy": "Energieverbrauch",
   "admin.featureName.rules": "Regeln",
   "admin.featureName.guest_board": "Gäste-Board",
+  "admin.featureName.guest_wifi": "Gäste-WLAN",
   "admin.featureName.room_presence": "Wer ist wo",
   "admin.featureName.sleep_detection": "Schlaf und Anwesenheit",
   "admin.featureName.tablet_presence": "Von einem Tablet erkannte Personen und Haustiere",
