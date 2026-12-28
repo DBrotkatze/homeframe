@@ -74,7 +74,7 @@ describe('the badge and the "Used by" line in the admin\'s language (#332)', () 
     const { unmount } = render(<DependencyBadge feature="music_mode" />);
     expect(document.body.textContent).toContain('braucht eine smarte Steckdose für das Tablet-Ladegerät.');
     unmount();
-    render(<ul><NeedLine need={need} /></ul>);
+    render(<ul><NeedLine feature="music_mode" need={need} /></ul>);
     expect(screen.getByRole('link', { name: 'So richtest du eine smarte Steckdose für das Tablet-Ladegerät ein' })).toBeTruthy();
     await setLocale('ar');
     expect(inSentence(plug)).toBe('مقبس ذكي لشاحن الجهاز اللوحي');

@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { api, ApiError } from '../../api';
 import { Button, EmptyState, Status } from '../ui/ad';
 import { isBeta } from './BetaBadge';
-import { featureName } from './names';
+import { featureName, featureSummary } from './names';
 import { featureById, isOn, refreshFeatures, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
 
@@ -44,7 +44,7 @@ export function FeatureGate({ feature, children }: { feature: string; children: 
         </Button>
       )}
     >
-      {info.summary} <a href={`#/features/${info.id}`}>{t('admin.features.whatItNeeds')}</a>
+      {featureSummary(info)} <a href={`#/features/${info.id}`}>{t('admin.features.whatItNeeds')}</a>
       {/* Inside the empty state's one line (a <p>), so a span, not the row's note. */}
       {isBeta(info) ? <span> <strong>{t('admin.features.gate.beta')}</strong> {info.maturity_note}</span> : null}
       {error ? <Status status={{ tone: 'error', message: error }} /> : null}

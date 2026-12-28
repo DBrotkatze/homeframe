@@ -15,6 +15,7 @@ import { api, type Integration, type IntegrationsView, type LiveAlert, type Setu
 import type { AttentionItem, FeatureCatalog, FeatureInfo } from '../api/features';
 import type { HaPlace, MovedPort } from '../api/system';
 import { useFeatures } from './features/useFeatures';
+import { featureName, featureSummary } from './features/names';
 import { setupStep, skippedSteps } from '../lib/setupSteps';
 import { statusLine, useHouseStatus, useHouseStatusError } from '../lib/houseStatus';
 import { problemSentence } from '../lib/integrations';
@@ -219,11 +220,11 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
   }
   const offered = state.recommended ?? [];
   if (offered.length) {
-    const names = offered.slice(0, 3).map((feature) => feature.name).join(', ');
+    const names = offered.slice(0, 3).map((feature) => featureName(feature)).join(', ');
     list.push({
       key: 'recommended', tone: 'idle',
-      title: offered.length === 1 ? t('admin.home.recommended.one', { name: offered[0]!.name }) : t('admin.home.recommended.many', { count: offered.length }),
-      detail: offered.length === 1 ? offered[0]!.summary : t(offered.length > 3 ? 'admin.home.recommended.namesMore' : 'admin.home.recommended.names', { names }),
+      title: offered.length === 1 ? t('admin.home.recommended.one', { name: featureName(offered[0]!) }) : t('admin.home.recommended.many', { count: offered.length }),
+      detail: offered.length === 1 ? featureSummary(offered[0]!) : t(offered.length > 3 ? 'admin.home.recommended.namesMore' : 'admin.home.recommended.names', { names }),
       href: '#/features',
     });
   }

@@ -9,7 +9,7 @@
  * through /api/features; this page holds no list of its own.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { api, ApiError } from '../../api';
 import type { FeatureInfo, Tier } from '../../api/features';
@@ -18,7 +18,7 @@ import { Section } from '../Shell';
 import { Chip, Empty, Input, Status, Switch } from '../ui/ad';
 import { BetaBadge, BetaNote } from './BetaBadge';
 import { inSentence, NeedLine } from './DependencyBadge';
-import { featureName } from './names';
+import { featureName, featureSummary, featureWhere } from './names';
 import { TurnOn } from './TurnOn';
 import { hiddenStandalone, isStandalone, refreshFeatures, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
@@ -118,7 +118,7 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
             <BetaBadge feature={feature} open={betaOpen} onToggle={() => setBetaOpen((current) => !current)} />
             {!feature.enabled && feature.tier === 'recommended' ? <Chip tone="accent">{t('admin.features.recommended')}</Chip> : null}
           </span>
-          <span className="hda-feature__summary">{feature.summary}</span>
+          <span className="hda-feature__summary">{featureSummary(feature)}</span>
           {standalone && feature.standalone === 'limited' && feature.standalone_note ? (
             <span className="hda-feature__summary hda-feature__limited">
               {t('admin.solo.feature.limited', { note: feature.standalone_note })}
@@ -158,17 +158,17 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
           {required.length > 0 ? (
             <>
               <h3>{t('admin.features.whatYouNeed')}</h3>
-              <ul>{required.map((need) => <NeedLine key={need.ids.join('|')} need={need} />)}</ul>
+              <ul>{required.map((need) => <NeedLine key={need.ids.join('|')} feature={feature.id} need={need} />)}</ul>
             </>
           ) : null}
           {wanted.length > 0 ? (
             <>
               <h3>{t('admin.features.couldAlsoUse')}</h3>
-              <ul>{wanted.map((need) => <NeedLine key={need.ids.join('|')} need={need} />)}</ul>
+              <ul>{wanted.map((need) => <NeedLine key={need.ids.join('|')} feature={feature.id} need={need} />)}</ul>
             </>
           ) : null}
           <p className="hda-feature__where">
-            {feature.where ? <>{t('admin.features.setUpIn', { where: feature.where })}{' '}</> : null}
+            {feature.where ? <>{t('admin.features.setUpIn', { where: featureWhere(feature) })}{' '}</> : null}
             {feature.help ? <HelpLink article={feature.help}>{t('admin.features.about', { name })}</HelpLink> : null}
           </p>
         </div>
@@ -191,13 +191,14 @@ export function Features({ focus }: { focus?: string } = {}) {
   });
   const placed = (feature: FeatureInfo) => kept[feature.id] ?? groupOf(feature);
 
-  const shown = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return (catalog?.features ?? []).filter((feature) => (
-      !hiddenStandalone(catalog, feature)
-      && (!needle || `${feature.name} ${feature.summary}`.toLowerCase().includes(needle))
-    ));
-  }, [catalog, query]);
+  // Not memoized: a language's words arriving redraws the page (hooks/useAdminWords.ts),
+  // and a search matches what the row says as well as the English.
+  const needle = query.trim().toLowerCase();
+  const shown = (catalog?.features ?? []).filter((feature) => (
+    !hiddenStandalone(catalog, feature)
+    && (!needle || `${featureName(feature)} ${featureSummary(feature)} ${feature.name} ${feature.summary}`
+      .toLowerCase().includes(needle))
+  ));
 
   return (
     <>

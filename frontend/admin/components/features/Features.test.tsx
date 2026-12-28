@@ -178,6 +178,76 @@ describe('Features in the admin\'s language (#332)', () => {
   });
 });
 
+describe('what the server says of a feature, in the admin\'s language (#332)', () => {
+  const SAID = ['featureSummary', 'featureWhere', 'featureNeed'];
+  const open = (name: string) => {
+    const row = screen.getByRole('listitem', { name });
+    fireEvent.click(row.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!);
+    return row;
+  };
+  const newer = feature({
+    id: 'from_the_future', name: 'A newer feature', summary: 'Something a newer server has.', where: 'Somewhere new',
+    needs: [{ ...feature({}).needs[0]!, ids: ['newer_thing'], explanation: 'Needs a newer thing.' }],
+  });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    _setFeatures({ ...CATALOG, features: [feature({}), newer] });
+  });
+  afterEach(async () => { await setLocale('en-US'); });
+
+  it('says the server\'s English in English: the admin does not carry it twice', () => {
+    render(<Features />);
+    const music = open('Whole-home music');
+    expect(within(music).getByText('One queue in any rooms.')).toBeTruthy();
+    expect(within(music).getByText('Needs Music Assistant to play.')).toBeTruthy();
+    expect(music.textContent).toContain('Set it up in Household → Music.');
+  });
+
+  for (const [tag, findLabel] of [['de', 'Funktion suchen'], ['ar', '']] as const) {
+    it(`says the summary, where it is set up and why it needs something in ${tag}, the server's English for an id it lacks`, async () => {
+      const words = translatedAdmin(tag);
+      for (const group of SAID) expect(Object.keys(words).some((id) => id.startsWith(`admin.${group}.`)), group).toBe(true);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      render(<Features />);
+      const name = words['admin.featureName.music_mode']!;
+      const music = open(name);
+      const summary = words['admin.featureSummary.music_mode']!;
+      const why = words['admin.featureNeed.music_mode.music_assistant']!;
+      const where = words['admin.featureWhere.music_mode']!;
+      expect(within(music).getByText(summary)).toBeTruthy();
+      expect(within(music).getByText(why)).toBeTruthy();
+      expect(music.textContent).toContain(where);
+      expect(music.textContent).not.toMatch(/One queue in any rooms|Needs Music Assistant|Household → Music/);
+      // A feature no catalog holds, from a newer server: its own English.
+      const later = open('A newer feature');
+      expect(within(later).getByText('Something a newer server has.')).toBeTruthy();
+      expect(within(later).getByText('Needs a newer thing.')).toBeTruthy();
+      expect(later.textContent).toContain('Somewhere new');
+      if (findLabel) {
+        // A search finds a feature by the words its row says.
+        fireEvent.change(screen.getByLabelText(findLabel), { target: { value: summary.split(' ').slice(0, 3).join(' ') } });
+        expect(screen.getByRole('listitem', { name })).toBeTruthy();
+        expect(screen.queryByRole('listitem', { name: 'A newer feature' })).toBeNull();
+      }
+    });
+  }
+
+  it('says a feature\'s summary on the page it gates, and why it needs something on its badge, in German', async () => {
+    const words = translatedAdmin('de');
+    registerCatalog('de', words);
+    await setLocale('de');
+    _setFeatures({ ...CATALOG, features: [feature({}), newer] });
+    const { unmount } = render(<FeatureGate feature="music_mode"><p>the page</p></FeatureGate>);
+    expect(document.body.textContent).toContain(words['admin.featureSummary.music_mode']!);
+    unmount();
+    _setFeatures({ ...CATALOG, features: [feature({ enabled: true })] });
+    render(<DependencyBadge feature="music_mode" />);
+    expect(document.body.textContent).toContain(words['admin.featureNeed.music_mode.music_assistant']!);
+    expect(document.body.textContent).not.toContain('Needs Music Assistant to play.');
+  });
+});
+
 describe('Connections, by dependency', () => {
   beforeEach(() => _setFeatures({ ...CATALOG, dependencies: [
     { ...MA, used_by: ['music_mode'] },
