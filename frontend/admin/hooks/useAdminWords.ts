@@ -4,18 +4,22 @@
  * Another language's admin catalog comes in parts, one file per feature
  * (i18n/<tag>/admin/<group>.json, registered in components/Shell.tsx), each
  * fetched the first time one of its sentences is asked for (core/i18n.js
- * registerCatalogParts). Until it arrives the sentence is English, so:
+ * registerCatalogParts). Until it arrives the sentence is English. English
+ * itself bundles only the groups every page needs and comes in parts too
+ * (lib/adminEnglishWords.ts); until one of those arrives its sentence says
+ * nothing. So:
  *
  *  - the page is held back (hidden, never longer than HOLD_MAX_MS) from the
  *    moment a render asks for a part until the redraw with its words is in:
- *    the English never paints;
+ *    the English (or, in English, an empty label) never paints;
  *  - each arrival redraws the whole admin (App holds this hook; nothing in the
  *    admin is memoized against it);
  *  - once the admin shows, the rest of the language's parts are fetched in
  *    idle moments, one at a time, as the pages are (lib/lazyPage.tsx), so a
  *    page opened later has its words already.
  *
- * A part that does not arrive (offline) leaves English: the hold ends with it.
+ * A part that does not arrive (offline) leaves English: the hold ends with it
+ * (an English part that does not arrive leaves its ids, as a missing word does).
  */
 import { useEffect, useLayoutEffect, useReducer } from 'react';
 import { getLocale, onLocale, onWords, onWordsWanted, prefetchCatalogParts, wordsPending } from '../../src/core/i18n.js';

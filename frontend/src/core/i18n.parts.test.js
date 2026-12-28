@@ -7,7 +7,8 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  onWords, onWordsWanted, prefetchCatalogParts, registerCatalog, registerCatalogParts, setLocale, t, wordsPending,
+  hasMessage, onWords, onWordsWanted, prefetchCatalogParts, registerCatalog, registerCatalogParts, registerEnglishParts, setLocale, t,
+  wordsPending,
 } from './i18n.js';
 
 registerCatalog('en', {
@@ -94,5 +95,40 @@ describe('a catalog in parts', () => {
     await setLocale('en');
     expect(t('admin.alpha.title')).toBe('Alpha');
     expect(english.calls + odd.calls).toBe(0);
+  });
+
+  it('takes English parts only through registerEnglishParts: nothing said while one is on its way, never the id', async () => {
+    const english = part({ 'admin.epsilon.title': 'Epsilon', 'admin.epsilon.color': 'Pick a color' });
+    const other = part({ 'admin.epsilon.title': 'Not this' });
+    registerEnglishParts({ '../i18n/en/admin/epsilon.json': english, '../i18n/sv/admin/epsilon.json': other });
+    await setLocale('en');
+    expect(english.calls).toBe(0);
+    expect(hasMessage('admin.epsilon.title')).toBe(false);
+    expect(t('admin.epsilon.title')).toBe('');
+    expect(wordsPending()).not.toBeNull();
+    await wordsPending();
+    expect(t('admin.epsilon.title')).toBe('Epsilon');
+    expect(english.calls).toBe(1);
+    expect(other.calls).toBe(0);
+  });
+
+  it('spells an English part the British way once it is in', async () => {
+    registerEnglishParts({ '../i18n/en/admin/zeta.json': part({ 'admin.zeta.color': 'Pick a color' }) });
+    await setLocale('en-GB');
+    expect(t('admin.zeta.color')).toBe('');
+    await wordsPending();
+    expect(t('admin.zeta.color')).toBe('Pick a colour');
+  });
+
+  it('fetches English parts ahead with the rest, and says the id of one that failed', async () => {
+    const eta = part({ 'admin.eta.title': 'Eta' });
+    const broken = part({}, { fail: true });
+    registerEnglishParts({ '../i18n/en/admin/eta.json': eta, '../i18n/en/admin/theta.json': broken });
+    await setLocale('en');
+    await prefetchCatalogParts('en', (next) => next());
+    expect(eta.calls).toBe(1);
+    expect(t('admin.eta.title')).toBe('Eta');
+    expect(wordsPending()).toBeNull();
+    expect(t('admin.theta.title')).toBe('admin.theta.title');
   });
 });

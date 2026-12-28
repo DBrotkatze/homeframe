@@ -70,6 +70,10 @@ const BUDGET_BYTES = 292 * 1024;
 // The pages a person goes to for one errand (one screen's page, one TV's, a
 // theme's editor and others: admin/lib/lazyPage.tsx) are chunks fetched after
 // the admin shows, each under the on-demand cap below: about 470 KB at once.
+// Then 597.3 KB (99.5%) at once, mostly its English words: those are parts too
+// now, but for the groups every first paint says (admin/lib/adminEnglishWords.ts
+// CORE), each fetched when a page first says it, as German's are: 466.4 KB
+// (77.7%, #332). The number stays where it was.
 const ADMIN_BUDGET_BYTES = 600 * 1024;
 // One chunk the admin fetches later: a page (lib/lazyPage.tsx) or a part of a
 // language's catalog.
