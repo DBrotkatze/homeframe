@@ -63,6 +63,34 @@ services:
     logging:
       options: {max-size: "2m", max-file: "2"}
 
+  # Optional HTTPS (`docker compose --profile tls up -d`): set HOMEFRAME_HOSTNAME
+  # in `.env`. With HOMEFRAME_TLS unset, Caddy makes its own certificate for
+  # the home network (install its root once on each screen: docs/help/
+  # https-and-domain.md). Set HOMEFRAME_TLS to your email for a free Let's
+  # Encrypt certificate on a domain the internet can reach on ports 80 and 443.
+  # Then set Settings → Network & sign-in → Reverse proxy address to 127.0.0.1.
+  reverse-proxy:
+    image: caddy:2.8.4-alpine
+    container_name: homeframe-caddy
+    profiles: ["tls"]
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      HOMEFRAME_HOSTNAME: ${HOMEFRAME_HOSTNAME:-}
+      HOMEFRAME_PORT: ${HOMEFRAME_PORT:-8080}
+      HOMEFRAME_TLS: ${HOMEFRAME_TLS:-internal}
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      server:
+        condition: service_healthy
+    logging:
+      options: {max-size: "2m", max-file: "2"}
+
   # The optional updater helper (backend/homeframe/system/helper.py). Off
   # unless started with `--profile updater`.
   updater:
@@ -89,7 +117,26 @@ services:
     logging:
       options: {max-size: "2m", max-file: "2"}
 
+# The same as deploy/Caddyfile in the source (`$$` is a literal `$` here).
+configs:
+  caddyfile:
+    content: |
+      {$$HOMEFRAME_HOSTNAME} {
+      	tls {$$HOMEFRAME_TLS}
+      	encode zstd gzip
+      	reverse_proxy 127.0.0.1:{$$HOMEFRAME_PORT} {
+      		flush_interval -1
+      	}
+      	header {
+      		X-Content-Type-Options nosniff
+      		Referrer-Policy same-origin
+      		-Server
+      	}
+      }
+
 volumes:
+  caddy-data:
+  caddy-config:
   homeframe-data:
   homeframe-updates:
   homeframe-updater:
