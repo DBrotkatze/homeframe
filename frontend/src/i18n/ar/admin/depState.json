@@ -1,0 +1,10 @@
+{
+  "admin.depState.working": "يعمل",
+  "admin.depState.configured": "مُعدّ",
+  "admin.depState.found": "موجود، غير مُعدّ",
+  "admin.depState.notWorking": "لا يعمل",
+  "admin.depState.missing": "غير موجود",
+  "admin.depState.unchecked": "لم يُفحص",
+  "admin.depState.notSetUp": "غير مُعدّ",
+  "admin.depState.uncheckedTitle": "لا يستطيع Homeframe فحص هذا من هنا."
+}

@@ -1,0 +1,13 @@
+{
+  "admin.watchTargets.title": "أهداف المشاهدة",
+  "admin.watchTargets.hint": "أجهزة التلفاز التي يمكن بدء عنوان عليها. التلفاز الذي عليه تطبيق Homeframe لا يحتاج شيئًا هنا. أما الذي بدونه فيحتاج هدف مشاهدة: سلسلة تشغيل ثم تطبيق ثم عرض عبر محور تحكم عن بُعد ومشغّل Plex، تُكتب عبر الواجهة البرمجية بمعرّفات كيانات هذا المنزل.",
+  "admin.watchTargets.count": "{count, plural, zero {لا أهداف} one {هدف واحد} two {هدفان} few {# أهداف} many {# هدفًا} other {# هدف}}",
+  "admin.watchTargets.none": "لم يُعدّ شيء",
+  "admin.watchTargets.loading": "جارٍ التحميل…",
+  "admin.watchTargets.empty": "لا يوجد بعد هدف لأي تلفاز بدون تطبيق Homeframe. لإضافة هدف، أرسل قائمة إلى",
+  "admin.watchTargets.col.room": "الغرفة",
+  "admin.watchTargets.col.player": "مشغّل Plex",
+  "admin.watchTargets.col.power": "نشاط التشغيل",
+  "admin.watchTargets.col.app": "نشاط التطبيق",
+  "admin.watchTargets.auto": "تطبيق Homeframe: لا حاجة إلى هدف"
+}

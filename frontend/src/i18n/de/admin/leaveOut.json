@@ -1,0 +1,7 @@
+{
+  "admin.leaveOut.add": "Person hinzufügen…",
+  "admin.leaveOut.none": "Niemand wird ausgelassen.",
+  "admin.leaveOut.unknown": "Jemand, der nicht mehr in Immich ist",
+  "admin.leaveOut.noPeople": "Immich hat keine benannten Personen zur Auswahl. Benenne zuerst Personen in Immich.",
+  "admin.leaveOut.failed": "Die Personen aus Immich konnten nicht aufgelistet werden: {error}"
+}

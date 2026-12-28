@@ -1,0 +1,18 @@
+{
+  "admin.haHooks.hint": "Optional. Homeframe erledigt das alles selbst; nenne hier nur dort eines deiner Skripte, wo du stattdessen dein eigenes Verhalten willst – was „Gute Nacht“ tut, wie ein TV ausgeschaltet wird, welcher Sprachassistent für eine TV-Suche zuhört.",
+  "admin.haHooks.couldNotRead": "Sie konnten nicht gelesen werden: {error}",
+  "admin.haHooks.saved": "Gespeichert. Die Änderung wurde an die TVs gesendet.",
+  "admin.haHooks.note": "Jedes Skript wird mit den Feldern aufgerufen, die sein altes Homeframe-Skript bekam (docs/HOME-ASSISTANT.md, „Your own scripts“). Ohne Skript für Plex-Suche oder Plex-Aktion beantwortet Homeframe diese selbst aus Plex.",
+  "admin.haHooks.hook.tv_action": "TV-Ein-Tasten-Knöpfe und Ausschalten eines TVs",
+  "admin.haHooks.hook.tv_music_group": "TV-Musikkarte: Lautsprecher hinzufügen oder entfernen",
+  "admin.haHooks.hook.tv_music_here": "TV-Musikkarte: Musik in diesen Raum holen",
+  "admin.haHooks.hook.tv_sleep": "TV-Sleeptimer",
+  "admin.haHooks.hook.tv_listen": "TV-Suche: den Sprachassistenten dieses Raums fragen",
+  "admin.haHooks.hook.tv_plex_search": "TV-Suche: Plex-Ergebnisse",
+  "admin.haHooks.hook.tv_plex_action": "Plex-Poster am TV: gesehen, ungesehen, ausblenden",
+  "admin.haHooks.hook.alert_dismissed": "Ein Hinweis, der auf einem Bildschirm weggeklickt wurde",
+  "admin.haHooks.hook.cook_timer_done": "Der Kochtimer eines Rezepts ist abgelaufen (zum Ansagen)",
+  "admin.haHooks.hook.alarm_ringing": "Ein Wecker hat zu klingeln begonnen (oder klingelt nach dem Schlummern erneut)",
+  "admin.haHooks.hook.alarm_dismissed": "Ein klingelnder Wecker wurde ausgeschaltet",
+  "admin.haHooks.hook.wake_routine_started": "Die Weckroutine eines Weckers hat begonnen (Licht wird heller, Rollos öffnen sich)"
+}

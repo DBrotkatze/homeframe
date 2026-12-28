@@ -1,0 +1,18 @@
+{
+  "admin.haHooks.hint": "اختياري. يتولى Homeframe كل هذا بنفسه؛ سمِّ أحد نصوصك البرمجية هنا فقط حيث تريد سلوكك الخاص بدلًا منه — ما يفعله «تصبح على خير»، وكيف يُطفأ التلفزيون، وأي مساعد صوتي يستمع لبحث التلفزيون.",
+  "admin.haHooks.couldNotRead": "تعذّرت قراءتها: {error}",
+  "admin.haHooks.saved": "تم الحفظ. أُرسل التغيير إلى التلفزيونات.",
+  "admin.haHooks.note": "يُستدعى كل نص برمجي بالحقول التي كان يأخذها نص Homeframe القديم (docs/HOME-ASSISTANT.md، «Your own scripts»). بلا نص لبحث Plex أو لإجراء Plex، يجيب Homeframe عنهما بنفسه من Plex.",
+  "admin.haHooks.hook.tv_action": "أزرار التلفزيون بضغطة واحدة وإطفاء التلفزيون",
+  "admin.haHooks.hook.tv_music_group": "بطاقة الموسيقى على التلفزيون: إضافة مكبّر صوت أو إزالته",
+  "admin.haHooks.hook.tv_music_here": "بطاقة الموسيقى على التلفزيون: نقل الموسيقى إلى هذه الغرفة",
+  "admin.haHooks.hook.tv_sleep": "مؤقّت إطفاء التلفزيون",
+  "admin.haHooks.hook.tv_listen": "بحث التلفزيون: سؤال المساعد الصوتي في هذه الغرفة",
+  "admin.haHooks.hook.tv_plex_search": "بحث التلفزيون: نتائج Plex",
+  "admin.haHooks.hook.tv_plex_action": "ملصقات Plex على التلفزيون: شوهد، لم يُشاهد، إخفاء",
+  "admin.haHooks.hook.alert_dismissed": "تنبيه أُغلق على شاشة",
+  "admin.haHooks.hook.cook_timer_done": "انتهى مؤقّت الطهي لوصفة (للإعلان عنه)",
+  "admin.haHooks.hook.alarm_ringing": "بدأ منبّه بالرنين (أو رنّ مجددًا بعد الغفوة)",
+  "admin.haHooks.hook.alarm_dismissed": "أُوقف منبّه يرنّ",
+  "admin.haHooks.hook.wake_routine_started": "بدأ روتين الاستيقاظ لمنبّه (الأضواء تشتد، الستائر تُفتح)"
+}

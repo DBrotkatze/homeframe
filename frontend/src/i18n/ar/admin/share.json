@@ -1,0 +1,14 @@
+{
+  "admin.share.back.themes": "العودة إلى السمات",
+  "admin.share.theme.menu": "مشاركة…",
+  "admin.share.theme.hint": "ينشئ هذا ملف .homeframe للسمة: ألوانها وخطوطها وأشكالها. من يستورده يضيفها إلى سماته.",
+  "admin.share.theme.description": "اختياري. ما الذي توحي به السمة، وأين تناسب.",
+  "admin.share.license.label": "الترخيص",
+  "admin.share.license.hint": "يتيح CC0 لأي شخص استخدامها دون شروط؛ ويطلب CC BY منه أن يذكر اسمك. يقبل معرض المجتمع هذين الترخيصين؛ اختر أحدهما للتصدير إليه.",
+  "admin.share.license.cc0": "CC0: دون شروط",
+  "admin.share.license.ccby": "CC BY: اذكر اسمي",
+  "admin.share.gallery.button": "تصدير للمعرض",
+  "admin.share.gallery.hint": "ينزّل «تصدير للمعرض» مجلدًا لمعرض المجتمع: هذا الملف وملف gallery.json لتكمله. يشرح دليل المعرض في موقع Homeframe كيف تضيف صورة وترسلها.",
+  "admin.share.title": "مشاركة «{name}»",
+  "admin.share.download": "تنزيل {file}"
+}

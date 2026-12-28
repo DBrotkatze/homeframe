@@ -1,0 +1,6 @@
+{
+  "admin.templates.gallery": "تصفّح المعرض",
+  "admin.templates.fromGallery": "من معرض المجتمع، ثُبّت {when}",
+  "admin.templates.alreadyHave": "لديك «{name}» بالفعل.",
+  "admin.templates.builtInConflict": "لديك قالب مدمج باسم «{name}». يُثبَّت هذا بجانبه."
+}

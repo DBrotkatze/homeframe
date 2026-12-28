@@ -231,7 +231,7 @@ describe('the Home Assistant step', () => {
     expect(button('Next').disabled).toBe(true);
     fireEvent.click(within(haSection()).getByRole('button', { name: 'Test' }));
     await waitFor(() => expect(within(haSection()).getByRole('status').textContent)
-      .toBe('Connected to Home Assistant 2026.10.1, 14 areas, 2 people. Save to keep it.'));
+      .toBe('Connected to Home Assistant 2026.10.1 with 14 areas and 2 people. Save to keep it.'));
     expect(button('Next').disabled).toBe(true);
 
     fireEvent.click(within(haSection()).getByRole('button', { name: 'Save' }));

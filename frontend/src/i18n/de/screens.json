@@ -997,5 +997,8 @@
   "window.remote.right": "Rechts",
   "window.remote.ok": "OK",
   "window.remote.back": "Zurück",
-  "window.remote.home": "Start"
+  "window.remote.home": "Start",
+  "time.justNow": "gerade eben",
+  "time.soon": "gleich",
+  "time.never": "nie"
 }

@@ -6,7 +6,8 @@
 
 import { useEffect, useState } from 'react';
 
-import { tvHub, ago, type PlexRowsChoice, type PlexRowsView, type SeasonsView } from '../../tvhub';
+import { formatRelativeSeconds } from '../../../src/core/format.js';
+import { tvHub, type PlexRowsChoice, type PlexRowsView, type SeasonsView } from '../../tvhub';
 import { useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Chip, Field, Input, Select, Status } from '../ui/ad';
@@ -67,7 +68,7 @@ function PlexForm({ view, onView }: { view: SeasonsView; onView: (v: SeasonsView
       </div>
       {view.plex.configured ? (
         <p className="hda-section__hint">
-          {lib.scanned_at ? t('admin.plex.library', { items: lib.items, movies: lib.movies, ago: ago(lib.scanned_at) }) : t('admin.plex.notRead')}
+          {lib.scanned_at ? t('admin.plex.library', { items: lib.items, movies: lib.movies, ago: formatRelativeSeconds(lib.scanned_at) }) : t('admin.plex.notRead')}
           {lib.error ? ` ${t('admin.plex.lastTry', { error: lib.error })}` : ''}
         </p>
       ) : null}
@@ -92,7 +93,7 @@ function PlexRowsSource({ rows, onView }: { rows: PlexRowsView; onView: (v: Seas
   });
   const when = rows.active === 'publisher' ? rows.publisher_at : rows.built_at;
   const who = t(`admin.plex.rows.active.${ACTIVE[rows.active]}`);
-  const now = when ? t('admin.plex.rows.nowWhen', { who, when: ago(when) }) : t('admin.plex.rows.now', { who });
+  const now = when ? t('admin.plex.rows.nowWhen', { who, when: formatRelativeSeconds(when) }) : t('admin.plex.rows.now', { who });
   return (
     <div className="hda-row">
       <Field label={t('admin.plex.rows.from')} hint={now + (rows.error && rows.active === 'homeframe' ? ` ${t('admin.plex.lastTry', { error: rows.error })}` : '')}>

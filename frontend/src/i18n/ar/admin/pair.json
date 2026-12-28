@@ -1,0 +1,14 @@
+{
+  "admin.pair.shows.label": "ما الذي تعرضه",
+  "admin.pair.shows.board": "لوحة (شاشة لمس)",
+  "admin.pair.shows.frame": "إطار صور (صور، ولا شيء يُلمس)",
+  "admin.pair.shows.frameHint": "صور بملء الشاشة، مع الوقت أو الطقس في زاوية إن شئت. لا أحد يلمسها.",
+  "admin.pair.paired.frame": "تم اقتران {name} بوصفه إطار صور. اختر صوره من صفحته ضمن «الشاشات».",
+  "admin.pair.handedCheck": "تحقق من أنه يعرض {code}: فهذا هو الجهاز الذي تُعدّه.",
+  "admin.pair.isPaired": "تم اقتران {name}.",
+  "admin.pair.name.screen": "اسم الشاشة",
+  "admin.pair.name.tv": "اسم التلفزيون",
+  "admin.pair.room": "الغرفة",
+  "admin.pair.board": "اللوحة",
+  "admin.pair.byHand.name": "اسم الشاشة الجديدة"
+}

@@ -20,12 +20,14 @@ vi.mock('../EntityPicker', () => ({
 }));
 
 import { HaHooks } from './HaHooks';
+import { haFound } from './HomeAssistant';
 import { Immich } from './Immich';
 import { Mqtt } from './Mqtt';
 import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
-import arAdmin from '../../../src/i18n/ar/admin.json';
-import deAdmin from '../../../src/i18n/de/admin.json';
 import adminWords from '../../../src/i18n/en/admin';
+import { translatedAdmin } from '../../../src/i18n/translated-admin';
+const arAdmin = translatedAdmin('ar');
+const deAdmin = translatedAdmin('de');
 
 registerCatalog('en', adminWords);
 registerCatalog('de', deAdmin);
@@ -86,5 +88,21 @@ describe('the connection forms in Arabic', () => {
     expect(screen.getByLabelText(/^بادئة الموضوع/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'حفظ' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'نسيان' })).toBeTruthy();
+  });
+});
+
+describe('what a Home Assistant test found, listed the language\'s way', () => {
+  const result = { ok: true, ha_version: '2026.10.1', areas: 14, people: 2 };
+
+  it('in English, German and Arabic', async () => {
+    expect(haFound(result)).toBe('Home Assistant 2026.10.1 with 14 areas and 2 people');
+    expect(haFound({ ok: true, ha_version: '2026.10.1' })).toBe('Home Assistant 2026.10.1');
+    await setLocale('de');
+    expect(haFound(result)).toBe('Home Assistant 2026.10.1 (14 Bereiche und 2 Personen)');
+    await setLocale('ar');
+    const arabic = haFound(result);
+    expect(arabic).toContain('شخصان');
+    expect(arabic).toContain(' و');
+    expect(arabic).not.toContain(', ');
   });
 });

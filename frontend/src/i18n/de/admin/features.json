@@ -1,0 +1,18 @@
+{
+  "admin.features.off": "Aus",
+  "admin.features.howToSetUp": "So richtest du {what} ein",
+  "admin.features.setUpIn": "Richte es unter {where} ein.",
+  "admin.features.about": "Über {name}",
+  "admin.features.recommended": "Empfohlen",
+  "admin.features.noMatch": "Keine Funktion passt. Versuch ein anderes Wort.",
+  "admin.features.group.working": "Läuft ({count})",
+  "admin.features.group.working.hint": "Eingeschaltet und tun ihre Arbeit.",
+  "admin.features.group.setup": "Muss eingerichtet werden ({count})",
+  "admin.features.group.setup.hint": "Eingeschaltet, aber jede wartet auf etwas. Öffne „Was sie braucht“, um zu sehen, worauf.",
+  "admin.features.group.off": "Aus ({count})",
+  "admin.features.group.off.hint": "Schalte ein, was zu deinem Zuhause passt, die empfohlenen zuerst. Jede sagt, was sie braucht.",
+  "admin.features.learnMore": "Mehr erfahren",
+  "admin.features.needsWhat": "{feature} braucht {what}.",
+  "admin.features.orAnother": "{name} (oder etwas anderes, das dasselbe tut)",
+  "admin.features.optional": "Optional"
+}

@@ -2,12 +2,13 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { FeatureCatalog, FeatureInfo } from '../../api/features';
 import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
-import arAdmin from '../../../src/i18n/ar/admin.json';
-import deAdmin from '../../../src/i18n/de/admin.json';
 import adminWords from '../../../src/i18n/en/admin';
 import { usedByList } from './ConnectionsOverview';
-import { DependencyBadge, stateWord } from './DependencyBadge';
+import { DependencyBadge, inSentence, NeedLine, stateWord } from './DependencyBadge';
 import { _setFeatures } from './useFeatures';
+import { translatedAdmin } from '../../../src/i18n/translated-admin';
+const arAdmin = translatedAdmin('ar');
+const deAdmin = translatedAdmin('de');
 
 // The words are the admin's catalog's (#332); the Shell registers it in the app.
 registerCatalog('en', adminWords);
@@ -61,6 +62,24 @@ describe('the badge and the "Used by" line in the admin\'s language (#332)', () 
     render(<DependencyBadge feature="music_mode" />);
     expect(screen.getByRole('link', { name: 'اعرف المزيد' })).toBeTruthy();
     expect(screen.queryByText('Learn more')).toBeNull();
+  });
+
+  it('says a missing need inside the sentence in the language, by its id', async () => {
+    const plug = { ...MA, id: 'smart_plug', name: 'A smart plug for the tablet\'s charger', name_in_sentence: 'a smart plug for the tablet\'s charger', help: 'smart-plug' };
+    const need = { ids: ['smart_plug'], required: true, explanation: '', adds: '', help: 'smart-plug', satisfied: false, dependency: plug };
+    expect(inSentence(plug)).toBe('a smart plug for the tablet\'s charger');
+    await setLocale('de');
+    expect(inSentence(plug)).toBe('eine smarte Steckdose für das Tablet-Ladegerät');
+    _setFeatures(catalog(music({ needs: [need] })));
+    const { unmount } = render(<DependencyBadge feature="music_mode" />);
+    expect(document.body.textContent).toContain('braucht eine smarte Steckdose für das Tablet-Ladegerät.');
+    unmount();
+    render(<ul><NeedLine need={need} /></ul>);
+    expect(screen.getByRole('link', { name: 'So richtest du eine smarte Steckdose für das Tablet-Ladegerät ein' })).toBeTruthy();
+    await setLocale('ar');
+    expect(inSentence(plug)).toBe('مقبس ذكي لشاحن الجهاز اللوحي');
+    // An id no catalog holds (a newer server) says the server's own words.
+    expect(inSentence({ id: 'from_the_future', name: 'A new thing', name_in_sentence: 'a new thing' })).toBe('a new thing');
   });
 
   it('ends a long list with "and N more", joined the language\'s way', async () => {

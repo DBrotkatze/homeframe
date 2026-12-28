@@ -1,0 +1,4 @@
+{
+  "admin.engine.running": "قيد التشغيل، مع {rules}.",
+  "admin.engine.heldBack": "تم حجب {count}"
+}

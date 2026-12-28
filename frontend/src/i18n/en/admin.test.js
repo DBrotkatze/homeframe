@@ -2,9 +2,11 @@
  * The admin's English catalog is one file per feature (admin.ts beside this,
  * docs/TRANSLATING.md): `admin/<group>.json` holds the ids that start
  * `admin.<group>.` and no others, no id is written twice, and what the admin
- * registers is exactly the files merged. The languages manifest counts every
- * other language's admin catalog against the same merged catalog, and each of
- * those translates only ids it holds.
+ * registers is exactly the files merged. Every other language keeps the same
+ * layout (`i18n/<tag>/admin/<group>.json`, fetched a part at a time:
+ * core/i18n.js registerCatalogParts), each part a file English has, holding
+ * only its group's ids; the languages manifest counts it against the same
+ * merged catalog, and it translates only ids English holds.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -18,11 +20,18 @@ const folder = join(here, 'admin');
 const names = readdirSync(folder).sort();
 const text = Object.fromEntries(names.map((name) => [name, readFileSync(join(folder, name), 'utf8')]));
 
-/** Every admin catalog in another language, by its folder's locale. */
+/** Every admin catalog in another language, by its folder's locale: `{ tag: { file: messages } }`. */
+const TRANSLATED_PARTS = {};
+for (const [path, messages] of Object.entries(import.meta.glob(['../*/admin/*.json', '!../en/**'], { eager: true, import: 'default' }))) {
+  const tag = path.split('/').at(-3);
+  (TRANSLATED_PARTS[tag] ??= {})[path.split('/').at(-1)] = /** @type {Record<string, string>} */ (messages);
+}
+/** The same, merged: `{ tag: messages }`. */
 const TRANSLATED = Object.fromEntries(
-  Object.entries(import.meta.glob(['../*/admin.json', '!../en/**'], { eager: true, import: 'default' }))
-    .map(([path, messages]) => [path.split('/').at(-2), /** @type {Record<string, string>} */ (messages)]),
+  Object.entries(TRANSLATED_PARTS).map(([tag, files]) => [tag, Object.assign({}, ...Object.values(files))]),
 );
+/** The languages with an admin catalog in one file, as before the split. */
+const SINGLE = readdirSync(join(here, '..')).filter((tag) => existsSync(join(here, '..', tag, 'admin.json')));
 
 /** The ids a part file writes, one per line, duplicates kept (JSON.parse would drop them). */
 function written(source) {
@@ -71,6 +80,27 @@ describe('the admin catalog, one file per feature', () => {
     expect(catalogFiles(I18N, 'en', 'admin')).toEqual(names.map((name) => join(folder, name)));
     expect(build(I18N).messages.admin).toBe(Object.keys(merged).length);
   });
+
+  it('has no language kept in one admin.json', () => {
+    // A branch cut before the split still adds its words to <tag>/admin.json:
+    // move them to <tag>/admin/<group>.json, the file English has.
+    expect(SINGLE, 'move <tag>/admin.json into <tag>/admin/<group>.json').toEqual([]);
+    expect(Object.keys(TRANSLATED).length).toBeGreaterThan(0);
+  });
+
+  for (const [tag, files] of Object.entries(TRANSLATED_PARTS)) {
+    it(`${tag}: each part is a file English has, holding only its group's ids`, () => {
+      for (const [name, messages] of Object.entries(files)) {
+        expect(names, `${tag}/admin/${name} has no English file`).toContain(name);
+        const group = basename(name, '.json');
+        for (const id of Object.keys(messages)) {
+          expect(id.startsWith(`admin.${group}.`), `${tag}: ${id} belongs in admin/${id.split('.')[1]}.json`).toBe(true);
+        }
+      }
+      const listed = catalogFiles(I18N, tag, 'admin').map((file) => basename(file));
+      expect(listed).toEqual(Object.keys(files).sort());
+    });
+  }
 
   for (const [name, messages] of Object.entries(TRANSLATED)) {
     it(`${name}: translates only ids the merged English catalog holds, and is counted against it`, () => {

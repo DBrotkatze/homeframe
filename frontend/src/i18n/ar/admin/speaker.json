@@ -1,0 +1,23 @@
+{
+  "admin.speaker.title": "السماعة",
+  "admin.speaker.about": "يستطيع Music Assistant التشغيل على هذا الجهاز اللوحي بتزامن مع سماعاتك الأخرى: يظهر هناك باسم «{player}». ويحصل Home Assistant على مشغّل وسائط للإعلانات والنغمات والروابط: أضف الجهاز اللوحي ضمن تكامل ESPHome باسم {device} إن لم يكن موجودًا. تخفت الموسيقى أثناء استماع المساعد الصوتي أو كلامه، وأثناء إعلان، وعند رنين رسالة أو مؤقت مطبخ أو جرس الباب، وتصمت أثناء مكالمة الاتصال الداخلي أو الإنذار.",
+  "admin.speaker.use": "استخدامه كسماعة",
+  "admin.speaker.address": "عنوان Music Assistant (اختياري)",
+  "admin.speaker.addressHint": "اترك العنوان فارغًا لاستخدام Music Assistant المتصل في الإعدادات، أو ليبحث عنه الجهاز اللوحي في شبكتك.",
+  "admin.speaker.addressBad": "يبدأ العنوان بـ ws:// وبلا مسافات، مثل ws://music-assistant.local:8927/sendspin.",
+  "admin.speaker.saving": "جارٍ الحفظ…",
+  "admin.speaker.saved": "تم الحفظ. يلتقطه الجهاز اللوحي فورًا.",
+  "admin.speaker.save": "حفظ السماعة",
+  "admin.speaker.duck": "خفض الموسيقى للنغمات والرسائل",
+  "admin.speaker.duckOn": "تنخفض الموسيقى لثوانٍ قليلة أثناء النغمة.",
+  "admin.speaker.duckOff": "تواصل الموسيقى العمل بمستواها أثناء النغمة.",
+  "admin.speaker.status.waiting": "لا شيء من الجهاز اللوحي بعد. يذكر ما تفعله سماعته خلال دقيقة من تشغيله واتصاله.",
+  "admin.speaker.status.connecting": "جارٍ البحث عن Music Assistant…",
+  "admin.speaker.status.cannotConnect": "تعذّر الوصول إلى Music Assistant بعد: {error}",
+  "admin.speaker.status.connected": "متصل بـ{server}. لا شيء قيد التشغيل.",
+  "admin.speaker.status.playing": "تشغيل الموسيقى من {server}.",
+  "admin.speaker.status.server": "Music Assistant",
+  "admin.speaker.ios.about": "يستطيع Music Assistant التشغيل على هذا الـiPhone أو iPad بتزامن مع سماعاتك الأخرى: يظهر هناك باسم «{player}». يعمل أثناء فتح التطبيق، ويواصل عند قفل الجهاز أو وضع التطبيق جانبًا، حتى تتوقف الموسيقى. تخفت الموسيقى أثناء استماع المساعد الصوتي أو كلامه، وأثناء إعلان، وعند رنين رسالة أو مؤقت مطبخ أو جرس الباب، وتصمت أثناء مكالمة الاتصال الداخلي أو الإنذار.",
+  "admin.speaker.ios.saved": "تم الحفظ. يلتقطه التطبيق فورًا.",
+  "admin.speaker.ios.status.waiting": "لا شيء من الجهاز بعد. يذكر ما تفعله سماعته خلال دقيقة من تشغيله واتصاله."
+}

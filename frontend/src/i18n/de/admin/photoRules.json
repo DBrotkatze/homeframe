@@ -1,0 +1,16 @@
+{
+  "admin.photoRules.which.label": "Welche Fotos",
+  "admin.photoRules.which.hint": "Diese beurteilen die Fotos und Clips aus Immich nach Favoriten, Sternen und Archiv. Uploads und die eingebauten Szenen erscheinen immer.",
+  "admin.photoRules.favorites": "Nur Favoriten",
+  "admin.photoRules.archived": "Archivierte Fotos auslassen",
+  "admin.photoRules.rating.label": "Bewertung",
+  "admin.photoRules.rating.any": "Beliebige Bewertung",
+  "admin.photoRules.rating.atLeast": "{count, plural, one {# Stern oder mehr} other {# Sterne oder mehr}}",
+  "admin.photoRules.first.label": "Was zuerst kommt",
+  "admin.photoRules.first.hint": "„Keine Wiederholung“ merkt sich, was dieser Bildschirm gezeigt hat, sodass ein Foto erst wiederkommt, wenn jedes einmal dran war. Erinnerungen sind Fotos aus dieser Sammlung, die an diesem Tag in früheren Jahren aufgenommen wurden.",
+  "admin.photoRules.first.hintTvs": "„Keine Wiederholung“ merkt sich, was jeder Bildschirm gezeigt hat, sodass ein Foto erst wiederkommt, wenn jedes einmal dran war. Erinnerungen sind Fotos aus dieser Sammlung, die an diesem Tag in früheren Jahren aufgenommen wurden. TVs folgen diesen Regeln auch; auf einem TV braucht „Keine Wiederholung“ die TV-App 0.16.5 oder neuer.",
+  "admin.photoRules.noRepeats": "Keine Wiederholung",
+  "admin.photoRules.recent": "Neuere Fotos bevorzugen",
+  "admin.photoRules.memories": "An diesem Tag",
+  "admin.photoRules.birthdays": "Geburtstage"
+}

@@ -78,6 +78,22 @@ describe('the languages manifest generator', () => {
     expect(watched).toContain(join(dir, 'de', 'admin.json'));
   });
 
+  it('reads another language kept as a folder, as English is, and watches its files', () => {
+    const dir = catalogs({ en: { screens: { a: 'A' } }, de: { screens: { a: 'A' } } });
+    mkdirSync(join(dir, 'en', 'admin'));
+    writeFileSync(join(dir, 'en', 'admin', 'x.json'), JSON.stringify({ 'admin.x.one': 'One', 'admin.x.two': 'Two' }));
+    writeFileSync(join(dir, 'en', 'admin', 'y.json'), JSON.stringify({ 'admin.y.one': 'One' }));
+    mkdirSync(join(dir, 'de', 'admin'));
+    writeFileSync(join(dir, 'de', 'admin', 'x.json'), JSON.stringify({ 'admin.x.one': 'Eins' }));
+    writeFileSync(join(dir, 'de', 'admin', 'y.json'), JSON.stringify({ 'admin.y.one': 'Eins' }));
+    expect(build(dir).languages.de.admin).toBe(2);
+    expect(catalogFiles(dir, 'de', 'admin')).toEqual([join(dir, 'de', 'admin', 'x.json'), join(dir, 'de', 'admin', 'y.json')]);
+    const watched = [];
+    const plugin = languagesPlugin({ dir });
+    plugin.load.call({ addWatchFile: (file) => watched.push(file) }, plugin.resolveId(VIRTUAL_ID));
+    expect(watched).toContain(join(dir, 'de', 'admin', 'y.json'));
+  });
+
   it('serves the manifest as a module through the plugin', () => {
     const dir = catalogs({ en: { screens: { a: 'A' }, admin: { x: 'X' } }, fa: { admin: { x: 'ایکس' } } });
     const plugin = languagesPlugin({ dir });

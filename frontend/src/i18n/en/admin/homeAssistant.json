@@ -8,6 +8,7 @@
   "admin.homeAssistant.problem.other": "Could not connect to Home Assistant. Check the address and the token, then test again.",
   "admin.homeAssistant.found.areas": "{count, plural, one {# area} other {# areas}}",
   "admin.homeAssistant.found.people": "{count, plural, one {# person} other {# people}}",
+  "admin.homeAssistant.found.with": "{version} with {counts}",
   "admin.homeAssistant.signIn.done": "Signed in with Home Assistant. Connected.",
   "admin.homeAssistant.signIn.expired": "That sign-in took too long or was already used. Sign in again.",
   "admin.homeAssistant.signIn.refused": "Home Assistant did not finish the sign-in. Try again, or use a long-lived token instead.",

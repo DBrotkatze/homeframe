@@ -1,0 +1,13 @@
+{
+  "admin.watchTargets.title": "Wiedergabeziele",
+  "admin.watchTargets.hint": "Die TVs, auf denen ein Titel gestartet werden kann. Ein TV mit der Homeframe-App braucht hier nichts. Einer ohne sie braucht ein Wiedergabeziel: eine Kette aus Einschalten, App und Abspielen über einen Fernbedienungs-Hub und einen Plex-Player, über die API mit den Entitäts-IDs dieses Hauses geschrieben.",
+  "admin.watchTargets.count": "{count, plural, one {# Ziel} other {# Ziele}}",
+  "admin.watchTargets.none": "Keine eingerichtet",
+  "admin.watchTargets.loading": "Wird geladen…",
+  "admin.watchTargets.empty": "Noch kein TV ohne Homeframe-App hat ein Ziel. Um eines hinzuzufügen, sende eine Liste an",
+  "admin.watchTargets.col.room": "Raum",
+  "admin.watchTargets.col.player": "Plex-Player",
+  "admin.watchTargets.col.power": "Einschalt-Aktivität",
+  "admin.watchTargets.col.app": "App-Aktivität",
+  "admin.watchTargets.auto": "Homeframe-App: kein Ziel nötig"
+}

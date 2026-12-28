@@ -5,7 +5,7 @@ import type { DiscoveredHa, HaTestResult } from '../../api';
 import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, ChipButton, Field, Input } from '../ui/ad';
-import { t } from '../../../src/core/i18n.js';
+import { formatList, t } from '../../../src/core/i18n.js';
 import { ActionRow, StateChip, forget, usePending, type ConnectionState } from './shared';
 
 // --- Home Assistant --------------------------------------------------------
@@ -39,13 +39,14 @@ function haVersion(version?: string | null): string {
   return `${t('admin.depName.home_assistant')} ${version ?? ''}`.trim();
 }
 
-/** "Home Assistant 2026.8.1 — 14 areas, 2 people": what a passing test found. */
+/** "Home Assistant 2026.8.1 with 14 areas and 2 people": what a passing test found, listed the language's way. */
 export function haFound(result: HaTestResult): string {
   const counts = [
     result.areas === undefined ? null : t('admin.homeAssistant.found.areas', { count: result.areas }),
     result.people === undefined ? null : t('admin.homeAssistant.found.people', { count: result.people }),
-  ].filter(Boolean);
-  return haVersion(result.ha_version) + (counts.length ? `, ${counts.join(', ')}` : '');
+  ].filter((count): count is string => Boolean(count));
+  const version = haVersion(result.ha_version);
+  return counts.length ? t('admin.homeAssistant.found.with', { version, counts: formatList(counts) }) : version;
 }
 
 /** What a sign-in that came back (`/admin?ha=…`) says, in words. */

@@ -16,7 +16,7 @@ import type { DependencyState as DepState, FeatureNeed } from '../../api/feature
 import { HelpLink } from '../help/HelpSheet';
 import { Note } from '../ui/ad';
 import { featureById, useFeatures } from './useFeatures';
-import { depName, featureName } from './names';
+import { depName, depNameInSentence, featureName } from './names';
 import { t } from '../../../src/core/i18n.js';
 
 // The words are `admin.depState.<key>` (#332: Arabic said "Not set up").
@@ -42,9 +42,9 @@ function wordOf(dep: Pick<DepState, 'state' | 'checked' | 'presence_known'>) {
   return { word: t(`admin.depState.${key}`), tone };
 }
 
-/** A dependency's name inside a sentence ("How to set up a smart plug"). */
-export function inSentence(dep: Pick<DepState, 'name' | 'name_in_sentence'>): string {
-  return dep.name_in_sentence || dep.name;
+/** A dependency's name inside a sentence ("How to set up a smart plug"), in the admin's language (features/names.ts). */
+export function inSentence(dep: Pick<DepState, 'id' | 'name' | 'name_in_sentence'>): string {
+  return depNameInSentence(dep);
 }
 
 export function stateWord(dep: Pick<DepState, 'state' | 'checked' | 'presence_known'>): string {

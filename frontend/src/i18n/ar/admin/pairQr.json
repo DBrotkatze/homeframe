@@ -1,0 +1,12 @@
+{
+  "admin.pairQr.title": "امسح باستخدام تطبيق Homeframe",
+  "admin.pairQr.hint": "لهاتف أو جهاز لوحي لا يعثر على هذا الخادم بنفسه، مثلًا على شبكة أخرى أو شبكة Wi-Fi أخرى.",
+  "admin.pairQr.qrLabel": "رمز QR لتطبيق Homeframe",
+  "admin.pairQr.none": "لا رمز",
+  "admin.pairQr.making": "جارٍ إنشاء رمز…",
+  "admin.pairQr.how": "افتح تطبيق Homeframe على الجهاز واضغط «مسح رمز». يتصل بهذا الخادم ويظهر هنا مع رمزه.",
+  "admin.pairQr.once": "يعمل الرمز مرة واحدة، لمدة 10 دقائق؛ ويظهر رمز جديد تلقائيًا. يحمل عنوان هذا الخادم ({origin}) ولا شيء غيره.",
+  "admin.pairQr.error": "تعذّر سؤال الخادم.",
+  "admin.pairQr.retry": "حاول مرة أخرى",
+  "admin.pairQr.scannedList": "مسحوا هذا الرمز"
+}

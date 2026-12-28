@@ -1,0 +1,19 @@
+{
+  "admin.bluetoothProxy.title": "Bluetooth-Proxy",
+  "admin.bluetoothProxy.about": "Home Assistant kann dieses Tablet wie ein ESP32-Board als Bluetooth-Proxy nutzen: Was Bluetooth-Sensoren, Tags und Pflanzensensoren in der Nähe senden, erreicht Home Assistant, und Bermuda kann sagen, in welchem Raum sie sind. Das Tablet hört nur zu, außer du erlaubst Home Assistant auch, sich darüber zu verbinden. Füge das Tablet unter der ESPHome-Integration als {device} hinzu, falls es dort noch nicht ist.",
+  "admin.bluetoothProxy.beta": "Neu und noch nicht auf einem echten Tablet getestet. Android lauscht im Stromsparmodus, daher werden einige Meldungen verpasst; die meisten Sensoren wiederholen ihre alle paar Sekunden.",
+  "admin.bluetoothProxy.use": "Als Bluetooth-Proxy verwenden",
+  "admin.bluetoothProxy.saving": "Wird gespeichert…",
+  "admin.bluetoothProxy.on": "An. Das Tablet übernimmt es sofort, und Home Assistant sieht es nach der erneuten Verbindung, meist innerhalb einer Minute.",
+  "admin.bluetoothProxy.off": "Aus. Das Tablet hört nicht mehr auf Bluetooth.",
+  "admin.bluetoothProxy.connections": "Home Assistant darf sich darüber mit Geräten verbinden",
+  "admin.bluetoothProxy.connectionsOn": "An. Home Assistant kann sich nach der erneuten Verbindung, meist innerhalb einer Minute, über das Tablet mit bis zu drei Geräten gleichzeitig verbinden (Schlösser, Thermometer und Sensoren, die eine Verbindung brauchen). Noch nicht auf einem echten Tablet getestet.",
+  "admin.bluetoothProxy.connectionsOff": "Aus. Das Tablet hört nur zu.",
+  "admin.bluetoothProxy.status.none": "Vom Tablet kam noch nichts. Es meldet innerhalb einer Minute nach dem Einschalten, was sein Bluetooth-Proxy tut.",
+  "admin.bluetoothProxy.status.waiting": "Wartet darauf, dass Home Assistant Bluetooth anfragt. Füge das Tablet unter der ESPHome-Integration hinzu, falls es dort noch nicht ist.",
+  "admin.bluetoothProxy.status.scanning": "Hört auf Bluetooth und gibt es an Home Assistant weiter.",
+  "admin.bluetoothProxy.status.noPermission": "Das Tablet darf noch nicht nach Bluetooth suchen. Erteile die Berechtigungen in den Einrichtungsschritten erneut oder erlaube auf dem Tablet für Homeframe „Geräte in der Nähe“ (bei Android 11 und älter „Standort“).",
+  "admin.bluetoothProxy.status.bluetoothOff": "Bluetooth ist auf dem Tablet ausgeschaltet. Schalte es in den Einstellungen des Tablets ein.",
+  "admin.bluetoothProxy.status.unsupported": "Dieses Tablet hat kein Bluetooth Low Energy und kann daher kein Bluetooth-Proxy sein.",
+  "admin.bluetoothProxy.status.failed": "Android hat die Suche gestoppt. Das Tablet versucht es in etwa 30 Sekunden erneut."
+}

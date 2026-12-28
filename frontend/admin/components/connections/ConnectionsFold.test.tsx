@@ -37,7 +37,8 @@ import { depInUse, optionalConnections } from '../features/ConnectionsOverview';
 import { _setFeatures } from '../features/useFeatures';
 import { ConnectionsPage, optionalRows, sectionsInUse } from './ConnectionsPage';
 import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
-import arAdmin from '../../../src/i18n/ar/admin.json';
+import { translatedAdmin } from '../../../src/i18n/translated-admin';
+const arAdmin = translatedAdmin('ar');
 
 const dep = (id: string, name: string, over: Partial<DependencyState> = {}): DependencyState => ({
   id, name, kind: 'service', core: false, state: 'missing', checked: true, what_it_is: '', why: '',

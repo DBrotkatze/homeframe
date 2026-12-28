@@ -1,0 +1,16 @@
+{
+  "admin.voice.held.profile_off": "Der Sprachassistent ist aus, weil dieser Bildschirm das Profil {profile} hat und die Sprache dieses Profils aus ist. Schalte sie unter Personen → Berechtigungen ein.",
+  "admin.voice.held.ended": "Der Sprachassistent ist aus, weil der Aufenthalt dieses Gastes beendet ist.",
+  "admin.voice.held.routing": "Dieser Bildschirm hat das Profil {profile}, daher läuft seine Sprache nur über den eingeschränkten Assistenten der Homeframe-Integration. Sie ist aus, bis Home Assistant sie dorthin geleitet hat (Personen → Berechtigungen → Eingeschränkte Sprache nennt den Grund).",
+  "admin.voice.ios.intro": "Läuft in der App auf diesem Gerät, als Bildschirm für einen Raum. Solange die App im Vordergrund ist, hört sie auf dem Gerät selbst auf das Aktivierungswort und streamt dann, was du sagst, an Assist von Home Assistant; ein Tippen auf die Mikrofontaste funktioniert auch. Ein iPhone oder iPad kann nicht hinter einer anderen App oder bei gesperrtem Bildschirm zuhören. Füge es in Home Assistant unter der ESPHome-Integration als {name} hinzu.",
+  "admin.voice.ios.saved": "Gespeichert. Die App übernimmt es sofort.",
+  "admin.voice.ios.sensitivity.hint": "Empfindlicher hört das Aktivierungswort aus größerer Entfernung und wacht öfter versehentlich auf. Die App übernimmt eine Änderung sofort.",
+  "admin.voice.sensitivity.hint": "Empfindlicher hört das Aktivierungswort aus größerer Entfernung und wacht öfter versehentlich auf. Das Tablet übernimmt eine Änderung sofort.",
+  "admin.voice.scoped": "Dieser Bildschirm hat das Profil {profile}: Sein Sprachassistent tut nur, was dieses Profil erlaubt (Personen → Berechtigungen).",
+  "admin.voice.main.label": "Hauptbildschirm für Sprache",
+  "admin.voice.main.hint": "Wenn jemand in diesem Raum darum bittet, etwas anzuzeigen, und keinen Bildschirm nennt, erscheint es hier.",
+  "admin.voice.main.none": "Jeder Bildschirm im Raum",
+  "admin.voice.main.saved": "Sprache in {room} zeigt Dinge jetzt auf {screen}.",
+  "admin.voice.main.cleared": "Sprache in {room} zeigt Dinge jetzt auf jedem Bildschirm im Raum.",
+  "admin.voice.noHomeAssistant": "Hört nicht auf das Aktivierungswort: Home Assistant ist nicht mit {name} verbunden, und es hört nur zu, solange Home Assistant es ist. Füge {name} unter der ESPHome-Integration hinzu oder prüfe, ob Home Assistant diesen Bildschirm erreicht."
+}

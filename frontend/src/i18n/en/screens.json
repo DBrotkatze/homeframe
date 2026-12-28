@@ -997,5 +997,8 @@
   "window.climate.now": "Now {temp}°",
   "window.climate.thermostat": "Thermostat {temp}°",
   "window.climate.setTo": "to {temp}°",
-  "window.climate.nowSmall": "now {temp}°"
+  "window.climate.nowSmall": "now {temp}°",
+  "time.justNow": "just now",
+  "time.soon": "in a moment",
+  "time.never": "never"
 }

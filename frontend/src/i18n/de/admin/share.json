@@ -1,0 +1,14 @@
+{
+  "admin.share.back.themes": "Zurück zu den Designs",
+  "admin.share.theme.menu": "Teilen…",
+  "admin.share.theme.hint": "Das erstellt eine .homeframe-Datei des Designs: Farben, Schrift und Formen. Wer sie importiert, fügt es seinen Designs hinzu.",
+  "admin.share.theme.description": "Optional. Wie sich das Design anfühlt und wo es passt.",
+  "admin.share.license.label": "Lizenz",
+  "admin.share.license.hint": "CC0 erlaubt jedem die Nutzung ohne Bedingungen; CC BY verlangt, dich zu nennen. Die Community-Galerie nimmt diese beiden; wähle eine für den Export dorthin.",
+  "admin.share.license.cc0": "CC0: keine Bedingungen",
+  "admin.share.license.ccby": "CC BY: mich nennen",
+  "admin.share.gallery.button": "Für die Galerie exportieren",
+  "admin.share.gallery.hint": "„Für die Galerie exportieren“ lädt einen Ordner für die Community-Galerie herunter: diese Datei und eine gallery.json zum Vervollständigen. Die Anleitung der Galerie auf der Homeframe-Website erklärt, wie du ein Bild hinzufügst und einreichst.",
+  "admin.share.title": "„{name}“ teilen",
+  "admin.share.download": "{file} herunterladen"
+}

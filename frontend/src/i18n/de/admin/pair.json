@@ -1,0 +1,14 @@
+{
+  "admin.pair.shows.label": "Was er zeigt",
+  "admin.pair.shows.board": "Ein Board (Touchscreen)",
+  "admin.pair.shows.frame": "Ein Bilderrahmen (Fotos, nichts zum Antippen)",
+  "admin.pair.shows.frameHint": "Fotos im Vollbild, auf Wunsch mit Uhrzeit oder Wetter in einer Ecke. Niemand berührt ihn.",
+  "admin.pair.paired.frame": "{name} ist als Bilderrahmen gekoppelt. Wähle seine Fotos auf seiner Seite unter Bildschirme.",
+  "admin.pair.handedCheck": "Prüfe, ob {code} angezeigt wird: Das ist das Gerät, das du gerade einrichtest.",
+  "admin.pair.isPaired": "{name} ist gekoppelt.",
+  "admin.pair.name.screen": "Name des Bildschirms",
+  "admin.pair.name.tv": "Name des TVs",
+  "admin.pair.room": "Raum",
+  "admin.pair.board": "Board",
+  "admin.pair.byHand.name": "Name für den neuen Bildschirm"
+}

@@ -36,7 +36,7 @@ import { Section } from './Shell';
 import { Button, Check, Chip, Empty, EmptyState, Field, Input, Note, Select, Status, Textarea } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
 import { Copyable } from './ui/Copyable';
-import { isolate } from '../../src/core/format.js';
+import { formatRelative, isolate } from '../../src/core/format.js';
 import { withBase } from '../lib/base';
 import { useServerOrigin } from '../lib/serverOrigin';
 import { ScreenLanguage, useHouseLanguage } from './ScreenLanguage';
@@ -56,18 +56,6 @@ export function interval(seconds: number | null): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
-}
-
-/** "just now", "12 min ago", "3 h ago", "2 days ago". */
-export function ago(iso: string | null, now = Date.now()): string {
-  if (!iso) return t('admin.eink.ago.never');
-  const minutes = Math.round((now - Date.parse(iso)) / 60_000);
-  if (Number.isNaN(minutes)) return t('admin.eink.ago.never');
-  if (minutes < 1) return t('admin.eink.ago.justNow');
-  if (minutes < 60) return t('admin.eink.ago.minutes', { minutes });
-  const hours = Math.round(minutes / 60);
-  if (hours < 48) return t('admin.eink.ago.hours', { hours });
-  return t('admin.eink.ago.days', { days: Math.round(hours / 24) });
 }
 
 function RoomBoard({ rooms, boards, room, board, onRoom, onBoard }: {
@@ -416,7 +404,7 @@ function DisplayRow({ display, rooms, onChanged, onKeyed }: {
           {room ? ` · ${room}` : ''}
         </div>
         <div>
-          {t('admin.eink.lastSeen', { time: ago(display.last_seen) })}
+          {t('admin.eink.lastSeen', { time: formatRelative(display.last_seen) || t('time.never') })}
           {display.battery_percent !== null ? ` · ${t('admin.eink.row.battery', { percent: display.battery_percent })}` : ''}
           {display.last_refresh_seconds !== null ? ` · ${t('admin.eink.row.next', { interval: interval(display.last_refresh_seconds), reason: display.last_refresh_reason })}` : ''}
         </div>

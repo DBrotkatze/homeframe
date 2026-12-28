@@ -1,0 +1,22 @@
+{
+  "admin.roomWindow.tiles": "Kacheln ({count}/{max})",
+  "admin.roomWindow.page": "Seite {n}",
+  "admin.roomWindow.pagesHint": "{perPage} Kacheln passen auf eine Seite. Der Rest kommt auf die nächste Seite, einen Wisch entfernt; mit „Kacheln anordnen“ verschiebst du eine Kachel auf eine andere Seite.",
+  "admin.roomWindow.kindFor": "Kachel für {label}",
+  "admin.roomWindow.addDevice": "Gerät hinzufügen",
+  "admin.roomWindow.addDeviceHint": "Jeder Sensor, Schalter, jedes Schloss, Haushaltsgerät, jede Steckdose, jeder Saugroboter oder Alarm. Zuerst die Geräte dieses Raums; wähle einen anderen Bereich für den Rest des Hauses.",
+  "admin.roomWindow.shows.this": "zeigt dieses Board",
+  "admin.roomWindow.shows.other": "zeigt ein anderes Board",
+  "admin.roomWindow.shows.nothing": "zeigt noch nichts",
+  "admin.roomWindow.deleteRoom": "Raum löschen",
+  "admin.roomWindow.preview.label": "Vorschau",
+  "admin.roomWindow.preview.title": "Das Board von {name}, wie die Bildschirme es jetzt zeigen",
+  "admin.roomWindow.preview.stage": "Board von {name} zeigen bei",
+  "admin.roomWindow.preview.hint": "Wie die Bildschirme es jetzt zeigen.",
+  "admin.roomWindow.preview.unpublished": "Wie die Bildschirme es jetzt zeigen. Veröffentliche, um deine Änderungen hier zu sehen.",
+  "admin.roomWindow.preview.changesTitle": "Das Board von {name} mit deinen Änderungen, noch nicht veröffentlicht",
+  "admin.roomWindow.preview.changes": "Mit deinen Änderungen. Die Bildschirme bekommen sie, wenn du veröffentlichst.",
+  "admin.roomWindow.preview.toDesign": "Aussehen und Layout unter Design",
+  "admin.roomWindow.toRooms": "Kacheln und Szenen unter Räume",
+  "admin.roomWindow.toRoomsNote": "Was das Board zeigt (seine Kacheln, Szenen und Lautsprecher), wird für seinen Raum unter Räume ausgewählt. Alles andere zu diesem Board steht hier."
+}

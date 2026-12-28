@@ -1,0 +1,5 @@
+{
+  "admin.groups.more": "+{count} أخرى",
+  "admin.groups.automatic": "تلقائي",
+  "admin.groups.automaticAs": "تلقائي ({domain})"
+}

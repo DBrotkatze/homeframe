@@ -12,6 +12,7 @@ import { api, ApiError, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary,
 import { ConfirmHost } from './components/ui/confirm';
 import { RESTORED_EVENT, UndoHost } from './components/ui/UndoToast';
 import { useAdminEvents } from './hooks/useAdminEvents';
+import { useAdminWords } from './hooks/useAdminWords';
 import { HelpHost, openHelp } from './components/help/HelpSheet';
 import { installUnsavedGuard } from './hooks/useUnsavedGuard';
 import { SettingsSection } from './components/Settings';
@@ -51,6 +52,8 @@ function safeDecode(segment: string): string {
 }
 
 export function App() {
+  // The admin's words in its language, a page's at a time (hooks/useAdminWords.ts).
+  useAdminWords();
   const [ready, setReady] = useState(false);
   /** Signed in, signed out, or a fresh install with nobody to sign in as. */
   const [authed, setAuthed] = useState<boolean | 'first-run' | null>(null);

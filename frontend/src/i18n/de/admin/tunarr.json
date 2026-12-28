@@ -1,0 +1,19 @@
+{
+  "admin.tunarr.title": "Tunarr",
+  "admin.tunarr.hint": "Optional. Live-TV-Kanäle aus deiner Plex-, Jellyfin- oder Emby-Mediathek: eine Live-TV-Reihe auf den Fernsehern und eine Kachel „Jetzt im TV“, die einen Kanal auf einen Fernseher bringt. Beim Speichern wird Tunarr nach seiner Version gefragt.",
+  "admin.tunarr.address": "Adresse",
+  "admin.tunarr.addressHint": "Wo sich die Weboberfläche von Tunarr öffnet, ohne /web. Die Fernseher spielen die Kanäle ebenfalls über diese Adresse, nimm also eine, die sie erreichen.",
+  "admin.tunarr.save": "Verbinden",
+  "admin.tunarr.saving": "Tunarr wird gefragt…",
+  "admin.tunarr.saved": "{count, plural, =0 {Verbunden. Tunarr {version} hat noch keine Kanäle.} one {Verbunden. Tunarr {version}, # Kanal.} other {Verbunden. Tunarr {version}, # Kanäle.}}",
+  "admin.tunarr.version": "Tunarr {version}",
+  "admin.tunarr.forget": "Trennen",
+  "admin.tunarr.forgetting": "Wird getrennt…",
+  "admin.tunarr.forgotten": "Getrennt. Die Live-TV-Reihe und die Kachel „Jetzt im TV“ sind weg.",
+  "admin.tunarr.cost": "Kanäle kosten nichts, solange niemand zuschaut: Tunarr arbeitet nur, während ein Fernseher einen abspielt.",
+  "admin.tunarr.convertSound": "Kanalton umwandeln, damit jeder Fernseher ihn abspielen kann",
+  "admin.tunarr.convertSoundHint": "Viele Filme haben TrueHD- oder DTS-Ton, den die meisten Fernseher nicht abspielen können, also laufen sie stumm. Ist das an, spielen die Fernseher die Kanäle über Homeframe ab, das nur den Ton in Dolby Digital 5.1 umwandelt (Stereo bleibt Stereo). Das Bild bleibt unberührt, daher braucht es wenig vom Server. Bis zu 4 Fernseher gleichzeitig; darüber hinaus spielt ein Fernseher den Kanal direkt von Tunarr.",
+  "admin.tunarr.convertSoundUnavailable": "Dieser Server hat kein ffmpeg, daher spielen die Fernseher die Kanäle direkt von Tunarr, mit dem Ton, wie er ist.",
+  "admin.tunarr.savingOptions": "Wird gespeichert…",
+  "admin.tunarr.savedOptions": "Gespeichert. Die Fernseher übernehmen es innerhalb einer Minute."
+}

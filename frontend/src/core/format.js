@@ -7,7 +7,7 @@
  */
 
 // A cycle (i18n.js isolates through this file), safe: used only when called.
-import { formatLocale } from './i18n.js';
+import { formatLocale, t } from './i18n.js';
 
 export const UNAVAILABLE = 'unavailable';
 export const UNKNOWN = 'unknown';
@@ -355,8 +355,18 @@ export function formatTime(when, { seconds = false, house = false } = {}) {
   return date.toLocaleTimeString(formatLocale(), options);
 }
 
-/** "2 hours ago", for a timestamp whose exact value is not the point. */
+/**
+ * "2 hours ago", "vor 2 Stunden", "قبل ساعتين": a timestamp whose exact value
+ * is not the point, in the words' language (Intl.RelativeTimeFormat for
+ * formatLocale()). Under 45 seconds it is "just now" ("in a moment" ahead);
+ * `when` null, 0 or missing is "never". The one helper for "how long ago" on
+ * the screens and in the admin (#332).
+ *
+ * @param {Date|number|string|null|undefined} when  a Date, epoch milliseconds or an ISO string
+ * @param {number} [now]
+ */
 export function formatRelative(when, now = Date.now()) {
+  if (when === null || when === undefined || when === 0 || when === '') return t('time.never');
   const date = when instanceof Date ? when : new Date(when);
   if (Number.isNaN(date.getTime())) return '';
   const ago = Math.round((now - date.getTime()) / 1000);
@@ -364,7 +374,7 @@ export function formatRelative(when, now = Date.now()) {
   // "-5 minutes ago".
   const ahead = ago < 0;
   const seconds = Math.abs(ago);
-  if (seconds < 45) return ahead ? 'in a moment' : 'just now';
+  if (seconds < 45) return ahead ? t('time.soon') : t('time.justNow');
 
   const units = [
     ['minute', 60],
@@ -376,7 +386,7 @@ export function formatRelative(when, now = Date.now()) {
   ];
   let chosen = units[0];
   for (const unit of units) {
-    if (Math.abs(seconds) >= unit[1]) chosen = unit;
+    if (seconds >= unit[1]) chosen = unit;
   }
   let value = Math.round(seconds / chosen[1]);
   // 59.5 minutes is an hour, not "60 minutes".
@@ -385,8 +395,28 @@ export function formatRelative(when, now = Date.now()) {
     chosen = next;
     value = Math.round(seconds / chosen[1]);
   }
-  const plural = value === 1 ? '' : 's';
-  return ahead ? `in ${value} ${chosen[0]}${plural}` : `${value} ${chosen[0]}${plural} ago`;
+  return relativeFormat().format(ahead ? value : -value, /** @type {Intl.RelativeTimeFormatUnit} */ (chosen[0]));
+}
+
+/** @type {{ locale: string, format: Intl.RelativeTimeFormat } | null} */
+let relative = null;
+function relativeFormat() {
+  const locale = formatLocale();
+  if (relative?.locale !== locale) {
+    let format;
+    try {
+      format = new Intl.RelativeTimeFormat(locale, { numeric: 'always' });
+    } catch {
+      format = new Intl.RelativeTimeFormat('en-US', { numeric: 'always' });
+    }
+    relative = { locale, format };
+  }
+  return relative.format;
+}
+
+/** "4 minutes ago" from epoch seconds (the server's own timestamps); "never" for none. */
+export function formatRelativeSeconds(seconds, now = Date.now()) {
+  return seconds ? formatRelative(seconds * 1000, now) : t('time.never');
 }
 
 // --- house palette ------------------------------------------------------------

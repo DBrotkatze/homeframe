@@ -1,0 +1,20 @@
+{
+  "admin.homedocs.title": "Homedocs",
+  "admin.homedocs.hint": "Optional. Deine eigenen Seiten über das Haus, auf den TVs zu lesen: eine Anleitung-Taste neben dem Kalender und den Listen. Lege die Seiten der Anleitung in Homedocs in einen Ordner, teile den Ordner und kopiere seinen Link.",
+  "admin.homedocs.link": "Freigabelink",
+  "admin.homedocs.linkHint": "Der ganze Link, den Homedocs dir gibt, mit seinem /s/-Teil. Homeframe speichert ihn verschlüsselt und zeigt ihn nicht noch einmal.",
+  "admin.homedocs.readers": "Die TVs können diese Seiten lesen, und jeder, der den Link hat, ebenso. Lass Passwörter und Codes draußen.",
+  "admin.homedocs.save": "Verbinden",
+  "admin.homedocs.replace": "Diesen Link verwenden",
+  "admin.homedocs.saving": "Frage Homedocs…",
+  "admin.homedocs.saved": "{count, plural, one {Verbunden. # Seite.} other {Verbunden. # Seiten.}}",
+  "admin.homedocs.forget": "Trennen",
+  "admin.homedocs.forgetting": "Wird getrennt…",
+  "admin.homedocs.forgotten": "Getrennt. Die Anleitung-Taste ist von den TVs verschwunden.",
+  "admin.homedocs.guests": "Die Anleitung auf einem Gast-TV zeigen",
+  "admin.homedocs.guestsHint": "Ist das aus, hat ein TV mit dem Gast-Profil keine Anleitung-Taste. Eine Anleitung kann verraten, wann niemand zu Hause ist und wie die Türen funktionieren; sieh sie also durch, bevor du das einschaltest.",
+  "admin.homedocs.kids": "Die Anleitung auf einem Kinder-TV zeigen",
+  "admin.homedocs.kidsHint": "Ist das aus, hat ein TV mit dem Kind-Profil keine Anleitung-Taste. Ein anderer Link schaltet beides wieder aus.",
+  "admin.homedocs.savingOptions": "Wird gespeichert…",
+  "admin.homedocs.savedOptions": "Gespeichert."
+}

@@ -1,0 +1,20 @@
+{
+  "admin.homedocs.title": "Homedocs",
+  "admin.homedocs.hint": "اختياري. صفحاتك الخاصة عن المنزل، تُقرأ على أجهزة التلفاز: زر «الدليل» بجانب التقويم والقوائم. في Homedocs، ضع صفحات الدليل في مجلد، وشارك المجلد وانسخ رابطه.",
+  "admin.homedocs.link": "رابط المشاركة",
+  "admin.homedocs.linkHint": "الرابط كاملًا كما يعطيك إياه Homedocs، مع الجزء /s/. يحفظه Homeframe مشفرًا ولا يعرضه مرة أخرى.",
+  "admin.homedocs.readers": "يمكن لأجهزة التلفاز قراءة هذه الصفحات، وكذلك أي شخص لديه الرابط. لا تضع فيها كلمات مرور أو رموزًا.",
+  "admin.homedocs.save": "اتصال",
+  "admin.homedocs.replace": "استخدم هذا الرابط",
+  "admin.homedocs.saving": "جارٍ سؤال Homedocs…",
+  "admin.homedocs.saved": "{count, plural, zero {متصل. لا صفحات.} one {متصل. صفحة واحدة.} two {متصل. صفحتان.} few {متصل. # صفحات.} many {متصل. # صفحة.} other {متصل. # صفحة.}}",
+  "admin.homedocs.forget": "فصل",
+  "admin.homedocs.forgetting": "جارٍ الفصل…",
+  "admin.homedocs.forgotten": "تم الفصل. اختفى زر «الدليل» من أجهزة التلفاز.",
+  "admin.homedocs.guests": "اعرض الدليل على تلفاز الضيوف",
+  "admin.homedocs.guestsHint": "عند إطفاء هذا، لا يظهر زر «الدليل» على تلفاز بملف الضيف. قد يذكر الدليل متى يكون المنزل خاليًا وكيف تعمل الأبواب، فراجعه قبل تفعيل هذا.",
+  "admin.homedocs.kids": "اعرض الدليل على تلفاز الأطفال",
+  "admin.homedocs.kidsHint": "عند إطفاء هذا، لا يظهر زر «الدليل» على تلفاز بملف الطفل. ربط رابط مختلف يطفئ الخيارين مجددًا.",
+  "admin.homedocs.savingOptions": "جارٍ الحفظ…",
+  "admin.homedocs.savedOptions": "تم الحفظ."
+}

@@ -1,0 +1,5 @@
+{
+  "admin.overseerr.hint": "Optional – Seerr, Overseerr oder Jellyseerr. Für das Mediencenter-Widget (Suche, Anfragen, die Leiste „Kürzlich hinzugefügt“) und die Anfrage-Kacheln der TVs in den saisonalen Reihen und unter „Demnächst“.",
+  "admin.overseerr.keyHint": "Overseerr → Settings → General → API key.",
+  "admin.overseerr.consequence": "Das Mediencenter-Widget verliert Suche, Anfragen und die Leiste „Kürzlich hinzugefügt“, die TVs ihre Anfrage-Kacheln und „Demnächst“, bis Overseerr wieder verbunden ist."
+}

@@ -1,0 +1,7 @@
+{
+  "admin.leaveOut.add": "إضافة شخص…",
+  "admin.leaveOut.none": "لا أحد مستبعد.",
+  "admin.leaveOut.unknown": "شخص لم يعد في Immich",
+  "admin.leaveOut.noPeople": "ليس في Immich أشخاص مسمّون للاختيار منهم. سمِّ الأشخاص في Immich أولًا.",
+  "admin.leaveOut.failed": "تعذّر سرد أشخاص Immich: {error}"
+}

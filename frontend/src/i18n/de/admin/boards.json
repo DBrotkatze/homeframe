@@ -1,0 +1,9 @@
+{
+  "admin.boards.published": "Veröffentlicht",
+  "admin.boards.publishedVersion": "Veröffentlicht v{version}",
+  "admin.boards.phoneOf": "Handy von {name}",
+  "admin.boards.showingNow": "{name} wird gerade angezeigt",
+  "admin.boards.proposal": "Änderungen des Assistenten zur Prüfung",
+  "admin.boards.delete": "Board löschen",
+  "admin.boards.share": "Teilen…"
+}

@@ -18,5 +18,6 @@ def test_every_hook_is_in_the_admins_catalogs() -> None:
     want = {f"admin.haHooks.hook.{hook}": label for hook, label in HOOKS.items()}
     assert words == want, "en/admin/haHooks.json: write the hooks' words from ha/hooks.py HOOKS"
     for lang in ("ar", "de"):
-        translated = json.loads((ROOT / f"frontend/src/i18n/{lang}/admin.json").read_text())
-        assert sorted(set(want) - set(translated)) == [], f"{lang}/admin.json misses hook words"
+        translated = json.loads((ROOT / f"frontend/src/i18n/{lang}/admin/haHooks.json").read_text())
+        missing = sorted(set(want) - set(translated))
+        assert missing == [], f"{lang}/admin/haHooks.json misses hook words"

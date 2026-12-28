@@ -1,0 +1,9 @@
+{
+  "admin.boards.published": "منشورة",
+  "admin.boards.publishedVersion": "منشورة v{version}",
+  "admin.boards.phoneOf": "هاتف {name}",
+  "admin.boards.showingNow": "يعرض {name} الآن",
+  "admin.boards.proposal": "تغييرات المساعد للمراجعة",
+  "admin.boards.delete": "حذف اللوحة",
+  "admin.boards.share": "مشاركة…"
+}

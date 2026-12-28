@@ -1,0 +1,13 @@
+{
+  "admin.mqtt.hint": "اختياري. يُظهر كل شاشة في Home Assistant كجهاز، وينقل أحداث الكاميرات.",
+  "admin.mqtt.host": "المضيف",
+  "admin.mqtt.port": "المنفذ",
+  "admin.mqtt.passwordStored": "محفوظة. اكتب كلمة جديدة لاستبدالها.",
+  "admin.mqtt.prefix": "بادئة الموضوع",
+  "admin.mqtt.prefixHint": "غيّرها فقط إن كان خادم Homeframe آخر يستخدم الوسيط نفسه.",
+  "admin.mqtt.prefixError": "بلا + أو # — فهما رمزا بدل في MQTT.",
+  "admin.mqtt.tls": "TLS (المنفذ المشفّر للوسيط، عادةً 8883)",
+  "admin.mqtt.notAnswering": "تم الحفظ، لكن الوسيط لم يُجب. تحقّق من المضيف والمنفذ وبيانات الدخول.",
+  "admin.mqtt.connected": "تم الاتصال. ستظهر الشاشات في Home Assistant كأجهزة.",
+  "admin.mqtt.consequence": "تتوقف الشاشات عن الظهور في Home Assistant كأجهزة. لا يُمسّ الوسيط نفسه."
+}
