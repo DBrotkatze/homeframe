@@ -286,6 +286,50 @@ describe('the TV editor', () => {
     });
   });
 
+  it('sends alerts elsewhere while another input is on, set in its own section (#340)', async () => {
+    mocks.haEntities.mockResolvedValue([
+      { entity_id: 'media_player.office_tv', name: 'Office TV', state: 'on' },
+      { entity_id: 'assist_satellite.office', name: 'Office voice', state: 'idle' },
+      { entity_id: 'light.desk', name: 'Desk lamp', state: 'off' },
+      { entity_id: 'person.ann', name: 'Ann', state: 'home' },
+    ]);
+    mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
+      ok: true, pushed: true, config: { ...CONFIG, ...patch },
+    }));
+    render(<TvEditor id="office" onBack={() => {}} />);
+    const section = within(await waitFor(() => sectionTitled('Alerts while another input is on')));
+    // Off until it is turned on: nothing else to fill in yet.
+    expect(section.queryByRole('combobox', { name: /Input or source entity/ })).toBeNull();
+    fireEvent.click(section.getByRole('checkbox', { name: /Send this TV's alerts elsewhere/ }));
+
+    // A media player's input is its source: picked, the attribute fills itself in.
+    fireEvent.change(section.getByRole('combobox', { name: /Input or source entity/ }), { target: { value: 'media_player.office_tv' } });
+    expect((section.getByRole('textbox', { name: /Attribute to read/ }) as HTMLInputElement).value).toBe('source');
+    // Typed as text: "PlayStation 5" keeps its space while it is typed.
+    const values = section.getByRole('textbox', { name: /^Values/ }) as HTMLInputElement;
+    fireEvent.change(values, { target: { value: 'PlayStation ' } });
+    expect(values.value).toBe('PlayStation ');
+    fireEvent.change(values, { target: { value: 'PlayStation 5, HDMI 2' } });
+    fireEvent.change(section.getByRole('textbox', { name: /Pop-up on the TV/ }), { target: { value: 'notify.office_tv' } });
+    fireEvent.change(section.getByRole('combobox', { name: /Announce on a speaker/ }), { target: { value: 'assist_satellite.office' } });
+    fireEvent.change(section.getByRole('textbox', { name: 'Add a light to flash' }), { target: { value: 'de' } });
+    fireEvent.click(section.getByRole('option', { name: /Desk lamp/ }));
+    fireEvent.change(section.getByRole('textbox', { name: 'Add a person to tell' }), { target: { value: 'an' } });
+    fireEvent.click(section.getByRole('option', { name: /Ann/ }));
+    fireEvent.change(section.getByRole('combobox', { name: /Alerts that aren't urgent/ }), { target: { value: 'phones' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocks.saveConfig).toHaveBeenCalledTimes(1));
+    expect(mocks.saveConfig).toHaveBeenCalledWith('office', {
+      other_input: {
+        enabled: true, entity: 'media_player.office_tv', attribute: 'source',
+        values: ['PlayStation 5', 'HDMI 2'], match: 'other', notify: ['notify.office_tv'],
+        speaker: 'assist_satellite.office', tts: '', flash: ['light.desk'], phones: ['person.ann'],
+        non_urgent: 'phones',
+      },
+    });
+  });
+
   it('offers a picker when Home Assistant has several cars, filling the car role from the one chosen', async () => {
     mocks.vehicles.mockResolvedValue({
       vehicles: [
@@ -362,6 +406,7 @@ describe("the TV editor in the admin's language (#332)", () => {
       render(<TvEditor id="office" onBack={() => {}} />);
       const layout = within(await waitFor(() => group(words['admin.tv.layout.label']!)));
       for (const id of ['look', 'info', 'entities', 'buttons', 'extras', 'install']) sectionTitled(words[`admin.tv.section.${id}`]!);
+      sectionTitled(words['admin.tv.otherInput.title']!);
       expect(layout.getByRole('button', { name: new RegExp(`^${words['admin.tv.layout.minimal.name']}`) })).toBeTruthy();
       expect(screen.getByRole('button', { name: words['admin.tv.rollback.action'] })).toBeTruthy();
       // The set-up paths on the Features page name these sections by the same words.

@@ -278,6 +278,15 @@ def merge(cfg: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
     for key in WEATHER_SWITCHES:
         if key in patch and not isinstance(patch[key], bool):
             raise Invalid(f"{key} must be true or false")
+    if "other_input" in patch:
+        # Alerts while another input is on (#340): None takes the setting away.
+        from homeframe.tv import other_input
+
+        cleaned = other_input.clean(patch["other_input"])
+        if cleaned is None:
+            out.pop("other_input", None)
+        else:
+            out["other_input"] = cleaned
     if "locale" in patch:
         try:
             out["locale"] = validate_screen_locale(patch["locale"])

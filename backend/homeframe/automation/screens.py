@@ -114,6 +114,8 @@ async def _alert(ctx: Any, body: AlertBody, caller: Caller) -> dict[str, Any]:
         tvs = await to_tvs(ctx, "show_alert", {
             "key": body.key, "kind": body.kind, "title": body.title or body.key,
             "message": body.message, "camera": body.camera, "seconds": body.seconds,
+            # Its level, for a TV on another input (tv/other_input.py): urgent ones go on.
+            "severity": body.severity,
             "actions": data["actions"],
         }, targets)
     out = {"ok": True, "key": body.key, "active": body.key in ctx.house.alerts, "tvs": tvs}

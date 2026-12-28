@@ -287,7 +287,7 @@ class HouseContracts:
             {"action": "show_alert", "data": {
                 "key": alert.key, "kind": alert.kind, "title": alert.title,
                 "message": alert.message, "camera": alert.camera, "seconds": seconds,
-                "actions": [],
+                "severity": alert.severity, "actions": [],
             }},
             None if alert.rooms == "all" else alert.rooms.split(","),
         )

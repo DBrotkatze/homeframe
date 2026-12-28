@@ -21,7 +21,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 
 import { api, ApiError } from '../api';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
-import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type TvVehicle } from '../tvhub';
+import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type TvOtherInput, type TvVehicle } from '../tvhub';
 import { confirmDialog } from './ui/confirm';
 import { EntityPicker } from './EntityPicker';
 import { Button, Check, Chip, ChipAction, Empty, Field, Input, Note, Select, Status, Textarea } from './ui/ad';
@@ -277,6 +277,99 @@ function EntityList({
         </div>
       )}
     </div>
+  );
+}
+
+/** A comma-separated list typed as text: kept as typed, so "PlayStation 5" keeps its space. */
+function ListInput({ value, onChange, ...rest }: { value: string[]; onChange: (next: string[]) => void; placeholder?: string; mono?: boolean; 'aria-label'?: string }) {
+  const [text, setText] = useState(value.join(', '));
+  useEffect(() => {
+    // A value changed from outside (a reload, a save) shows as it now is.
+    if (asList(text).join('\u0000') !== value.join('\u0000')) setText(value.join(', '));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  return (
+    <Input
+      {...rest}
+      value={text}
+      onChange={(event) => {
+        setText(event.target.value);
+        onChange(asList(event.target.value));
+      }}
+    />
+  );
+}
+
+const OTHER_INPUT_OFF: TvOtherInput = {
+  enabled: false, entity: '', attribute: '', values: [], match: 'other',
+  notify: [], speaker: '', tts: '', flash: [], phones: [], non_urgent: 'hold',
+};
+
+/**
+ * Alerts while another input is on (#340): a console, a cable box. How this TV knows
+ * Homeframe isn't the picture, and where its alerts go then (tv/other_input.py).
+ */
+export function OtherInputSection({ value, entities, onChange }: { value: TvOtherInput | null | undefined; entities: HaEntityLite[]; onChange: (next: TvOtherInput) => void }) {
+  const current: TvOtherInput = { ...OTHER_INPUT_OFF, ...(value ?? {}) };
+  const set = <K extends keyof TvOtherInput>(key: K, next: TvOtherInput[K]) => onChange({ ...current, [key]: next });
+  const ofDomain = (...domains: string[]) => entities.filter((entity) => domains.includes(domainOf(entity.entity_id)));
+  const sources = ofDomain('media_player', 'select', 'input_select', 'sensor');
+  const picked = entities.find((entity) => entity.entity_id === current.entity);
+  return (
+    <Section title={t('admin.tv.otherInput.title')} hint={t('admin.tv.otherInput.hint')}>
+      <Check label={t('admin.tv.otherInput.enabled')} checked={current.enabled} onChange={(event) => set('enabled', event.target.checked)} />
+      {current.enabled ? (
+        <>
+          <Field label={t('admin.tv.otherInput.entity')} hint={t('admin.tv.otherInput.entityHint')}>
+            <Select value={current.entity} onChange={(event) => onChange({ ...current, entity: event.target.value, attribute: domainOf(event.target.value) === 'media_player' && !current.attribute ? 'source' : current.attribute })}>
+              <option value="">{t('admin.tv.otherInput.entityNone')}</option>
+              {current.entity && !picked ? <option value={current.entity}>{current.entity}</option> : null}
+              {sources.map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
+            </Select>
+          </Field>
+          {current.entity ? (
+            <>
+              <Field label={t('admin.tv.otherInput.attribute')} hint={t('admin.tv.otherInput.attributeHint')}>
+                <Input mono className="max-w-60" value={current.attribute} placeholder="source" onChange={(event) => set('attribute', event.target.value.trim())} />
+              </Field>
+              <Field label={t('admin.tv.otherInput.match')}>
+                <Select value={current.match} onChange={(event) => set('match', event.target.value as TvOtherInput['match'])}>
+                  <option value="other">{t('admin.tv.otherInput.matchOther')}</option>
+                  <option value="homeframe">{t('admin.tv.otherInput.matchHomeframe')}</option>
+                </Select>
+              </Field>
+              <Field label={t('admin.tv.otherInput.values')} hint={t('admin.tv.otherInput.valuesHint')}>
+                <ListInput value={current.values} placeholder={t('admin.tv.otherInput.valuesPlaceholder')} onChange={(next) => set('values', next)} />
+              </Field>
+            </>
+          ) : (
+            <Note>{t('admin.tv.otherInput.noEntity')}</Note>
+          )}
+          <Field label={t('admin.tv.otherInput.notify')} hint={t('admin.tv.otherInput.notifyHint')}>
+            <ListInput mono value={current.notify} placeholder="notify.living_room_tv" onChange={(next) => set('notify', next)} />
+          </Field>
+          <Field label={t('admin.tv.otherInput.speaker')} hint={t('admin.tv.otherInput.speakerHint')}>
+            <Select value={current.speaker} onChange={(event) => set('speaker', event.target.value)}>
+              <option value="">{t('admin.tv.none')}</option>
+              {ofDomain('media_player', 'assist_satellite').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
+            </Select>
+          </Field>
+          <Field as="div" label={t('admin.tv.otherInput.flash')} hint={t('admin.tv.otherInput.flashHint')}>
+            <EntityList label={t('admin.tv.otherInput.flashAdd')} entities={ofDomain('light')} value={current.flash} onChange={(next) => set('flash', next)} />
+          </Field>
+          <Field as="div" label={t('admin.tv.otherInput.phones')} hint={t('admin.tv.otherInput.phonesHint')}>
+            <EntityList label={t('admin.tv.otherInput.phonesAdd')} entities={ofDomain('person')} value={current.phones} onChange={(next) => set('phones', next)} />
+          </Field>
+          <Field label={t('admin.tv.otherInput.nonUrgent')} hint={t('admin.tv.otherInput.nonUrgentHint')}>
+            <Select value={current.non_urgent} onChange={(event) => set('non_urgent', event.target.value as TvOtherInput['non_urgent'])}>
+              <option value="hold">{t('admin.tv.otherInput.hold')}</option>
+              <option value="phones">{t('admin.tv.otherInput.toPhones')}</option>
+              <option value="popup">{t('admin.tv.otherInput.popup')}</option>
+            </Select>
+          </Field>
+        </>
+      ) : null}
+    </Section>
   );
 }
 
@@ -953,6 +1046,8 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
               </Select>
             </Field>
           </Section>
+
+          <OtherInputSection value={cfg.other_input} entities={entities} onChange={(next) => set('other_input', next)} />
 
           <Section title={t('admin.tv.section.background')} hint={t('admin.tv.background.hint')}>
             <Checks options={albumOptions} value={cfg.wallpaper?.albums ?? []} onChange={(next) => setIn('wallpaper', 'albums', next)} />
