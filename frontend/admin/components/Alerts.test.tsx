@@ -112,7 +112,7 @@ describe('live now', () => {
     const list = await screen.findByTestId('live-alerts');
     expect(within(list).getByText('Front door is unlocked')).toBeTruthy();
     expect(within(list).getByText('Front door')).toBeTruthy();
-    expect(within(list).getByText('warning')).toBeTruthy();
+    expect(within(list).getByText('Warning')).toBeTruthy();
     // Minutes, because nobody thinks about a door in seconds.
     expect(within(list).getByText('for 12 min')).toBeTruthy();
   });
@@ -273,5 +273,42 @@ describe('while it loads, and what a rule says (#332)', () => {
     const row = (await screen.findByText('Door unlocked')).closest('tr')!;
     expect(within(row).queryByText(/\{name\}/)).toBeNull();
     expect(row.textContent).toContain('Its name is unlocked');
+  });
+});
+
+describe('in German and Arabic (#332)', () => {
+  it('says the live list, the table and a preset in the admin’s language, the wall sentence too', async () => {
+    const { registerCatalog, setLocale } = await import('../../src/core/i18n.js');
+    const { translatedAdmin } = await import('../../src/i18n/translated-admin');
+    registerCatalog('de', translatedAdmin('de'));
+    registerCatalog('ar', translatedAdmin('ar'));
+    try {
+      await setLocale('de');
+      seed(undefined, [frontDoor]);
+      const view = render(<Alerts />);
+      const list = await screen.findByTestId('live-alerts');
+      expect(within(list).getByText('Warnung')).toBeTruthy();
+      expect(within(list).getByText('seit 12 Min.')).toBeTruthy();
+      expect(await screen.findByText('nach 5 Min.')).toBeTruthy();
+      expect(screen.getByText('sofort')).toBeTruthy();
+      expect(screen.getByText('1 Entität')).toBeTruthy();
+      expect(screen.getByRole('columnheader', { name: 'Schweregrad' })).toBeTruthy();
+      expect(screen.getByLabelText('Door unlocked aktiviert')).toBeTruthy();
+      expect(document.body.textContent).not.toMatch(/Live now|Start from a shape|at once|after 5 min|Severity/);
+      view.unmount();
+
+      await setLocale('ar');
+      seed([]);
+      render(<Alerts />);
+      fireEvent.click(await screen.findByRole('button', { name: 'قفل تُرك مفتوحًا' }));
+      await waitFor(() => expect(saveAlert).toHaveBeenCalled());
+      const [id, created] = saveAlert.mock.calls.at(-1) as [string, AlertRule];
+      // The shape's id is the same in every language; its name and its wall sentence are Arabic.
+      expect(id).toBe('a_lock_left_unlocked');
+      expect(created.name).toBe('قفل تُرك مفتوحًا');
+      expect(created.text).toBe('{name} غير مقفل');
+    } finally {
+      await setLocale('en-US');
+    }
   });
 });

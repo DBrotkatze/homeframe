@@ -25,21 +25,19 @@ export function EngineLine({
   if (!status) {
     return (
       <p className={ENGINE_LINE} data-testid="engine-status">
-        <Chip tone="idle">unreachable</Chip>
-        <span className="hda-dim">Engine status unavailable — the panels bus could not be asked.</span>
+        <Chip tone="idle">{t('admin.engine.unreachable')}</Chip>
+        <span className="hda-dim">{t('admin.engine.unavailable')}</span>
       </p>
     );
   }
-  const rules = `${status.rules_loaded} ${status.rules_loaded === 1 ? 'rule' : 'rules'} loaded`;
-  const fired = `reacted ${status.fired} ${status.fired === 1 ? 'time' : 'times'}`;
-  const screens = `${status.connected_panels.length} ${
-    status.connected_panels.length === 1 ? 'screen' : 'screens'
-  } connected`;
+  const rules = t('admin.engine.rulesLoaded', { count: status.rules_loaded });
+  const fired = t('admin.engine.reacted', { count: status.fired });
+  const screens = t('admin.engine.screens', { count: status.connected_panels.length });
   const recent = status.recent ?? [];
   return (
     <div className="grid gap-sm">
       <div className={ENGINE_LINE} data-testid="engine-status">
-        <Chip tone="live">running</Chip>
+        <Chip tone="live">{t('admin.engine.live')}</Chip>
         <span>
           {t('admin.engine.running', { rules })}
         </span>

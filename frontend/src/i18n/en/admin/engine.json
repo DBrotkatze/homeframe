@@ -1,4 +1,14 @@
 {
   "admin.engine.running": "Running, with {rules}.",
-  "admin.engine.heldBack": "held back {count}"
+  "admin.engine.heldBack": "held back {count}",
+  "admin.engine.unreachable": "unreachable",
+  "admin.engine.unavailable": "Engine status unavailable — the panels bus could not be asked.",
+  "admin.engine.live": "running",
+  "admin.engine.rulesLoaded": "{count, plural, one {# rule loaded} other {# rules loaded}}",
+  "admin.engine.reacted": "reacted {count, plural, one {# time} other {# times}}",
+  "admin.engine.screens": "{count, plural, one {# screen connected} other {# screens connected}}",
+  "admin.engine.didIt": "did it",
+  "admin.engine.held": "held back",
+  "admin.engine.lately": "Lately",
+  "admin.engine.nothingYet": "Nothing yet — it has not been set off since the server started."
 }

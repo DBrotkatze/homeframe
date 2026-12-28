@@ -1,4 +1,14 @@
 {
   "admin.engine.running": "Läuft, mit {rules}.",
-  "admin.engine.heldBack": "{count} zurückgehalten"
+  "admin.engine.heldBack": "{count} zurückgehalten",
+  "admin.engine.unreachable": "nicht erreichbar",
+  "admin.engine.unavailable": "Engine-Status nicht verfügbar – der Bildschirm-Bus ließ sich nicht fragen.",
+  "admin.engine.live": "läuft",
+  "admin.engine.rulesLoaded": "{count, plural, one {# geladenen Regel} other {# geladenen Regeln}}",
+  "admin.engine.reacted": "{count, plural, one {# Mal reagiert} other {# Mal reagiert}}",
+  "admin.engine.screens": "{count, plural, one {# Bildschirm verbunden} other {# Bildschirme verbunden}}",
+  "admin.engine.didIt": "ausgeführt",
+  "admin.engine.held": "zurückgehalten",
+  "admin.engine.lately": "Zuletzt",
+  "admin.engine.nothingYet": "Noch nichts – sie wurde seit dem Start des Servers nicht ausgelöst."
 }

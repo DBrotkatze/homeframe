@@ -1,4 +1,14 @@
 {
   "admin.engine.running": "قيد التشغيل، مع {rules}.",
-  "admin.engine.heldBack": "تم حجب {count}"
+  "admin.engine.heldBack": "تم حجب {count}",
+  "admin.engine.unreachable": "تعذّر الوصول",
+  "admin.engine.unavailable": "حالة المحرّك غير متاحة — تعذّر سؤال ناقل الشاشات.",
+  "admin.engine.live": "يعمل",
+  "admin.engine.rulesLoaded": "{count, plural, zero {لا قواعد محمّلة} one {قاعدة واحدة محمّلة} two {قاعدتين محمّلتين} few {# قواعد محمّلة} many {# قاعدة محمّلة} other {# قاعدة محمّلة}}",
+  "admin.engine.reacted": "{count, plural, zero {لم يتفاعل بعد} one {تفاعل مرة واحدة} two {تفاعل مرتين} few {تفاعل # مرات} many {تفاعل # مرة} other {تفاعل # مرة}}",
+  "admin.engine.screens": "{count, plural, zero {لا شاشات متصلة} one {شاشة واحدة متصلة} two {شاشتان متصلتان} few {# شاشات متصلة} many {# شاشة متصلة} other {# شاشة متصلة}}",
+  "admin.engine.didIt": "نُفّذ",
+  "admin.engine.held": "حُجب",
+  "admin.engine.lately": "مؤخرًا",
+  "admin.engine.nothingYet": "لا شيء بعد — لم تنطلق منذ بدء تشغيل الخادم."
 }

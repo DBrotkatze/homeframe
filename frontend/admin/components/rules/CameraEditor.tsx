@@ -4,7 +4,8 @@ import { Check, Field, FieldGroup, Input, Note, Segmented, Select } from '../ui/
 import type { CameraWatch } from '../../api';
 import type { FrigateCamera } from '../../types';
 import { EntityPicker } from '../EntityPicker';
-import { CAMERA_LABELS, VERIFY_CHOICES } from './model';
+import { CAMERA_LABELS, cameraLabels, verifyChoices } from './model';
+import { t } from '../../../src/core/i18n.js';
 
 /**
  * The camera rule's settings (rules/camera.py): someone at a camera, shown on
@@ -40,8 +41,8 @@ export function CameraEditor({
   // Frigate's list, plus any camera the rule names that Frigate no longer lists
   // (kept, so saving does not quietly drop it).
   const known = [...cameras.map((c) => c.name), ...watch.cameras.filter((c) => !cameras.some((k) => k.name === c))];
-  const labels = [...CAMERA_LABELS, ...watch.labels
-    .filter((l) => !CAMERA_LABELS.some((c) => c.value === l))
+  const labels = [...cameraLabels(), ...watch.labels
+    .filter((l) => !CAMERA_LABELS.includes(l))
     .map((l) => ({ value: l, label: l }))];
 
   const toggle = (list: string[], item: string, on: boolean) =>
@@ -65,9 +66,9 @@ export function CameraEditor({
 
   return (
     <>
-      <Group legend="Cameras" hint="Which cameras, and what on them.">
+      <Group legend={t('admin.ruleCamera.cameras')} hint={t('admin.ruleCamera.cameras.hint')}>
         {known.length ? (
-          <div className="grid gap-xs" role="group" aria-label="Camera list">
+          <div className="grid gap-xs" role="group" aria-label={t('admin.ruleCamera.list')}>
             {known.map((camera) => (
               <Check
                 key={camera}
@@ -78,13 +79,13 @@ export function CameraEditor({
             ))}
           </div>
         ) : (
-          <Note>No cameras yet — connect Frigate under Connections and the camera list appears here.</Note>
+          <Note>{t('admin.ruleCamera.none')}</Note>
         )}
         {!watch.cameras.length ? (
-          <p className="hda-field__hint">Pick a camera, or this never shows anything.</p>
+          <p className="hda-field__hint">{t('admin.ruleCamera.pick')}</p>
         ) : null}
-        <div className="grid gap-xs" role="group" aria-label="What it watches for">
-          <span className="hda-field__label">What it watches for</span>
+        <div className="grid gap-xs" role="group" aria-label={t('admin.ruleCamera.watchesFor')}>
+          <span className="hda-field__label">{t('admin.ruleCamera.watchesFor')}</span>
           <div className="hda-row gap-sm">
             {labels.map((label) => (
               <Check
@@ -100,7 +101,7 @@ export function CameraEditor({
           </div>
         </div>
         <div className="hda-fields hda-fields--pair items-end">
-          <Field label="How sure Frigate must be" hint="0.3 to 1; Frigate's own score.">
+          <Field label={t('admin.ruleCamera.minScore')} hint={t('admin.ruleCamera.minScore.hint')}>
             <Input
               type="number"
               min={0.3}
@@ -112,37 +113,37 @@ export function CameraEditor({
           </Field>
           <Check
             checked={watch.require_zone}
-            label="Only inside a zone — the path, not the street"
+            label={t('admin.ruleCamera.zone')}
             onChange={(event) => patch({ require_zone: event.target.checked })}
           />
         </div>
       </Group>
 
-      <Group legend="Checking" hint="Frigate sometimes sees a person in a dog or a chair.">
+      <Group legend={t('admin.ruleCamera.checking')} hint={t('admin.ruleCamera.checking.hint')}>
         <Segmented
-          label="Verification"
+          label={t('admin.ruleCamera.verification')}
           value={watch.verify}
-          options={VERIFY_CHOICES}
+          options={verifyChoices()}
           onChange={(verify) => patch({ verify })}
         />
         {watch.verify === 'ai' ? (
           <Field
-            label="AI provider"
-            hint="LLM Vision's provider in Home Assistant. If it does not answer, the stricter score decides."
+            label={t('admin.ruleCamera.provider')}
+            hint={t('admin.ruleCamera.provider.hint')}
           >
             <Input
               type="text"
               mono
               value={watch.ai_provider ?? ''}
-              placeholder="The provider's id"
+              placeholder={t('admin.ruleCamera.provider.placeholder')}
               onChange={(event) => patch({ ai_provider: event.target.value.trim() || null })}
             />
           </Field>
         ) : null}
         {watch.verify !== 'off' ? (
           <Field
-            label="Stricter score"
-            hint="Enough on its own; a person seen by a paired camera too also counts."
+            label={t('admin.ruleCamera.strict')}
+            hint={t('admin.ruleCamera.strict.hint')}
           >
             <Input
               type="number"
@@ -156,11 +157,11 @@ export function CameraEditor({
         ) : null}
         <Check
           checked={watch.skip_known_faces}
-          label="Not for people who live here — when Frigate recognizes their face"
+          label={t('admin.ruleCamera.faces')}
           onChange={(event) => patch({ skip_known_faces: event.target.checked })}
         />
         {watch.skip_known_faces ? (
-          <Field label="A face counts for" hint="Seconds after a paired camera recognized it.">
+          <Field label={t('admin.ruleCamera.faceWindow')} hint={t('admin.ruleCamera.faceWindow.hint')}>
             <Input
               type="number"
               min={0}
@@ -174,28 +175,26 @@ export function CameraEditor({
         ) : null}
       </Group>
 
-      <Group legend="Showing" hint="On the TVs and walls of rooms someone is in, with a screen on.">
+      <Group legend={t('admin.ruleCamera.showing')} hint={t('admin.ruleCamera.showing.hint')}>
         {watch.cameras.length > 1 ? (
-          <div className="grid gap-xs" role="group" aria-label="Show instead">
-            <span className="hda-field__label">Cameras that act as one</span>
-            <p className="hda-field__hint">
-              Two cameras on one door: either can spot someone, and the screens show the one you pick.
-            </p>
+          <div className="grid gap-xs" role="group" aria-label={t('admin.ruleCamera.showInstead')}>
+            <span className="hda-field__label">{t('admin.ruleCamera.asOne')}</span>
+            <p className="hda-field__hint">{t('admin.ruleCamera.asOne.hint')}</p>
             {watch.cameras.map((camera) => (
-              <Field key={camera} label={`${nameOf(camera)} shows`}>
+              <Field key={camera} label={t('admin.ruleCamera.shows', { camera: nameOf(camera) })}>
                 <Select
                   value={watch.show_instead[camera] ?? camera}
                   onChange={(event) => setShown(camera, event.target.value)}
                 >
                   {watch.cameras.map((other) => (
-                    <option key={other} value={other}>{other === camera ? 'itself' : nameOf(other)}</option>
+                    <option key={other} value={other}>{other === camera ? t('admin.ruleCamera.itself') : nameOf(other)}</option>
                   ))}
                 </Select>
               </Field>
             ))}
           </div>
         ) : null}
-        <Field label="On screen for" hint="Seconds.">
+        <Field label={t('admin.ruleCamera.onScreenFor')} hint={t('admin.ruleCamera.onScreenFor.hint')}>
           <Input
             type="number"
             min={10}
@@ -206,16 +205,16 @@ export function CameraEditor({
         </Field>
         <Check
           checked={watch.popup_on_walls}
-          label="Also open the camera on the walls, not only the alert"
+          label={t('admin.ruleCamera.walls')}
           onChange={(event) => patch({ popup_on_walls: event.target.checked })}
         />
         <div className="hda-fields hda-fields--pair items-end">
           <EntityPicker
-            label="Pause while"
+            label={t('admin.ruleCamera.pauseWhile')}
             value={watch.pause_while ?? null}
             onChange={(entityId) => patch({ pause_while: entityId })}
           />
-          <Field label="is">
+          <Field label={t('admin.ruleCamera.pauseIs')}>
             <Input
               type="text"
               mono
@@ -225,18 +224,18 @@ export function CameraEditor({
             />
           </Field>
         </div>
-        <p className="hda-field__hint">A guest mode, say: nothing pops up while it is on.</p>
+        <p className="hda-field__hint">{t('admin.ruleCamera.pause.hint')}</p>
       </Group>
 
-      <Group legend="Extras" hint="Off until you pick them.">
+      <Group legend={t('admin.ruleCamera.extras')} hint={t('admin.ruleCamera.extras.hint')}>
         <EntityPicker
-          label="Announce it through"
+          label={t('admin.ruleCamera.announce')}
           domains={['script']}
           value={watch.announce_script ?? null}
           onChange={(entityId) => patch({ announce_script: entityId })}
         />
         {watch.announce_script ? (
-          <Field label="Saying" hint="{place} is the camera's name. People only, not packages.">
+          <Field label={t('admin.ruleCamera.saying')} hint={t('admin.ruleCamera.saying.hint')}>
             <Input
               type="text"
               value={watch.announce_message}
@@ -245,7 +244,7 @@ export function CameraEditor({
             />
           </Field>
         ) : null}
-        <Field label="Push to a phone" hint="A Home Assistant notify action, with the picture.">
+        <Field label={t('admin.ruleCamera.push')} hint={t('admin.ruleCamera.push.hint')}>
           <Input
             type="text"
             mono

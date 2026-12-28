@@ -9,18 +9,20 @@ import { CameraEditor } from './CameraEditor';
 import { ConditionRows } from './ConditionRows';
 import { RuleHistory } from './RuleHistory';
 import {
-  ACTION_CHOICES,
   FIRES,
-  SCOPE_CHOICES,
-  TRIGGER_CHOICES,
+  actionChoices,
   actionForKind,
   cameraOf,
   emptyCameraWatch,
   isCameraRule,
   kindOf,
+  scopeChoices,
+  triggerChoices,
   withCamera,
   type ActionKind,
 } from './model';
+import { t } from '../../../src/core/i18n.js';
+import { sentence } from '../../lib/sentence';
 
 /** The chip icons a house alert can carry (the TVs' and the walls' own set). */
 const ALERT_KINDS = ['info', 'camera', 'package', 'laundry', 'dogs', 'timer', 'reminder', 'alarm', 'weather'];
@@ -91,12 +93,12 @@ export function Editor({
 
   return (
     <div className="hda-surface hda-surface--inset grid gap-lg">
-      <Field label="Name" hint="What this reaction is called.">
+      <Field label={t('admin.ruleEditor.name')} hint={t('admin.ruleEditor.name.hint')}>
         <Input
           type="text"
           value={draft.name}
           maxLength={120}
-          placeholder="Doorbell shows the camera"
+          placeholder={t('admin.ruleEditor.name.placeholder')}
           onChange={(event) => patch({ name: event.target.value })}
         />
       </Field>
@@ -111,32 +113,31 @@ export function Editor({
       ) : (
       <>
       {/* TRIGGER — the entity and the value it lands on, plus the extra gates. */}
-      <Group legend="Trigger" hint="What the house does that sets this off.">
+      <Group legend={t('admin.ruleEditor.trigger')} hint={t('admin.ruleEditor.trigger.hint')}>
         {triggerFires ? (
           <Segmented
-            label="Trigger kind"
+            label={t('admin.ruleEditor.trigger.kind')}
             value={draft.trigger.type}
-            options={TRIGGER_CHOICES}
+            options={triggerChoices()}
             onChange={(type) => patchTrigger({ type })}
           />
         ) : (
           <Note tone="alert">
-            This rule’s trigger kind (<Id>{draft.trigger.type}</Id>) is not run by the engine yet, so
-            it never fires on its own. Test still works.
+            {sentence('admin.ruleEditor.trigger.notRun', { type: <Id>{draft.trigger.type}</Id> })}
           </Note>
         )}
         <EntityPicker
-          label="Watch"
+          label={t('admin.ruleEditor.watch')}
           value={draft.trigger.entity_id ?? null}
           onChange={(entityId) => patchTrigger({ entity_id: entityId })}
         />
         {!draft.trigger.entity_id ? (
           <p className="hda-field__hint">
-            Pick something to watch, or this reaction never fires on its own.
+            {t('admin.ruleEditor.watch.none')}
           </p>
         ) : null}
         {draft.trigger.type === 'entity_state' ? (
-          <Field label="Fires when it">
+          <Field label={t('admin.ruleEditor.firesWhen')}>
             <Select
               value={dropsBelow ? 'below' : 'becomes'}
               onChange={(event) =>
@@ -147,13 +148,13 @@ export function Editor({
                 )
               }
             >
-              <option value="becomes">becomes a value</option>
-              <option value="below">drops below a number</option>
+              <option value="becomes">{t('admin.ruleEditor.firesWhen.becomes')}</option>
+              <option value="below">{t('admin.ruleEditor.firesWhen.below')}</option>
             </Select>
           </Field>
         ) : null}
         {dropsBelow ? (
-          <Field label="Drops below" hint="A power sensor going idle, say: watts.">
+          <Field label={t('admin.ruleEditor.below')} hint={t('admin.ruleEditor.below.hint')}>
             <Input
               type="number"
               value={draft.trigger.below ?? ''}
@@ -164,8 +165,8 @@ export function Editor({
           </Field>
         ) : (
           <Field
-            label={draft.trigger.type === 'entity_state' ? 'Becomes' : 'Is'}
-            hint="The value that sets it off, like “on” or “home”. Blank fires on any change."
+            label={draft.trigger.type === 'entity_state' ? t('admin.ruleEditor.becomes') : t('admin.ruleEditor.is')}
+            hint={t('admin.ruleEditor.value.hint')}
           >
             <Input
               type="text"
@@ -183,15 +184,15 @@ export function Editor({
       </Group>
 
       {/* ACTION — a plain verb with only the field it needs. */}
-      <Group legend="Action" hint="What a screen does about it.">
-        <Field label="Do this">
+      <Group legend={t('admin.ruleEditor.action')} hint={t('admin.ruleEditor.action.hint')}>
+        <Field label={t('admin.ruleEditor.doThis')}>
           <Select
             value={kind}
             onChange={(event) =>
               patchAction(actionForKind(event.target.value as ActionKind, draft.action))
             }
           >
-            {ACTION_CHOICES.map((choice) => (
+            {actionChoices().map((choice) => (
               <option key={choice.value} value={choice.value}>{choice.label}</option>
             ))}
           </Select>
@@ -199,29 +200,26 @@ export function Editor({
 
         {kind === 'popup_camera' ? (
           cameras.length ? (
-            <Field label="Which camera">
+            <Field label={t('admin.ruleEditor.whichCamera')}>
               <Select
                 value={cameraOf(draft.action)}
                 onChange={(event) => patchAction(withCamera(draft.action, event.target.value))}
               >
-                <option value="">— pick a camera —</option>
+                <option value="">{t('admin.ruleEditor.pickCamera')}</option>
                 {cameras.map((camera) => (
                   <option key={camera.name} value={camera.name}>{camera.name}</option>
                 ))}
               </Select>
             </Field>
           ) : (
-            <Note>
-              No cameras yet — connect Frigate under Connections and the camera list
-              appears here.
-            </Note>
+            <Note>{t('admin.ruleEditor.noCameras')}</Note>
           )
         ) : null}
 
         {kind === 'switch_board' ? (
           <Field
-            label="Which board"
-            error={needsBoard ? 'Pick a board to switch to first' : undefined}
+            label={t('admin.ruleEditor.whichBoard')}
+            error={needsBoard ? t('admin.ruleEditor.needsBoard') : undefined}
           >
             <Select
               value={draft.action.dashboard_id ?? ''}
@@ -230,12 +228,11 @@ export function Editor({
                 patchAction({ ...draft.action, dashboard_id: event.target.value || null })
               }
             >
-              <option value="">— pick a board —</option>
+              <option value="">{t('admin.ruleEditor.pickBoard')}</option>
               {/* Window boards only: a retired grid board is one no screen can show. */}
               {boards.filter(isWindowBoard).map((board) => (
                 <option key={board.id} value={board.id} disabled={!board.published}>
-                  {board.name}
-                  {board.published ? '' : ' — not published yet'}
+                  {board.published ? board.name : t('admin.ruleEditor.unpublished', { board: board.name })}
                 </option>
               ))}
             </Select>
@@ -243,12 +240,12 @@ export function Editor({
         ) : null}
 
         {kind === 'message' ? (
-          <Field label="Message">
+          <Field label={t('admin.ruleEditor.message')}>
             <Input
               type="text"
               value={draft.action.message ?? ''}
               maxLength={200}
-              placeholder="Someone is at the door"
+              placeholder={t('admin.ruleEditor.message.placeholder')}
               onChange={(event) => patchAction({ ...draft.action, message: event.target.value })}
             />
           </Field>
@@ -257,19 +254,19 @@ export function Editor({
         {kind === 'alert' ? (
           <>
             <Field
-              label="Headline"
-              error={needsWords ? 'Say what the alert is' : undefined}
+              label={t('admin.ruleEditor.headline')}
+              error={needsWords ? t('admin.ruleEditor.headline.needed') : undefined}
             >
               <Input
                 type="text"
                 value={draft.action.title ?? ''}
                 maxLength={120}
-                placeholder="Left open after dark"
+                placeholder={t('admin.ruleEditor.headline.placeholder')}
                 onChange={(event) => patchAction({ ...draft.action, title: event.target.value })}
               />
             </Field>
             <div className="hda-fields hda-fields--three">
-              <Field label="Line under it">
+              <Field label={t('admin.ruleEditor.lineUnder')}>
                 <Input
                   type="text"
                   value={draft.action.message ?? ''}
@@ -277,15 +274,15 @@ export function Editor({
                   onChange={(event) => patchAction({ ...draft.action, message: event.target.value })}
                 />
               </Field>
-              <Field label="Icon">
+              <Field label={t('admin.ruleEditor.icon')}>
                 <Select
                   value={draft.action.kind ?? 'info'}
                   onChange={(event) => patchAction({ ...draft.action, kind: event.target.value })}
                 >
-                  {ALERT_KINDS.map((icon) => <option key={icon} value={icon}>{icon}</option>)}
+                  {ALERT_KINDS.map((icon) => <option key={icon} value={icon}>{t(`admin.ruleEditor.icon.${icon}`)}</option>)}
                 </Select>
               </Field>
-              <Field label="On screen for" hint="Seconds; 0 until dismissed.">
+              <Field label={t('admin.ruleEditor.onScreenFor')} hint={t('admin.ruleEditor.onScreenFor.hint')}>
                 <Input
                   type="number"
                   min={0}
@@ -302,16 +299,16 @@ export function Editor({
 
         {kind === 'note' ? (
           <div className="hda-fields hda-fields--pair">
-            <Field label="Note" error={needsWords ? 'Write the note' : undefined}>
+            <Field label={t('admin.ruleEditor.note')} error={needsWords ? t('admin.ruleEditor.note.needed') : undefined}>
               <Input
                 type="text"
                 value={draft.action.message ?? ''}
                 maxLength={200}
-                placeholder="The washer is done"
+                placeholder={t('admin.ruleEditor.note.placeholder')}
                 onChange={(event) => patchAction({ ...draft.action, message: event.target.value })}
               />
             </Field>
-            <Field label="Stays for" hint="Hours.">
+            <Field label={t('admin.ruleEditor.staysFor')} hint={t('admin.ruleEditor.staysFor.hint')}>
               <Input
                 type="number"
                 min={0}
@@ -327,22 +324,21 @@ export function Editor({
 
         {kind === 'morning' ? (
           <p className="hda-field__hint">
-            The TVs open their morning screen; the walls wake, and in their morning hours their
-            face is the brief.
+            {t('admin.ruleEditor.morning.hint')}
           </p>
         ) : null}
       </Group>
 
       {/* SCOPE — in rooms and screens rather than in scope kinds. */}
-      <Group legend="Scope" hint="Which screens react.">
-        <Field label="Screens">
+      <Group legend={t('admin.ruleEditor.scope')} hint={t('admin.ruleEditor.scope.hint')}>
+        <Field label={t('admin.ruleEditor.screens')}>
           <Select
             value={draft.scope.kind}
             onChange={(event) =>
               patchScope({ kind: event.target.value as RuleScopeKind, room_id: null, panel_id: null })
             }
           >
-            {SCOPE_CHOICES.map((choice) => (
+            {scopeChoices().map((choice) => (
               <option key={choice.value} value={choice.value}>{choice.label}</option>
             ))}
           </Select>
@@ -350,36 +346,33 @@ export function Editor({
 
         {draft.scope.kind === 'room' ? (
           rooms.length ? (
-            <Field label="Which room">
+            <Field label={t('admin.ruleEditor.whichRoom')}>
               <Select
                 value={draft.scope.room_id ?? ''}
                 onChange={(event) => patchScope({ room_id: event.target.value || null })}
               >
-                <option value="">— pick a room —</option>
+                <option value="">{t('admin.ruleEditor.pickRoom')}</option>
                 {rooms.map((room) => (
                   <option key={room.id} value={room.id}>{room.name}</option>
                 ))}
               </Select>
             </Field>
           ) : (
-            <Note>No rooms yet — add one under People &amp; rooms to target it.</Note>
+            <Note>{t('admin.ruleEditor.noRooms')}</Note>
           )
         ) : null}
 
         {draft.scope.kind === 'occupied-room' && rooms.length === 0 ? (
-          <Note>
-            “The room in use” needs rooms with an occupancy sensor — add them under
-            People &amp; rooms, or this reaches nothing.
-          </Note>
+          <Note>{t('admin.ruleEditor.roomInUse.none')}</Note>
         ) : null}
 
         {draft.scope.kind === 'panel' ? (
-          <Field label="Which screen">
+          <Field label={t('admin.ruleEditor.whichScreen')}>
             <Select
               value={draft.scope.panel_id ?? ''}
               onChange={(event) => patchScope({ panel_id: event.target.value || null })}
             >
-              <option value="">— pick a screen —</option>
+              <option value="">{t('admin.ruleEditor.pickScreen')}</option>
               {panels.map((panel) => (
                 <option key={panel.id} value={panel.id}>{panel.name}</option>
               ))}
@@ -391,9 +384,9 @@ export function Editor({
       )}
 
       {/* SCHEDULE — when it may fire, how often, and who wins. */}
-      <Group legend="Schedule" hint="When it is allowed to fire, and how often.">
+      <Group legend={t('admin.ruleEditor.schedule')} hint={t('admin.ruleEditor.schedule.hint')}>
         <div className="hda-fields hda-fields--three">
-          <Field label="Wait before repeating" hint="Seconds; stops a strobe.">
+          <Field label={t('admin.ruleEditor.cooldown')} hint={t('admin.ruleEditor.cooldown.hint')}>
             <Input
               type="number"
               min={0}
@@ -403,7 +396,7 @@ export function Editor({
             />
           </Field>
           {camera ? null : (
-            <Field label="Only after it holds" hint="Seconds; blank for at once.">
+            <Field label={t('admin.ruleEditor.holds')} hint={t('admin.ruleEditor.holds.hint')}>
               <Input
                 type="number"
                 min={0}
@@ -417,7 +410,7 @@ export function Editor({
               />
             </Field>
           )}
-          <Field label="If two want a screen" hint="Higher wins.">
+          <Field label={t('admin.ruleEditor.priority')} hint={t('admin.ruleEditor.priority.hint')}>
             <Input
               type="number"
               min={-100}
@@ -430,7 +423,7 @@ export function Editor({
 
         <Check
           checked={draft.quiet_hours !== null}
-          label="Stay quiet overnight — don’t interrupt inside a window"
+          label={t('admin.ruleEditor.quiet')}
           onChange={(event) =>
             patch({
               quiet_hours: event.target.checked
@@ -443,7 +436,7 @@ export function Editor({
         {draft.quiet_hours ? (
           /* Two times, then the override on its own line under them. */
           <div className="hda-fields hda-fields--pair items-end">
-            <Field label="Quiet from">
+            <Field label={t('admin.ruleEditor.quietFrom')}>
               <Input
                 type="time"
                 value={draft.quiet_hours.start}
@@ -452,7 +445,7 @@ export function Editor({
                 }
               />
             </Field>
-            <Field label="Until">
+            <Field label={t('admin.ruleEditor.quietUntil')}>
               <Input
                 type="time"
                 value={draft.quiet_hours.end}
@@ -464,7 +457,7 @@ export function Editor({
             <Check
               className="col-span-full"
               checked={draft.quiet_hours.override}
-              label="Let this one through anyway — like a doorbell"
+              label={t('admin.ruleEditor.override')}
               onChange={(event) =>
                 patch({ quiet_hours: { ...draft.quiet_hours!, override: event.target.checked } })
               }
@@ -474,7 +467,7 @@ export function Editor({
       </Group>
 
       {badNotify ? (
-        <Note tone="alert">“Push to a phone” takes a notify action, like notify.family_phones.</Note>
+        <Note tone="alert">{t('admin.ruleEditor.badNotify')}</Note>
       ) : null}
 
       {/* What it did lately, for a rule that exists: the reasons, not a log. */}
@@ -487,12 +480,12 @@ export function Editor({
           state={saving ? 'loading' : 'idle'}
           onClick={save}
         >
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? t('admin.ruleEditor.saving') : t('admin.ruleEditor.save')}
         </Button>
-        <Button onClick={onCancel} disabled={saving}>Cancel</Button>
+        <Button onClick={onCancel} disabled={saving}>{t('admin.ruleEditor.cancel')}</Button>
         {onDelete ? (
           <Button variant="danger" onClick={onDelete} disabled={saving} className="ms-auto">
-            Delete
+            {t('admin.ruleEditor.delete')}
           </Button>
         ) : null}
       </div>

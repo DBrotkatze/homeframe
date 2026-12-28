@@ -154,3 +154,32 @@ describe('Arrange mode’s restore, one scope at a time (#200)', () => {
     expect((screen.getByRole('button', { name: 'Restore TVs to generated' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+describe('in German and Arabic (#332)', () => {
+  it('says the bar, the preview and the themes in the admin’s language', async () => {
+    const { setLocale } = await import('../../src/core/i18n.js');
+    const { translatedAdmin } = await import('../../src/i18n/translated-admin');
+    registerCatalog('de', translatedAdmin('de'));
+    registerCatalog('ar', translatedAdmin('ar'));
+    try {
+      await setLocale('de');
+      const view = render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} />);
+      expect(screen.getByRole('button', { name: 'Veröffentlichen' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Verlauf' })).toBeTruthy();
+      expect(screen.getByTitle('Kitchen board, wie die Bildschirme es jetzt zeigen')).toBeTruthy();
+      expect(screen.getByRole('option', { name: 'Hoher Kontrast' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Dein Entwurf' }));
+      expect(screen.getByText('Dein Entwurf, nur hier. Kein Bildschirm zeigt ihn, bis du veröffentlichst.')).toBeTruthy();
+      expect(document.body.textContent).not.toMatch(/Publish|History|Your draft|High contrast/);
+      view.unmount();
+
+      await setLocale('ar');
+      render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} />);
+      expect(screen.getByRole('button', { name: 'نشر' })).toBeTruthy();
+      expect(screen.getByLabelText('اسم اللوحة')).toBeTruthy();
+      expect(screen.getByRole('option', { name: 'تلقائي (يتبع وقت اليوم)' })).toBeTruthy();
+    } finally {
+      await setLocale('en-US');
+    }
+  });
+});

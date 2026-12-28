@@ -489,3 +489,53 @@ describe('in the admin\'s language (#332)', () => {
     }
   });
 });
+
+describe('the rule phrases and the editor in German and Arabic (#332)', () => {
+  const washer: ContextRule = {
+    ...motion,
+    id: 'washer',
+    name: 'Washer leaves a note',
+    enabled: true,
+    trigger: { type: 'entity_state', entity_id: 'sensor.washer_power', to: null, below: 5, for_seconds: 120 },
+    action: { type: 'note', message: 'The washer is done', hours: 4 },
+    scope: { kind: 'global' },
+  };
+
+  it('puts the entity, the value and the wait where each language says them', async () => {
+    const { registerCatalog, setLocale } = await import('../../src/core/i18n.js');
+    const { translatedAdmin } = await import('../../src/i18n/translated-admin');
+    registerCatalog('de', translatedAdmin('de'));
+    registerCatalog('ar', translatedAdmin('ar'));
+    try {
+      await setLocale('de');
+      seed([washer, cameraRule()]);
+      const view = render(<Rules dashboards={boards} />);
+      await screen.findByText('Washer leaves a note');
+      const row = screen.getByText('Washer leaves a note').closest('tr')!;
+      expect(row.textContent).toContain('sensor.washer_power fällt unter 5 120 s lang');
+      expect(row.textContent).toContain('Notiz „The washer is done“');
+      expect(row.textContent).toContain('jedem Bildschirm');
+      const camera = screen.getByText(cameraRule().name).closest('tr')!;
+      expect(camera.textContent).toContain('eine Person oder ein Paket an gate_cam, path_cam');
+      expect(camera.textContent).toContain('die Kamera dort zeigen, wo Leute sind');
+      expect(screen.getByTestId('engine-status').textContent).toMatch(/2 geladenen Regeln/);
+      fireEvent.click(within(row).getByRole('button', { name: 'Bearbeiten' }));
+      expect(await screen.findByLabelText(/^Fällt unter/)).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Bedingung hinzufügen' })).toBeTruthy();
+      expect(screen.getByRole('option', { name: 'Eine Notiz hinterlassen' })).toBeTruthy();
+      expect(document.body.textContent).not.toMatch(/drops below|Wait before repeating|Only when|Leave a note|Every screen/);
+      view.unmount();
+
+      await setLocale('ar');
+      seed([washer]);
+      render(<Rules dashboards={boards} />);
+      await screen.findByText('Washer leaves a note');
+      const arRow = screen.getByText('Washer leaves a note').closest('tr')!;
+      expect(arRow.textContent).toMatch(/ينخفض sensor\.washer_power إلى ما دون 5 لمدة (120|١٢٠) ث/);
+      expect(arRow.textContent).toMatch(/ملاحظة «\u2068?The washer is done\u2069?»/);
+      expect(screen.getByTestId('engine-status').textContent).toContain('قاعدة واحدة محمّلة');
+    } finally {
+      await setLocale('en-US');
+    }
+  });
+});
