@@ -30,8 +30,5 @@
   "admin.language.coverage_tablet": "Tablet-App",
   "admin.language.coverage_eink": "E-Ink",
   "admin.language.coverage_share": "{share, number, percent}",
-  "admin.language.coverage_none": "Nicht gemessen",
-  "admin.language.where.hint": "Die Sprache der Bildschirme, die Uhr (12 oder 24 Stunden) und die Einheiten gehören zum Aussehen des Hauses und stehen daher unter Design → Aussehen.",
-  "admin.language.where.open": "Sprache und Einheiten öffnen",
-  "admin.language.where.jump": "Design → Aussehen"
+  "admin.language.coverage_none": "Nicht gemessen"
 }

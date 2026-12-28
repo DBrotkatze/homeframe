@@ -6,8 +6,7 @@ It is off until you pick a day. An update never turns it on.
 
 ## Set it up
 
-1. In the admin, open **Household**, then **Countdowns**, and find **Trash day**.
-   If there is no **Countdowns** tab, turn on **Countdowns** under **Features** first.
+1. In the admin, open **Household**, then **Trash day**.
 2. Under **Trash goes out on**, pick the weekday.
 3. Under **Recycling**, pick one:
    - **Not collected**: the screens only mention trash.

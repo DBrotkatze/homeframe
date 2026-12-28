@@ -60,7 +60,7 @@ describe('contrastRatio', () => {
 describe('HouseAppearance', () => {
   it('loads the record, and Save is idle until something changes', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="language" />);
     const save = (await screen.findByRole('button', { name: 'Save appearance' })) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     expect(screen.getByRole('button', { name: 'As the language writes it' }).getAttribute('aria-pressed')).toBe('true');
@@ -69,7 +69,7 @@ describe('HouseAppearance', () => {
   it('lists every language with a catalog, partial ones with their coverage, and says Arabic is right to left', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
     mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 0 }));
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="language" />);
     await screen.findByRole('button', { name: 'Save appearance' });
     const select = screen.getByLabelText('Language') as HTMLSelectElement;
     const values = [...select.options].map((option) => option.value);
@@ -95,7 +95,7 @@ describe('HouseAppearance', () => {
   it('sends the clock choice and reports how many panels it reached', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
     mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 3 }));
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="language" />);
     await screen.findByRole('button', { name: 'Save appearance' });
 
     fireEvent.click(screen.getByRole('button', { name: '24-hour · 15:30' }));
@@ -113,7 +113,7 @@ describe('HouseAppearance', () => {
 
   it('sends how screens look to Themes: no face, accent or night ink here any more', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="look" />);
     await screen.findByRole('button', { name: 'Save appearance' });
     expect(screen.getByRole('link', { name: 'Themes' }).getAttribute('href')).toBe('#/design/themes');
     expect(screen.queryByRole('button', { name: 'Bloom' })).toBeNull();
@@ -124,7 +124,7 @@ describe('HouseAppearance', () => {
   it('keeps calendar words off every screen, as a list', async () => {
     mocked.getAppearance?.mockResolvedValue({ ...SETTINGS, calendar_hide: ['sam working'] });
     mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 1 }));
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="look" />);
 
     const words = (await screen.findByLabelText(/Leave out events containing/)) as HTMLInputElement;
     expect(words.value).toBe('sam working');

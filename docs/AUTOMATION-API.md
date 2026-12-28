@@ -29,7 +29,7 @@ front doors over that one layer. A rule added in the layer holds for all four.
 
 ### Keys and scopes
 
-An **API key** is made in the admin (Settings → API and assistants), named for
+An **API key** is made in the admin (Settings → Advanced), named for
 where it is used, shown once and stored only as a digest, like the integration
 tokens and the screens' device tokens. It is sent as
 `Authorization: Bearer <key>`. Each key holds scopes:
@@ -71,7 +71,7 @@ proposed rule may carry `presence` (`persons_home`, `persons_away`: person
 entities, as a board's presence rules say them); it is saved as the rule's
 conditions.
 
-A request waits in the admin, under Settings → API and assistants and in
+A request waits in the admin, under Settings → Advanced and in
 Household → Inbox, as **Assistants are asking**. An admin approves what was
 asked or less, never more (the server refuses an approval naming a scope
 that was not asked for), for an hour, four, a day, a week or the hours the
@@ -298,7 +298,7 @@ key in a shell variable:
 
 ```bash
 HF=http://homeframe.local:8080
-KEY=hfm_...   # Settings → API and assistants → New key
+KEY=hfm_...   # Settings → Advanced → New key
 ```
 
 Every answer is JSON. A refusal is an HTTP status with `{"detail": "..."}` in
@@ -463,7 +463,7 @@ is refused (401).
 Turn on Features → AI assistants and give the assistant the server
 `$HF/api/mcp`. A client that supports MCP's authorization signs in by itself
 (above): it opens Homeframe in a browser, an admin approves, and it appears
-under Settings → API and assistants. For example, in Claude Code:
+under Settings → Advanced. For example, in Claude Code:
 
 ```bash
 claude mcp add --transport http homeframe $HF/api/mcp

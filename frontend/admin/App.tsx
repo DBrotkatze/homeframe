@@ -38,6 +38,33 @@ setPersonalDevice();
   if (pinned) void pinLocale(pinned);
 }
 
+/**
+ * Jump to's rooms, people and help articles (#358), read when the palette
+ * first opens rather than with every page. One that cannot be read is left out.
+ */
+async function loadJumpTargets(): Promise<JumpTarget[]> {
+  const [rooms, people, help] = await Promise.all([
+    api.listRooms().then((body) => body.rooms, () => []),
+    api.listPeople().then((body) => body.people, () => []),
+    api.helpArticles().then((body) => body.articles, () => []),
+  ]);
+  return [
+    ...rooms.map((room) => ({
+      group: t('admin.jump.group.rooms'), label: room.name,
+      onPick: () => { window.location.hash = '#/rooms'; },
+    })),
+    ...people.map((person) => ({
+      group: t('admin.jump.group.people'), label: person.name,
+      onPick: () => { window.location.hash = '#/people'; },
+    })),
+    { group: t('admin.jump.group.help'), label: t('admin.jump.help.all'), detail: t('admin.jump.help.allWhere'), onPick: () => openHelp() },
+    ...help.map((article) => ({
+      group: t('admin.jump.group.help'), label: article.title, detail: article.group || undefined,
+      onPick: () => openHelp(article.name),
+    })),
+  ];
+}
+
 /** A board's editor's own address (#331). */
 export function boardHash(id: string): string {
   return `#/design/board/${encodeURIComponent(id)}`;
@@ -310,18 +337,16 @@ export function App() {
   };
   // ⌘K reaches every board and every panel by name, not only the sections.
   const jumpTargets: JumpTarget[] = [
-    { group: 'Help', label: 'Help articles', detail: 'How to set up what each feature needs', onPick: () => openHelp() },
-    // The language hides inside Design → Look; asked for by name, it is one pick away (#332).
-    { group: 'Settings', label: t('admin.language.title'), detail: t('admin.language.where.jump'), onPick: () => { window.location.hash = '#/design/look/language'; } },
     ...dashboards.filter(isWindowBoard).map((dashboard) => ({
-      group: 'Boards',
+      group: t('admin.jump.group.boards'),
       label: dashboard.name,
       detail: dashboard.id,
+      mono: true,
       onPick: () => openBoard(dashboard.id),
     })),
     // Every screen, whatever kind: walls, tablets, TVs, e-ink.
     ...(houseStatus?.screens ?? []).map((screen) => ({
-      group: 'Screens',
+      group: t('admin.jump.group.screens'),
       label: screen.name,
       detail: screen.status.word,
       onPick: () => { window.location.hash = screen.href.slice(1); },
@@ -358,6 +383,7 @@ export function App() {
       badges={{ screens: houseStatus?.counts.attention ?? 0 }}
       vitals={vitals}
       jumpTargets={jumpTargets}
+      loadJumpTargets={loadJumpTargets}
     >
       <ConfirmHost />
         <UndoHost />

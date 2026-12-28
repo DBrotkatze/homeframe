@@ -40,7 +40,7 @@ The TVs fetch the channels' logos from Tunarr, and with sound conversion off the
 
 ## How Homeframe finds it
 
-Homeframe reads Tunarr's version (when you save, and when you press Test under Settings → Integrations), its channel list and its guide. A channel hidden from Tunarr's guide (stealth) is left out. Nothing needs a sign-in: Tunarr has none by default.
+Homeframe reads Tunarr's version (when you save, and when you press Test under Settings → Connections, in its Integrations list), its channel list and its guide. A channel hidden from Tunarr's guide (stealth) is left out. Nothing needs a sign-in: Tunarr has none by default.
 
 ## Common problems
 

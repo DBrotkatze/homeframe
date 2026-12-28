@@ -106,22 +106,13 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 /**
- * Settings → System's way to the house's language (#332): it is set with the
- * rest of the house's look (Design → Look), and somebody looking for it under
- * Settings finds the door here rather than nothing.
+ * The house-wide settings, one form with one save, shown a part at a time
+ * (#358): Design → Look (contrast, calendar words, trips), Settings →
+ * Language and units (the clock, the language, the units) and Design → Night.
  */
-export function LanguageShortcut() {
-  return (
-    <Section
-      id="language-shortcut"
-      title={t('admin.language.title')}
-      hint={t('admin.language.where.hint')}
-      actions={<a className="hda-btn hda-btn--sm" href="#/design/look/language">{t('admin.language.where.open')}</a>}
-    />
-  );
-}
+export type AppearancePart = 'look' | 'language' | 'night';
 
-export function HouseAppearance() {
+export function HouseAppearance({ part }: { part: AppearancePart }) {
   const [saved, setSaved] = useState<AppearanceSettings | null>(null);
   const [settings, setSettings] = useState<AppearanceSettings | null>(null);
   // The words as typed: the list is derived on each change, so a trailing comma
@@ -185,10 +176,25 @@ export function HouseAppearance() {
 
   return (
     <>
+      {part === 'look' ? (<>
       <p className="hda-field__hint">
-        How screens look, their colours, type and night face, is their theme. Choose one under{' '}
+        How screens look, their colors, type and night face, is their theme. Choose one under{' '}
         <a href="#/design/themes">Themes</a>.
       </p>
+
+      <Section
+        id="contrast"
+        title={t('admin.appearance.contrastTitle')}
+      >
+        <Check
+          label={t('admin.appearance.contrastAuto')}
+          checked={settings.auto_high_contrast ?? true}
+          onChange={(event) => patch({ auto_high_contrast: event.target.checked })}
+        />
+      </Section>
+      </>) : null}
+
+      {part === 'language' ? (<>
 
       <Section
         id="clock"
@@ -284,21 +290,12 @@ export function HouseAppearance() {
           </div>
         </div>
       </Section>
-
-      <Section
-        id="contrast"
-        title={t('admin.appearance.contrastTitle')}
-      >
-        <Check
-          label={t('admin.appearance.contrastAuto')}
-          checked={settings.auto_high_contrast ?? true}
-          onChange={(event) => patch({ auto_high_contrast: event.target.checked })}
-        />
-      </Section>
+      </>) : null}
 
       {/* The one home for night (#332): the house's own settings, then every
           board's and every screen's night in a line each, linked to where it
           is changed. The board editor and each screen's night form link here. */}
+      {part === 'night' ? (
       <Section
         id="night"
         title={t('admin.nightHome.title')}
@@ -324,7 +321,9 @@ export function HouseAppearance() {
         </Field>
         <NightOverview />
       </Section>
+      ) : null}
 
+      {part === 'look' ? (<>
       <Section
         id="calendar"
         title="Calendar"
@@ -344,6 +343,7 @@ export function HouseAppearance() {
 
       {/* The trip countdown: chosen beside the calendar's other house-wide rule. */}
       {saved && <HouseTrips settings={settings} saved={saved} patch={patch} />}
+      </>) : null}
 
       {/* The one save, under the last section. */}
       <div className="hda-row gap-md border-t border-rule pt-xl">
