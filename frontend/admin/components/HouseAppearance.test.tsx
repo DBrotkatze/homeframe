@@ -7,7 +7,7 @@
  * and the save reports how many panels it reached rather than just "saved".
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../api', () => ({
@@ -134,5 +134,17 @@ describe('HouseAppearance', () => {
     await waitFor(() =>
       expect(mocked.saveAppearance).toHaveBeenCalledWith({ ...SETTINGS, calendar_hide: ['sam working', 'On Call'] }),
     );
+  });
+});
+
+describe('the house-wide text size (#358)', () => {
+  it('sets the least every screen draws at, beside each screen’s own', async () => {
+    mocked.getAppearance?.mockResolvedValue(SETTINGS);
+    mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 2 }));
+    render(<HouseAppearance part="look" />);
+    const group = await screen.findByRole('group', { name: 'Text size on every screen' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Large' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save appearance' }));
+    await waitFor(() => expect(mocked.saveAppearance).toHaveBeenCalledWith({ ...SETTINGS, text_size: 'large' }));
   });
 });

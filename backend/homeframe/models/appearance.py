@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field, field_validator
 from homeframe.core.languages import validate_locale
 from homeframe.ha.entity_ids import valid_entity_id
 from homeframe.models.stay_open import STAY_OPEN_DEFAULT, StayOpen, unique
+from homeframe.models.text_size import TextSize
 from homeframe.tv.config import HOME_ROWS, home_rows_of
 
 APPEARANCE_RECORD_ID = "appearance"
@@ -113,6 +114,11 @@ class Appearance(BaseModel):
     # wears the high-contrast look, unless somebody chose a theme for it. On
     # unless the house turns it off.
     auto_high_contrast: bool = True
+
+    # Larger text for every screen (#358, models/text_size.py): the least a
+    # screen draws at. A screen can be set larger on its own page, never
+    # smaller than this; a person's own step on their phone still wins there.
+    text_size: TextSize = "standard"
 
     # What stays open through a screen's quiet spell (models/stay_open.py),
     # for every screen that has not picked its own: recipes and music mode,

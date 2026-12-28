@@ -192,6 +192,16 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
           onChange={(event) => patch({ auto_high_contrast: event.target.checked })}
         />
       </Section>
+
+      {/* One text size for the house (#358), beside each screen's own on its page. */}
+      <Section id="house-text-size" title={t('admin.appearance.textSize.title')} hint={t('admin.appearance.textSize.hint')}>
+        <Segmented
+          label={t('admin.appearance.textSize.title')}
+          value={settings.text_size ?? 'standard'}
+          options={(['standard', 'large', 'larger'] as const).map((value) => ({ value, label: t(`admin.screen.textSize.${value}`) }))}
+          onChange={(value) => patch({ text_size: value as 'standard' | 'large' | 'larger' })}
+        />
+      </Section>
       </>) : null}
 
       {part === 'language' ? (<>

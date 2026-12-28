@@ -564,6 +564,8 @@ export type Appearance = {
   face?: 'artifact' | 'bloom';
   /** Screens whose device asks for more contrast wear the high-contrast look unless a theme was chosen. On when absent. */
   auto_high_contrast?: boolean;
+  /** The least text size every screen draws at (#358); a screen's own can be larger. Absent on an old server. */
+  text_size?: 'standard' | 'large' | 'larger';
   /** Words that keep a calendar event off every screen (walls, phones, TVs). Absent on an old server. */
   calendar_hide?: string[];
   /** What stays open through a quiet spell on every screen that has not picked its own (backend models/stay_open.py). Absent on an old server. */

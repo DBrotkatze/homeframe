@@ -116,3 +116,26 @@ def test_the_reload_directive_carries_the_step() -> None:
     bus.reload("hall", text_size={"screen": "large"})
     bus.reload("hall")
     assert got == [{"type": "reload", "text_size": {"screen": "large"}}, {"type": "reload"}]
+
+
+def test_the_houses_step_is_the_least_any_screen_draws_at() -> None:
+    # #358: one text size for the whole house, beside each screen's own.
+    from homeframe.models.appearance import Appearance
+
+    def hello(panel_step: str, house: str) -> dict:
+        ctx = _ctx(panel_step=panel_step)
+        ctx.appearance = SimpleNamespace(get=lambda: Appearance(text_size=house))
+        return _Hello(ctx, panel_id="hall")._text_size()
+
+    assert hello("standard", "large")["screen"] == "large"
+    # A screen set larger than the house keeps its own.
+    assert hello("larger", "large")["screen"] == "larger"
+    assert hello("large", "standard")["screen"] == "large"
+
+
+def test_the_house_saves_its_text_size(admin_client: AdminClient) -> None:
+    current = admin_client.get("/api/appearance").json()
+    assert current["text_size"] == "standard"
+    saved = admin_client.put("/api/appearance", json={**current, "text_size": "large"})
+    assert saved.status_code == 200, saved.text
+    assert admin_client.get("/api/appearance").json()["text_size"] == "large"

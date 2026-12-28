@@ -98,5 +98,7 @@
   "admin.appearance.summary.alwaysDay": "Es behält nach Sonnenuntergang seine Tagesansicht.",
   "admin.appearance.summary.nightHours": "In den Nachtstunden jedes Bildschirms zeigt es den Nachtbildschirm.",
   "admin.appearance.summary.noNight": "Sein Nachtbildschirm ist aus.",
-  "admin.appearance.summary.pinned": "Dieses Board nutzt immer seine {look, select, day {Tagesansicht} evening {Abendansicht} other {Nachtansicht}}, egal zu welcher Stunde."
+  "admin.appearance.summary.pinned": "Dieses Board nutzt immer seine {look, select, day {Tagesansicht} evening {Abendansicht} other {Nachtansicht}}, egal zu welcher Stunde.",
+  "admin.appearance.textSize.title": "Textgröße auf allen Bildschirmen",
+  "admin.appearance.textSize.hint": "Mindestens so groß zeichnet jeder Bildschirm. Auf seiner eigenen Seite kann ein Bildschirm größer eingestellt werden, und auf dem eigenen Handy gilt weiter die Größe der Person."
 }
