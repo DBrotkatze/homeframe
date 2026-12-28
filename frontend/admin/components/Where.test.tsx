@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
 
 const mocks = vi.hoisted(() => ({
   where: vi.fn(),
@@ -75,7 +77,35 @@ describe('where is everyone', () => {
     expect(within(card).getByText('high')).toBeTruthy();
     expect(within(card).getByText('Watch says Kitchen, and someone is there')).toBeTruthy();
     expect(within(card).getByText('sensor.homeframe_alex_room')).toBeTruthy();
-    expect(within(card).getByText(/for 10 min/)).toBeTruthy();
+    expect(within(card).getByText(/for 10 minutes/)).toBeTruthy();
+  });
+
+  describe('how long, in the admin\'s language', () => {
+    afterEach(async () => { await setLocale('en-US'); });
+
+    it('in German', async () => {
+      registerCatalog('de', translatedAdmin('de'));
+      await setLocale('de');
+      render(<Where />);
+      const card = await screen.findByRole('article', { name: 'Wo Alex ist' });
+      expect(card.textContent).toContain('seit 10 Minuten');
+      expect(card.textContent).toContain('vor 12 Minuten');
+      expect(screen.getByRole('button', { name: '24 Std.' })).toBeTruthy();
+      expect(card.textContent).not.toMatch(/\bmin\b/);
+    });
+
+    it('in Arabic', async () => {
+      registerCatalog('ar', translatedAdmin('ar'));
+      await setLocale('ar');
+      render(<Where />);
+      const card = await screen.findByRole('article', { name: /^أين .?Alex.?$/u });
+      const minutes = (n: number) => new Intl.NumberFormat('ar', { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(n);
+      // The number is isolated in its right-to-left sentence; the words around it are what matter.
+      const text = (card.textContent ?? '').replace(/[\u2066-\u2069]/g, '');
+      expect(text).toContain(`لمدة ${minutes(10)}`);
+      expect(text).toContain(`قبل ${minutes(12)}`);
+      expect(text).not.toMatch(/\bmin\b/);
+    });
   });
 
   it('draws a lane per source, and names an area that is no room', async () => {
@@ -84,7 +114,7 @@ describe('where is everyone', () => {
     expect(within(lanes).getByLabelText(/^Attic \(no room here\)/)).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Decided' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Kitchen' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '24 h' }));
+    fireEvent.click(screen.getByRole('button', { name: '24 hr' }));
     await waitFor(() => expect(mocks.whereTimeline).toHaveBeenLastCalledWith(24));
   });
 

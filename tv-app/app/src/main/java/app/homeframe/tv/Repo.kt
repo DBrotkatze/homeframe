@@ -101,7 +101,9 @@ object Repo {
      */
     fun patchConfig(patch: kotlinx.serialization.json.JsonObject) {
         val cur = json.encodeToJsonElement(TvConfig.serializer(), _bundle.value.config).jsonObject
-        val merged = kotlinx.serialization.json.JsonObject(cur + patch.mapValues { (k, v) ->
+        // shown as the hub will answer it: a row order cleared is the house's again (HomeRows.echo)
+        val local = HomeRows.echo(patch, _bundle.value.config.house_home_rows)
+        val merged = kotlinx.serialization.json.JsonObject(cur + local.mapValues { (k, v) ->
             val base = cur[k]
             if (v is kotlinx.serialization.json.JsonObject && base is kotlinx.serialization.json.JsonObject)
                 kotlinx.serialization.json.JsonObject(base + v) else v

@@ -10,6 +10,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PanelInfo } from '../../api';
+import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
+import { translatedAdmin } from '../../../src/i18n/translated-admin';
 
 const mocks = vi.hoisted(() => ({
   getPanel: vi.fn(),
@@ -444,4 +446,25 @@ describe('small wall screens are offered Large text (#332)', () => {
     expect(suggestsLargeText({ text_size: 'standard', form: 'phone', browser_report: report(393, 852) })).toBeNull();
     expect(suggestsLargeText({ text_size: 'standard', browser_report: null })).toBeNull();
   });
+});
+
+describe('in the admin\'s language (#332)', () => {
+  afterEach(async () => { await setLocale('en-US'); });
+  for (const tag of ['de', 'ar'] as const) {
+    it(`names its tabs, its rows and its diagnostics in ${tag}`, async () => {
+      const words = translatedAdmin(tag);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      page();
+      for (const id of ['overview', 'device', 'audio', 'diagnostics']) {
+        expect(await screen.findByRole('link', { name: words[`admin.screen.tab.${id}`]! })).toBeTruthy();
+      }
+      expect(screen.queryByRole('link', { name: 'Overview' })).toBeNull();
+      expect(await screen.findByLabelText(words['admin.screen.list.col.room']!)).toBeTruthy();
+      const sizes = screen.getByRole('group', { name: words['admin.screen.textSize.label']! });
+      expect(within(sizes).getByText(words['admin.screen.textSize.larger']!)).toBeTruthy();
+      expect(screen.getByText(words['admin.screen.textSize.hint']!)).toBeTruthy();
+      expect(screen.queryByText('Text size')).toBeNull();
+    });
+  }
 });

@@ -4,6 +4,9 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
+
 import type { Integration, StatusScreen } from '../api';
 import type { FeatureCatalog } from '../api/features';
 import { concerns, isNewHouse, nextSteps, opensGuide, type Concern, type HouseState } from './Home';
@@ -264,4 +267,43 @@ describe("a new house's next list (#332)", () => {
     const many = [1, 2, 3, 4, 5].map((n) => ({ ...todo, key: `t${n}` }));
     expect(nextSteps(many, { people: 1 })).toHaveLength(4);
   });
+});
+
+describe('features that are on and stopped, in the admin\'s language (#332)', () => {
+  const stopped = (over: Record<string, unknown> = {}) => ({
+    feature: 'camera_popups', features: ['camera_popups', 'music'], dependency: 'mqtt_broker',
+    text: "Camera popups and Music on screens can't work right now",
+    detail: "MQTT broker isn't answering. Check that it's running. Homeframe checks again by itself.",
+    fix: "Check that it's running. Homeframe checks again by itself.", help: '',
+    said: { message: '', fix: '' }, ...over,
+  });
+  const row = (item: ReturnType<typeof stopped>) => concerns({ ...BASE, features: [item] as never }, NOW)[0]!;
+  afterEach(async () => { await setLocale('en-US'); });
+
+  it('reads in English exactly what the server sends', () => {
+    const item = stopped();
+    expect([row(item).title, row(item).detail]).toEqual([item.text, item.detail]);
+  });
+
+  for (const tag of ['de', 'ar'] as const) {
+    it(`names the features and says the fallbacks in ${tag}, keeping the check's own words`, async () => {
+      const words = translatedAdmin(tag);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      const line = row(stopped());
+      expect(line.title).toContain(words['admin.featureName.camera_popups']!);
+      expect(line.title).toContain(words['admin.featureName.music']!);
+      expect(line.title).not.toMatch(/can't work/);
+      expect(line.detail).toContain(words['admin.home.feature.checkRunning']!);
+      expect(line.detail).not.toMatch(/answering|Check that/);
+      const own = row(stopped({ said: { message: 'The broker refused the sign-in.', fix: '' } }));
+      expect(own.detail.startsWith('The broker refused the sign-in. ')).toBe(true);
+      // An older server, or a feature no catalog names: the server's English.
+      expect(row(stopped({ said: undefined })).title).toBe("Camera popups and Music on screens can't work right now");
+      expect(row(stopped({ features: ['from_the_future'], feature: 'from_the_future', text: 'Newer thing can\'t work right now' })).title)
+        .toBe('Newer thing can\'t work right now');
+      const board = row(stopped({ dependency: null, features: ['music'], feature: 'music' }));
+      expect(board.detail).toBe(words['admin.home.feature.open']);
+    });
+  }
 });

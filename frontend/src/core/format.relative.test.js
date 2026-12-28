@@ -6,7 +6,7 @@
  * e-ink and Connections lines all say it this way.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { formatRelative, formatRelativeSeconds } from './format.js';
+import { formatDuration, formatRelative, formatRelativeSeconds } from './format.js';
 import { setLocale } from './i18n.js';
 
 const now = Date.UTC(2026, 11, 28, 12, 0, 0);
@@ -50,5 +50,34 @@ describe('relative times in the active language', () => {
   it('keeps the digits a locale asks for', async () => {
     await setLocale('ar-u-nu-arab');
     expect(ago(3 * 3600)).toContain('٣');
+  });
+});
+
+describe('how long, in the active language', () => {
+  const unit = (locale, value, u) =>
+    new Intl.NumberFormat(locale, { style: 'unit', unit: u, unitDisplay: 'long' }).format(value);
+
+  it('in US English', async () => {
+    await setLocale('en-US');
+    expect(formatDuration(30)).toBe('30 seconds');
+    expect(formatDuration(600)).toBe('10 minutes');
+    expect(formatDuration(2 * 3600)).toBe('2 hours');
+    expect(formatDuration(600, { unitDisplay: 'short' })).toBe('10 min');
+    expect(formatDuration(-5)).toBe('0 seconds');
+  });
+
+  it('in German', async () => {
+    await setLocale('de');
+    expect(formatDuration(600)).toBe('10 Minuten');
+    expect(formatDuration(2 * 3600)).toBe('2 Stunden');
+    expect(formatDuration(600, { unitDisplay: 'short' })).toBe('10 Min.');
+  });
+
+  it('in Arabic', async () => {
+    await setLocale('ar');
+    expect(formatDuration(600)).toBe(unit('ar', 10, 'minute'));
+    expect(formatDuration(600)).toMatch(/دقائق/);
+    expect(formatDuration(2 * 3600)).toBe(unit('ar', 2, 'hour'));
+    expect(formatDuration(600)).not.toMatch(/min/);
   });
 });

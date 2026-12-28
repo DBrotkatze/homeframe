@@ -187,6 +187,17 @@ class DemoHouseTest {
         assertNotNull(decodeBundle(msg.toString()))
     }
 
+    @Test fun `the demo's Row order goes back to the house's like the hub's`() {
+        val h = house()
+        h.patchConfig(HomeRows.patch(listOf("apps", "plex", "live_tv")))
+        var cfg = decodeBundle(h.configMessage().toString())!!.config
+        assertEquals(listOf("apps", "plex", "live_tv"), HomeRows.picked(cfg))
+        h.patchConfig(HomeRows.patch(null))
+        cfg = decodeBundle(h.configMessage().toString())!!.config
+        assertEquals(null, HomeRows.picked(cfg))
+        assertEquals(HomeRows.USUAL, cfg.home_rows)
+    }
+
     // --- the in-app hub -----------------------------------------------------------------
 
     private fun hub(): Pair<DemoHub, MutableList<JsonObject>> {

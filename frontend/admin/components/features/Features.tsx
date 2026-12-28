@@ -9,7 +9,7 @@
  * through /api/features; this page holds no list of its own.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { api, ApiError } from '../../api';
 import type { FeatureInfo, Tier } from '../../api/features';
@@ -18,6 +18,7 @@ import { Section } from '../Shell';
 import { Chip, Empty, Input, Status, Switch } from '../ui/ad';
 import { BetaBadge, BetaNote } from './BetaBadge';
 import { inSentence, NeedLine } from './DependencyBadge';
+import { featureName, featureSummary, featureWhere, soloNote } from './names';
 import { TurnOn } from './TurnOn';
 import { hiddenStandalone, isStandalone, refreshFeatures, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
@@ -45,12 +46,12 @@ export function groupOrder(a: FeatureInfo, b: FeatureInfo): number {
 
 /** Three answers, none of them amber for an optional extra the house does not
  * use: it works, it needs something first, or something it needs is broken. */
-const STATE_WORD: Record<FeatureInfo['state'], { word: string; tone: string }> = {
-  ready: { word: 'Working', tone: 'ok' },
-  unavailable: { word: 'Needs something', tone: 'idle' },
-  problem: { word: 'Problem', tone: 'alert' },
+const STATE_WORD: Record<FeatureInfo['state'], () => { word: string; tone: string }> = {
+  ready: () => ({ word: t('admin.features.state.working'), tone: 'ok' }),
+  unavailable: () => ({ word: t('admin.features.state.needsSomething'), tone: 'idle' }),
+  problem: () => ({ word: t('admin.features.state.problem'), tone: 'alert' }),
 };
-const READY_OFF = { word: 'Ready', tone: 'ok' };
+const readyOff = () => ({ word: t('admin.features.state.ready'), tone: 'ok' });
 /** Off and not set up: the house chose not to use it, so nothing to fix. */
 const offWord = () => ({ word: t('admin.features.off'), tone: 'idle' });
 
@@ -79,14 +80,15 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
   const required = feature.needs.filter((need) => need.required);
   const wanted = feature.needs.filter((need) => !need.required);
   const unmet = required.find((need) => !need.satisfied);
+  const name = featureName(feature);
   const state = feature.enabled
-    ? (STATE_WORD[feature.state] ?? STATE_WORD.unavailable)
-    : feature.state === 'ready' ? READY_OFF : offWord();
+    ? (STATE_WORD[feature.state] ?? STATE_WORD.unavailable)()
+    : feature.state === 'ready' ? readyOff() : offWord();
 
   async function flip(next: boolean) {
     setBusy(true);
     onFlip?.(feature.id);
-    onStatus({ tone: 'busy', message: next ? `Turning on ${feature.name}…` : `Turning off ${feature.name}…` });
+    onStatus({ tone: 'busy', message: t(next ? 'admin.features.turningOn' : 'admin.features.turningOff', { name }) });
     try {
       await api.switchFeature(feature.id, next);
       await refreshFeatures();
@@ -95,10 +97,10 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
       onStatus({
         tone: 'ok',
         message: !next
-          ? `${feature.name} is off. Screens and this admin no longer show it.`
+          ? t('admin.features.isOff', { name })
           : unmet
-            ? `${feature.name} is on. Set up ${inSentence(unmet.dependency)} below so it can work.`
-            : `${feature.name} is on.`,
+            ? t('admin.features.isOnSetUp', { name, what: inSentence(unmet.dependency) })
+            : t('admin.features.isOn', { name }),
       });
     } catch (error) {
       onStatus({ tone: 'error', message: (error as ApiError).message });
@@ -108,18 +110,18 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
   }
 
   return (
-    <li ref={rowRef} className="hda-feature" aria-label={feature.name}>
+    <li ref={rowRef} className="hda-feature" aria-label={name}>
       <div className="hda-feature__row">
         <div className="hda-feature__lead">
           <span className="hda-feature__title">
-            <span className="hda-feature__name">{feature.name}</span>
+            <span className="hda-feature__name">{name}</span>
             <BetaBadge feature={feature} open={betaOpen} onToggle={() => setBetaOpen((current) => !current)} />
             {!feature.enabled && feature.tier === 'recommended' ? <Chip tone="accent">{t('admin.features.recommended')}</Chip> : null}
           </span>
-          <span className="hda-feature__summary">{feature.summary}</span>
+          <span className="hda-feature__summary">{featureSummary(feature)}</span>
           {standalone && feature.standalone === 'limited' && feature.standalone_note ? (
             <span className="hda-feature__summary hda-feature__limited">
-              {t('admin.solo.feature.limited', { note: feature.standalone_note })}
+              {t('admin.solo.feature.limited', { note: soloNote(feature) })}
             </span>
           ) : null}
           <BetaNote feature={feature} open={betaOpen} />
@@ -136,16 +138,16 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
             aria-controls={panelId}
             onClick={() => setOpen((current) => !current)}
           >
-            {open ? 'Hide what it needs' : 'What it needs'}
+            {open ? t('admin.features.hideNeeds') : t('admin.features.whatItNeeds')}
           </button>
         ) : <span />}
         {feature.tier === 'core' ? (
-          <span className="hda-feature__always">Always on</span>
+          <span className="hda-feature__always">{t('admin.features.alwaysOn')}</span>
         ) : (
           <Switch
             checked={feature.enabled}
             disabled={busy}
-            label={`${feature.name}: ${feature.enabled ? 'on' : 'off'}`}
+            label={t(feature.enabled ? 'admin.features.switchOn' : 'admin.features.switchOff', { name })}
             onChange={(next) => void flip(next)}
           />
         )}
@@ -155,19 +157,19 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
         <div className="hda-feature__needs" id={panelId}>
           {required.length > 0 ? (
             <>
-              <h3>What you need</h3>
-              <ul>{required.map((need) => <NeedLine key={need.ids.join('|')} need={need} />)}</ul>
+              <h3>{t('admin.features.whatYouNeed')}</h3>
+              <ul>{required.map((need) => <NeedLine key={need.ids.join('|')} feature={feature.id} need={need} />)}</ul>
             </>
           ) : null}
           {wanted.length > 0 ? (
             <>
-              <h3>Could also use</h3>
-              <ul>{wanted.map((need) => <NeedLine key={need.ids.join('|')} need={need} />)}</ul>
+              <h3>{t('admin.features.couldAlsoUse')}</h3>
+              <ul>{wanted.map((need) => <NeedLine key={need.ids.join('|')} feature={feature.id} need={need} />)}</ul>
             </>
           ) : null}
           <p className="hda-feature__where">
-            {feature.where ? <>{t('admin.features.setUpIn', { where: feature.where })}{' '}</> : null}
-            {feature.help ? <HelpLink article={feature.help}>{t('admin.features.about', { name: feature.name })}</HelpLink> : null}
+            {feature.where ? <>{t('admin.features.setUpIn', { where: featureWhere(feature) })}{' '}</> : null}
+            {feature.help ? <HelpLink article={feature.help}>{t('admin.features.about', { name })}</HelpLink> : null}
           </p>
         </div>
       ) : null}
@@ -189,27 +191,28 @@ export function Features({ focus }: { focus?: string } = {}) {
   });
   const placed = (feature: FeatureInfo) => kept[feature.id] ?? groupOf(feature);
 
-  const shown = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return (catalog?.features ?? []).filter((feature) => (
-      !hiddenStandalone(catalog, feature)
-      && (!needle || `${feature.name} ${feature.summary}`.toLowerCase().includes(needle))
-    ));
-  }, [catalog, query]);
+  // Not memoized: a language's words arriving redraws the page (hooks/useAdminWords.ts),
+  // and a search matches what the row says as well as the English.
+  const needle = query.trim().toLowerCase();
+  const shown = (catalog?.features ?? []).filter((feature) => (
+    !hiddenStandalone(catalog, feature)
+    && (!needle || `${featureName(feature)} ${featureSummary(feature)} ${feature.name} ${feature.summary}`
+      .toLowerCase().includes(needle))
+  ));
 
   return (
     <>
       {/* The page head names the page; the tools need no heading of their own. */}
       <div className="hda-feature__tools-wrap">
-        {catalog === null ? <Empty nothingToDo>Loading…</Empty> : (
+        {catalog === null ? <Empty nothingToDo>{t('admin.features.loading')}</Empty> : (
           <>
             <div className="hda-feature__tools">
               <Input
                 type="search"
                 className="hda-feature__search"
                 value={query}
-                aria-label="Find a feature"
-                placeholder="Find a feature"
+                aria-label={t('admin.features.find')}
+                placeholder={t('admin.features.find')}
                 onChange={(event) => setQuery(event.target.value)}
               />
             </div>

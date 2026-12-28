@@ -150,7 +150,7 @@ a new address finds it again.
 | MQTT broker | Each screen appears in Home Assistant as a device (screen on/off, brightness, touch); each person's room (`sensor.homeframe_<person>_room`) | No |
 | Music Assistant | Now playing and controls | No |
 | Plex (through HA) / Overseerr, Seerr or Jellyseerr | Recently added, search, requests; on the TVs, the seasonal rows' request tiles and Coming soon | No |
-| Plex (its own token, Screens → Seasons) | The TVs' seasonal movie rows | No |
+| Plex (its own token, Settings → Connections → Plex) | The TVs' seasonal movie rows | No |
 | Mealie | Recipes | No |
 | E-ink displays (TRMNL firmware, ESPHome) | Call in for their picture; nothing is sent to them | No |
 

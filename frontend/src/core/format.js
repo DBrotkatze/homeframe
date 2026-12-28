@@ -7,7 +7,7 @@
  */
 
 // A cycle (i18n.js isolates through this file), safe: used only when called.
-import { formatLocale, t } from './i18n.js';
+import { formatLocale, formatNumber, t } from './i18n.js';
 
 export const UNAVAILABLE = 'unavailable';
 export const UNKNOWN = 'unknown';
@@ -417,6 +417,22 @@ function relativeFormat() {
 /** "4 minutes ago" from epoch seconds (the server's own timestamps); "never" for none. */
 export function formatRelativeSeconds(seconds, now = Date.now()) {
   return seconds ? formatRelative(seconds * 1000, now) : t('time.never');
+}
+
+/**
+ * "10 minutes", "10 Minuten", "١٠ دقائق": a length of time (not a moment), in
+ * the words' language through Intl.NumberFormat's units for the active locale,
+ * rounded to seconds under 90 seconds, minutes under 90 minutes, else hours.
+ * For "for {time}" and "{age} ago" lines whose sentence is in the catalog
+ * (#332); 'short' gives "10 min" for tight labels.
+ *
+ * @param {number} seconds
+ * @param {{ unitDisplay?: 'long' | 'short' | 'narrow' }} [options]
+ */
+export function formatDuration(seconds, { unitDisplay = 'long' } = {}) {
+  const s = Math.max(0, Number(seconds) || 0);
+  const [unit, value] = s < 90 ? ['second', s] : s < 5400 ? ['minute', s / 60] : ['hour', s / 3600];
+  return formatNumber(Math.round(value), { style: 'unit', unit, unitDisplay });
 }
 
 // --- house palette ------------------------------------------------------------

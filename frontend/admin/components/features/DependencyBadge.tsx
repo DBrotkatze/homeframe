@@ -16,7 +16,7 @@ import type { DependencyState as DepState, FeatureNeed } from '../../api/feature
 import { HelpLink } from '../help/HelpSheet';
 import { Note } from '../ui/ad';
 import { featureById, useFeatures } from './useFeatures';
-import { depName, depNameInSentence, featureName } from './names';
+import { depName, depNameInSentence, depWhat, depWhy, featureName, needAdds, needExplanation } from './names';
 import { t } from '../../../src/core/i18n.js';
 
 // The words are `admin.depState.<key>` (#332: Arabic said "Not set up").
@@ -62,7 +62,7 @@ export function DependencyState({ dep, quiet = false }: { dep: DepState; quiet?:
   );
 }
 
-export function NeedLine({ need }: { need: FeatureNeed }) {
+export function NeedLine({ feature, need }: { feature: string; need: FeatureNeed }) {
   const dep = need.dependency;
   return (
     <li className="hda-need" data-satisfied={need.satisfied ? '' : undefined}>
@@ -72,7 +72,7 @@ export function NeedLine({ need }: { need: FeatureNeed }) {
         {!need.required ? <span className="hda-need__optional">{t('admin.features.optional')}</span> : null}
       </div>
       <p className="hda-need__text">
-        {need.satisfied ? (need.adds || dep.why) : (need.explanation || dep.what_it_is)}
+        {need.satisfied ? (needAdds(feature, need) || depWhy(dep)) : (needExplanation(feature, need) || depWhat(dep))}
         {dep.message && !need.satisfied ? ` ${dep.message}` : ''}
       </p>
       {need.help ? <HelpLink article={need.help}>{t('admin.features.howToSetUp', { what: inSentence(dep) })}</HelpLink> : null}
@@ -89,7 +89,7 @@ export function DependencyBadge({ feature }: { feature: string }) {
   // announced at the top of the feature's settings.
   const missing = info.needs.find((need) => need.required && !need.satisfied);
   const sentence = info.problem?.message
-    || missing?.explanation
+    || (missing ? needExplanation(info.id, missing) : '')
     || (missing ? t('admin.features.needsWhat', { feature: featureName(info), what: inSentence(missing.dependency) }) : '');
   if (!sentence) return null;
   const article = info.problem?.help || missing?.help || info.help;

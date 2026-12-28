@@ -1,8 +1,8 @@
 {
-  "admin.roomWindow.tiles": "البلاطات ({count}/{max})",
+  "admin.roomWindow.tiles": "المربعات ({count}/{max})",
   "admin.roomWindow.page": "الصفحة {n}",
-  "admin.roomWindow.pagesHint": "تتسع الصفحة لـ{perPage} بلاطات. وتذهب البقية إلى الصفحة التالية، بسحبة واحدة؛ ويُنقل «ترتيب البلاطات» بلاطة إلى صفحة أخرى.",
-  "admin.roomWindow.kindFor": "بلاطة لـ{label}",
+  "admin.roomWindow.pagesHint": "تتسع الصفحة لـ{perPage} مربعات. وتذهب البقية إلى الصفحة التالية، بسحبة واحدة؛ ويَنقل «ترتيب المربعات» مربعًا إلى صفحة أخرى.",
+  "admin.roomWindow.kindFor": "مربع لـ{label}",
   "admin.roomWindow.addDevice": "إضافة جهاز",
   "admin.roomWindow.addDeviceHint": "أي حساس أو مفتاح أو قفل أو جهاز منزلي أو مقبس أو مكنسة آلية أو إنذار. أجهزة هذه الغرفة أولًا؛ واختر منطقة أخرى لبقية البيت.",
   "admin.roomWindow.shows.this": "تعرض هذه اللوحة",

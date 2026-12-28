@@ -8,7 +8,7 @@ Optional. Recommended for rooms with a screen and for bedrooms.
 
 ## What to install, and where
 
-For example [Everything Presence One or Lite](https://everythingsmarthome.github.io/everything-presence-one/), Aqara FP2, or an ESPHome board with an LD2410 or LD2450 radar. Add it to Home Assistant and put it in its room's area. Then in Homeframe: Household → Rooms → the room → presence sensors.
+For example [Everything Presence One or Lite](https://everythingsmarthome.github.io/everything-presence-one/), Aqara FP2, or an ESPHome board with an LD2410 or LD2450 radar. Add it to Home Assistant and put it in its room's area. Then in Homeframe: Rooms → the room → presence sensors.
 
 A camera's person-occupancy sensor from Frigate works here too.
 

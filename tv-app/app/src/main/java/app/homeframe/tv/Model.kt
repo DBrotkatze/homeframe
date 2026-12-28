@@ -77,6 +77,10 @@ data class TvConfig(
     val clock_face: String = "",
     /** The home screen's rows, top first (#310): "plex", "live_tv", "apps" (HomeRows). */
     val home_rows: List<String> = listOf("plex", "live_tv", "apps"),
+    /** Whether [home_rows] is this TV's own (#315); false: it follows the house's, [house_home_rows]. */
+    val home_rows_own: Boolean = false,
+    /** The house's row order (Screens → The TV app), every TV's that has none of its own. */
+    val house_home_rows: List<String> = listOf("plex", "live_tv", "apps"),
     /** The room board's named pages (#309), none for a board of one page (PagesRow). */
     val pages: List<BoardPage> = emptyList(),
     val color_keys: Map<String, String> = emptyMap(),

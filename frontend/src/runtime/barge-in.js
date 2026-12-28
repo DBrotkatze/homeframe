@@ -10,6 +10,17 @@
  * starts. Used by realtime voice (realtime-voice.js) and by Home
  * Assistant's pipeline on a wall (ha-voice-turns.js).
  *
+ * The start of an answer is the hard part (#325). The page marks it as
+ * playing before any of it reaches the speaker (the speaker's and the
+ * microphone's delays: on a tablet the first ~3 chunks are silent), and once
+ * it does, echo cancellation takes a moment to catch up: bursts up to ~17k
+ * in the first half second, then a few thousand at most. So the answer's
+ * first chunks only learn its echo, and nobody can talk over it yet: counted
+ * from the first chunk the microphone actually hears something (`AUDIBLE`),
+ * or after `AUDIBLE_WAIT` chunks if it never does (echo cancellation took it
+ * all out), for `ECHO_LEARN` chunks (~0.7 s). What it learned is the
+ * median of those chunks, so a start-up burst does not count as the echo.
+ *
  * "Louder than the echo" follows the answer itself: the level the
  * microphone hears while the answer plays is followed slowly (`echo`), and
  * speech over it has to be `ECHO_MARGIN` times that. That matters most for
@@ -35,8 +46,21 @@ export const CHUNKS_OVER_ANSWER = 3;
 export const ECHO_MARGIN = 2.5;
 /** How fast the echo level follows (per chunk, of 1). */
 const ECHO_FOLLOW = 0.08;
-/** The first chunks of an answer only learn its echo: about a third of a second. */
-export const ECHO_LEARN = 5;
+/**
+ * The first chunks of an answer the microphone hears only learn its echo,
+ * and nobody talks over it yet: about 0.7 s, while echo cancellation
+ * catches up with the answer.
+ */
+export const ECHO_LEARN = 11;
+/** Peak level of a chunk that hears the answer (the room alone is far below it). */
+export const AUDIBLE = 300;
+/** Chunks after the answer starts playing before it counts as heard anyway (~0.5 s). */
+export const AUDIBLE_WAIT = 8;
+
+function median(levels) {
+  const sorted = [...levels].sort((a, b) => a - b);
+  return sorted.length ? sorted[sorted.length >> 1] : 0;
+}
 
 export function peak(chunk) {
   let top = 0;
@@ -56,20 +80,28 @@ export function createBargeIn({ loud = LOUD, overAnswer = LOUD_OVER_ANSWER, chun
   let run = 0;
   let fired = false;
   let echo = 0;
-  let learned = 0;
+  let waited = 0;
+  let learning = [];
+  let learned = false;
+  const clear = () => { run = 0; fired = false; echo = 0; waited = 0; learning = []; learned = false; };
   return {
     hear(chunk, answering) {
       const level = peak(chunk);
       if (!answering) {
-        run = 0;
-        fired = false;
-        echo = 0;
-        learned = 0;
+        clear();
         return level >= loud ? 'speech' : '';
       }
-      if (learned < ECHO_LEARN) {
-        learned += 1;
-        echo = Math.max(echo, level);
+      if (!learned) {
+        // Not on the speaker yet: nothing to learn.
+        if (!learning.length && level < AUDIBLE && waited < AUDIBLE_WAIT) {
+          waited += 1;
+          return level >= loud ? 'speech' : '';
+        }
+        learning.push(level);
+        if (learning.length >= ECHO_LEARN) {
+          echo = median(learning);
+          learned = true;
+        }
         return level >= loud ? 'speech' : '';
       }
       const over = Math.max(overAnswer, echo * ECHO_MARGIN);
@@ -82,7 +114,7 @@ export function createBargeIn({ loud = LOUD, overAnswer = LOUD_OVER_ANSWER, chun
       }
       return level >= loud ? 'speech' : '';
     },
-    reset() { run = 0; fired = false; echo = 0; learned = 0; },
+    reset: clear,
     get echo() { return echo; },
   };
 }

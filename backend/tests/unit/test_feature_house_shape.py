@@ -19,17 +19,22 @@ This file is that house, with its names taken out, and what it must read.
 
 from __future__ import annotations
 
+import json
+import re
 import time
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from homeframe.api.features import _attention, _broken_needs, in_sentence
+from homeframe.api.features import _attention, _board_attention, _broken_needs, in_sentence
 from homeframe.core.forwarded import ProxyEvidence
 from homeframe.features import detect, registry
 from homeframe.features.gates import feature_state, need_state
 from tests.unit.test_feature_detect import FakeRegistry, entity, fake_ctx
+
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _entity(entity_id: str, platform: str = "", device_class: str | None = None,
@@ -301,6 +306,40 @@ def test_a_broken_dependency_names_what_it_stops_what_is_wrong_and_what_to_do() 
     assert row["text"] == "Camera popups can't work right now"
     assert row["detail"] == "The broker refused the sign-in. Check the password."
     assert "has stopped" not in row["text"]
+    assert row["said"] == {
+        "message": "The broker refused the sign-in.",
+        "fix": "Check the password.",
+    }
+
+
+def test_the_attention_words_are_the_admins_english_catalog() -> None:
+    """The admin says a Home row in its language from `admin.home.feature.*`
+    and the row's `said` (#332): with the English catalog filled in, it reads
+    exactly what the server sends."""
+    words = json.loads((ROOT / "frontend/src/i18n/en/admin/home.json").read_text())
+
+    def say(key: str, **values: object) -> str:
+        template = words[f"admin.home.feature.{key}"]
+        return re.sub(r"\{(\w+)\}", lambda m: str(values[m.group(1)]), template)
+
+    reg = registry.load()
+    silent = detect.DependencyState("mqtt_broker", "not_working", True)
+    popups, music, report = (
+        reg.features[i] for i in ("camera_popups", "music", "household_report")
+    )
+    for features, text in (
+        ([popups], say("one", name=popups.name)),
+        ([popups, music], say("two", first=popups.name, second=music.name)),
+        ([popups, music, report], say("more", first=popups.name, second=music.name, count=1)),
+    ):
+        row = _attention(reg, "mqtt_broker", features, silent)
+        assert row["text"] == text
+        mqtt = reg.dependencies["mqtt_broker"].name
+        assert row["detail"] == f"{say('notAnswering', name=mqtt)} {say('checkRunning')}"
+        assert row["said"] == {"message": "", "fix": ""}
+    board = _board_attention(music, {"state": "degraded", "message": "", "fix": "", "help": ""})
+    assert board["text"] == say("one", name=music.name)
+    assert board["detail"] == say("open")
 
 
 def test_dependency_names_read_as_part_of_a_sentence() -> None:
@@ -309,6 +348,17 @@ def test_dependency_names_read_as_part_of_a_sentence() -> None:
     assert in_sentence("Home Assistant") == "Home Assistant"
     sso = "Single sign-on (Authelia, Authentik)"
     assert in_sentence(sso) == "single sign-on (Authelia, Authentik)"
+    # Common nouns read lowercase mid-sentence; names keep their capitals.
+    assert in_sentence("Cameras in Home Assistant") == "cameras in Home Assistant"
+    assert in_sentence("Calendar links") == "calendar links"
+    assert in_sentence("Watch targets for other TVs") == "watch targets for other TVs"
+    assert in_sentence("A thermostat") == "a thermostat"
+    for name in ("Plex Media Server", "Homeframe's own lists", "Frigate+ models",
+                 "Music Assistant", "Open-Meteo weather", "Bluetooth proxies"):
+        assert in_sentence(name) == name
+    # A name with no article of its own takes one in a sentence.
+    assert in_sentence("MQTT broker") == "an MQTT broker"
+    assert in_sentence("Kroger cart") == "your Kroger cart"
 
 
 def test_a_service_list_that_leaves_out_a_domain_does_not_break_weather_or_calendars() -> None:

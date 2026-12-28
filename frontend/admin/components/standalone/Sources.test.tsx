@@ -190,8 +190,8 @@ describe('a house without Home Assistant', () => {
     expect(card.textContent).toContain('alerts');
     expect(card.textContent).toContain('rules');
     // Not on the Features list itself.
-    expect(screen.queryByRole('listitem', { name: 'alerts' })).toBeNull();
-    expect(screen.getByRole('listitem', { name: 'boards' }).textContent).toContain('Without Home Assistant: Only the clock and photos.');
+    expect(screen.queryByRole('listitem', { name: 'Alerts' })).toBeNull();
+    expect(screen.getByRole('listitem', { name: 'Boards on screens' }).textContent).toContain('Without Home Assistant: Only the clock and photos.');
   });
 
   it('shows everything, and no card, in a house with Home Assistant', () => {
@@ -199,7 +199,7 @@ describe('a house without Home Assistant', () => {
     _setFeatures(full);
     render(<><UnlockCard /><Features /></>);
     expect(screen.queryByRole('heading', { name: 'More with Home Assistant' })).toBeNull();
-    expect(screen.getByRole('listitem', { name: 'alerts' })).toBeTruthy();
+    expect(screen.getByRole('listitem', { name: 'Alerts' })).toBeTruthy();
     expect(isOn(full, 'alerts')).toBe(true);
   });
 });

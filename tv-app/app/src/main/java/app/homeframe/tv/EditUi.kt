@@ -395,14 +395,16 @@ fun SettingsScreen(look: Look, activity: HomeActivity) {
             item {
                 ChoiceRow(stringResource(R.string.settings_sports), stringResource(if (c.show_sports) R.string.settings_on else R.string.settings_off), look,
                     onPrev = { patch { put("show_sports", !c.show_sports) } }, onNext = { patch { put("show_sports", !c.show_sports) } })
-                // the order of the home screen's rows (#310, HomeRows)
-                val orders = HomeRows.ORDERS
-                val cur = HomeRows.order(c.home_rows).takeIf { it in orders } ?: orders[0]
+                // the order of the home screen's rows (#310, HomeRows): the house's first (#315), then the six
+                val choices = HomeRows.CHOICES
+                val cur = HomeRows.picked(c)
                 val names = mapOf(HomeRows.PLEX to stringResource(R.string.rows_plex), HomeRows.LIVE to stringResource(R.string.live_row),
                     HomeRows.APPS to stringResource(R.string.rows_apps))
-                ChoiceRow(stringResource(R.string.settings_home_rows), cur.joinToString(" · ") { names[it].orEmpty() }, look,
-                    onPrev = { patch { put("home_rows", JsonArray(cycle(orders, cur, -1).map { JsonPrimitive(it) })) } },
-                    onNext = { patch { put("home_rows", JsonArray(cycle(orders, cur, 1).map { JsonPrimitive(it) })) } })
+                fun said(o: List<String>) = o.joinToString(" · ") { names[it].orEmpty() }
+                val shown = cur?.let { said(it) } ?: stringResource(R.string.rows_house, said(HomeRows.order(c.house_home_rows)))
+                ChoiceRow(stringResource(R.string.settings_home_rows), shown, look,
+                    onPrev = { Repo.patchConfig(HomeRows.patch(cycle(choices, cur, -1))) },
+                    onNext = { Repo.patchConfig(HomeRows.patch(cycle(choices, cur, 1))) })
             }
             item {
                 ChoiceRow(stringResource(R.string.settings_coming_soon), stringResource(if (c.coming_soon) R.string.settings_on else R.string.settings_off), look,

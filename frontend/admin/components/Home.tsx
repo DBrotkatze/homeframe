@@ -15,6 +15,7 @@ import { api, type Integration, type IntegrationsView, type LiveAlert, type Setu
 import type { AttentionItem, FeatureCatalog, FeatureInfo } from '../api/features';
 import type { HaPlace, MovedPort } from '../api/system';
 import { useFeatures } from './features/useFeatures';
+import { attentionLine, featureName, featureSummary } from './features/names';
 import { setupStep, skippedSteps } from '../lib/setupSteps';
 import { statusLine, useHouseStatus, useHouseStatusError } from '../lib/houseStatus';
 import { problemSentence } from '../lib/integrations';
@@ -144,9 +145,10 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
   // (§16.2): what it stops, what is wrong, what to do. Screens are not here:
   // their own rows above say which screen and since when.
   for (const item of state.features ?? []) {
+    const { title, detail } = attentionLine(item);
     list.push({
       key: `feature-${item.feature}-${item.dependency ?? ''}`, tone: 'alert',
-      title: item.text, detail: item.detail || item.fix || t('admin.home.feature.open'),
+      title, detail: detail || t('admin.home.feature.open'),
       href: `#/features/${item.feature}`,
     });
   }
@@ -219,11 +221,11 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
   }
   const offered = state.recommended ?? [];
   if (offered.length) {
-    const names = offered.slice(0, 3).map((feature) => feature.name).join(', ');
+    const names = offered.slice(0, 3).map((feature) => featureName(feature)).join(', ');
     list.push({
       key: 'recommended', tone: 'idle',
-      title: offered.length === 1 ? t('admin.home.recommended.one', { name: offered[0]!.name }) : t('admin.home.recommended.many', { count: offered.length }),
-      detail: offered.length === 1 ? offered[0]!.summary : t(offered.length > 3 ? 'admin.home.recommended.namesMore' : 'admin.home.recommended.names', { names }),
+      title: offered.length === 1 ? t('admin.home.recommended.one', { name: featureName(offered[0]!) }) : t('admin.home.recommended.many', { count: offered.length }),
+      detail: offered.length === 1 ? featureSummary(offered[0]!) : t(offered.length > 3 ? 'admin.home.recommended.namesMore' : 'admin.home.recommended.names', { names }),
       href: '#/features',
     });
   }

@@ -39,7 +39,6 @@ const blankWindow = { start: null, end: null };
 /** New homework (#136): school days, after school into the evening, checked by a grown-up. */
 const homeworkStart = () => ({ name: t('admin.chores.homework.defaultName'), kind: 'homework' as const, check: true, schedule: { kind: 'weekdays' as const, days: [], date: null }, window: { start: '15:00', end: '19:00' } });
 
-const KIND_WORD: Record<ChoreKind, string> = { chores: 'chore', routines: 'routine', rewards: 'reward', unlocks: 'reward switch', pets: 'pet' };
 
 /** The save call for a kind of item. Each kind's own shape is checked by its form. */
 function saverFor<T>(kind: ChoreKind): (body: T) => Promise<T> {
@@ -106,7 +105,7 @@ export function Chores() {
       const put = saverFor<T>(kind);
       await put({ ...item, id });
       setEditing(null);
-      setStatus({ tone: 'ok', message: `Saved ${isolate(item.name)}.` });
+      setStatus({ tone: 'ok', message: t('admin.chores.page.saved', { name: isolate(item.name) }) });
       await refresh();
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
@@ -116,10 +115,10 @@ export function Chores() {
   }
 
   async function remove(kind: ChoreKind, id: string, name: string) {
-    if (!(await confirmDialog({ title: `Delete ${KIND_WORD[kind]} “${isolate(name)}”?`, body: 'Points already earned or spent stay in the ledger.', action: 'Delete' }))) return;
+    if (!(await confirmDialog({ title: t('admin.chores.page.delete.title', { kind, name: isolate(name) }), body: t('admin.chores.page.delete.body'), action: t('admin.chores.house.action.delete') }))) return;
     try {
       await choresApi.deleteChoreItem(kind, id);
-      setStatus({ tone: 'ok', message: `Deleted ${isolate(name)}.` });
+      setStatus({ tone: 'ok', message: t('admin.chores.page.deleted', { name: isolate(name) }) });
       await refresh();
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
@@ -232,7 +231,7 @@ export function Chores() {
     try {
       await choresApi.addKidProfile(name);
       setKidName('');
-      setStatus({ tone: 'ok', message: `Added ${isolate(name)}. Their photo goes on People.` });
+      setStatus({ tone: 'ok', message: t('admin.chores.kid.added', { name: isolate(name) }) });
       await refresh();
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
@@ -246,14 +245,14 @@ export function Chores() {
     try {
       await choresApi.adjustPoints(adjusting.person, points, adjusting.note.trim());
       setAdjusting(null);
-      setStatus({ tone: 'ok', message: `${signed(points)} for ${isolate(nameOf(adjusting.person))}.` });
+      setStatus({ tone: 'ok', message: t('admin.chores.adjust.saved', { points: signed(points), name: isolate(nameOf(adjusting.person)) }) });
       await refresh();
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
     }
   }
 
-  if (setup === null) return <Section id="chores" title="Chores & rewards"><p className="hda-empty" data-nothing-to-do="">Loading…</p></Section>;
+  if (setup === null) return <Section id="chores" title={t('admin.chores.page.title')}><p className="hda-empty" data-nothing-to-do="">{t('admin.chores.history.loading')}</p></Section>;
 
   const people = setup.people;
   const unlocks = setup.unlocks ?? [];
@@ -296,39 +295,39 @@ export function Chores() {
   const when = (c: Chore) => (c.trigger
     ? triggerWords(c.trigger, suggestions)
     : [scheduleWords(c.schedule), windowWords(c.window)].filter(Boolean).join(', '));
-  const paused = (active: boolean) => (active ? null : <Chip tone="idle">paused</Chip>);
+  const paused = (active: boolean) => (active ? null : <Chip tone="idle">{t('admin.chores.wallet.paused')}</Chip>);
   const menu = <T extends { id: string; name: string; active: boolean }>(kind: ChoreKind, item: T, more: MenuAction[] = []) => (
     <div className="hda-table__actions">
-      <Button size="tiny" onClick={() => open(kind, item.id)}>Edit</Button>
+      <Button size="tiny" onClick={() => open(kind, item.id)}>{t('admin.chores.house.action.edit')}</Button>
       <RowMenu name={item.name} actions={[
         ...more,
-        { label: item.active ? 'Pause' : 'Resume', onSelect: () => void pause(kind, item) },
-        { label: 'Delete', danger: true, onSelect: () => void remove(kind, item.id, item.name) },
+        { label: item.active ? t('admin.chores.house.action.pause') : t('admin.chores.house.action.resume'), onSelect: () => void pause(kind, item) },
+        { label: t('admin.chores.house.action.delete'), danger: true, onSelect: () => void remove(kind, item.id, item.name) },
       ]} />
     </div>
   );
 
   return (
     <>
-      <Section id="chores-people" title="Chores & rewards"
-        hint="A job chart for the family: chores and routines with points, and rewards the points buy. Ticked off on any wall or phone from the house menu; spending needs a grown-up — their phone, or their PIN on a wall.">
+      <Section id="chores-people" title={t('admin.chores.page.title')}
+        hint={t('admin.chores.page.hint')}>
         {people.length === 0 ? <EmptyState
-            title="Nobody to give chores to yet"
-            action={<Button variant="primary" onClick={() => goTo('chores-kid-name')}>Add a kid profile</Button>}
+            title={t('admin.chores.people.empty.title')}
+            action={<Button variant="primary" onClick={() => goTo('chores-kid-name')}>{t('admin.chores.kid.add')}</Button>}
           >
-            Add a kid profile below, or add people in Home Assistant.
+            {t('admin.chores.people.empty')}
           </EmptyState> : (
           <Table>
-            <thead><tr><th scope="col">Person</th><th scope="col" className="hda-num">Points</th>{hasRewards && <th scope="col">{t('admin.chores.goal.col')}</th>}{showStreaks && <th scope="col">{t('admin.chores.streak.col')}</th>}<th scope="col"><span className="hda-sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">{t('admin.chores.wallet.col.person')}</th><th scope="col" className="hda-num">{t('admin.chores.col.points')}</th>{hasRewards && <th scope="col">{t('admin.chores.goal.col')}</th>}{showStreaks && <th scope="col">{t('admin.chores.streak.col')}</th>}<th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th></tr></thead>
             <tbody>
               {people.map((p) => (
                 <tr key={p.id}>
-                  <td><span className="hda-table__name" dir="auto">{p.name}</span> {p.kid && <Chip tone="accent">kid</Chip>} {p.away?.length ? <Chip tone="idle">{t('admin.chores.away.chip', { count: p.away.length })}</Chip> : null}</td>
+                  <td><span className="hda-table__name" dir="auto">{p.name}</span> {p.kid && <Chip tone="accent">{t('admin.chores.people.kid')}</Chip>} {p.away?.length ? <Chip tone="idle">{t('admin.chores.away.chip', { count: p.away.length })}</Chip> : null}</td>
                   <td className="hda-num">{p.points}</td>
                   {hasRewards && <td dir="auto">{goalWords(setup.rewards.find((r) => r.id === goals[p.id] && r.active), p.points)}</td>}
                   {showStreaks && <td>{streakWords(p.streak)} {p.streak?.day_off && <Chip tone="idle">{t('admin.chores.streak.dayOff')}</Chip>}</td>}
                   <td><div className="hda-table__actions">
-                    <Button size="tiny" onClick={() => setAdjusting({ person: p.id, points: '', note: '' })}>Adjust points</Button>
+                    <Button size="tiny" onClick={() => setAdjusting({ person: p.id, points: '', note: '' })}>{t('admin.chores.adjust.action')}</Button>
                     {showStreaks && <Button size="tiny" onClick={() => setStreakFor(p.id)}>{t('admin.chores.streak.manage')}</Button>}
                     <Button size="tiny" aria-expanded={awayFor === p.id} onClick={() => setAwayFor(awayFor === p.id ? null : p.id)}>{t('admin.chores.away.manage')}</Button>
                     {hasRewards && <Button size="tiny" onClick={() => setGoalFor(p.id)}>{t('admin.chores.goal.set')}</Button>}
@@ -340,13 +339,13 @@ export function Chores() {
           </Table>
         )}
         {adjusting && (
-          <div className="flex flex-wrap items-end gap-sm" role="group" aria-label={`Adjust ${isolate(nameOf(adjusting.person))}'s points`}>
-            <Field label={`Points for ${nameOf(adjusting.person)}`} hint="Negative takes points away.">
+          <div className="flex flex-wrap items-end gap-sm" role="group" aria-label={t('admin.chores.adjust.group', { name: isolate(nameOf(adjusting.person)) })}>
+            <Field label={t('admin.chores.adjust.points', { name: isolate(nameOf(adjusting.person)) })} hint={t('admin.chores.adjust.points.hint')}>
               <Input type="number" inputMode="numeric" value={adjusting.points} onChange={(e) => setAdjusting({ ...adjusting, points: e.target.value })} />
             </Field>
-            <Field label="Why"><Input value={adjusting.note} maxLength={80} placeholder="Birthday bonus" onChange={(e) => setAdjusting({ ...adjusting, note: e.target.value })} /></Field>
-            <Button variant="primary" disabled={!Math.round(Number(adjusting.points))} onClick={() => void adjust()}>Adjust</Button>
-            <Button variant="quiet" onClick={() => setAdjusting(null)}>Cancel</Button>
+            <Field label={t('admin.chores.adjust.why')}><Input value={adjusting.note} maxLength={80} placeholder={t('admin.chores.adjust.why.placeholder')} onChange={(e) => setAdjusting({ ...adjusting, note: e.target.value })} /></Field>
+            <Button variant="primary" disabled={!Math.round(Number(adjusting.points))} onClick={() => void adjust()}>{t('admin.chores.wallet.adjust')}</Button>
+            <Button variant="quiet" onClick={() => setAdjusting(null)}>{t('admin.chores.house.action.cancel')}</Button>
           </div>
         )}
         {historyOf?.person && (
@@ -369,10 +368,10 @@ export function Chores() {
             onSave={(days) => void saveAway(awayPerson.id, days)} onCancel={() => setAwayFor(null)} />
         )}
         <AddRow>
-          <Field label="Add a kid profile" hint="For a child with no person in Home Assistant. They are picked by their face on a wall and never sign in.">
-            <Input id="chores-kid-name" value={kidName} placeholder="Robin" maxLength={64} onChange={(e) => setKidName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void addKid(); }} />
+          <Field label={t('admin.chores.kid.add')} hint={t('admin.chores.kid.hint')}>
+            <Input id="chores-kid-name" value={kidName} placeholder={t('admin.chores.kid.placeholder')} maxLength={64} onChange={(e) => setKidName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void addKid(); }} />
           </Field>
-          <Button disabled={!kidName.trim()} onClick={() => void addKid()}>Add profile</Button>
+          <Button disabled={!kidName.trim()} onClick={() => void addKid()}>{t('admin.chores.kid.addAction')}</Button>
         </AddRow>
       </Section>
 
@@ -384,12 +383,12 @@ export function Chores() {
           onSave={(bonuses) => void setOption({ streak_bonuses: bonuses }).then((ok) => { if (ok) setStatus({ tone: 'ok', message: t('admin.chores.streak.bonus.saved') }); })} />
       </Section>
 
-      <Section id="chores-list" title="Chores" actions={<Button onClick={() => open('chores', null)}>Add a chore</Button>}>
-        {setup.chores.length === 0 ? <EmptyState title="No chores yet" action={<Button variant="primary" onClick={() => open('chores', null)}>Add a chore</Button>}>
-            A chore earns points when somebody ticks it off.
+      <Section id="chores-list" title={t('admin.chores.house.pets.col.chores')} actions={<Button onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
+        {setup.chores.length === 0 ? <EmptyState title={t('admin.chores.chore.empty.title')} action={<Button variant="primary" onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
+            {t('admin.chores.chore.empty')}
           </EmptyState> : (
           <Table>
-            <thead><tr><th scope="col">Chore</th><th scope="col">For</th><th scope="col">When</th><th scope="col" className="hda-num">Points</th><th scope="col"><span className="hda-sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">{t('admin.chores.chore.col')}</th><th scope="col">{t('admin.chores.wallet.person')}</th><th scope="col">{t('admin.chores.wallet.ledger.when')}</th><th scope="col" className="hda-num">{t('admin.chores.col.points')}</th><th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th></tr></thead>
             <tbody>
               {setup.chores.map((c: Chore) => (
                 <tr key={c.id}>
@@ -420,15 +419,15 @@ export function Chores() {
         </Field>
       </Section>
 
-      <Section id="chores-routines" title="Routines" actions={<>
-        <Button onClick={() => open('routines', null)}>Add a routine</Button>
+      <Section id="chores-routines" title={t('admin.chores.routine.title')} actions={<>
+        <Button onClick={() => open('routines', null)}>{t('admin.chores.routine.add')}</Button>
         <Button onClick={() => setEditing({ kind: 'routines', id: null, homework: true })}>{t('admin.chores.homework.add')}</Button>
       </>}>
-        {setup.routines.length === 0 ? <EmptyState title="No routines yet" action={<Button variant="primary" onClick={() => open('routines', null)}>Add a routine</Button>}>
-            A morning or bedtime checklist is a good first one.
+        {setup.routines.length === 0 ? <EmptyState title={t('admin.chores.routine.empty.title')} action={<Button variant="primary" onClick={() => open('routines', null)}>{t('admin.chores.routine.add')}</Button>}>
+            {t('admin.chores.routine.empty')}
           </EmptyState> : (
           <Table>
-            <thead><tr><th scope="col">Routine</th><th scope="col">For</th><th scope="col">Steps</th><th scope="col" className="hda-num">Points</th><th scope="col"><span className="hda-sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">{t('admin.chores.routine.col')}</th><th scope="col">{t('admin.chores.wallet.person')}</th><th scope="col">{t('admin.chores.routine.col.steps')}</th><th scope="col" className="hda-num">{t('admin.chores.col.points')}</th><th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th></tr></thead>
             <tbody>
               {setup.routines.map((r: Routine) => (
                 <tr key={r.id}>
@@ -445,18 +444,18 @@ export function Chores() {
         {editingRoutine && <RoutineForm key={editing?.id ?? (editing?.homework ? 'new-homework' : 'new')} initial={editingRoutine} isNew={!editing?.id} {...formProps} onSave={(item) => void save('routines', item, !editing?.id)} />}
       </Section>
 
-      <Section id="chores-rewards" title="Rewards" actions={<Button onClick={() => open('rewards', null)}>Add a reward</Button>}>
-        {setup.rewards.length === 0 ? <EmptyState title="No rewards yet" action={<Button variant="primary" onClick={() => open('rewards', null)}>Add a reward</Button>}>
-            A reward is what points buy: screen time, a treat, a pick of the movie.
+      <Section id="chores-rewards" title={t('admin.chores.reward.title')} actions={<Button onClick={() => open('rewards', null)}>{t('admin.chores.reward.add')}</Button>}>
+        {setup.rewards.length === 0 ? <EmptyState title={t('admin.chores.reward.empty.title')} action={<Button variant="primary" onClick={() => open('rewards', null)}>{t('admin.chores.reward.add')}</Button>}>
+            {t('admin.chores.reward.empty')}
           </EmptyState> : (
           <Table>
-            <thead><tr><th scope="col">Reward</th><th scope="col" className="hda-num">Costs</th><th scope="col">Who</th><th scope="col"><span className="hda-sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">{t('admin.chores.reward.col')}</th><th scope="col" className="hda-num">{t('admin.chores.reward.col.cost')}</th><th scope="col">{t('admin.chores.house.unlocks.col.who')}</th><th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th></tr></thead>
             <tbody>
               {setup.rewards.map((r: Reward) => (
                 <tr key={r.id}>
                   <td><span className="hda-table__name" dir="auto">{r.name}</span> {paused(r.active)}</td>
                   <td className="hda-num">{r.cost}</td>
-                  <td>{r.people.length ? r.people.map((id) => isolate(nameOf(id))).join(', ') : 'Anybody'}</td>
+                  <td>{r.people.length ? r.people.map((id) => isolate(nameOf(id))).join(', ') : t('admin.chores.reward.anybody')}</td>
                   <td>{menu('rewards', r)}</td>
                 </tr>
               ))}
@@ -529,10 +528,10 @@ export function Chores() {
       <Wallets people={people} wallets={setup.wallets ?? []} currencyChoice={setup.currency ?? null} onWalls={setup.wallets_on_walls ?? false}
         version={version} onChanged={refresh} setOption={setOption} />
 
-      <Section id="chores-ledger" title="Points ledger" hint="Every point earned and spent, newest first, and who approved it.">
-        {ledger.length === 0 ? <Empty nothingToDo>Nothing earned or spent yet.</Empty> : (
+      <Section id="chores-ledger" title={t('admin.chores.ledger.title')} hint={t('admin.chores.ledger.hint')}>
+        {ledger.length === 0 ? <Empty nothingToDo>{t('admin.chores.ledger.empty')}</Empty> : (
           <Table>
-            <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col" className="hda-num">Points</th><th scope="col">Approved by</th></tr></thead>
+            <thead><tr><th scope="col">{t('admin.chores.wallet.ledger.when')}</th><th scope="col">{t('admin.chores.house.unlocks.col.who')}</th><th scope="col">{t('admin.chores.wallet.ledger.what')}</th><th scope="col" className="hda-num">{t('admin.chores.col.points')}</th><th scope="col">{t('admin.chores.ledger.approvedBy')}</th></tr></thead>
             <tbody>
               {ledger.map((e) => (
                 <tr key={e.id}>

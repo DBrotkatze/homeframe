@@ -16,6 +16,7 @@ second copy of it. Detection only reads (features/detect.py).
 from __future__ import annotations
 
 import contextlib
+import re
 from typing import Any
 
 import anyio.from_thread
@@ -171,20 +172,39 @@ def catalog(request: Request, ctx: AppContext) -> dict[str, Any]:
 # 9:40"), from the one status source; a hardware dependency built from them
 # would say the same thing again, worse.
 _SCREEN_DEPENDENCIES = frozenset({"raspberry_pi", "android_tablet", "android_tv", "eink_device"})
-# The first words of dependency names that are ordinary words, not names:
-# lower-cased inside a sentence ("How to set up a smart plug", not "A smart
-# plug"). "Home Assistant", "Frigate", "MQTT" keep their capitals.
-_COMMON_FIRST_WORDS = frozenset({
-    "A", "An", "The", "Your", "Blinds,", "Calendars", "Developer", "Discovery", "Energy",
-    "People", "Room", "Rooms", "Single", "Speakers", "Speech", "Timers", "To-do", "Voice",
-})
+# Dependency names that are names (brands, products), kept capitalized inside a
+# sentence. Every other name that starts with a plain capitalized word is an
+# ordinary noun and reads lowercase mid-sentence: "How to set up cameras in
+# Home Assistant", "calendar links", "a smart plug". A first word with capitals
+# inside it ("MQTT", "ESPHome", "HDHomeRun", "Open-Meteo") is a name by its shape.
+_PROPER_NAMES = (
+    "Bermuda", "Bluetooth", "Frigate", "Fully Kiosk", "Home Assistant", "Homedocs",
+    "Homeframe", "Immich", "Kroger", "Mealie", "Music Assistant", "Plex", "Seerr",
+    "Sonos", "Tunarr",
+)
+_PLAIN_WORD = re.compile(r"[A-Z][a-z]*(?:-[a-z]+)*,?")
+# Names that want an article inside a sentence and have none as a name ("How
+# to set up an MQTT broker", "Lists needs your Kroger cart"): a list's or a
+# heading's "MQTT broker" stays as it is.
+_WITH_ARTICLE = {
+    "MQTT broker": "an MQTT broker",
+    "HDHomeRun tuner": "an HDHomeRun tuner",
+    "Kroger cart": "your Kroger cart",
+    "Homeframe integration for Home Assistant": "the Homeframe integration for Home Assistant",
+    "Home Assistant app on phones": "the Home Assistant app on phones",
+}
 
 
 def in_sentence(name: str) -> str:
     """A dependency's name inside a sentence: "a smart plug", not "A smart plug"."""
-    first, _, rest = name.partition(" ")
-    if first in _COMMON_FIRST_WORDS:
-        return f"{first.lower()} {rest}".strip()
+    if name in _WITH_ARTICLE:
+        return _WITH_ARTICLE[name]
+    for proper in _PROPER_NAMES:
+        if name.startswith(proper) and not name[len(proper):len(proper) + 1].isalpha():
+            return name
+    first, sep, rest = name.partition(" ")
+    if _PLAIN_WORD.fullmatch(first):
+        return f"{first.lower()}{sep}{rest}"
     return name
 
 
@@ -215,7 +235,12 @@ def _attention(
     """One row per broken thing, naming what it stops, what is wrong, and
     what to do: "Camera popups can't work right now" / "The broker refused
     the sign-in. Check the password in Connections." A dependency never set up
-    is not an alarm: that is the Features page's "What you need"."""
+    is not an alarm: that is the Features page's "What you need".
+
+    `said` is what the dependency's own check said (the status board's words),
+    empty where this falls back to its own sentence: the admin says the
+    fallbacks and the "can't work" line in its language from
+    `admin.home.feature.*` (#332), held to these by a backend test."""
     dep = reg.dependencies[dep_id]
     wrong = state.message or f"{dep.name} isn't answering."
     action = state.fix or "Check that it's running. Homeframe checks again by itself."
@@ -227,11 +252,12 @@ def _attention(
         "detail": f"{wrong} {action}",
         "fix": action,
         "help": dep.help_article,
+        "said": {"message": state.message, "fix": state.fix},
     }
 
 
 def _board_attention(f: registry.Feature, board: dict[str, Any]) -> dict[str, Any]:
-    """A feature whose own part says it cannot do its job."""
+    """A feature whose own part says it cannot do its job (`said` as above)."""
     action = board["fix"] or "Open it to see what to do."
     return {
         "feature": f.id,
@@ -241,6 +267,7 @@ def _board_attention(f: registry.Feature, board: dict[str, Any]) -> dict[str, An
         "detail": f"{board['message']} {action}".strip() if board["message"] else action,
         "fix": action,
         "help": board["help"] or f.help_article,
+        "said": {"message": board["message"] or "", "fix": board["fix"] or ""},
     }
 
 

@@ -20,7 +20,7 @@ Only for these films-and-TV features.
 2. In Homeframe: Settings → Connections → Plex.
 3. Optional: the [Plex integration](https://www.home-assistant.io/integrations/plex/) in Home Assistant.
 
-The built-in seasons are US holidays. Re-date them, turn them off or add your own under Screens → Seasons.
+The built-in seasons are US holidays. Re-date them, turn them off or add your own under Household → Seasons.
 
 ## How Homeframe finds it
 
@@ -29,4 +29,4 @@ Homeframe checks the address and token when you save, and scans the library ever
 ## Common problems
 
 - **A season's row is empty**: no titles match. Add a Plex collection or label with the season's name.
-- **"Plex is not set up on this server"** on Watch on TV: connect Plex under Screens → Seasons.
+- **"Plex is not set up on this server"** on Watch on TV: connect Plex under Settings → Connections → Plex.

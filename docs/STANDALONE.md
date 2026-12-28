@@ -175,5 +175,5 @@ Nextcloud or Radicale at home.
   the other services Homeframe reads do not carry national warning services.
 - A weather service that fails is replaced by Open-Meteo until it answers; the
   admin says so under Weather.
-- Rooms are made by hand under Household → Rooms; without Home Assistant they
+- Rooms are made by hand under Rooms; without Home Assistant they
   only decide which board a screen shows.

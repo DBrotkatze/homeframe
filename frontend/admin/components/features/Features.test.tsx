@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
+import { translatedAdmin } from '../../../src/i18n/translated-admin';
 
 const mocks = vi.hoisted(() => ({ features: vi.fn(), switchFeature: vi.fn() }));
 vi.mock('../../api', async (importOriginal) => {
@@ -39,7 +41,7 @@ const CATALOG: FeatureCatalog = {
   migrated: 'fresh',
   features: [
     feature({}),
-    feature({ id: 'boards', name: 'Boards', tier: 'core', enabled: true, state: 'ready', needs: [], summary: 'What screens show.' }),
+    feature({ id: 'boards', name: 'Boards on screens', tier: 'core', enabled: true, state: 'ready', needs: [], summary: 'What screens show.' }),
     feature({ id: 'weather', name: 'Weather', tier: 'recommended', enabled: true, state: 'ready', needs: [], summary: 'The forecast.' }),
     feature({
       id: 'tablet_voice', name: 'Tablet as a voice assistant', enabled: false, state: 'ready', needs: [],
@@ -60,16 +62,16 @@ describe('Features', () => {
   });
 
   it('groups features as Working, Needs setup and Off, core with no switch (#332)', () => {
-    _setFeatures({ ...CATALOG, features: [...CATALOG.features, feature({ id: 'chores', name: 'Chores', enabled: true, needs: [] })] });
+    _setFeatures({ ...CATALOG, features: [...CATALOG.features, feature({ id: 'chores', name: 'Chores and rewards', enabled: true, needs: [] })] });
     render(<Features />);
     const headings = screen.getAllByRole('heading').map((heading) => heading.textContent);
     expect(headings).toEqual(['Working (2)', 'Needs setup (1)', 'Off (2)']);
     const working = document.getElementById('features-working')!;
     expect(within(working).getByRole('listitem', { name: 'Weather' })).toBeTruthy();
     // Recommended before always on; the group's own word is not said again.
-    expect(within(working).getAllByRole('listitem').map((item) => item.getAttribute('aria-label'))).toEqual(['Weather', 'Boards']);
+    expect(within(working).getAllByRole('listitem').map((item) => item.getAttribute('aria-label'))).toEqual(['Weather', 'Boards on screens']);
     expect(within(working).queryByText('Working')).toBeNull();
-    const boards = screen.getByRole('listitem', { name: 'Boards' });
+    const boards = screen.getByRole('listitem', { name: 'Boards on screens' });
     expect(within(boards).queryByRole('switch')).toBeNull();
     expect(within(boards).getByText('Always on')).toBeTruthy();
     const setup = document.getElementById('features-setup')!;
@@ -82,9 +84,9 @@ describe('Features', () => {
   });
 
   it('marks a recommended feature that is off', () => {
-    _setFeatures({ ...CATALOG, features: [feature({ id: 'chores', name: 'Chores', tier: 'recommended' })] });
+    _setFeatures({ ...CATALOG, features: [feature({ id: 'chores', name: 'Chores and rewards', tier: 'recommended' })] });
     render(<Features />);
-    expect(within(screen.getByRole('listitem', { name: 'Chores' })).getByText('Recommended')).toBeTruthy();
+    expect(within(screen.getByRole('listitem', { name: 'Chores and rewards' })).getByText('Recommended')).toBeTruthy();
   });
 
   it('turns a feature on and says what it still needs', async () => {
@@ -134,6 +136,181 @@ describe('Features', () => {
     _setFeatures({ ...CATALOG, features: CATALOG.features.map((f) => (f.id === 'music_mode' ? { ...f, enabled: true } : f)) });
     const off = document.getElementById('features-off')!;
     expect(await within(off).findByRole('region', { name: 'Set up what Whole-home music needs' })).toBeTruthy();
+  });
+});
+
+describe('Features in the admin\'s language (#332)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.features.mockResolvedValue(CATALOG);
+    mocks.switchFeature.mockResolvedValue({ id: 'music_mode', enabled: true });
+    _setFeatures({ ...CATALOG, features: [...CATALOG.features, feature({ id: 'chores', name: 'Chores and rewards', enabled: true, needs: [] })] });
+  });
+  afterEach(async () => { await setLocale('en-US'); });
+
+  it('in German', async () => {
+    registerCatalog('de', translatedAdmin('de'));
+    await setLocale('de');
+    render(<Features />);
+    const setup = document.getElementById('features-setup')!;
+    expect(within(setup).getByText('Braucht noch etwas')).toBeTruthy();
+    expect(within(screen.getByRole('listitem', { name: 'Boards auf Bildschirmen' })).getByText('Immer an')).toBeTruthy();
+    const music = screen.getByRole('listitem', { name: 'Musik im ganzen Haus' });
+    fireEvent.click(within(music).getByRole('button', { name: 'Was sie braucht' }));
+    expect(within(music).getByRole('heading', { name: 'Was du brauchst' })).toBeTruthy();
+    expect(screen.getByLabelText('Funktion suchen')).toBeTruthy();
+    fireEvent.click(within(music).getByRole('switch'));
+    expect(await screen.findByText(/^Musik im ganzen Haus ist an\. Richte unten .*Music Assistant ein, damit es funktioniert\.$/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Needs something|What it needs|Set up|Always on/);
+  });
+
+  it('in Arabic', async () => {
+    registerCatalog('ar', translatedAdmin('ar'));
+    await setLocale('ar');
+    render(<Features />);
+    const setup = document.getElementById('features-setup')!;
+    expect(within(setup).getByText('تحتاج إلى شيء')).toBeTruthy();
+    const music = screen.getByRole('listitem', { name: 'الموسيقى في كل البيت' });
+    fireEvent.click(within(music).getByRole('button', { name: 'ما تحتاجه' }));
+    fireEvent.click(within(music).getByRole('switch'));
+    expect(await screen.findByText(/مفعّلة\. أعدّ .*Music Assistant.* أدناه لكي تعمل\.$/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Needs something|What it needs|Set up|Always on/);
+  });
+});
+
+describe('what the server says of a feature, in the admin\'s language (#332)', () => {
+  const SAID = ['featureSummary', 'featureWhere', 'featureNeed'];
+  const open = (name: string) => {
+    const row = screen.getByRole('listitem', { name });
+    fireEvent.click(row.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!);
+    return row;
+  };
+  const newer = feature({
+    id: 'from_the_future', name: 'A newer feature', summary: 'Something a newer server has.', where: 'Somewhere new',
+    needs: [{ ...feature({}).needs[0]!, ids: ['newer_thing'], explanation: 'Needs a newer thing.' }],
+  });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    _setFeatures({ ...CATALOG, features: [feature({}), newer] });
+  });
+  afterEach(async () => { await setLocale('en-US'); });
+
+  it('says the server\'s English in English: the admin does not carry it twice', () => {
+    render(<Features />);
+    const music = open('Whole-home music');
+    expect(within(music).getByText('One queue in any rooms.')).toBeTruthy();
+    expect(within(music).getByText('Needs Music Assistant to play.')).toBeTruthy();
+    expect(music.textContent).toContain('Set it up in Household → Music.');
+  });
+
+  for (const [tag, findLabel] of [['de', 'Funktion suchen'], ['ar', '']] as const) {
+    it(`says the summary, where it is set up and why it needs something in ${tag}, the server's English for an id it lacks`, async () => {
+      const words = translatedAdmin(tag);
+      for (const group of SAID) expect(Object.keys(words).some((id) => id.startsWith(`admin.${group}.`)), group).toBe(true);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      render(<Features />);
+      const name = words['admin.featureName.music_mode']!;
+      const music = open(name);
+      const summary = words['admin.featureSummary.music_mode']!;
+      const why = words['admin.featureNeed.music_mode.music_assistant']!;
+      const where = words['admin.featureWhere.music_mode']!;
+      expect(within(music).getByText(summary)).toBeTruthy();
+      expect(within(music).getByText(why)).toBeTruthy();
+      expect(music.textContent).toContain(where);
+      expect(music.textContent).not.toMatch(/One queue in any rooms|Needs Music Assistant|Household → Music/);
+      // A feature no catalog holds, from a newer server: its own English.
+      const later = open('A newer feature');
+      expect(within(later).getByText('Something a newer server has.')).toBeTruthy();
+      expect(within(later).getByText('Needs a newer thing.')).toBeTruthy();
+      expect(later.textContent).toContain('Somewhere new');
+      if (findLabel) {
+        // A search finds a feature by the words its row says.
+        fireEvent.change(screen.getByLabelText(findLabel), { target: { value: summary.split(' ').slice(0, 3).join(' ') } });
+        expect(screen.getByRole('listitem', { name })).toBeTruthy();
+        expect(screen.queryByRole('listitem', { name: 'A newer feature' })).toBeNull();
+      }
+    });
+  }
+
+  it('says a feature\'s summary on the page it gates, and why it needs something on its badge, in German', async () => {
+    const words = translatedAdmin('de');
+    registerCatalog('de', words);
+    await setLocale('de');
+    _setFeatures({ ...CATALOG, features: [feature({}), newer] });
+    const { unmount } = render(<FeatureGate feature="music_mode"><p>the page</p></FeatureGate>);
+    expect(document.body.textContent).toContain(words['admin.featureSummary.music_mode']!);
+    unmount();
+    _setFeatures({ ...CATALOG, features: [feature({ enabled: true })] });
+    render(<DependencyBadge feature="music_mode" />);
+    expect(document.body.textContent).toContain(words['admin.featureNeed.music_mode.music_assistant']!);
+    expect(document.body.textContent).not.toContain('Needs Music Assistant to play.');
+  });
+});
+
+describe('what a connection adds, what it is and a feature\'s notes, in the admin\'s language (#332)', () => {
+  const SAID = ['featureAdds', 'depWhat', 'depWhy', 'featureBeta', 'featureSolo'];
+  const open = (name: string) => {
+    const row = screen.getByRole('listitem', { name });
+    fireEvent.click(row.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!);
+    return row;
+  };
+  const HA_MA = { ...MA, id: 'ha_music_assistant', name: 'Music Assistant in Home Assistant', state: 'working' as const,
+    what_it_is: 'The integration.', why: 'Rooms for speakers.' };
+  const music = feature({ needs: [
+    // No explanation of its own: the connection's own words say what it is.
+    { ...feature({}).needs[0]!, explanation: '' },
+    { ids: ['ha_music_assistant'], required: false, explanation: '', adds: "Finds each speaker's room for you.",
+      help: '', satisfied: true, dependency: HA_MA },
+  ] });
+  const beta = feature({
+    id: 'tablet_speaker', name: 'Tablet as a speaker', needs: [], state: 'ready', maturity: 'beta',
+    maturity_note: 'Built and unit-tested on the English side.',
+  });
+  const solo = feature({
+    id: 'phone_view', name: 'Phone view', needs: [], state: 'ready', standalone: 'limited',
+    standalone_note: 'Less without Home Assistant, in English.',
+  });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    _setFeatures({ ...CATALOG, mode: 'standalone', features: [music, beta, solo] });
+  });
+  afterEach(async () => { await setLocale('en-US'); });
+
+  it('says the server\'s English in English', () => {
+    render(<Features />);
+    const row = open('Whole-home music');
+    expect(within(row).getByText('A music server.')).toBeTruthy();
+    expect(within(row).getByText("Finds each speaker's room for you.")).toBeTruthy();
+    expect(document.body.textContent).toContain('Less without Home Assistant, in English.');
+  });
+
+  for (const tag of ['de', 'ar'] as const) {
+    it(`says what a met need adds, what a connection is, the beta and no-Home-Assistant notes in ${tag}`, async () => {
+      const words = translatedAdmin(tag);
+      for (const group of SAID) expect(Object.keys(words).some((id) => id.startsWith(`admin.${group}.`)), group).toBe(true);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      render(<Features />);
+      const row = open(words['admin.featureName.music_mode']!);
+      expect(within(row).getByText(words['admin.depWhat.music_assistant']!)).toBeTruthy();
+      expect(within(row).getByText(words['admin.featureAdds.music_mode.ha_music_assistant']!)).toBeTruthy();
+      expect(row.textContent).not.toMatch(/A music server|speaker's room/);
+      expect(document.body.textContent).toContain(words['admin.featureSolo.phone_view']!);
+      expect(document.body.textContent).not.toContain('in English');
+      const speaker = screen.getByRole('listitem', { name: words['admin.featureName.tablet_speaker']! });
+      expect(speaker.textContent).toContain(words['admin.featureBeta.tablet_speaker']!);
+    });
+  }
+
+  it('says a met need with nothing of its own by why the connection is wanted, in German', async () => {
+    const words = translatedAdmin('de');
+    registerCatalog('de', words);
+    await setLocale('de');
+    _setFeatures({ ...CATALOG, features: [feature({ needs: [{ ...music.needs[1]!, adds: '' }] })] });
+    render(<Features />);
+    const row = open(words['admin.featureName.music_mode']!);
+    expect(within(row).getByText(words['admin.depWhy.ha_music_assistant']!)).toBeTruthy();
   });
 });
 

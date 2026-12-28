@@ -32,8 +32,8 @@ import {
 import { EntityPicker } from './EntityPicker';
 import { Section } from './Shell';
 import { Button, Check, Chip, Empty, EmptyState, Field, Id, Input, Segmented, Select, Status, type ChipTone } from './ui/ad';
-import { isolate } from '../../src/core/format.js';
-import { formatLocale, t } from '../../src/core/i18n.js';
+import { formatDuration, isolate } from '../../src/core/format.js';
+import { formatLocale, formatNumber, t } from '../../src/core/i18n.js';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
@@ -57,12 +57,6 @@ export function roomColour(room: string): string {
   return `hsl(${hash % 360} 55% 52%)`;
 }
 
-function ago(seconds: number): string {
-  if (seconds < 90) return `${Math.max(0, Math.round(seconds))} s`;
-  if (seconds < 5400) return `${Math.round(seconds / 60)} min`;
-  return `${Math.round(seconds / 3600)} h`;
-}
-
 function clock(at: number): string {
   return new Date(at * 1000).toLocaleTimeString(formatLocale(), { hour: 'numeric', minute: '2-digit' });
 }
@@ -81,13 +75,13 @@ function NowCard({ person, now, rooms }: { person: WhereNow['people'][number]; n
         <h3 className="m-0" dir="auto">{person.name}</h3>
         <strong className="text-lg" dir="auto">{person.room_name}</strong>
         <Chip tone={CONFIDENCE_TONE[person.confidence]}>{t(`admin.where.confidence.${person.confidence}`)}</Chip>
-        {person.since ? <span className="hda-dim hda-small">{t('admin.where.for', { time: ago(now - person.since) })}</span> : null}
+        {person.since ? <span className="hda-dim hda-small">{t('admin.where.for', { time: formatDuration(now - person.since) })}</span> : null}
       </div>
       <p className="m-0">{person.reason}</p>
       <p className="m-0 hda-dim hda-small">
         {watch ? <>{t('admin.where.watch', { room: device(watch.room) })}{' '}</> : null}
         {phone ? <>{t('admin.where.phone', { room: device(phone.room) })}{' '}</> : null}
-        {person.face ? <>{t('admin.where.face', { camera: person.face.camera, age: ago(person.face.age) })}{' '}</> : null}
+        {person.face ? <>{t('admin.where.face', { camera: person.face.camera, age: formatDuration(person.face.age) })}{' '}</> : null}
         {t('admin.where.ha')} <Id>{person.sensor}</Id>
       </p>
     </article>
@@ -439,7 +433,7 @@ export function Where() {
           title={t('admin.where.why')}
           hint={t('admin.where.whyHint')}
           actions={<Segmented label={t('admin.where.howFar')} value={hours} onChange={setHours}
-            options={HOURS.map((value) => ({ value, label: `${value} h` }))} />}
+            options={HOURS.map((value) => ({ value, label: formatNumber(Number(value), { style: 'unit', unit: 'hour', unitDisplay: 'short' }) }))} />}
         >
           {timeline ? <Timeline now={now} timeline={timeline} /> : <p className="hda-empty" data-nothing-to-do="">{t('admin.where.loading')}</p>}
         </Section>

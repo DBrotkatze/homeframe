@@ -367,3 +367,98 @@ def test_every_dependency_name_in_a_sentence_is_in_the_admins_catalog() -> None:
     for lang in ("ar", "de"):
         words = json.loads((ROOT / f"frontend/src/i18n/{lang}/{part}").read_text())
         assert sorted(set(want) - set(words)) == [], f"{lang}/{part} misses connection names"
+
+
+def test_what_the_server_says_of_a_feature_is_in_the_admins_catalog() -> None:
+    """A feature's summary, where it is set up, why it needs a connection and
+    what a met one adds, its beta and no-Home-Assistant notes, and what each
+    connection is and why you might want it come from /api/features in
+    English; the admin says them in its language (#332) from
+    `admin.featureSummary.<id>`, `admin.featureWhere.<id>`,
+    `admin.featureNeed.<feature>.<dependency>` and
+    `admin.featureAdds.<feature>.<dependency>` (a need of several, by its
+    first), `admin.featureBeta.<id>`, `admin.featureSolo.<id>`,
+    `admin.depWhat.<id>` and `admin.depWhy.<id>`. The English is the server's
+    own, word for word (the admin does not bundle it:
+    frontend/src/i18n/en/admin.ts SERVER_SAID), and every translated admin
+    catalog says each one."""
+    from homeframe.features import registry
+
+    reg = registry.load()
+    features = list(reg.features.values())
+    want = {
+        "featureSummary": {f"admin.featureSummary.{f.id}": f.summary for f in features},
+        "featureWhere": {f"admin.featureWhere.{f.id}": f.where for f in features if f.where},
+        "featureNeed": {
+            f"admin.featureNeed.{f.id}.{need.ids[0]}": need.explanation
+            for f in features
+            for need in f.needs
+            if need.explanation
+        },
+        "featureAdds": {
+            f"admin.featureAdds.{f.id}.{need.ids[0]}": need.adds
+            for f in features
+            for need in f.needs
+            if need.adds
+        },
+        "featureBeta": {
+            f"admin.featureBeta.{f.id}": f.maturity_note for f in features if f.maturity_note
+        },
+        "featureSolo": {
+            f"admin.featureSolo.{f.id}": f.standalone_note for f in features if f.standalone_note
+        },
+        "depWhat": {
+            f"admin.depWhat.{d.id}": d.what_it_is for d in reg.dependencies.values() if d.what_it_is
+        },
+        "depWhy": {f"admin.depWhy.{d.id}": d.why for d in reg.dependencies.values() if d.why},
+    }
+    need_keys = [f"{f.id}.{need.ids[0]}" for f in features for need in f.needs]
+    assert len(need_keys) == len(set(need_keys)), "two needs of a feature start with one dependency"
+    for group, words in want.items():
+        part = f"admin/{group}.json"
+        catalog = json.loads((ROOT / f"frontend/src/i18n/en/{part}").read_text())
+        assert catalog == words, f"en/{part}: write it from registry.yaml"
+        for lang in ("ar", "de"):
+            said = json.loads((ROOT / f"frontend/src/i18n/{lang}/{part}").read_text())
+            assert sorted(set(words) - set(said)) == [], f"{lang}/{part} misses some"
+            assert sorted(set(said) - set(words)) == [], f"{lang}/{part} has dropped ids"
+
+
+def test_where_a_feature_is_set_up_names_the_admins_own_areas_and_tabs() -> None:
+    """A "where" that starts at an admin area says it as the nav does (#332:
+    "Household → Where is everyone" was a People tab, "Screens → Seasons" a
+    Household one, "Household → Rooms" an area of its own): the step after an
+    area is never another area, nor a tab of another area only."""
+    from homeframe.features import registry
+
+    nav = json.loads((ROOT / "frontend/src/i18n/en/admin/nav.json").read_text())
+    areas = {
+        nav[f"admin.nav.{area}.label"]: area
+        for area in ("screens", "rooms", "people", "design", "household", "automations", "settings")
+    }
+    tabs = {
+        area: {words for key, words in nav.items() if key.startswith(f"admin.nav.{area}.tab.")}
+        for area in areas.values()
+    }
+    wrong = []
+    for f in registry.load().features.values():
+        for part in re.split(r"; |, then |, or |\(|: ", f.where):
+            steps = [step.strip(" )") for step in part.split("→")]
+            if len(steps) < 2 or steps[0] not in areas:
+                continue
+            area, step = areas[steps[0]], steps[1]
+            elsewhere = any(step in words for other, words in tabs.items() if other != area)
+            if (step in areas and step != steps[0]) or (elsewhere and step not in tabs[area]):
+                wrong.append(f"{f.id}: {part.strip()}")
+    assert wrong == [], "a where puts a tab or an area under another area"
+
+
+def test_the_where_check_catches_the_old_paths() -> None:
+    """The check above, on the paths #332 found wrong."""
+    nav = json.loads((ROOT / "frontend/src/i18n/en/admin/nav.json").read_text())
+    assert nav["admin.nav.people.tab.where.label"] == "Where is everyone"
+    assert nav["admin.nav.household.tab.seasons.label"] == "Seasons"
+    assert nav["admin.nav.rooms.label"] == "Rooms"
+    where = json.loads((ROOT / "frontend/src/i18n/en/admin/featureWhere.json").read_text())
+    for old in ("Household → Where is everyone", "Screens → Seasons", "Household → Rooms"):
+        assert all(old not in path for path in where.values()), old

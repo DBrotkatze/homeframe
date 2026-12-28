@@ -34,7 +34,7 @@ import { Button, Chip, Field, Input, Note, Select, Status, Table } from './ui/ad
 import { Section } from './Shell';
 import { EntityName, EntityPicker } from './EntityPicker';
 import { isolate } from '../../src/core/format.js';
-import { formatList, t } from '../../src/core/i18n.js';
+import { formatList, formatLocale, t } from '../../src/core/i18n.js';
 import { sentence } from '../lib/sentence';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
@@ -57,8 +57,8 @@ export function throwawayPassword(): string {
 /** "in 24 hours" said as a clock time the person can compare to their watch. */
 function expiryLine(expiresAt: string): string {
   const when = new Date(expiresAt);
-  if (Number.isNaN(when.getTime())) return 'Works for 24 hours, one use.';
-  return `Works until ${when.toLocaleString()} — one use.`;
+  if (Number.isNaN(when.getTime())) return t('admin.accounts.invite.expiry24h');
+  return t('admin.accounts.invite.expiry', { when: when.toLocaleString(formatLocale()) });
 }
 
 /**
@@ -113,16 +113,16 @@ export function InviteDialog({
   }, [url]);
 
   return (
-    <div className="hda-dialog__scrim" role="dialog" aria-modal="true" aria-label={`Invite ${isolate(account.name)}`}>
+    <div className="hda-dialog__scrim" role="dialog" aria-modal="true" aria-label={t('admin.accounts.invite.aria', { name: isolate(account.name) })}>
       <div className="hda-dialog w-full max-w-[32rem] focus-visible:outline-none" ref={cardRef} tabIndex={-1}>
         <h3 className="hda-dialog__title">{t('admin.personal.inviteTitle', { name: account.name })}</h3>
         <p className="hda-dialog__body">
-          Scan on the phone — they pick their own password and land on their board.
+          {t('admin.accounts.invite.scan')}
         </p>
 
         <div className="hda-surface hda-surface--inset grid justify-items-center gap-sm p-md">
           {drawError ? (
-            <Status status={{ tone: 'error', message: `Could not draw the QR (${drawError}). Copy the link below instead.` }} />
+            <Status status={{ tone: 'error', message: t('admin.accounts.invite.drawFailed', { error: drawError }) }} />
           ) : (
             // The canvas paints its own quiet zone, so it scans on the dark surface without a second box.
             <canvas ref={canvasRef} className="block rounded-lg" />
@@ -132,28 +132,26 @@ export function InviteDialog({
         </div>
 
         {copied === false && (
-          <Status status={{ tone: 'error', message: 'This browser would not copy it — select the link above and copy it by hand.' }} />
+          <Status status={{ tone: 'error', message: t('admin.accounts.invite.copyFailed') }} />
         )}
         <p className="hda-section__hint">{expiryLine(expiresAt)}</p>
         {account.must_change_password && (
           <p className="hda-section__hint">
-            This account still owes a password change — enrolling clears that:
-            re-inviting is how you reset a phone&rsquo;s password.
+            {t('admin.accounts.invite.owes')}
           </p>
         )}
         <p className="hda-section__hint">
-          Signing in through the invite signs the account out everywhere else, and
-          minting a new invite cancels this one.
+          {t('admin.accounts.invite.once')}
         </p>
 
         <div className="hda-dialog__actions">
           <Button
             onClick={async () => setCopied(await copyText(url))}
           >
-            {copied ? 'Copied' : 'Copy link'}
+            {copied ? t('admin.accounts.invite.copied') : t('admin.accounts.invite.copy')}
           </Button>
           <Button variant="primary" onClick={onClose}>
-            Done
+            {t('admin.accounts.invite.done')}
           </Button>
         </div>
       </div>
@@ -184,18 +182,18 @@ function AwayBoardField({
 }) {
   return (
     <Field
-      label="Away board"
+      label={t('admin.accounts.away.label')}
       hint={
         hasPerson
-          ? 'Shown instead while they are away from home; their phone switches by itself, live.'
-          : 'Needs who they are in Home Assistant: without a person, the phone cannot tell they are away.'
+          ? t('admin.accounts.away.hint')
+          : t('admin.accounts.away.needsPerson')
       }
     >
       <Select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">— same as the home board —</option>
+        <option value="">{t('admin.accounts.away.same')}</option>
         {current && !boards.some((dashboard) => dashboard.id === current) && (
           <option value={current} disabled>
-            {current} — not a published window board
+            {t('admin.accounts.away.unpublished', { id: current })}
           </option>
         )}
         {boards.map((dashboard) => (
@@ -233,23 +231,23 @@ function EditAccount({
       <h3 className="hda-h3">
         <bdi>{account.name}</bdi> <span className="hda-dim text-sm font-normal">{t('admin.personal.signsInAs', { id: account.id })}</span>
       </h3>
-      <Field label="Name" hint="How the admin and their phone greet them." error={name.trim() ? undefined : 'A name is needed.'}>
+      <Field label={t('admin.accounts.field.name')} hint={t('admin.accounts.field.nameHint')} error={name.trim() ? undefined : t('admin.accounts.field.nameNeeded')}>
         <Input value={name} maxLength={64} onChange={(event) => setName(event.target.value)} />
       </Field>
       <div className="hda-fields hda-fields--pair">
         <EntityPicker
-          label="Who they are in Home Assistant"
+          label={t('admin.accounts.field.person')}
           value={person}
           onChange={setPerson}
           domains={['person']}
         />
-        <Field label="Home board">
+        <Field label={t('admin.accounts.field.home')}>
           <Select value={board} onChange={(event) => setBoard(event.target.value)}>
-            <option value="">— none — their phone is refused</option>
+            <option value="">{t('admin.accounts.field.homeNone')}</option>
             {/* Still on a retired grid board: said, and not choosable again. */}
             {account.dashboard_id && !boards.some((dashboard) => dashboard.id === account.dashboard_id) && (
               <option value={account.dashboard_id} disabled>
-                {account.dashboard_id} — retired grid board
+                {t('admin.accounts.field.retired', { id: account.dashboard_id })}
               </option>
             )}
             {boards.map((dashboard) => (
@@ -286,7 +284,7 @@ function EditAccount({
                 away_dashboard_id: away || null,
               });
               onSaved(user);
-              onStatus({ tone: 'ok', message: `${isolate(user.name)} updated.` });
+              onStatus({ tone: 'ok', message: t('admin.accounts.updated', { name: isolate(user.name) }) });
               onClose();
             } catch (error) {
               onStatus({ tone: 'error', message: (error as ApiError).message });
@@ -295,10 +293,10 @@ function EditAccount({
             }
           }}
         >
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? t('admin.accounts.saving') : t('admin.accounts.save')}
         </Button>
         <Button variant="quiet" onClick={onClose}>
-          Cancel
+          {t('admin.accounts.cancel')}
         </Button>
       </div>
     </div>
@@ -326,13 +324,12 @@ function CreateViewer({
 
   return (
     <div className="grid gap-md border-t border-rule pt-md">
-      <h3 className="hda-h3">New person</h3>
+      <h3 className="hda-h3">{t('admin.accounts.create.title')}</h3>
       <p className="hda-section__hint">
-        No password to type: creating them mints an invite, and they choose their
-        own password on their phone when they scan it.
+        {t('admin.accounts.create.hint')}
       </p>
       <div className="hda-fields hda-fields--pair">
-        <Field label="Id">
+        <Field label={t('admin.accounts.field.id')}>
           <Input
             mono
             value={id}
@@ -341,24 +338,24 @@ function CreateViewer({
             onChange={(event) => setId(event.target.value)}
           />
         </Field>
-        <Field label="Name">
+        <Field label={t('admin.accounts.field.name')}>
           <Input
             value={name}
-            placeholder="Sam"
+            placeholder={t('admin.accounts.field.namePlaceholder')}
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
       </div>
       <div className="hda-fields hda-fields--pair">
         <EntityPicker
-          label="Who they are in Home Assistant"
+          label={t('admin.accounts.field.person')}
           value={person}
           onChange={setPerson}
           domains={['person']}
         />
-        <Field label="Home board">
+        <Field label={t('admin.accounts.field.home')}>
           <Select value={board} onChange={(event) => setBoard(event.target.value)}>
-            <option value="">— choose later —</option>
+            <option value="">{t('admin.accounts.field.homeLater')}</option>
             {/* Published window boards only: an unpublished entry board would
                 greet the phone with a closed socket, and the server refuses it
                 and a retired grid board alike. */}
@@ -386,7 +383,7 @@ function CreateViewer({
           disabled={busy || !id || !name}
           onClick={async () => {
             setBusy(true);
-            onStatus({ tone: 'busy', message: `Creating ${isolate(name)}…` });
+            onStatus({ tone: 'busy', message: t('admin.accounts.creating', { name: isolate(name) }) });
             try {
               const { user } = await api.createViewer({
                 id: id.trim().toLowerCase(),
@@ -398,7 +395,7 @@ function CreateViewer({
                 away_dashboard_id: away || undefined,
               });
               await onCreated(user);
-              onStatus({ tone: 'ok', message: `${isolate(user.name)} created — show them the QR.` });
+              onStatus({ tone: 'ok', message: t('admin.accounts.created', { name: isolate(user.name) }) });
               onClose();
             } catch (error) {
               onStatus({ tone: 'error', message: (error as ApiError).message });
@@ -407,10 +404,10 @@ function CreateViewer({
             }
           }}
         >
-          {busy ? 'Creating…' : 'Create and invite'}
+          {busy ? t('admin.accounts.create.busy') : t('admin.accounts.create.action')}
         </Button>
         <Button variant="quiet" onClick={onClose}>
-          Cancel
+          {t('admin.accounts.cancel')}
         </Button>
       </div>
     </div>
@@ -453,8 +450,8 @@ function GuestAccess({ boards }: { boards: DashboardSummary[] }) {
       setStatus({
         tone: 'ok',
         message: saved.guest_dashboard_id
-          ? `Saved — a phone on the house network gets ${boards.find((board) => board.id === saved.guest_dashboard_id)?.name ?? saved.guest_dashboard_id}.`
-          : 'Saved — phones that are not signed in are refused.',
+          ? t('admin.accounts.guest.savedBoard', { board: isolate(boards.find((board) => board.id === saved.guest_dashboard_id)?.name ?? saved.guest_dashboard_id) })
+          : t('admin.accounts.guest.savedOff'),
       });
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
@@ -466,14 +463,13 @@ function GuestAccess({ boards }: { boards: DashboardSummary[] }) {
   return (
     <Section
       id="guest-access"
-      title="Guest access on the LAN"
-      hint="What a phone on the house network is shown without signing in. Phones on the internet are always refused."
+      title={t('admin.accounts.guest.title')}
+      hint={t('admin.accounts.guest.hint')}
     >
       {access && !access.local_network_configured && (
         <Note tone="alert">
-          Set your home network first, so Homeframe can tell a guest at home from someone
-          on the internet. A guest board saved here takes effect once it is set.{' '}
-          <a href="#/settings/network">Set home network</a>
+          {t('admin.accounts.guest.needsNetwork')}{' '}
+          <a href="#/settings/network">{t('admin.accounts.guest.setNetwork')}</a>
         </Note>
       )}
       {access?.guest_dashboard_id && access.guarded?.length ? (
@@ -485,13 +481,13 @@ function GuestAccess({ boards }: { boards: DashboardSummary[] }) {
         </Note>
       ) : null}
       <div className="hda-fields hda-fields--pair">
-        <Field label="Guest board">
+        <Field label={t('admin.accounts.guest.board')}>
           <Select
             value={choice}
             disabled={access === null}
             onChange={(event) => setChoice(event.target.value)}
           >
-            <option value="">Off — guests are refused</option>
+            <option value="">{t('admin.accounts.guest.off')}</option>
             {/* Published window boards only, the same guard as an account's entry board. */}
             {boards.map((dashboard) => (
               <option key={dashboard.id} value={dashboard.id}>
@@ -508,7 +504,7 @@ function GuestAccess({ boards }: { boards: DashboardSummary[] }) {
           disabled={!dirty || saving}
           onClick={() => void save()}
         >
-          {saving ? 'Saving…' : 'Save guest access'}
+          {saving ? t('admin.accounts.saving') : t('admin.accounts.guest.save')}
         </Button>
         <Status status={status} />
       </div>
@@ -544,7 +540,7 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
     } catch (error) {
       // Out of "Loading…": the error below is the answer, and a retry is a reload.
       setAccounts((current) => current ?? []);
-      setStatus({ tone: 'error', message: `Could not read the accounts: ${(error as ApiError).message}` });
+      setStatus({ tone: 'error', message: t('admin.accounts.readFailed', { error: (error as ApiError).message }) });
     }
   }, []);
 
@@ -561,14 +557,14 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
     async (account: AccountInfo) => {
       // One question, in words about consequences rather than about records.
       const sure = await confirmDialog({
-        title: `Remove ${isolate(account.name)}?`,
+        title: t('admin.accounts.remove.title', { name: isolate(account.name) }),
         body: t('admin.personal.account.removeUser'),
-        action: 'Remove',
+        action: t('admin.accounts.remove.action'),
       });
       if (!sure) return;
       try {
         await api.deleteUser(account.id);
-        setStatus({ tone: 'ok', message: `${isolate(account.name)} removed.` });
+        setStatus({ tone: 'ok', message: t('admin.accounts.remove.done', { name: isolate(account.name) }) });
         await refresh();
       } catch (error) {
         setStatus({ tone: 'error', message: (error as ApiError).message });
@@ -608,25 +604,25 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
     <>
       <Section
         id="accounts"
-        title="Accounts"
-        hint="Who can sign in from a phone, and which boards greet them: a home board, and an away board their phone switches to by itself while they are out. Nobody types a password here — each person scans an invite and chooses their own, and re-inviting is how you reset a lost one."
+        title={t('admin.accounts.title')}
+        hint={t('admin.accounts.hint')}
         actions={
           !creating ? (
-            <Button onClick={() => setCreating(true)}>Add a person</Button>
+            <Button onClick={() => setCreating(true)}>{t('admin.accounts.add')}</Button>
           ) : null
         }
       >
-        {accounts === null && <p className="hda-empty">Loading…</p>}
+        {accounts === null && <p className="hda-empty">{t('admin.accounts.loading')}</p>}
 
         {accounts !== null && accounts.length > 0 && (
           <Table>
             <thead>
               <tr>
-                <th scope="col">Person</th>
-                <th scope="col">Role</th>
-                <th scope="col">In Home Assistant</th>
-                <th scope="col">Phone boards</th>
-                <th scope="col"><span className="hda-sr-only">Actions</span></th>
+                <th scope="col">{t('admin.accounts.col.person')}</th>
+                <th scope="col">{t('admin.accounts.col.role')}</th>
+                <th scope="col">{t('admin.accounts.col.inHa')}</th>
+                <th scope="col">{t('admin.accounts.col.boards')}</th>
+                <th scope="col"><span className="hda-sr-only">{t('admin.accounts.col.actions')}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -647,7 +643,7 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
                     ))}
                     {account.must_change_password && (
                       <span className="hda-table__meta">
-                        <Chip tone="warn">owes a password change</Chip>
+                        <Chip tone="warn">{t('admin.accounts.owes')}</Chip>
                       </span>
                     )}
                   </td>
@@ -662,7 +658,7 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
                       <>
                         <bdi>{boardName(account.dashboard_id) ?? account.dashboard_id}</bdi>
                         {retired(account.dashboard_id) && (
-                          <span className="hda-table__meta">retired grid board: choose another</span>
+                          <span className="hda-table__meta">{t('admin.accounts.retiredRow')}</span>
                         )}
                       </>
                     ) : (
@@ -670,10 +666,9 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
                     )}
                     {account.dashboard_id && (
                       <span className="hda-table__meta">
-                        Away:{' '}
                         {account.away_dashboard_id
-                          ? boardName(account.away_dashboard_id) ?? account.away_dashboard_id
-                          : 'same as home'}
+                          ? t('admin.accounts.awayRow', { board: isolate(boardName(account.away_dashboard_id) ?? account.away_dashboard_id) })
+                          : t('admin.accounts.awaySame')}
                       </span>
                     )}
                   </td>
@@ -687,7 +682,7 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
                           )
                         }
                       >
-                        Invite to phone
+                        {t('admin.accounts.invite.action')}
                       </Button>
                       <Button
                         size="tiny"
@@ -698,14 +693,14 @@ export function Users({ dashboards }: { dashboards: DashboardSummary[] }) {
                           )
                         }
                       >
-                        Edit
+                        {t('admin.accounts.edit')}
                       </Button>
                       {/* Deleting an admin is refused by the server — locking
                           the house out of its own admin is a recovery-command
                           decision, so the button is not offered. */}
                       {account.role !== 'admin' && (
                         <Button size="tiny" variant="danger" onClick={() => void remove(account)}>
-                          Remove
+                          {t('admin.accounts.remove.action')}
                         </Button>
                       )}
                     </div>
