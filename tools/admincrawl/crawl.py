@@ -86,12 +86,12 @@ ROUTES = [
     "/design/templates", "/design/templates/import", "/design/templates/share/board/kitchen",
     "/design/templates/share/template/calm-evenings", "/design/templates/share/theme/linen-custom",
     "/design/gallery", "/design/gallery/kitchen-counter", "/design/gallery/harbor",
-    "/design/look", "/design/pictures", "/design/screensavers",
+    "/design/look", "/design/night", "/design/pictures", "/design/screensavers",
     "/household", "/household/brief", "/household/brief/alex-s-mornings", "/household/music", "/household/alarms", "/household/chores", "/household/seasons", "/household/inbox",
-    "/features", "/automations", "/automations/rules",
+    "/features", "/automations", "/automations/rules", "/automations/moments",
     "/settings", "/settings/network", "/settings/backup", "/settings/system", "/settings/activity", "/settings/advanced",
-    "/settings/integrations", "/settings/services",
-    "/settings/guide", "/settings/sources", "/household/countdowns", "/household/records", "/account",
+    "/settings/language",
+    "/settings/guide", "/settings/sources", "/household/countdowns", "/household/trash", "/household/records", "/account",
 ]
 #: The first-run crawl: the guide at each of its steps (`<route>@<step>` puts the
 #: guide there first), then the pages a newcomer goes to next.
@@ -107,15 +107,15 @@ SOLO_ROUTES = [
     "/design/pictures",
 ]
 #: The right-to-left crawl's screenshots (`rtl-<name>-<width>-<scheme>.png`):
-#: Home, Design → Look with its language section, the Boards list, Screens.
-RTL_SHOTS = {"/home": "home", "/design/look": "design-look", "/design": "boards", "/screens": "screens"}
+#: Home, Settings → Language and units (#358: it was Design → Look's), the Boards list, Screens.
+RTL_SHOTS = {"/home": "home", "/settings/language": "settings-language", "/design": "boards", "/screens": "screens"}
 #: The states crawled right to left (house.py `rtl` sets the house's language to Arabic).
 RTL_STATES = {"seeded-rtl"}
 #: What the right-to-left crawl opens, in the admin's real Arabic: a few pages that
 #: between them hold the shell, a list, a form, a board editor's list and the
 #: language picker, and only at the desk and the phone (its run time stays small:
 #: the seeded crawl already covers every route and every view).
-RTL_ROUTES = ["/home", "/screens", "/design", "/design/look", "/people", "/household/brief", "/settings/sources"]
+RTL_ROUTES = ["/home", "/screens", "/design", "/settings/language", "/people", "/household/brief", "/settings/sources"]
 RTL_VIEWS = [(1440, 900, "light"), (390, 844, "light")]
 SOLO_SHOTS = {"/settings/guide@ha", "/settings/guide@sources", "/home", "/features", "/settings/sources"}
 FIRSTRUN_SHOTS = {"/settings/guide@have", "/settings/guide@screen", "/settings/guide@done", "/home", "/rooms", "/features"}
