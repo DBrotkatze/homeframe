@@ -22,5 +22,7 @@
   "admin.pictures.drawings.saving": "Saving…",
   "admin.pictures.drawings.saved": "Saved. Screens that show this album say these are {name}’s drawings.",
   "admin.pictures.drawings.cleared": "Saved. This is an album of photos again.",
-  "admin.pictures.drawings.kind": "Drawings by {name}"
+  "admin.pictures.drawings.kind": "Drawings by {name}",
+  "admin.pictures.crossLink": "Family photos on a screen take two steps: put them in albums here, then choose when and how a screen shows them as its screensaver.",
+  "admin.pictures.crossLinkTo": "Screensavers"
 }

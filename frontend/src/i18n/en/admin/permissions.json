@@ -13,7 +13,7 @@
   "admin.permissions.profile.guest": "Guest",
   "admin.permissions.profile.simple": "Simple",
   "admin.permissions.screens.title": "Screens",
-  "admin.permissions.screens.hint": "On a shared screen nobody signs in, so the screen’s profile is what counts: the playroom tablet, the guest room’s screen.",
+  "admin.permissions.screens.hint": "A shared wall screen follows its own profile, not the profile of whoever is standing at it: nobody signs in there. Give the playroom tablet or the guest room’s screen its profile here. A person’s profile is for their own phone.",
   "admin.permissions.col.screen": "Screen",
   "admin.permissions.col.person": "Person",
   "admin.permissions.col.profile": "Profile",

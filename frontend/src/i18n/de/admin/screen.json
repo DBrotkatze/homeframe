@@ -289,5 +289,9 @@
   "admin.screen.nightMode.hint.off": "Der Bildschirm geht aus. Er wacht auf, wenn man ihn berührt oder eine Regel ihn weckt.",
   "admin.screen.nightMode.hint.night": "Er wechselt zum Nachtbildschirm seines Boards.",
   "admin.screen.nightMode.hint.dim": "Er zeigt weiter sein Board, mit gedrosselter Helligkeit.",
-  "admin.screen.nightMode.hint.black": "Der Bildschirm bleibt an, zeigt aber nichts, damit er sofort aufwacht."
+  "admin.screen.nightMode.hint.black": "Der Bildschirm bleibt an, zeigt aber nichts, damit er sofort aufwacht.",
+  "admin.screen.textSize.house": "Jeder Bildschirm zeichnet mindestens die Größe des Hauses.",
+  "admin.screen.textSize.houseLink": "Die Textgröße des Hauses",
+  "admin.screen.diagnostics.health": "Wie es ihm geht und was er über sich meldet, neben allen anderen Bildschirmen:",
+  "admin.screen.diagnostics.healthLink": "Gerätezustand"
 }

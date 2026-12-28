@@ -13,7 +13,7 @@
   "admin.permissions.profile.guest": "ضيف",
   "admin.permissions.profile.simple": "مبسّط",
   "admin.permissions.screens.title": "الشاشات",
-  "admin.permissions.screens.hint": "على الشاشة المشتركة لا يسجّل أحد دخوله، لذا فالمعتمد هو ملف الشاشة: جهاز غرفة اللعب اللوحي، وشاشة غرفة الضيوف.",
+  "admin.permissions.screens.hint": "تتبع شاشة الجدار المشتركة ملفها الخاص، لا ملف من يقف أمامها: لا أحد يسجّل الدخول هناك. امنح هنا جهاز غرفة اللعب اللوحي أو شاشة غرفة الضيوف ملفها. أما ملف الشخص فهو لهاتفه الخاص.",
   "admin.permissions.col.screen": "الشاشة",
   "admin.permissions.col.person": "الشخص",
   "admin.permissions.col.profile": "الملف",

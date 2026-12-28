@@ -13,7 +13,7 @@
   "admin.permissions.profile.guest": "Gast",
   "admin.permissions.profile.simple": "Einfach",
   "admin.permissions.screens.title": "Bildschirme",
-  "admin.permissions.screens.hint": "An einem gemeinsam genutzten Bildschirm meldet sich niemand an, also zählt das Profil des Bildschirms: das Tablet im Spielzimmer, der Bildschirm im Gästezimmer.",
+  "admin.permissions.screens.hint": "Ein gemeinsam genutzter Wandbildschirm folgt seinem eigenen Profil, nicht dem Profil dessen, der davorsteht: Dort meldet sich niemand an. Gib dem Tablet im Spielzimmer oder dem Bildschirm im Gästezimmer hier sein Profil. Das Profil einer Person gilt für ihr eigenes Handy.",
   "admin.permissions.col.screen": "Bildschirm",
   "admin.permissions.col.person": "Person",
   "admin.permissions.col.profile": "Profil",

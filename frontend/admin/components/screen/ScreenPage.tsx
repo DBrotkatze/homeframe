@@ -620,6 +620,10 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
             <p className="hda-frow__from">
               {t('admin.screen.textSize.hint')}
             </p>
+            <p className="hda-frow__from">
+              {t('admin.screen.textSize.house')}{' '}
+              <a className="hda-link" href="#/design/look/house-text-size">{t('admin.screen.textSize.houseLink')}</a>
+            </p>
           </div>
         </div>
 
@@ -824,6 +828,11 @@ function Diagnostics({ panel, onChanged }: { panel: PanelInfo; onChanged: () => 
         {typeof memory === 'number' ? <><dt>{t('admin.screen.facts.memory')}</dt><dd>{t('admin.screen.facts.mb', { mb: Math.round(memory) })}</dd></> : null}
         <dt>{panel.platform === 'android' || panel.platform === 'ios' ? t('admin.screen.facts.app') : t('admin.screen.facts.agent')}</dt><dd>{panel.health?.agent_version ? <Id>{panel.health.agent_version}</Id> : t('admin.screen.facts.none')}</dd>
       </dl>
+      {/* What it reports over time lives on one page for every screen (#358). */}
+      <p className="hda-field__hint m-0">
+        {t('admin.screen.diagnostics.health')}{' '}
+        <a className="hda-link" href="#/screens/health">{t('admin.screen.diagnostics.healthLink')}</a>
+      </p>
       <div className="hda-row flex-wrap gap-sm">
         <Button onClick={async () => {
           if (!(await confirmDialog({

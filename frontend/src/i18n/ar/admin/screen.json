@@ -289,5 +289,9 @@
   "admin.screen.nightMode.hint.off": "تنطفئ الشاشة. وتستيقظ عند لمسها أو عندما توقظها قاعدة.",
   "admin.screen.nightMode.hint.night": "تنتقل إلى شاشة الليل الخاصة بلوحتها.",
   "admin.screen.nightMode.hint.dim": "تستمر في عرض لوحتها مع خفض السطوع.",
-  "admin.screen.nightMode.hint.black": "تبقى الشاشة مشغّلة لكنها لا تعرض شيئًا، فتستيقظ فورًا."
+  "admin.screen.nightMode.hint.black": "تبقى الشاشة مشغّلة لكنها لا تعرض شيئًا، فتستيقظ فورًا.",
+  "admin.screen.textSize.house": "ترسم كل شاشة بحجم البيت على الأقل.",
+  "admin.screen.textSize.houseLink": "حجم نص البيت",
+  "admin.screen.diagnostics.health": "كيف حالها وما تبلّغ به عن نفسها، بجانب كل شاشة أخرى:",
+  "admin.screen.diagnostics.healthLink": "صحة الأجهزة"
 }
