@@ -537,11 +537,15 @@ def test_a_house_that_never_chose_is_as_it_was(house, ha) -> None:
     with without_session(admin) as anon, anon.websocket_connect(
             f"/ws/panel?dashboard_id=kitchen&token={token}") as ws:
         hello = hello_of(ws)
-        result = call(ws, "lock", "unlock", {"entity_id": "lock.front_door"}, {})
+        result = call(ws, "lock", "lock", {"entity_id": "lock.front_door"}, {})
+        # Opening the door from a shared wall is an adult's PIN, which this
+        # house has not set (test_door_pin.py): not a profile's refusal.
+        opened = call(ws, "lock", "unlock", {"entity_id": "lock.front_door"}, {}, 2)
     assert "access" not in hello
     config = hello["dashboard"]["pages"][0]["widgets"][0]["config"]
     assert config["locks"] == {"entities": ["lock.front_door"]}
     assert result["success"] is True, result
+    assert opened["code"] == "pin_not_configured", opened
     with without_session(admin) as anon:
         assert anon.get("/api/frigate/cameras", headers=_panel_headers(token)).status_code == 200
 

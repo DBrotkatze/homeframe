@@ -826,7 +826,11 @@ class BasicFaces:
             return await self._call(
                 locale, domain, service, entities, caller, pin=pin, owner=owner)
 
-        if needs_pin & set(entities):
+        # A door from a shared screen: an adult's PIN, as on the socket.
+        permissions = getattr(ctx, "permissions", None)
+        door = permissions is not None and permissions.wall_pin_needed(
+            caller, domain, service, set(entities))
+        if needs_pin & set(entities) or door:
             # The profile before the PIN, as on the socket: a kid's screen is
             # told no, not asked for a PIN.
             try:
