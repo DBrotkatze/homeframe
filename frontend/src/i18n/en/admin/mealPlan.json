@@ -1,0 +1,16 @@
+{
+  "admin.mealPlan.label": "Meal plan shopping list",
+  "admin.mealPlan.hint": "Where “Add to shopping list” on the Meals screen puts the week’s ingredients. Items already on the list are skipped.",
+  "admin.mealPlan.kind": "Shopping list kind",
+  "admin.mealPlan.kind.ha": "Home Assistant to-do list",
+  "admin.mealPlan.kind.mealie": "Mealie shopping list",
+  "admin.mealPlan.todo": "To-do list",
+  "admin.mealPlan.todoHint": "Leave empty to use each screen’s own Shopping list (else todo.shopping_list).",
+  "admin.mealPlan.list": "Mealie list",
+  "admin.mealPlan.noLists": "Mealie has no shopping lists yet.",
+  "admin.mealPlan.firstHint": "The first list when none is chosen.",
+  "admin.mealPlan.first": "First list",
+  "admin.mealPlan.fresh": "Cooking progress starts fresh after",
+  "admin.mealPlan.freshHint": "Hours. Steps ticked off on a recipe that nobody has touched for this long are cleared, so the next time it is cooked it starts at step 1. Start over clears them at once.",
+  "admin.mealPlan.save": "Save meal settings"
+}

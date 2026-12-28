@@ -16,6 +16,7 @@ import type { DependencyState as DepState, FeatureNeed } from '../../api/feature
 import { HelpLink } from '../help/HelpSheet';
 import { Note } from '../ui/ad';
 import { featureById, useFeatures } from './useFeatures';
+import { depName, featureName } from './names';
 import { t } from '../../../src/core/i18n.js';
 
 // The words are `admin.depState.<key>` (#332: Arabic said "Not set up").
@@ -66,9 +67,9 @@ export function NeedLine({ need }: { need: FeatureNeed }) {
   return (
     <li className="hda-need" data-satisfied={need.satisfied ? '' : undefined}>
       <div className="hda-need__head">
-        <strong>{need.ids.length > 1 ? `${dep.name} (or another that does the same)` : dep.name}</strong>
+        <strong>{need.ids.length > 1 ? t('admin.features.orAnother', { name: depName(dep) }) : depName(dep)}</strong>
         <DependencyState dep={dep} quiet={!need.required && !need.satisfied} />
-        {!need.required ? <span className="hda-need__optional">Optional</span> : null}
+        {!need.required ? <span className="hda-need__optional">{t('admin.features.optional')}</span> : null}
       </div>
       <p className="hda-need__text">
         {need.satisfied ? (need.adds || dep.why) : (need.explanation || dep.what_it_is)}
@@ -89,14 +90,14 @@ export function DependencyBadge({ feature }: { feature: string }) {
   const missing = info.needs.find((need) => need.required && !need.satisfied);
   const sentence = info.problem?.message
     || missing?.explanation
-    || (missing ? `${info.name} needs ${inSentence(missing.dependency)}.` : '');
+    || (missing ? t('admin.features.needsWhat', { feature: featureName(info), what: inSentence(missing.dependency) }) : '');
   if (!sentence) return null;
   const article = info.problem?.help || missing?.help || info.help;
   return (
     <Note tone={info.state === 'problem' ? 'alert' : 'default'}>
       <span data-dependency-badge="">
         {sentence}{' '}
-        {article ? <HelpLink article={article}>{missing ? `About ${missing.dependency.name}` : 'Learn more'}</HelpLink> : null}
+        {article ? <HelpLink article={article}>{missing ? t('admin.features.about', { name: depName(missing.dependency) }) : t('admin.features.learnMore')}</HelpLink> : null}
       </span>
     </Note>
   );

@@ -1,0 +1,5 @@
+{
+  "admin.overseerr.hint": "Optional — Seerr, Overseerr or Jellyseerr. For the media center widget (search, requests, the recently-added rail) and the TVs' request tiles in the seasonal rows and Coming soon.",
+  "admin.overseerr.keyHint": "Overseerr → Settings → General → API key.",
+  "admin.overseerr.consequence": "The media center widget loses search, requests and the recently-added rail, and the TVs their request tiles and Coming soon, until Overseerr is connected again."
+}

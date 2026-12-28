@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api';
+import { t } from '../../../src/core/i18n.js';
 import type { MealSettings } from '../../api/connections';
 import { StatusLine, useAction } from '../action';
 import { Button, Field, Input, Segmented, Select } from '../ui/ad';
@@ -42,31 +43,31 @@ export function MealPlanShopping() {
   // Left empty, the hours keep what is stored (the server's default is 12).
   const hours = settings.cook_stale_hours;
   const save = () =>
-    run('Saving…', async () => {
+    run(t('admin.connections.form.saving'), async () => {
       setSettings(
         await api.saveMealSettings({
           ...settings,
           cook_stale_hours: hours === undefined || !Number.isFinite(hours) ? undefined : Math.min(168, Math.max(1, Math.round(hours))),
         }),
       );
-      return 'Saved.';
+      return t('admin.connections.form.saved');
     });
 
   return (
-    <div className="hda-fields" aria-label="Meal plan shopping list">
-      <Field label="Meal plan shopping list" hint="Where “Add to shopping list” on the Meals screen puts the week’s ingredients. Items already on the list are skipped.">
+    <div className="hda-fields" aria-label={t('admin.mealPlan.label')}>
+      <Field label={t('admin.mealPlan.label')} hint={t('admin.mealPlan.hint')}>
         <Segmented
-          label="Shopping list kind"
+          label={t('admin.mealPlan.kind')}
           value={settings.target}
           options={[
-            { value: 'home_assistant', label: 'Home Assistant to-do list' },
-            { value: 'mealie', label: 'Mealie shopping list' },
+            { value: 'home_assistant', label: t('admin.mealPlan.kind.ha') },
+            { value: 'mealie', label: t('admin.mealPlan.kind.mealie') },
           ]}
           onChange={(target) => setSettings({ ...settings, target })}
         />
       </Field>
       {settings.target === 'home_assistant' ? (
-        <Field label="To-do list" hint="Leave empty to use each screen’s own Shopping list (else todo.shopping_list).">
+        <Field label={t('admin.mealPlan.todo')} hint={t('admin.mealPlan.todoHint')}>
           <Input
             mono
             value={settings.entity}
@@ -76,9 +77,9 @@ export function MealPlanShopping() {
           />
         </Field>
       ) : (
-        <Field label="Mealie list" hint={lists && !lists.length ? 'Mealie has no shopping lists yet.' : 'The first list when none is chosen.'}>
+        <Field label={t('admin.mealPlan.list')} hint={lists && !lists.length ? t('admin.mealPlan.noLists') : t('admin.mealPlan.firstHint')}>
           <Select value={settings.list_id} onChange={(event) => setSettings({ ...settings, list_id: event.target.value })}>
-            <option value="">First list</option>
+            <option value="">{t('admin.mealPlan.first')}</option>
             {(lists ?? []).map((list) => (
               <option key={list.id} value={list.id}>{list.name}</option>
             ))}
@@ -86,8 +87,8 @@ export function MealPlanShopping() {
         </Field>
       )}
       <Field
-        label="Cooking progress starts fresh after"
-        hint="Hours. Steps ticked off on a recipe that nobody has touched for this long are cleared, so the next time it is cooked it starts at step 1. Start over clears them at once."
+        label={t('admin.mealPlan.fresh')}
+        hint={t('admin.mealPlan.freshHint')}
       >
         <Input
           type="number"
@@ -103,7 +104,7 @@ export function MealPlanShopping() {
         />
       </Field>
       <ActionRow>
-        <Button disabled={busy} onClick={save}>Save meal settings</Button>
+        <Button disabled={busy} onClick={save}>{t('admin.mealPlan.save')}</Button>
       </ActionRow>
       <StatusLine status={status} />
     </div>

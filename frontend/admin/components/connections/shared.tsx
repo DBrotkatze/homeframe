@@ -4,6 +4,7 @@ import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Chip, Field, Input } from '../ui/ad';
 import { confirmDialog } from '../ui/confirm';
+import { t } from '../../../src/core/i18n.js';
 
 // --- shared bits -----------------------------------------------------------
 
@@ -17,10 +18,10 @@ export type ConnectionState = 'connected' | 'configured' | 'unconfigured';
  */
 export function StateChip({ state, detail }: { state: ConnectionState; detail?: string | null }) {
   if (state === 'connected') {
-    return <Chip tone="live">{detail ? `Connected · ${detail}` : 'Connected'}</Chip>;
+    return <Chip tone="live">{detail ? t('admin.connections.state.connectedDetail', { detail }) : t('admin.connections.state.connected')}</Chip>;
   }
-  if (state === 'configured') return <Chip tone="alert">Configured, not connected</Chip>;
-  return <Chip>Not configured</Chip>;
+  if (state === 'configured') return <Chip tone="alert">{t('admin.connections.state.configured')}</Chip>;
+  return <Chip>{t('admin.connections.state.unconfigured')}</Chip>;
 }
 
 /**
@@ -48,9 +49,9 @@ export async function forget(
   call: () => Promise<unknown>,
 ): Promise<boolean> {
   const agreed = await confirmDialog({
-    title: `Forget the ${service} connection?`,
+    title: t('admin.connections.form.forgetTitle', { service }),
     body: consequence,
-    action: 'Forget',
+    action: t('admin.connections.form.forget'),
   });
   if (!agreed) return false;
   await call();
@@ -96,44 +97,44 @@ export function KeyedConnection({ id, title, hint, keyHint, placeholder, consequ
 
   const onSave = () =>
     track('save', () =>
-      run('Testing…', async () => {
+      run(t('admin.connections.form.testing'), async () => {
         const result = await save({ base_url: baseUrl, api_key: apiKey || undefined });
         setConfigured(true);
         setVerified(result.ok);
-        if (!result.ok) throw new Error(result.error ?? `Could not reach ${title}`);
+        if (!result.ok) throw new Error(result.error ?? t('admin.connections.form.couldNotReach', { service: title }));
         setApiKey('');
         return connectedText(result as { ok: boolean } & Record<string, unknown>);
       }));
 
   const onForget = () =>
     track('forget', () =>
-      run('Forgetting…', async () => {
+      run(t('admin.connections.form.forgetting'), async () => {
         const done = await forget(title, consequence, forgetIt);
-        if (!done) return 'Nothing changed.';
+        if (!done) return t('admin.connections.form.nothingChanged');
         setConfigured(false);
         setVerified(false);
         setApiKey('');
-        return `Forgotten. Nothing is stored for ${title}.`;
+        return t('admin.connections.form.forgotten', { service: title });
       }));
 
   const state: ConnectionState = configured ? (verified ? 'connected' : 'configured') : 'unconfigured';
   return (
     <Section id={id} title={title} hint={hint} actions={<StateChip state={state} detail={null} />}>
       <div className="hda-fields hda-fields--pair">
-        <Field label="Address">
+        <Field label={t('admin.connections.form.address')}>
           <Input mono value={baseUrl} placeholder={placeholder} autoComplete="off" onChange={(event) => setBaseUrl(event.target.value)} />
         </Field>
-        <Field label="API key" hint={configured ? 'A key is stored. Type a new one to replace it.' : keyHint}>
+        <Field label={t('admin.connections.form.apiKey')} hint={configured ? t('admin.connections.form.keyStored') : keyHint}>
           <Input type="password" value={apiKey} autoComplete="off" placeholder={configured ? '••••••••' : ''} onChange={(event) => setApiKey(event.target.value)} />
         </Field>
       </div>
       <ActionRow>
         <Button variant="primary" disabled={!baseUrl || (!configured && !apiKey) || pending !== null} onClick={onSave} state={pending === 'save' ? 'loading' : 'idle'}>
-          {pending === 'save' ? 'Testing…' : 'Save'}
+          {pending === 'save' ? t('admin.connections.form.testing') : t('admin.connections.form.save')}
         </Button>
         {configured ? (
           <Button variant="danger" onClick={onForget} disabled={pending !== null} state={pending === 'forget' ? 'loading' : 'idle'}>
-            {pending === 'forget' ? 'Forgetting…' : 'Forget'}
+            {pending === 'forget' ? t('admin.connections.form.forgetting') : t('admin.connections.form.forget')}
           </Button>
         ) : null}
       </ActionRow>

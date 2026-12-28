@@ -63,6 +63,9 @@ function stripComments(src) {
  *  `widgetWords`). */
 const NAMED_NEXT = /^\s*,\s*(?:labelKey|displayNameKey|descriptionKey)\s*:/;
 
+/** A statement's start after a ';': code that sits between a `>` and a `<`, not JSX text. */
+const STATEMENT = /;\s*(?:const|let|var)\s+(?:\[|\{|\w+\s*[:=])/;
+
 /** One word a person reads: "Volume", "Off", "Cancel…", "Name:" (a capital, then lowercase). */
 const ONE_WORD = /^[A-Z][a-z’']+[.:…!?]?$/;
 /** Names that stay the same in every language: products and services, not words. */
@@ -107,6 +110,8 @@ export function sentencesIn(src, { jsx = false } = {}) {
       const s = m[1].replace(/\s+/g, ' ').trim();
       // One word after an arrow's > is a type (`() => Promise<void>`), not text.
       const typed = code[m.index - 1] === '=';
+      // Statements between two type arguments (`useState<A>(null); const … useState<B>`) are code, not text.
+      if (STATEMENT.test(s)) continue;
       if (WORDS.test(s) || (!typed && ONE_WORD.test(s) && !NAMES.has(s.replace(/[.:…!?]$/, '')))) found.push(s.slice(0, 80));
     }
   }

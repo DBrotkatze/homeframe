@@ -71,6 +71,18 @@ describe('the scanner', () => {
     expect(sentencesIn("const a = { accept: 'image/*', title: tr('x') }; // 'Not This One'\nconst b = 'Send to';"))
       .toEqual(['Send to']);
   });
+
+  it('reads the code between two type arguments as code, not JSX text', () => {
+    // `useState<A | null>(null); const [loadError, setLoadError] = useState<B>`
+    // read as a JSX text run ("Error, setLoadError") in most admin files.
+    const src = `
+      const [tokens, setTokens] = useState<Token[] | null>(null);
+      const [loadError, setLoadError] = useState<string | null>(null);
+      const choices = [[camera, label(camera)]] as Array<[string, string]>; const picks: Map<string, string> = new Map();
+      return <Note>It did not start. Try again; if it happens twice, ask.</Note>;
+    `;
+    expect(sentencesIn(src, { jsx: true })).toEqual(['It did not start. Try again; if it happens twice, ask.']);
+  });
 });
 
 describe('the ratchet', () => {

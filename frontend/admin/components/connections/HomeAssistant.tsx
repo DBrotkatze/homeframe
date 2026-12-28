@@ -34,13 +34,18 @@ export function haProblem(result: Pick<HaTestResult, 'reason'>): string {
   }
 }
 
+/** "Home Assistant 2026.8.1": the product's name (a catalog's), then its version. */
+function haVersion(version?: string | null): string {
+  return `${t('admin.depName.home_assistant')} ${version ?? ''}`.trim();
+}
+
 /** "Home Assistant 2026.8.1 — 14 areas, 2 people": what a passing test found. */
 export function haFound(result: HaTestResult): string {
   const counts = [
     result.areas === undefined ? null : t('admin.homeAssistant.found.areas', { count: result.areas }),
     result.people === undefined ? null : t('admin.homeAssistant.found.people', { count: result.people }),
   ].filter(Boolean);
-  return `Home Assistant ${result.ha_version ?? ''}`.trim() + (counts.length ? `, ${counts.join(', ')}` : '');
+  return haVersion(result.ha_version) + (counts.length ? `, ${counts.join(', ')}` : '');
 }
 
 /** What a sign-in that came back (`/admin?ha=…`) says, in words. */
@@ -129,7 +134,7 @@ export function HomeAssistant({ onSaved, back = 'settings', tokenHelp }: {
         if (!info.connected) {
           throw new Error(t('admin.homeAssistant.notAnswering'));
         }
-        return t('admin.homeAssistant.connectedTo', { name: `Home Assistant ${info.ha_version ?? ''}`.trim() });
+        return t('admin.homeAssistant.connectedTo', { name: haVersion(info.ha_version) });
       }));
 
   const discover = () =>
@@ -184,7 +189,7 @@ export function HomeAssistant({ onSaved, back = 'settings', tokenHelp }: {
     track('forget', () =>
       run(t('admin.homeAssistant.forgetting'), async () => {
         const done = await forget(
-          'Home Assistant',
+          t('admin.depName.home_assistant'),
           t('admin.homeAssistant.forgetBody'),
           () => api.forgetHa(),
         );
@@ -205,9 +210,9 @@ export function HomeAssistant({ onSaved, back = 'settings', tokenHelp }: {
     return (
       <Section
         id="connection-ha"
-        title="Home Assistant"
+        title={t('admin.depName.home_assistant')}
         hint={t('admin.homeAssistant.hint')}
-        actions={<StateChip state={state} detail={version ? `Home Assistant ${version}` : null} />}
+        actions={<StateChip state={state} detail={version ? haVersion(version) : null} />}
       >
         <p className="m-0">{t('admin.homeAssistant.viaAddon')}</p>
         <ActionRow>
@@ -223,9 +228,9 @@ export function HomeAssistant({ onSaved, back = 'settings', tokenHelp }: {
   return (
     <Section
       id="connection-ha"
-      title="Home Assistant"
+      title={t('admin.depName.home_assistant')}
       hint={t('admin.homeAssistant.hint')}
-      actions={<StateChip state={state} detail={version ? `Home Assistant ${version}` : null} />}
+      actions={<StateChip state={state} detail={version ? haVersion(version) : null} />}
     >
       <Field label={t('admin.homeAssistant.address')} hint={t('admin.homeAssistant.addressHint')} className="max-w-[32rem]">
         <Input

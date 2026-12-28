@@ -85,9 +85,14 @@ export function whereSetUp(dep: Pick<DepState, 'id' | 'kind'>): DepWhere {
   return null;
 }
 
-/** "A, B and C" the locale's way ("A وB" in Arabic, "A und B" in German). */
-function list(names: string[]): string {
-  return formatList(names);
+/** The most names a "Used by" line says before "and N more". */
+const SHOWN = 4;
+
+/** "A, B and C" the locale's way ("A وB" in Arabic, "A und B" in German); past
+ * four names, "A, B, C, D and 2 more", the "and" the language's own too. */
+export function usedByList(names: string[]): string {
+  if (names.length <= SHOWN + 1) return formatList(names);
+  return formatList([...names.slice(0, SHOWN), t('admin.connections.andMore', { count: names.length - SHOWN })]);
 }
 
 /** One dependency: its state, the features that use it, where it is set up. */
@@ -108,11 +113,9 @@ export function DepRow({ dep, names, optional = false }: {
       </div>
       <p className="hda-dep__used">
         {optional && usedBy.length
-          ? t('admin.connections.optionalFor', { names: list(usedBy) })
+          ? t('admin.connections.optionalFor', { names: usedByList(usedBy) })
           : usedBy.length
-          ? (usedBy.length > 4
-            ? t('admin.connections.usedByMore', { names: usedBy.slice(0, 4).join(', '), count: usedBy.length - 4 })
-            : t('admin.connections.usedBy', { names: list(usedBy) }))
+          ? t('admin.connections.usedBy', { names: usedByList(usedBy) })
           : t('admin.connections.usedByNone')}
         {dep.message ? ` ${dep.message}` : ''}
       </p>

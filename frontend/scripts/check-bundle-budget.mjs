@@ -72,7 +72,11 @@ const BUDGET_BYTES = 292 * 1024;
 // the admin shows, each under the on-demand cap below: about 470 KB at once.
 const ADMIN_BUDGET_BYTES = 600 * 1024;
 // One chunk the admin fetches later (a whole translated catalog is the big one).
-const ADMIN_ON_DEMAND_CAP_BYTES = 150 * 1024;
+// 150 KB to 180 KB (#332, December 2026): the connection forms' words took
+// German's admin.json to 150.9 KB, and about 2,500 admin sentences are still to
+// move into the catalogs. It is read only by an admin in that language; past
+// this, split a language's catalog by page rather than raise it again.
+const ADMIN_ON_DEMAND_CAP_BYTES = 180 * 1024;
 
 // Substrings that must never appear in the runtime bundle. If one does, a
 // builder-only dependency has leaked across the §13.1 boundary.

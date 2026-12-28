@@ -1,0 +1,18 @@
+{
+  "admin.haHooks.hint": "Optional. Homeframe does all of this itself; name one of your scripts here only where you want your own behavior instead — what Goodnight does, how a TV is switched off, which voice assistant listens for a TV search.",
+  "admin.haHooks.couldNotRead": "Could not read them: {error}",
+  "admin.haHooks.saved": "Saved. The TVs have been sent the change.",
+  "admin.haHooks.note": "Each script is called with the fields its old Homeframe script took (docs/HOME-ASSISTANT.md, “Your own scripts”). Without a Plex search or Plex action script, Homeframe answers those itself from Plex.",
+  "admin.haHooks.hook.tv_action": "TV one-press buttons and turning a TV off",
+  "admin.haHooks.hook.tv_music_group": "TV music card: add or remove a speaker",
+  "admin.haHooks.hook.tv_music_here": "TV music card: move the music to this room",
+  "admin.haHooks.hook.tv_sleep": "TV sleep timer",
+  "admin.haHooks.hook.tv_listen": "TV search: ask this room's voice assistant",
+  "admin.haHooks.hook.tv_plex_search": "TV search: Plex results",
+  "admin.haHooks.hook.tv_plex_action": "TV Plex posters: watched, unwatched, hide",
+  "admin.haHooks.hook.alert_dismissed": "An alert dismissed on a screen",
+  "admin.haHooks.hook.cook_timer_done": "A recipe's cooking timer finished (to announce it)",
+  "admin.haHooks.hook.alarm_ringing": "An alarm started ringing (or rang again after a snooze)",
+  "admin.haHooks.hook.alarm_dismissed": "A ringing alarm was dismissed",
+  "admin.haHooks.hook.wake_routine_started": "An alarm's wake routine began (lights ramping, covers opening)"
+}

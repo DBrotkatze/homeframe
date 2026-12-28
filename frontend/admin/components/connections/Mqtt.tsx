@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../api';
+import { t } from '../../../src/core/i18n.js';
 import { StatusLine, useAction } from '../action';
 import { Section } from '../Shell';
 import { Button, Check, Field, Input } from '../ui/ad';
@@ -37,7 +38,7 @@ export function Mqtt() {
 
   const save = () =>
     track('save', () =>
-      run('Connecting…', async () => {
+      run(t('admin.connections.form.connecting'), async () => {
         const result = await api.saveMqtt({
           host,
           port,
@@ -50,25 +51,25 @@ export function Mqtt() {
         // reports success for a broker that will never answer.
         if (!result.connected) {
           setCurrent({ configured: true, connected: false });
-          throw new Error('Saved, but the broker did not answer. Check the host, port and credentials.');
+          throw new Error(t('admin.mqtt.notAnswering'));
         }
         setPassword('');
         setCurrent({ configured: true, connected: true });
-        return 'Connected. Screens will appear in Home Assistant as devices.';
+        return t('admin.mqtt.connected');
       }));
 
   const forgetMqtt = () =>
     track('forget', () =>
-      run('Forgetting…', async () => {
+      run(t('admin.connections.form.forgetting'), async () => {
         const done = await forget(
           'MQTT',
-          'Screens stop appearing in Home Assistant as devices. The broker itself is untouched.',
+          t('admin.mqtt.consequence'),
           () => api.forgetMqtt(),
         );
-        if (!done) return 'Nothing changed.';
+        if (!done) return t('admin.connections.form.nothingChanged');
         setCurrent({ configured: false, connected: false });
         setPassword('');
-        return 'Forgotten. Nothing is stored for MQTT.';
+        return t('admin.connections.form.forgotten', { service: 'MQTT' });
       }));
 
   const state: ConnectionState = current?.configured ? (current.connected ? 'connected' : 'configured') : 'unconfigured';
@@ -76,17 +77,17 @@ export function Mqtt() {
   return (
     <Section
       id="connection-mqtt"
-      title="MQTT broker"
-      hint="Optional. Shows each screen in Home Assistant as a device, and carries camera events."
+      title={t('admin.depName.mqtt_broker')}
+      hint={t('admin.mqtt.hint')}
       actions={<StateChip state={state} />}
     >
       <div className="hda-fields hda-fields--pair">
         {/* Host takes the room; a port is five digits wide. A pair at every width. */}
         <div className="hda-fields grid-cols-[minmax(0,1fr)_7.5rem]">
-          <Field label="Host">
+          <Field label={t('admin.mqtt.host')}>
             <Input mono value={host} placeholder="192.0.2.110" autoComplete="off" onChange={(event) => setHost(event.target.value)} />
           </Field>
-          <Field label="Port">
+          <Field label={t('admin.mqtt.port')}>
             <Input
               mono
               type="number"
@@ -99,10 +100,10 @@ export function Mqtt() {
           </Field>
         </div>
         <div className="hda-fields hda-fields--pair">
-          <Field label="Username">
+          <Field label={t('admin.connections.form.username')}>
             <Input value={username} autoComplete="off" onChange={(event) => setUsername(event.target.value)} />
           </Field>
-          <Field label="Password" hint={current?.configured ? 'Stored. Type a new one to replace it.' : undefined}>
+          <Field label={t('admin.connections.form.password')} hint={current?.configured ? t('admin.mqtt.passwordStored') : undefined}>
             <Input
               type="password"
               value={password}
@@ -114,23 +115,23 @@ export function Mqtt() {
         </div>
         <div className="hda-fields hda-fields--pair">
           <Field
-            label="Topic prefix"
-            hint="Change it only if another Homeframe server uses the same broker."
-            error={/[+#]/.test(prefix) ? 'No + or # — they are MQTT wildcards.' : undefined}
+            label={t('admin.mqtt.prefix')}
+            hint={t('admin.mqtt.prefixHint')}
+            error={/[+#]/.test(prefix) ? t('admin.mqtt.prefixError') : undefined}
           >
             <Input mono value={prefix} autoComplete="off" onChange={(event) => setPrefix(event.target.value)} />
           </Field>
-          <Check label="TLS (the broker's encrypted port, usually 8883)" checked={tls} onChange={(event) => setTls(event.target.checked)} />
+          <Check label={t('admin.mqtt.tls')} checked={tls} onChange={(event) => setTls(event.target.checked)} />
         </div>
       </div>
 
       <ActionRow>
         <Button variant="primary" disabled={!host || /[+#]/.test(prefix) || pending !== null} onClick={save} state={pending === 'save' ? 'loading' : 'idle'}>
-          {pending === 'save' ? 'Connecting…' : 'Save'}
+          {pending === 'save' ? t('admin.connections.form.connecting') : t('admin.connections.form.save')}
         </Button>
         {current?.configured ? (
           <Button variant="danger" onClick={forgetMqtt} disabled={pending !== null} state={pending === 'forget' ? 'loading' : 'idle'}>
-            {pending === 'forget' ? 'Forgetting…' : 'Forget'}
+            {pending === 'forget' ? t('admin.connections.form.forgetting') : t('admin.connections.form.forget')}
           </Button>
         ) : null}
       </ActionRow>
