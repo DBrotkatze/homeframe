@@ -1002,5 +1002,14 @@
   "window.climate.nowSmall": "now {temp}°",
   "time.justNow": "just now",
   "time.soon": "in a moment",
-  "time.never": "never"
+  "time.never": "never",
+  "packages.porch": "A package is at the door",
+  "packages.today": "{count, plural, one {# package today} other {# packages today}}",
+  "packages.delivered": "Delivered: {names}",
+  "packages.deliveredSome": "{count} delivered",
+  "packages.tile.porch": "At the door",
+  "packages.tile.coming": "{count} coming",
+  "packages.tile.delivered": "{count} delivered",
+  "packages.tile.onTheWay": "{count} on the way",
+  "packages.tile.none": "None today"
 }

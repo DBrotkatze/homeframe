@@ -2,7 +2,7 @@
 
     Brief "Weekday mornings"
       for:     the people it is for (empty: whoever is up)
-      says:    weather · first events · leave by · open doors · car · bins ·
+      says:    weather · first events · leave by · open doors · car · bins · packages ·
                reminders · sleep (order, on/off each)
       speaks:  on | off, voice short (the assistant's 2–3 sentences) | full
       when:    a window, workdays or every day, once a day; starts on a
@@ -31,7 +31,9 @@ BRIEF_COLLECTION = "briefs"
 BRIEF_SCHEMA_VERSION = 1
 BRIEF_ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,63}$"
 
-SectionId = Literal["weather", "events", "leave_by", "doors", "car", "bins", "reminders", "sleep"]
+SectionId = Literal[
+    "weather", "events", "leave_by", "doors", "car", "bins", "packages", "reminders", "sleep"
+]
 SECTION_IDS: tuple[str, ...] = (
     "weather",
     "events",
@@ -39,6 +41,7 @@ SECTION_IDS: tuple[str, ...] = (
     "doors",
     "car",
     "bins",
+    "packages",
     "reminders",
     "sleep",
 )

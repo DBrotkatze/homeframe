@@ -15,6 +15,7 @@ import {
 import { brightnessToPercent, formatTime, isolate } from '../core/format.js';
 import { t as tr } from '../core/i18n.js';
 import { petMeal } from '../core/pets.js';
+import { getPackages } from '../core/packages.js';
 import { avatarStyle } from '../core/people.js';
 import { getJson, postJson } from '../runtime/api.js';
 import { groupOf, playerPhase } from '../core/playing.js';
@@ -35,7 +36,7 @@ const TILE_ICON = {
   light: 'light', cover: 'cover', media: 'music', climate: 'climate', fan: 'fan', scene: 'tune',
   camera: 'camera', page: 'list', timer: 'timer', entity: 'sensor', pets: 'food',
   sensor: 'sensor', switch: 'switch', lock: 'lock', appliance: 'autorenew', power: 'power', vacuum: 'vacuum',
-  alarm: 'shieldHome', energy: 'flash', live_tv: 'mediaPlayer',
+  alarm: 'shieldHome', energy: 'flash', live_tv: 'mediaPlayer', packages: 'package',
 };
 
 /** A binary sensor's two states in words, by its class (tiles for any device). */
@@ -184,6 +185,21 @@ export function tileValue(tile, states, ctx = {}) {
       // Refreshed every fifteen seconds (ctx.snapTick): a fixed URL is a
       // picture the browser keeps — the front door showed 9 AM at 9 PM.
       return { value: tr('window.tile.live'), image: frigate && tile.camera ? snapshotFor(frigate, tile.camera, ctx.snapTick) : null };
+    case 'packages': {
+      // Packages (#348, backend deliveries/): one at the door lights the tile
+      // (a tap opens its camera, window-open.js), else today's count, else what
+      // was delivered; "—" until the first read.
+      const view = ctx.packages ?? getPackages();
+      if (!view?.on) return { value: '—' };
+      if (view.porch) return { value: tr('packages.tile.porch'), on: true, attention: true };
+      const today = Number(view.today);
+      const delivered = Number(view.delivered_count) || 0;
+      if (Number.isFinite(today) && today > delivered) return { value: tr('packages.tile.coming', { count: today - delivered }), on: true };
+      if (delivered > 0) return { value: tr('packages.tile.delivered', { count: delivered }) };
+      const onTheWay = Number(view.on_the_way);
+      if (Number.isFinite(onTheWay) && onTheWay > 0) return { value: tr('packages.tile.onTheWay', { count: onTheWay }) };
+      return { value: tr('packages.tile.none') };
+    }
     case 'pets': {
       // Pets fed (#157): the house's pets and today's feedings (chores/), as
       // the face last read them (`ctx.pets`); null until the first read.

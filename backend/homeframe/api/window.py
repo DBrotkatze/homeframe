@@ -77,6 +77,16 @@ def _has_teams(ctx: AppContext) -> bool:
         return False
 
 
+def _packages_on(ctx: AppContext) -> bool:
+    """Whether Packages is on (deliveries/service.py)."""
+    from homeframe.features.gates import feature_on
+
+    try:
+        return feature_on(ctx, "packages")
+    except Exception:  # noqa: BLE001 - the room's tiles do not wait on the switches
+        return False
+
+
 async def _inputs(ctx: AppContext, room_id: str) -> dict[str, Any]:
     room = ctx.panels.get_room(room_id)
     area = ctx.registry.get_area(room_id)
@@ -140,6 +150,12 @@ async def _inputs(ctx: AppContext, room_id: str) -> dict[str, Any]:
         sports = Candidate("sports", "sports", "Sports", default=False)
         plan["_objects"].append(sports)
         plan["candidates"].append(sports.to_dict())
+    if _packages_on(ctx):
+        # Packages (#348): one tile, offered once the feature is on, and never
+        # picked for anybody.
+        packages = Candidate("packages", "packages", "Packages", default=False)
+        plan["_objects"].append(packages)
+        plan["candidates"].append(packages.to_dict())
     return {
         "name": name,
         "plan": plan,

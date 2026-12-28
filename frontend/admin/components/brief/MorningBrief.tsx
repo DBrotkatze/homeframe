@@ -40,6 +40,7 @@ const SECTION_KEY: Record<BriefSectionId, string> = {
   doors: 'admin.brief.section.doors',
   car: 'admin.brief.section.car',
   bins: 'admin.brief.section.bins',
+  packages: 'admin.brief.section.packages',
   reminders: 'admin.brief.section.reminders',
   sleep: 'admin.brief.section.sleep',
 };

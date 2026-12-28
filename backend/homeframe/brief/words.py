@@ -169,6 +169,14 @@ def _bins(facts: Mapping[str, Any], *, short: bool) -> str | None:
     return f"{bins.rstrip('.')}." if isinstance(bins, str) and bins else None
 
 
+def _packages(facts: Mapping[str, Any], *, short: bool) -> str | None:
+    """"2 packages come today. Delivered: UPS." (deliveries/words.py), in English
+    as the rest of the brief is said."""
+    from homeframe.deliveries.words import brief
+
+    return brief("en", facts.get("packages")) or None
+
+
 _SAY = {
     "weather": _weather,
     "events": _events,
@@ -176,6 +184,7 @@ _SAY = {
     "doors": _doors,
     "car": _car,
     "bins": _bins,
+    "packages": _packages,
     "reminders": _reminders,
     "sleep": _sleep,
 }

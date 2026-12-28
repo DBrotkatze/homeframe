@@ -39,6 +39,7 @@ NAMES: tuple[str, ...] = (
     "cook",
     "custom_tiles",
     "dashboards",
+    "deliveries",
     "dependency_status",
     "device_health",
     "esp_screens",

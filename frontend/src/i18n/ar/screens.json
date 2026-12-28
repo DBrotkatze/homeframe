@@ -1002,5 +1002,14 @@
   "window.climate.nowSmall": "الآن {temp}°",
   "time.justNow": "قبل لحظات",
   "time.soon": "بعد لحظات",
-  "time.never": "أبدًا"
+  "time.never": "أبدًا",
+  "packages.porch": "طرد عند الباب",
+  "packages.today": "{count, plural, one {طرد واحد اليوم} two {طردان اليوم} few {# طرود اليوم} many {# طردًا اليوم} other {# طرد اليوم}}",
+  "packages.delivered": "سُلِّم: {names}",
+  "packages.deliveredSome": "سُلِّم {count}",
+  "packages.tile.porch": "عند الباب",
+  "packages.tile.coming": "{count} في الطريق اليوم",
+  "packages.tile.delivered": "سُلِّم {count}",
+  "packages.tile.onTheWay": "{count} في الطريق",
+  "packages.tile.none": "لا شيء اليوم"
 }

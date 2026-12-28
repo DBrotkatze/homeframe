@@ -57,6 +57,7 @@
   "admin.nav.household.tab.countdowns.label": "Countdowns",
   "admin.nav.household.tab.records.label": "Protokolle",
   "admin.nav.household.tab.sports.label": "Sport",
+  "admin.nav.household.tab.packages.label": "Pakete",
   "admin.nav.people.tab.permissions.label": "Berechtigungen",
   "admin.nav.household.tab.inbox.label": "Posteingang",
   "admin.nav.screensAttention": "{attention} von {total, plural, one {# Bildschirm} other {# Bildschirmen}} {attention, plural, one {braucht} other {brauchen}} Aufmerksamkeit",

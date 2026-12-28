@@ -11,6 +11,7 @@
  * open is pushed over it, so Back is the level under, kept as it was left.
  */
 
+import { getPackages } from '../core/packages.js';
 import { setText } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { scopedBoard } from '../core/playing.js';
@@ -139,6 +140,12 @@ export function installOpen(w) {
     }
     if (tile.kind === 'pets') {
       void w.feedPets?.();
+      return;
+    }
+    if (tile.kind === 'packages') {
+      // A package at the door (#348): its camera, when one sees it.
+      const camera = getPackages()?.porch?.camera;
+      if (camera) openCamera(camera);
       return;
     }
     if (tile.kind === 'switch' && tile.entity) {

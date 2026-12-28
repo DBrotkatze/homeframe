@@ -21,6 +21,7 @@
   "admin.brief.section.doors": "Doors left open",
   "admin.brief.section.car": "The car",
   "admin.brief.section.bins": "Bins day",
+  "admin.brief.section.packages": "Packages today",
   "admin.brief.section.reminders": "Reminders",
   "admin.brief.section.sleep": "How they slept",
   "admin.brief.trigger.leftBedroom": "Leaves the bedroom",
