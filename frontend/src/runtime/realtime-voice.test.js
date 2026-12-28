@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HALF_TAIL_MS, HELD_CHUNKS, SUSTAIN_CHUNKS } from './mic-gate.js';
+import { ECHO_LEARN } from './barge-in.js';
 import { createRealtimeVoice, END_GRACE_MS, hostMic, PLAY_RATE, startRealtime } from './realtime-voice.js';
 
 /** A page with a pretend socket, speaker and microphone. */
@@ -135,7 +136,7 @@ describe('talking over an answer, decided on the screen', () => {
     socket.hear(pcm(2400, 100).buffer);
     expect(w.states.at(-1).state).toBe('replying');
     // The answer's echo, quieter than speech over it: nothing happens.
-    for (let i = 0; i < 5; i += 1) w.speak(pcm(1024, 2000));
+    for (let i = 0; i < ECHO_LEARN; i += 1) w.speak(pcm(1024, 2000));
     expect(w.nodes.some((n) => n.stopped)).toBe(false);
     // Somebody talks over it, for a third of a second.
     for (let i = 0; i < SUSTAIN_CHUNKS; i += 1) w.speak(pcm(1024, 9000));
@@ -170,7 +171,7 @@ describe('what was heard of an answer, for the provider\'s history (#325)', () =
     socket.hear(pcm(2400, 100).buffer);
     socket.hear(pcm(2400, 100).buffer);
     speaker.currentTime = 1.3;
-    for (let i = 0; i < 5; i += 1) w.speak(pcm(1024, 2000));
+    for (let i = 0; i < ECHO_LEARN; i += 1) w.speak(pcm(1024, 2000));
     for (let i = 0; i < SUSTAIN_CHUNKS; i += 1) w.speak(pcm(1024, 9000));
     expect(stops(socket)).toEqual([{ type: 'stop', played_ms: 150 }]);
     voice.stop();
@@ -301,7 +302,7 @@ describe('realtime voice in the Homeframe app (the app\'s microphone)', () => {
     socket.open();
     const say = (level) => { w.win.__hfMic([b64(new Array(1024).fill(level))]); now += 64; };
     socket.hear(pcm(24000, 100).buffer);
-    for (let i = 0; i < HELD_CHUNKS; i += 1) say(800);
+    for (let i = 0; i < Math.max(HELD_CHUNKS, ECHO_LEARN); i += 1) say(800);
     expect(socket.sent).toHaveLength(0);
     for (let i = 0; i < SUSTAIN_CHUNKS; i += 1) say(20000);
     const stop = socket.sent.findIndex((m) => typeof m === 'string' && JSON.parse(m).type === 'stop');

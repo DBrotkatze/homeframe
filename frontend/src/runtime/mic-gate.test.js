@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ECHO_LEARN } from './barge-in.js';
 import {
   CONFIRM_MS, createMicGate, DUPLEX_TAIL_MS, HALF_TAIL_MS, SUSTAIN_CHUNKS, talkOverMode, TRIPS_TO_HALF,
 } from './mic-gate.js';
@@ -58,14 +59,14 @@ describe('with echo cancellation (duplex)', () => {
 
   it('a short loud sound over the answer is not talking over it', () => {
     const { hear } = gated({ echoCancelled: true });
-    for (let i = 0; i < 6; i += 1) hear(2000, true);
+    for (let i = 0; i < ECHO_LEARN; i += 1) hear(2000, true);
     for (let i = 0; i < SUSTAIN_CHUNKS - 1; i += 1) expect(hear(15000, true).barge).toBe(false);
     expect(hear(2000, true).barge).toBe(false);
   });
 
   it('talking over it stops the answer, then sends the held sound once the person is still heard', () => {
     const { hear, wait } = gated({ echoCancelled: true });
-    for (let i = 0; i < 6; i += 1) hear(2000, true);
+    for (let i = 0; i < ECHO_LEARN; i += 1) hear(2000, true);
     let out;
     for (let i = 0; i < SUSTAIN_CHUNKS; i += 1) out = hear(15000, true);
     expect(out.barge).toBe(true);
@@ -82,7 +83,7 @@ describe('with echo cancellation (duplex)', () => {
   it('a talk-over that goes quiet with the speaker was the echo: dropped, and auto stops listening over answers', () => {
     const { gate, hear, wait } = gated({ echoCancelled: true });
     for (let trip = 0; trip < TRIPS_TO_HALF; trip += 1) {
-      for (let i = 0; i < 6; i += 1) hear(2000, true);
+      for (let i = 0; i < ECHO_LEARN; i += 1) hear(2000, true);
       for (let i = 0; i < SUSTAIN_CHUNKS; i += 1) hear(15000, true);
       wait(CONFIRM_MS);
       const out = hear(300, false);
@@ -96,7 +97,7 @@ describe('with echo cancellation (duplex)', () => {
   it('on stays on after false starts', () => {
     const { gate, hear, wait } = gated({ choice: 'on', echoCancelled: false });
     for (let trip = 0; trip < TRIPS_TO_HALF + 1; trip += 1) {
-      for (let i = 0; i < 6; i += 1) hear(2000, true);
+      for (let i = 0; i < ECHO_LEARN; i += 1) hear(2000, true);
       for (let i = 0; i < SUSTAIN_CHUNKS; i += 1) hear(15000, true);
       wait(CONFIRM_MS);
       hear(300, false);
