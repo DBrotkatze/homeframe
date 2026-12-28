@@ -1,0 +1,1 @@
+- **Every child has Kid rights:** a child added under Chores, or ticked Kid before 0.3.9, now has the Kid profile under Permissions. Until now they counted as an adult. Homeframe mends old records when it starts. A profile you chose on purpose stays.

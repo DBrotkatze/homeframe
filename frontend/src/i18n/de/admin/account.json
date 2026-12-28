@@ -1,5 +1,5 @@
 {
-  "admin.account.pin.hint": "Ein Widget, dessen Aktion eine PIN verlangt – etwa ein Schloss oder das Garagentor –, fragt vor dem Auslösen danach. Jede Person hat ihre eigene PIN: Zwei Personen können nicht dieselbe wählen, und ein Wandbildschirm merkt sich, wessen PIN was geöffnet hat. Gespeichert wird nur der Hash, hier wird die PIN nie angezeigt.",
+  "admin.account.pin.hint": "Ein Wandbildschirm fragt nach der PIN eines Erwachsenen, bevor er eine Tür, ein Tor, die Garage oder die Alarmanlage öffnet, und vor jeder Aktion, die eine PIN verlangt. Jede Person hat ihre eigene PIN: Zwei Personen können nicht dieselbe wählen, und ein Wandbildschirm hält fest, wessen PIN was geöffnet hat. Gespeichert wird nur ihr Hash, und hier wird sie nie angezeigt.",
   "admin.account.pin.householdPin": "Wandbildschirme akzeptieren noch die eine PIN, die vor den persönlichen PINs der Erwachsenen festgelegt wurde, und Aktivität kann nur „die Haushalts-PIN“ nennen. Jeder Erwachsene sollte hier eine eigene PIN festlegen; die alte funktioniert auf den Wandbildschirmen nicht mehr, sobald der erste Erwachsene das getan hat.",
   "admin.account.language.title": "Deine Sprache",
   "admin.account.language.hint": "Wie diese Verwaltung und dein Handy das Datum schreiben. Bildschirme an der Wand zeigen ihre eigene Sprache, die auf der Seite des jeweiligen Bildschirms gewählt wird, oder die des Hauses (Design → Aussehen).",
@@ -53,7 +53,7 @@
   "admin.account.pin.setDone": "PIN gesetzt. Bildschirme fragen jetzt vor sensiblen Aktionen danach.",
   "admin.account.pin.setFailed": "Die PIN konnte nicht gesetzt werden",
   "admin.account.pin.confirm.title": "PIN löschen?",
-  "admin.account.pin.confirm.body": "Bildschirme fragen vor sensiblen Aktionen dann nicht mehr nach einer PIN.",
+  "admin.account.pin.confirm.body": "Bildschirme fragen vor sensiblen Aktionen dann nicht mehr nach einer PIN, und Wandbildschirme können Türen, Tore, die Garage und die Alarmanlage erst wieder öffnen, wenn jemand eine PIN festlegt.",
   "admin.account.pin.clear": "PIN löschen",
   "admin.account.pin.clearing": "Wird gelöscht…",
   "admin.account.pin.cleared": "PIN gelöscht.",

@@ -1,0 +1,1 @@
+- **Walls say where to set a PIN:** with no PIN set, a wall that won't open a door now says to set one under Account, where it used to say "try again". Clearing your PIN now warns that walls can't open doors until one is set again.

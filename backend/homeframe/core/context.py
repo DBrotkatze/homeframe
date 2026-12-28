@@ -540,6 +540,11 @@ class AppContext:
             context, store.collection(CONFIG_COLLECTION, current_version=HA_SCHEMA_VERSION)
         )
         services.gate = context.permissions.gate
+        try:
+            # A child ticked Kid before 0.3.9, or added under Chores, was Adult.
+            context.permissions.settle_kids()
+        except Exception:  # noqa: BLE001 - the next start tries again
+            log.exception("permissions_settle_kids_failed")
         # Who used a guarded control from a shared screen (#150).
         services.witness = context.permissions.note_guarded
         # Each approved scene and script is checked as Home Assistant connects
