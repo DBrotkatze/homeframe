@@ -181,3 +181,21 @@ def test_apps_are_named_by_their_package(house) -> None:
     with pytest.raises(ValueError):
         kid_time.KidApps(blocked=["not a package"])
     assert kid_time.KidApps(free=["a.b", "a.b"]).free == ["a.b"]
+
+
+def test_a_burst_of_changes_is_one_send_to_each_tv(house, monkeypatch) -> None:
+    monkeypatch.setattr(kid_time, "COALESCE_SECONDS", 0.01)
+
+    async def burst() -> None:
+        house.service.start(asyncio.get_running_loop())
+        house.hub.sent.clear()
+        # The ledger tells its listener of each change; a ticked chore tells it once a kid.
+        house.ctx._allowance.use(ROBIN, "tv", 60)  # noqa: SLF001
+        house.service.push(ROBIN, None)
+        house.service.push(SKY, "console")
+        await asyncio.sleep(0.2)
+
+    asyncio.run(burst())
+    sent = [m for _tv, m in house.hub.sent if m["type"] == "kid_time"]
+    assert len(sent) == 1
+    assert kid(sent[0], ROBIN)["used_s"] == 60

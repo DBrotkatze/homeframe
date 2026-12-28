@@ -60,6 +60,8 @@ SETUP_ID = "tv_time"
 LIVE_TV = "homeframe.live_tv"
 #: The viewer who is a grown-up: nothing counts, nothing is locked.
 ADULT = "adult"
+#: How long a change waits for the ones right behind it before the TVs are told.
+COALESCE_SECONDS = 0.2
 #: The most a grown-up adds in one go, from the TV.
 MOST_MORE = 180
 PACKAGE_PATTERN = r"^[A-Za-z0-9_.]{1,150}$"
@@ -117,6 +119,7 @@ class KidTime:
         self._sent: dict[str, str] = {}
         self._loop: asyncio.AbstractEventLoop | None = None
         self._tasks: set[asyncio.Task] = set()
+        self._pending = False
         self.ledger = allowance_of(ctx)
 
     # --- the setup ----------------------------------------------------------
@@ -339,6 +342,9 @@ class KidTime:
         return sent
 
     async def _send_all(self) -> None:
+        # A burst of changes (a chore ticked tells every "chores first" kid) is one send.
+        await asyncio.sleep(COALESCE_SECONDS)
+        self._pending = False
         for tv_id in self.setup().tvs:
             try:
                 await self.send(tv_id)
@@ -352,8 +358,9 @@ class KidTime:
 
     def push(self, _person: str | None = None, kind: str | None = None) -> None:
         """The ledger's listener: a TV kind changed (or a gate may have moved)."""
-        if kind not in (None, KIND):
+        if kind not in (None, KIND) or self._pending:
             return
+        self._pending = True
         self._schedule(self._send_all())
 
     def start(self, loop: asyncio.AbstractEventLoop) -> None:
@@ -364,6 +371,7 @@ class KidTime:
         loop = self._loop
         if loop is None or loop.is_closed():
             coro.close()
+            self._pending = False
             return
         try:
             running = asyncio.get_running_loop()

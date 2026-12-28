@@ -53,6 +53,12 @@ object KidTime {
     }
 
     @Synchronized private fun set(next: KidTimeInfo?) {
+        // Somebody else watching now: what was counted is the one before's, sent as theirs.
+        val before = info.value
+        if (before != null && before.viewer != next?.viewer) {
+            report(before.viewer, System.currentTimeMillis())
+            unreportedMs = 0
+        }
         // what the server says now counts everything this TV sent it
         unconfirmedS = 0
         info.value = next?.takeIf { it.on }
