@@ -1,0 +1,1 @@
+- **Board files with named pages (#327):** a shared board file that has named pages now asks for Homeframe 0.3.9, the first release that reads them, instead of 0.3.8.
