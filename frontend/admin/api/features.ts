@@ -81,6 +81,12 @@ export interface AttentionItem {
   detail: string;
   fix: string;
   help: string;
+  /**
+   * What the broken thing's own check said, empty where the server fell back to
+   * its own sentence (#332): the admin says those and `text` in its language.
+   * An older server leaves it out.
+   */
+  said?: { message: string; fix: string };
 }
 
 export interface FeatureCatalog {

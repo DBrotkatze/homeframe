@@ -14,11 +14,11 @@ Floors in Home Assistant are not used yet. Homeframe has its own floor setting p
 
 ## How Homeframe finds it
 
-Rooms are read from Home Assistant when it connects and whenever an area changes. In Household → Rooms you can leave an area out; that choice is kept.
+Rooms are read from Home Assistant when it connects and whenever an area changes. In Rooms you can leave an area out; that choice is kept.
 
 ## Main screen for voice
 
-A room with two or more screens (wall screens, tablets, TVs) can have one picked as its main screen for voice: in Household → Rooms, open the room's **Sensors** and pick it under **Main screen for voice**. "Show the weather" said in that room without naming a screen then goes only to that screen. "On the screen" said there goes to it when it is a wall screen or tablet, and "on the TV" when it is a TV; otherwise they go to every screen or every TV in the room. Left on **Every screen in the room**, it goes to all of them, as it always did. Naming a screen or the room ("on the kitchen screen", "in the kitchen") still works as before, and a camera asked for that way still pops on the room's wall screen when the main screen is its TV. Photo frames are not offered: they show photos only.
+A room with two or more screens (wall screens, tablets, TVs) can have one picked as its main screen for voice: in Rooms, open the room's **Sensors** and pick it under **Main screen for voice**. "Show the weather" said in that room without naming a screen then goes only to that screen. "On the screen" said there goes to it when it is a wall screen or tablet, and "on the TV" when it is a TV; otherwise they go to every screen or every TV in the room. Left on **Every screen in the room**, it goes to all of them, as it always did. Naming a screen or the room ("on the kitchen screen", "in the kitchen") still works as before, and a camera asked for that way still pops on the room's wall screen when the main screen is its TV. Photo frames are not offered: they show photos only.
 
 ## Common problems
 

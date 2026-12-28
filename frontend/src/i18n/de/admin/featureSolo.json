@@ -1,0 +1,14 @@
+{
+  "admin.featureSolo.boards": "Boards haben Uhr, Kalender, Wetter, Fotos, Listen, Aufgaben und Notizen, aber keine Geräte zum Steuern.",
+  "admin.featureSolo.rooms": "Räume legst du in Homeframe von Hand an; es gibt darin keine Geräte zum Steuern.",
+  "admin.featureSolo.phone_view": "Jede Person bekommt ein Board; es wechselt nicht, wenn sie das Haus verlässt.",
+  "admin.featureSolo.night_mode": "Bildschirme dimmen und schlafen nach Uhrzeit, nicht wenn das Haus schlafen geht.",
+  "admin.featureSolo.battery_care": "Nur auf Tablets, die ihre Ladung selbst begrenzen (Samsung); eine smarte Steckdose braucht Home Assistant.",
+  "admin.featureSolo.esp_touchscreens": "Der Bildschirm zeigt Uhrzeit, Datum, Wetter und die aktuelle Warnung, ohne Buttons: Ein ESPHome-Gerät kann nur über Home Assistant etwas auslösen.",
+  "admin.featureSolo.morning_brief": "Wetter, Termine, Countdowns und Notizen, für den ganzen Haushalt; keine Losgehzeit und kein Schlaf.",
+  "admin.featureSolo.guest_board": "Das Gäste-Board zeigt Uhr, Wetter und Fotos, ohne Steuerung.",
+  "admin.featureSolo.camera_popups": "Popups von Frigate funktionieren; die Raumprüfungen mit Anwesenheitssensoren nicht.",
+  "admin.featureSolo.greeting_by_name": "Die Begrüßung funktioniert; das eigene Briefing der Person zu zeigen braucht Home Assistant.",
+  "admin.featureSolo.alarms": "Wecker klingeln auf den Bildschirmen; sie können keine Lichter oder Lautsprecher einschalten.",
+  "admin.featureSolo.ok_to_wake": "Die Uhr erscheint nach ihren Zeiten auf dem Bildschirm. Kein Licht folgt ihr, und sie kann nicht früher durch ein Schlafsignal starten."
+}

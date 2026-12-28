@@ -235,7 +235,12 @@ def _attention(
     """One row per broken thing, naming what it stops, what is wrong, and
     what to do: "Camera popups can't work right now" / "The broker refused
     the sign-in. Check the password in Connections." A dependency never set up
-    is not an alarm: that is the Features page's "What you need"."""
+    is not an alarm: that is the Features page's "What you need".
+
+    `said` is what the dependency's own check said (the status board's words),
+    empty where this falls back to its own sentence: the admin says the
+    fallbacks and the "can't work" line in its language from
+    `admin.home.feature.*` (#332), held to these by a backend test."""
     dep = reg.dependencies[dep_id]
     wrong = state.message or f"{dep.name} isn't answering."
     action = state.fix or "Check that it's running. Homeframe checks again by itself."
@@ -247,11 +252,12 @@ def _attention(
         "detail": f"{wrong} {action}",
         "fix": action,
         "help": dep.help_article,
+        "said": {"message": state.message, "fix": state.fix},
     }
 
 
 def _board_attention(f: registry.Feature, board: dict[str, Any]) -> dict[str, Any]:
-    """A feature whose own part says it cannot do its job."""
+    """A feature whose own part says it cannot do its job (`said` as above)."""
     action = board["fix"] or "Open it to see what to do."
     return {
         "feature": f.id,
@@ -261,6 +267,7 @@ def _board_attention(f: registry.Feature, board: dict[str, Any]) -> dict[str, An
         "detail": f"{board['message']} {action}".strip() if board["message"] else action,
         "fix": action,
         "help": board["help"] or f.help_article,
+        "said": {"message": board["message"] or "", "fix": board["fix"] or ""},
     }
 
 

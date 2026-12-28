@@ -248,6 +248,72 @@ describe('what the server says of a feature, in the admin\'s language (#332)', (
   });
 });
 
+describe('what a connection adds, what it is and a feature\'s notes, in the admin\'s language (#332)', () => {
+  const SAID = ['featureAdds', 'depWhat', 'depWhy', 'featureBeta', 'featureSolo'];
+  const open = (name: string) => {
+    const row = screen.getByRole('listitem', { name });
+    fireEvent.click(row.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!);
+    return row;
+  };
+  const HA_MA = { ...MA, id: 'ha_music_assistant', name: 'Music Assistant in Home Assistant', state: 'working' as const,
+    what_it_is: 'The integration.', why: 'Rooms for speakers.' };
+  const music = feature({ needs: [
+    // No explanation of its own: the connection's own words say what it is.
+    { ...feature({}).needs[0]!, explanation: '' },
+    { ids: ['ha_music_assistant'], required: false, explanation: '', adds: "Finds each speaker's room for you.",
+      help: '', satisfied: true, dependency: HA_MA },
+  ] });
+  const beta = feature({
+    id: 'tablet_speaker', name: 'Tablet as a speaker', needs: [], state: 'ready', maturity: 'beta',
+    maturity_note: 'Built and unit-tested on the English side.',
+  });
+  const solo = feature({
+    id: 'phone_view', name: 'Phone view', needs: [], state: 'ready', standalone: 'limited',
+    standalone_note: 'Less without Home Assistant, in English.',
+  });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    _setFeatures({ ...CATALOG, mode: 'standalone', features: [music, beta, solo] });
+  });
+  afterEach(async () => { await setLocale('en-US'); });
+
+  it('says the server\'s English in English', () => {
+    render(<Features />);
+    const row = open('Whole-home music');
+    expect(within(row).getByText('A music server.')).toBeTruthy();
+    expect(within(row).getByText("Finds each speaker's room for you.")).toBeTruthy();
+    expect(document.body.textContent).toContain('Less without Home Assistant, in English.');
+  });
+
+  for (const tag of ['de', 'ar'] as const) {
+    it(`says what a met need adds, what a connection is, the beta and no-Home-Assistant notes in ${tag}`, async () => {
+      const words = translatedAdmin(tag);
+      for (const group of SAID) expect(Object.keys(words).some((id) => id.startsWith(`admin.${group}.`)), group).toBe(true);
+      registerCatalog(tag, words);
+      await setLocale(tag);
+      render(<Features />);
+      const row = open(words['admin.featureName.music_mode']!);
+      expect(within(row).getByText(words['admin.depWhat.music_assistant']!)).toBeTruthy();
+      expect(within(row).getByText(words['admin.featureAdds.music_mode.ha_music_assistant']!)).toBeTruthy();
+      expect(row.textContent).not.toMatch(/A music server|speaker's room/);
+      expect(document.body.textContent).toContain(words['admin.featureSolo.phone_view']!);
+      expect(document.body.textContent).not.toContain('in English');
+      const speaker = screen.getByRole('listitem', { name: words['admin.featureName.tablet_speaker']! });
+      expect(speaker.textContent).toContain(words['admin.featureBeta.tablet_speaker']!);
+    });
+  }
+
+  it('says a met need with nothing of its own by why the connection is wanted, in German', async () => {
+    const words = translatedAdmin('de');
+    registerCatalog('de', words);
+    await setLocale('de');
+    _setFeatures({ ...CATALOG, features: [feature({ needs: [{ ...music.needs[1]!, adds: '' }] })] });
+    render(<Features />);
+    const row = open(words['admin.featureName.music_mode']!);
+    expect(within(row).getByText(words['admin.depWhy.ha_music_assistant']!)).toBeTruthy();
+  });
+});
+
 describe('Connections, by dependency', () => {
   beforeEach(() => _setFeatures({ ...CATALOG, dependencies: [
     { ...MA, used_by: ['music_mode'] },

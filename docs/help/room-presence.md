@@ -15,13 +15,13 @@ From most useful to least:
 3. **[Face recognition](face-recognition.md)** in Frigate: a recognized face places a person in that camera's room.
 4. **A [bed sensor](sleep-sensors.md)**: puts a person in the bedroom at night.
 
-Then in Homeframe: People → each person → their watch's or phone's room sensor; Household → Rooms → each room's presence sensors, floor and cameras.
+Then in Homeframe: People → each person → their watch's or phone's room sensor; Rooms → each room's presence sensors, floor and cameras.
 
 With an [MQTT broker](mqtt.md), each person's room is also published to Home Assistant as a sensor.
 
 ## How Homeframe finds it
 
-Any sensor whose state is an area name works as a person's room sensor; Bermuda's area sensors are the usual one. Household → Where is everyone shows each person's room and the reasons, lane by lane.
+Any sensor whose state is an area name works as a person's room sensor; Bermuda's area sensors are the usual one. People → Where is everyone shows each person's room and the reasons, lane by lane.
 
 ## Common problems
 

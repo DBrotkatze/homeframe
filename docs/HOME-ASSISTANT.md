@@ -234,7 +234,7 @@ What the words mean:
   room TV"; a room alone is every screen in it), "the TV" (the one in the room
   you are in, else the house's only one) or "everywhere". With no screen said,
   it is the screens of the room the satellite is in, or only the room's
-  **main screen for voice** when you picked one (#241: Household → Rooms →
+  **main screen for voice** when you picked one (#241: Rooms →
   the room's **Sensors**, offered for a room with two or more screens; a
   main screen that is a TV still leaves a camera to the room's wall). A
   room said by name is still every screen in it. A satellite in no room
@@ -550,7 +550,7 @@ The publisher sends each feed as a JSON object with an integration token
 
 Artwork is named by the title's Plex rating key, `/plex/image/<rating key>/poster`
 or `/plex/image/<rating key>/art`: Homeframe fetches it from Plex (the address
-and token in Screens → Seasons) the first time a TV asks and keeps a copy, so a
+and token in Settings → Connections → Plex) the first time a TV asks and keeps a copy, so a
 TV never holds the Plex token.
 
 Before this, the publisher wrote the same JSON and small copies of the

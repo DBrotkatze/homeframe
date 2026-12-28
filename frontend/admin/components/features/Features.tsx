@@ -18,7 +18,7 @@ import { Section } from '../Shell';
 import { Chip, Empty, Input, Status, Switch } from '../ui/ad';
 import { BetaBadge, BetaNote } from './BetaBadge';
 import { inSentence, NeedLine } from './DependencyBadge';
-import { featureName, featureSummary, featureWhere } from './names';
+import { featureName, featureSummary, featureWhere, soloNote } from './names';
 import { TurnOn } from './TurnOn';
 import { hiddenStandalone, isStandalone, refreshFeatures, useFeatures } from './useFeatures';
 import { t } from '../../../src/core/i18n.js';
@@ -121,7 +121,7 @@ function FeatureRow({ feature, onStatus, onFlip, focused, standalone = false }: 
           <span className="hda-feature__summary">{featureSummary(feature)}</span>
           {standalone && feature.standalone === 'limited' && feature.standalone_note ? (
             <span className="hda-feature__summary hda-feature__limited">
-              {t('admin.solo.feature.limited', { note: feature.standalone_note })}
+              {t('admin.solo.feature.limited', { note: soloNote(feature) })}
             </span>
           ) : null}
           <BetaNote feature={feature} open={betaOpen} />

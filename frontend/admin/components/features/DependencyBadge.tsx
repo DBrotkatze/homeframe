@@ -16,7 +16,7 @@ import type { DependencyState as DepState, FeatureNeed } from '../../api/feature
 import { HelpLink } from '../help/HelpSheet';
 import { Note } from '../ui/ad';
 import { featureById, useFeatures } from './useFeatures';
-import { depName, depNameInSentence, featureName, needExplanation } from './names';
+import { depName, depNameInSentence, depWhat, depWhy, featureName, needAdds, needExplanation } from './names';
 import { t } from '../../../src/core/i18n.js';
 
 // The words are `admin.depState.<key>` (#332: Arabic said "Not set up").
@@ -72,7 +72,7 @@ export function NeedLine({ feature, need }: { feature: string; need: FeatureNeed
         {!need.required ? <span className="hda-need__optional">{t('admin.features.optional')}</span> : null}
       </div>
       <p className="hda-need__text">
-        {need.satisfied ? (need.adds || dep.why) : (needExplanation(feature, need) || dep.what_it_is)}
+        {need.satisfied ? (needAdds(feature, need) || depWhy(dep)) : (needExplanation(feature, need) || depWhat(dep))}
         {dep.message && !need.satisfied ? ` ${dep.message}` : ''}
       </p>
       {need.help ? <HelpLink article={need.help}>{t('admin.features.howToSetUp', { what: inSentence(dep) })}</HelpLink> : null}

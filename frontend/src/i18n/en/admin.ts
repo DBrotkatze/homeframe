@@ -14,17 +14,25 @@
  * Other languages keep one file each (`i18n/<tag>/admin.json`).
  *
  * Left out: what the server already says in English (`SERVER_SAID`), a
- * feature's summary, where it is set up and why it needs a connection
- * (features/registry.yaml through /api/features, #332). Their files are the
- * translators' English, held to the registry by a backend test
- * (test_feature_registry.py); bundling them would send the same words twice
- * (about 9 KB gzipped). Another language's parts of them are fetched like any
+ * feature's summary, where it is set up, why it needs a connection and what a
+ * met one adds, its beta and no-Home-Assistant notes, and what each
+ * connection is and why you might want it (features/registry.yaml through
+ * /api/features, #332). Their files are the translators' English, held to the
+ * registry by a backend test (test_feature_registry.py); bundling them would
+ * send the same words twice (about 20 KB gzipped). Another language's parts of them are fetched like any
  * other (admin/components/features/names.ts says them).
  */
-export const SERVER_SAID = ['featureNeed.json', 'featureSummary.json', 'featureWhere.json'];
+export const SERVER_SAID = [
+  'depWhat.json', 'depWhy.json', 'featureAdds.json', 'featureBeta.json', 'featureNeed.json',
+  'featureSolo.json', 'featureSummary.json', 'featureWhere.json',
+];
 
 const parts = import.meta.glob<Record<string, string>>(
-  ['./admin/*.json', '!./admin/featureSummary.json', '!./admin/featureWhere.json', '!./admin/featureNeed.json'],
+  [
+    './admin/*.json', '!./admin/depWhat.json', '!./admin/depWhy.json', '!./admin/featureAdds.json',
+    '!./admin/featureBeta.json', '!./admin/featureNeed.json', '!./admin/featureSolo.json',
+    '!./admin/featureSummary.json', '!./admin/featureWhere.json',
+  ],
   { eager: true, import: 'default' },
 );
 
