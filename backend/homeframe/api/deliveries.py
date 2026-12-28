@@ -47,7 +47,12 @@ async def now(
     ctx: AppContext = Depends(get_context),
     _viewer: Any = Depends(require_viewer),
 ) -> dict[str, Any]:
-    return {"packages": deliveries_of(ctx).view()}
+    service = deliveries_of(ctx)
+    if service.on() != bool(service.view().get("on")):
+        # Switched on or off under Features since the last look: read now, not
+        # at the next tick.
+        await service.refresh()
+    return {"packages": service.view()}
 
 
 @router.get("/admin")
