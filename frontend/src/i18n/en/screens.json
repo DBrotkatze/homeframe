@@ -1001,8 +1001,16 @@
   "time.justNow": "just now",
   "time.soon": "in a moment",
   "time.never": "never",
-  "chores.screen.left": "{kind, select, tv {TV} console {Console} internet {Internet} other {Screen time}} · {count, plural, one {# min left} other {# min left}}",
-  "chores.screen.up": "{kind, select, tv {TV} console {Console} internet {Internet} other {Screen time}} · done for today",
-  "chores.screen.after": "{kind, select, tv {TV} console {Console} internet {Internet} other {Screen time}} · after chores",
-  "chores.screen.line": "{kind, select, tv {TV time} console {Console time} internet {Internet time} other {Screen time}} today: {used} of {allowed} min used"
+  "chores.screen.kind.tv": "TV",
+  "chores.screen.kind.console": "Console",
+  "chores.screen.kind.internet": "Internet",
+  "chores.screen.kind.other": "Screen time",
+  "chores.screen.time.tv": "TV time",
+  "chores.screen.time.console": "Console time",
+  "chores.screen.time.internet": "Internet time",
+  "chores.screen.time.other": "Screen time",
+  "chores.screen.left": "{what} · {count, plural, one {# min left} other {# min left}}",
+  "chores.screen.up": "{what} · done for today",
+  "chores.screen.after": "{what} · after chores",
+  "chores.screen.line": "{what} today: {used} of {allowed} min used"
 }

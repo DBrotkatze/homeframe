@@ -128,18 +128,23 @@ export function unlockWords(unlock) {
  *  chores", "TV · done for today". One line a kind they have. */
 export function screenWords(allowances = {}) {
   return Object.entries(allowances).map(([kind, a]) => {
-    if (!a.gate_open) return t('chores.screen.after', { kind });
-    if (!a.open) return t('chores.screen.up', { kind });
-    return t('chores.screen.left', { kind, count: a.left });
+    const what = t(`chores.screen.kind.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
+    if (!a.gate_open) return t('chores.screen.after', { what });
+    if (!a.open) return t('chores.screen.up', { what });
+    return t('chores.screen.left', { what, count: a.left });
   });
 }
 
 /** The chart's longer line: "TV time today: 35 of 60 min used". */
 export function screenLines(allowances = {}) {
   return Object.entries(allowances).map(([kind, a]) => t('chores.screen.line', {
-    kind, used: Math.min(a.used, a.allowed), allowed: a.allowed,
+    what: t(`chores.screen.time.${SCREEN_KINDS.has(kind) ? kind : 'other'}`),
+    used: Math.min(a.used, a.allowed), allowed: a.allowed,
   }));
 }
+
+/** The kinds of screen time the chart has words for (backend allowance/model.py KINDS). */
+const SCREEN_KINDS = new Set(['tv', 'console', 'internet']);
 
 /** "3 more to go", or that the goal is reached and waits for a grown-up. */
 export function goalWords(goal) {

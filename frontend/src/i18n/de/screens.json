@@ -1001,8 +1001,16 @@
   "time.justNow": "gerade eben",
   "time.soon": "gleich",
   "time.never": "nie",
-  "chores.screen.left": "{kind, select, tv {TV} console {Konsole} internet {Internet} other {Bildschirmzeit}} · {count, plural, one {noch # Min.} other {noch # Min.}}",
-  "chores.screen.up": "{kind, select, tv {TV} console {Konsole} internet {Internet} other {Bildschirmzeit}} · für heute vorbei",
-  "chores.screen.after": "{kind, select, tv {TV} console {Konsole} internet {Internet} other {Bildschirmzeit}} · nach den Aufgaben",
-  "chores.screen.line": "{kind, select, tv {Fernsehzeit} console {Konsolenzeit} internet {Internetzeit} other {Bildschirmzeit}} heute: {used} von {allowed} Min. genutzt"
+  "chores.screen.kind.tv": "TV",
+  "chores.screen.kind.console": "Konsole",
+  "chores.screen.kind.internet": "Internet",
+  "chores.screen.kind.other": "Bildschirmzeit",
+  "chores.screen.time.tv": "Fernsehzeit",
+  "chores.screen.time.console": "Konsolenzeit",
+  "chores.screen.time.internet": "Internetzeit",
+  "chores.screen.time.other": "Bildschirmzeit",
+  "chores.screen.left": "{what} · {count, plural, one {noch # Min.} other {noch # Min.}}",
+  "chores.screen.up": "{what} · für heute vorbei",
+  "chores.screen.after": "{what} · nach den Aufgaben",
+  "chores.screen.line": "{what} heute: {used} von {allowed} Min. genutzt"
 }

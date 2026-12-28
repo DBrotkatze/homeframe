@@ -1001,8 +1001,16 @@
   "time.justNow": "قبل لحظات",
   "time.soon": "بعد لحظات",
   "time.never": "أبدًا",
-  "chores.screen.left": "{kind, select, tv {التلفاز} console {الجهاز} internet {الإنترنت} other {وقت الشاشة}} · {count, plural, zero {تبقى # دقيقة} one {تبقى دقيقة واحدة} two {تبقى دقيقتان} few {تبقى # دقائق} many {تبقى # دقيقة} other {تبقى # دقيقة}}",
-  "chores.screen.up": "{kind, select, tv {التلفاز} console {الجهاز} internet {الإنترنت} other {وقت الشاشة}} · انتهى لهذا اليوم",
-  "chores.screen.after": "{kind, select, tv {التلفاز} console {الجهاز} internet {الإنترنت} other {وقت الشاشة}} · بعد المهام",
-  "chores.screen.line": "{kind, select, tv {وقت التلفاز} console {وقت الجهاز} internet {وقت الإنترنت} other {وقت الشاشة}} اليوم: استُخدم {used} من {allowed} دقيقة"
+  "chores.screen.kind.tv": "التلفاز",
+  "chores.screen.kind.console": "جهاز الألعاب",
+  "chores.screen.kind.internet": "الإنترنت",
+  "chores.screen.kind.other": "وقت الشاشة",
+  "chores.screen.time.tv": "وقت التلفاز",
+  "chores.screen.time.console": "وقت جهاز الألعاب",
+  "chores.screen.time.internet": "وقت الإنترنت",
+  "chores.screen.time.other": "وقت الشاشة",
+  "chores.screen.left": "{what} · {count, plural, zero {تبقى # دقيقة} one {تبقى دقيقة واحدة} two {تبقى دقيقتان} few {تبقى # دقائق} many {تبقى # دقيقة} other {تبقى # دقيقة}}",
+  "chores.screen.up": "{what} · انتهى لهذا اليوم",
+  "chores.screen.after": "{what} · بعد المهام",
+  "chores.screen.line": "{what} اليوم: استُخدم {used} من {allowed} دقيقة"
 }

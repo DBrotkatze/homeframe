@@ -85,7 +85,7 @@ describe('screen time', () => {
     fireEvent.click(screen.getByLabelText('Chores first, then TV'));
     fireEvent.change(screen.getByLabelText('Reading for them'), { target: { value: 'free' } });
     fireEvent.change(screen.getByLabelText('Chat for them'), { target: { value: 'blocked' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]!);
     await waitFor(() => expect(mocks.saveTv).toHaveBeenCalled());
     expect(mocks.saveRule).toHaveBeenCalledWith({ person: 'local_robin', kind: 'tv', daily_minutes: 45, weekend_minutes: null, chores_first: true, active: true });
     expect(mocks.saveTv).toHaveBeenCalledWith({ tvs: [], apps: { local_robin: { blocked: ['com.example.chat'], free: ['org.example.reading'] } } });
@@ -96,7 +96,7 @@ describe('screen time', () => {
     render(<ScreenTime version={0} />);
     fireEvent.click((await screen.findAllByRole('button', { name: 'Add screen time' }))[0]!);
     fireEvent.change(screen.getByLabelText(/TV a day/), { target: { value: '' } });
-    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getAllByRole('button', { name: 'Save' })[0] as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('picks the TVs that ask who is watching', async () => {
