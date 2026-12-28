@@ -11,10 +11,26 @@ import { controllerPart } from './window-media.js';
 
 // The window's parts that load on demand (core/lazy.js), in as a screen has them
 // by the time anybody taps (prefetchParts): opens here are the same tick (#321).
-beforeAll(() => Promise.all([sheetsPart.load(), houseSheetsPart.load(), volumePart.load(), phonePart.load(), controllerPart.load()]));
+// The car's code too (window-car.js): its first import, inside a test's own wait, was slow under load.
+// The car's code (window-car.js) and the window itself too: their first import
+// under a loaded runner took seconds inside a test's own wait (#338, #332), so
+// it is paid here, in a hook with its own budget; a test's wait is then only the
+// microtasks of a module that is already in.
+beforeAll(() => Promise.all([sheetsPart.load(), houseSheetsPart.load(), volumePart.load(), phonePart.load(), controllerPart.load(),
+  import('./window-car.js')]), 60_000);
 
 // One arbiter per test (core/surface-manager.js): a board a test leaves open must not stand in front of the next.
-beforeEach(() => _resetSurfaceManager());
+// And the history entries the last one's sheets left (core/surface-manager.js
+// attachBack): jsdom runs history.go() a turn later, so its popstate landed in
+// the NEXT test, found a sheet just opened there and took it for the platform's
+// Back: the car's sheet opened and closed again before anything read it (the
+// 5 s timeouts in #338 and #332 were this, not a slow import). The turns that
+// carry it are waited out here, with no sheet open to be closed by it.
+beforeEach(async () => {
+  vi.useRealTimers();
+  _resetSurfaceManager();
+  for (let turn = 0; turn < 3; turn += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+});
 
 describe('the window never leaves itself', () => {
   it('every tile and row opens a window sheet; the classic detail and the old pages are never reached', async () => {
@@ -677,8 +693,8 @@ describe('the car in People', () => {
     root.querySelector('.hd-win__face').click();
     // The car's code is on demand (window-car.js): the sheet opens once it is in.
     const text = () => root.querySelector('.hd-win__overlay:not(.is-closing):not(.is-under) .hd-win__sheet')?.textContent ?? '';
-    // A loaded runner took over vitest's one second to import it (CI flake, #332).
-    await vi.waitFor(() => expect(text()).toContain('31%'), { timeout: 5000 });
+    // Already imported (beforeAll), so this waits only for the part's promise.
+    await vi.waitFor(() => expect(text()).toContain('31%'));
     for (const want of ['Car', '31%', '87 mi', 'Locked', 'Disconnected', 'Away']) expect(text()).toContain(want);
     root._destroy();
   });
