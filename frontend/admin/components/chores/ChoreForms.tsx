@@ -286,6 +286,13 @@ export function RewardForm({ initial, people, isNew, saving, onSave, onCancel }:
         <Field label="Reward"><Input value={draft.name} placeholder="Pick the film" maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
         <PointsField label="Costs" min={1} value={draft.cost} onChange={(cost) => setDraft({ ...draft, cost })} />
       </div>
+      <Field label={t('admin.chores.reward.grants')} hint={t('admin.chores.reward.grants.hint')}>
+        <Input type="number" inputMode="numeric" min={0} max={600} value={draft.grants?.minutes ?? 0}
+          onChange={(e) => {
+            const minutes = Math.max(0, Math.min(600, Math.round(Number(e.target.value) || 0)));
+            setDraft({ ...draft, grants: minutes ? { kind: 'tv', minutes } : null });
+          }} />
+      </Field>
       <Field label="Who can spend on it" as="div" hint="Nobody ticked is everybody.">
         <div className="flex flex-wrap gap-sm">
           {people.map((p) => <Check key={p.id} label={p.name} checked={draft.people.includes(p.id)} onChange={() => toggle(p.id)} />)}

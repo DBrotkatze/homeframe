@@ -1000,5 +1000,9 @@
   "window.remote.home": "Start",
   "time.justNow": "gerade eben",
   "time.soon": "gleich",
-  "time.never": "nie"
+  "time.never": "nie",
+  "chores.screen.left": "{kind, select, tv {TV} console {Konsole} internet {Internet} other {Bildschirmzeit}} · {count, plural, one {noch # Min.} other {noch # Min.}}",
+  "chores.screen.up": "{kind, select, tv {TV} console {Konsole} internet {Internet} other {Bildschirmzeit}} · für heute vorbei",
+  "chores.screen.after": "{kind, select, tv {TV} console {Konsole} internet {Internet} other {Bildschirmzeit}} · nach den Aufgaben",
+  "chores.screen.line": "{kind, select, tv {Fernsehzeit} console {Konsolenzeit} internet {Internetzeit} other {Bildschirmzeit}} heute: {used} von {allowed} Min. genutzt"
 }

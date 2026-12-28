@@ -1000,5 +1000,9 @@
   "window.climate.nowSmall": "now {temp}°",
   "time.justNow": "just now",
   "time.soon": "in a moment",
-  "time.never": "never"
+  "time.never": "never",
+  "chores.screen.left": "{kind, select, tv {TV} console {Console} internet {Internet} other {Screen time}} · {count, plural, one {# min left} other {# min left}}",
+  "chores.screen.up": "{kind, select, tv {TV} console {Console} internet {Internet} other {Screen time}} · done for today",
+  "chores.screen.after": "{kind, select, tv {TV} console {Console} internet {Internet} other {Screen time}} · after chores",
+  "chores.screen.line": "{kind, select, tv {TV time} console {Console time} internet {Internet time} other {Screen time}} today: {used} of {allowed} min used"
 }

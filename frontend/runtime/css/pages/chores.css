@@ -73,7 +73,8 @@
 .hd-chores__who .hd-chores__streak { color: var(--hd-win-warm); }
 .hd-win.is-night .hd-chores__who .hd-chores__streak { color: var(--hd-win-glow); }
 .hd-chores__streak-note,
-.hd-chores__wallet { margin: 0; color: var(--hd-win-fg-a62); }
+.hd-chores__wallet,
+.hd-chores__screen-line { margin: 0; color: var(--hd-win-fg-a62); }
 
 /* A goal (#136): what they are saving for, a bar, and how far there is to go.
    The bar steps, it does not glide; reached is green and one line, no more. */

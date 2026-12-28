@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  choreLine, choresSheet, fedWords, firstPerson, goalsReached, goalWords, grabWords, nextStep, personColour, stepPicture, streakNote, streakWords, tradeWorth, turnWords, unlockWords, windowWords,
+  choreLine, choresSheet, fedWords, firstPerson, goalsReached, goalWords, grabWords, nextStep, personColour, screenLines, screenWords, stepPicture, streakNote, streakWords, tradeWorth, turnWords, unlockWords, windowWords,
 } from './window-chores.js';
 
 /** A made-up family: Robin (a kid profile) and Alex (a grown-up with one chore). */
@@ -250,6 +250,31 @@ function house() {
   data.pets = [{ id: 'biscuit', name: 'Biscuit', species: 'dog', fed: [] }];
   return data;
 }
+
+describe('screen time on the chart (#344)', () => {
+  it("says a kid's TV time under their face and on their chart", () => {
+    const tv = { allowed: 60, used: 25, left: 35, open: true, gate_open: true, chores_first: false };
+    expect(screenWords({ tv })).toEqual(['TV · 35 min left']);
+    expect(screenWords({ tv: { ...tv, left: 1 } })).toEqual(['TV · 1 min left']);
+    expect(screenWords({ tv: { ...tv, open: false, left: 0 } })).toEqual(['TV · done for today']);
+    expect(screenWords({ tv: { ...tv, open: false, gate_open: false, chores_first: true } })).toEqual(['TV · after chores']);
+    expect(screenLines({ tv })).toEqual(['TV time today: 25 of 60 min used']);
+    // Over (a TV that was off the network) still reads as all of it.
+    expect(screenLines({ tv: { ...tv, used: 75 } })).toEqual(['TV time today: 60 of 60 min used']);
+    expect(screenWords(undefined)).toEqual([]);
+  });
+
+  it('draws them for a kid who has screen time, and nothing for one who has none', async () => {
+    const data = today();
+    data.people[1].allowances = { tv: { allowed: 60, used: 25, left: 35, open: true, gate_open: true, chores_first: false } };
+    const { root, built } = await mount({ today: vi.fn(async () => data) });
+    const faces = [...root.querySelectorAll('.hd-chores__person')];
+    expect(faces[1].querySelector('.hd-chores__screen').textContent).toBe('TV · 35 min left');
+    expect(faces[0].querySelector('.hd-chores__screen')).toBeNull();
+    expect(root.querySelector('.hd-chores__screen-line').textContent).toBe('TV time today: 25 of 60 min used');
+    built.destroy();
+  });
+});
 
 describe('chores the house knows about (#145)', () => {
   it('says what a sensor chore, an unlock and a feeding are', () => {

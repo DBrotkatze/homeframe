@@ -37,6 +37,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../api/chores', () => ({ choresApi: mocks }));
+// Screen time has its own tests (chores/ScreenTime.test.tsx).
+vi.mock('./chores/ScreenTime', () => ({ ScreenTime: () => null }));
 vi.mock('./ui/confirm', () => ({ confirmDialog: mocks.confirmDialog }));
 vi.mock('../api', () => ({ ApiError: class extends Error {} }));
 // The entity picker is its own component with its own tests: here, a plain field.
