@@ -1,5 +1,5 @@
 {
- "total": 2519,
+ "total": 2496,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 9,
@@ -22,10 +22,6 @@
   "admin/components/chores/HouseForms.tsx": 1,
   "admin/components/CoverLimits.tsx": 14,
   "admin/components/EntityPicker.tsx": 1,
-  "admin/components/features/BetaBadge.tsx": 2,
-  "admin/components/features/FeatureGate.tsx": 4,
-  "admin/components/features/Features.tsx": 13,
-  "admin/components/features/TurnOn.tsx": 4,
   "admin/components/FoundOnNetwork.tsx": 22,
   "admin/components/FullyDevice.tsx": 13,
   "admin/components/Groups.tsx": 28,

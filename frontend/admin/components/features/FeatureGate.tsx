@@ -10,7 +10,9 @@ import { useState } from 'react';
 import { api, ApiError } from '../../api';
 import { Button, EmptyState, Status } from '../ui/ad';
 import { isBeta } from './BetaBadge';
+import { featureName } from './names';
 import { featureById, isOn, refreshFeatures, useFeatures } from './useFeatures';
+import { t } from '../../../src/core/i18n.js';
 
 export function FeatureGate({ feature, children }: { feature: string; children: React.ReactNode }) {
   const catalog = useFeatures();
@@ -18,9 +20,10 @@ export function FeatureGate({ feature, children }: { feature: string; children: 
   const [error, setError] = useState<string | null>(null);
   if (isOn(catalog, feature)) return <>{children}</>;
   const info = featureById(catalog, feature)!;
+  const name = featureName(info);
   return (
     <EmptyState
-      title={`${info.name} is off`}
+      title={t('admin.features.gate.off', { name })}
       action={(
         <Button
           variant="primary"
@@ -37,13 +40,13 @@ export function FeatureGate({ feature, children }: { feature: string; children: 
             }
           }}
         >
-          {busy ? 'Turning on…' : `Turn on ${info.name}`}
+          {busy ? t('admin.features.gate.turningOn') : t('admin.features.gate.turnOn', { name })}
         </Button>
       )}
     >
-      {info.summary} <a href={`#/features/${info.id}`}>What it needs</a>
+      {info.summary} <a href={`#/features/${info.id}`}>{t('admin.features.whatItNeeds')}</a>
       {/* Inside the empty state's one line (a <p>), so a span, not the row's note. */}
-      {isBeta(info) ? <span> <strong>Beta.</strong> {info.maturity_note}</span> : null}
+      {isBeta(info) ? <span> <strong>{t('admin.features.gate.beta')}</strong> {info.maturity_note}</span> : null}
       {error ? <Status status={{ tone: 'error', message: error }} /> : null}
     </EmptyState>
   );
