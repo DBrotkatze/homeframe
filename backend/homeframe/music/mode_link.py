@@ -312,10 +312,10 @@ class Link:
         row = self._row(tv_id)
         if row is None or not row.get("last_ip"):
             return "No address for the TV yet"
-        from homeframe.tv import adb
+        from homeframe.tv import adb, reach
 
         try:
-            target = await adb.connect(row["last_ip"], int(row.get("adb_port") or 5555))
+            target = await reach.target(row)
             await adb.shell(target, "input keyevent KEYCODE_SLEEP", timeout=10)
         except Exception as exc:  # noqa: BLE001 - AdbError, a timeout
             return f"Could not reach the TV: {exc}"

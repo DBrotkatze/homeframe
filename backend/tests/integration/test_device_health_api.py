@@ -176,3 +176,52 @@ def test_device_health_is_for_admins_only(pi) -> None:
         assert anonymous.get("/api/device-health").status_code in (401, 403)
         assert anonymous.post("/api/device-health/panel/hall/diagnose").status_code in (401, 403)
         assert anonymous.post("/api/device-health/panel/hall/restart").status_code in (401, 403)
+
+
+def test_diagnose_says_a_tv_homeframe_cannot_reach_over_adb(
+    admin_client: AdminClient, monkeypatch
+) -> None:
+    """#333: a Chromecast paired over Wireless debugging restarted onto a new
+    port; it still checked in, its updates failed, and Diagnose said only
+    that its storage was low. Now the lost ADB link is the verdict."""
+    import json
+    import time
+
+    from homeframe.tv import adb, reach
+    from homeframe.tv import store as tv_db
+    from homeframe.tv.pubsub import hub
+
+    # Checking in: the TV's app is connected; only ADB is lost.
+    monkeypatch.setattr(hub, "online", lambda _tv_id: True)
+    tv_db.x(
+        "insert into tvs (id, room, name, token_hash, config, last_ip, adb_port, app_version,"
+        " state, last_seen, created) values ('den', 'den', 'Den TV', '', '{}', '192.0.2.200',"
+        " 44757, '0.3.9', ?, ?, 0)",
+        json.dumps({"storage_free_mb": 866}),
+        time.time(),
+    )
+    tried: list[int] = []
+
+    async def refused(ip, port=5555):
+        tried.append(port)
+        raise adb.AdbError(
+            f"can't connect to {ip}:{port}: failed to connect to '{ip}:{port}': Connection refused"
+        )
+
+    async def nothing_found(ip):
+        return None
+
+    monkeypatch.setattr(adb, "connect", refused)
+    monkeypatch.setattr(adb, "find_wireless_port", nothing_found)
+    reach.forget()
+    r = admin_client.post("/api/device-health/tv/den/diagnose")
+    assert r.status_code == 200, r.text
+    found = r.json()
+    checks = {c["id"]: c for c in found["checks"]}
+    assert found["verdict"]["id"] == "adb", found["verdict"]
+    assert checks["adb"]["result"] == "fail"
+    assert "44757" in checks["adb"]["params"]["error"]
+    assert tried == [44757, 5555]
+    ids = [c["id"] for c in found["checks"]]
+    assert ids.index("adb") < ids.index("storage")
+    reach.forget()

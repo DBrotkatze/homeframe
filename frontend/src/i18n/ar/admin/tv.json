@@ -30,5 +30,7 @@
   "admin.tv.face.photos": "الصور",
   "admin.tv.sportsLine": "الرياضة على الشاشة الرئيسية: مباراة فريق تتابعه، عندما تُلعب أو تكون اليوم",
   "admin.tv.cameras.notInFrigate": "{camera} (ليست في Frigate)",
-  "admin.tv.cameras.notInHa": "{camera} (ليست في Home Assistant)"
+  "admin.tv.cameras.notInHa": "{camera} (ليست في Home Assistant)",
+  "admin.tv.connectAgainHint": "لم يعد Homeframe يصل إلى التلفاز (شبكة Wi-Fi جديدة، أو إعادة ضبط، أو أُطفئ تصحيح الأخطاء اللاسلكي)؟ اتصل به من جديد: يقرنه الدليل ويحتفظ بإعداداته.",
+  "admin.tv.connectAgain": "الاتصال من جديد"
 }

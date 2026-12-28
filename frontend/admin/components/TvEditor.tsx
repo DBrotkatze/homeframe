@@ -448,12 +448,18 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
   const save = useAction();
   /** An ADB step is running: one at a time, so a double click cannot start two installs. */
   const [adbBusy, setAdbBusy] = useState(false);
-  /** The setup guide, open on this page: how a TV added but never installed is finished. */
-  const [guide, setGuide] = useState(false);
+  /** The setup guide, open on this page: how a TV added but never installed is finished,
+   *  and (`reconnect`, from the top) how one Homeframe lost its ADB link to is paired again (#333). */
+  const [guide, setGuide] = useState<boolean | 'reconnect'>(false);
   /** The house's language, named by "Use the house’s". */
   const house = useHouseLanguage();
   /** The house's row order (#315), named by "Use the house default". */
   const [houseRows, setHouseRows] = useState(undefined as string[] | undefined);
+
+  useEffect(() => {
+    // The guide opens at the top of the page; Connect again is at the bottom.
+    if (guide === 'reconnect') document.getElementById('tv-setup')?.scrollIntoView?.({ block: 'start' });
+  }, [guide]);
 
   useEffect(() => {
     let live = true;
@@ -616,7 +622,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
 
       {guide ? (
         <Section id="tv-setup" title="Set up this TV">
-          <TvSetup tv={tv} onClose={() => setGuide(false)} />
+          <TvSetup tv={tv} start={guide === 'reconnect' ? 'device' : undefined} onClose={() => setGuide(false)} />
         </Section>
       ) : !tv.app_version && (
         <div className="hda-row">
@@ -1110,6 +1116,8 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
               was (its settings live here on the server).
             </p>
             <div><Button size="sm" disabled={adbBusy} onClick={restore}>Set this TV up again</Button></div>
+            <p className="hda-dim hda-small">{t('admin.tv.connectAgainHint')}</p>
+            <div><Button size="sm" disabled={adbBusy} onClick={() => setGuide('reconnect')}>{t('admin.tv.connectAgain')}</Button></div>
             {adbOut && <pre className="m-0 max-h-65 overflow-auto rounded-(--radius-chip) border border-rule bg-paper-3 p-xs font-mono text-xs/[1.45] break-words whitespace-pre-wrap" data-testid="adb-output">{adbOut}</pre>}
           </Section>
         </div>

@@ -167,6 +167,13 @@ describe('the TV editor', () => {
     await waitFor(() => expect(mocks.saveConfig).toHaveBeenLastCalledWith('office', { locale: null }));
   });
 
+  it('connects to a TV it lost again with the setup guide, from the top (#333)', async () => {
+    render(<TvEditor id="office" onBack={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect again' }));
+    expect(await screen.findByText('Which TV is it?')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /Google TV/ })).toBeTruthy();
+  });
+
   it('sets how often the background changes, in plain words and within a day', async () => {
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },

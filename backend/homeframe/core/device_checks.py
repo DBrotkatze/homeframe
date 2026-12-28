@@ -1,7 +1,7 @@
 """Diagnose: the checks the Device health page runs for one screen (#123).
 
 Each check answers one question a person would ask about a screen that looks
-wrong, in order: can Homeframe reach it, is it drawing, does its board load,
+wrong, in order: can Homeframe reach it (and a TV over ADB), is it drawing, does its board load,
 is Home Assistant connected, is there room on it, is an update waiting, and
 then what its battery, Wi-Fi, temperature and restarts say.
 
@@ -91,6 +91,18 @@ def reachable(item: dict[str, Any], live: dict[str, Any]) -> Check:
     return _check(
         "reachable", "fail", "silent_tablet" if kind == "tablet" else "silent", minutes=minutes
     )
+
+
+def adb(item: dict[str, Any], live: dict[str, Any]) -> Check | None:
+    """A TV the server drives over ADB: updates, the phone remote and turning
+    it off need it, and a TV can check in without it (#333: a Chromecast paired
+    over Wireless debugging lost its port at a restart and stopped updating).
+    Said only for a TV the server looked at."""
+    if item.get("source") != "tv" or live.get("adb") is None:
+        return None
+    if live["adb"]:
+        return _check("adb", "ok", "reached")
+    return _check("adb", "fail", "lost", error=live.get("adb_error"))
 
 
 def drawing(item: dict[str, Any], live: dict[str, Any]) -> Check:
@@ -262,6 +274,7 @@ def run(item: dict[str, Any], live: dict[str, Any]) -> dict[str, Any]:
     else the first warning, else `None` (all good)."""
     checks = [
         reachable(item, live),
+        *[c for c in (adb(item, live),) if c],
         drawing(item, live),
         board(item, live),
         ha(item, live),

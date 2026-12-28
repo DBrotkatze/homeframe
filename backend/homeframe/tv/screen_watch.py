@@ -62,7 +62,7 @@ from datetime import datetime
 from typing import Any
 
 from homeframe.core.logging import get_logger
-from homeframe.tv import adb, store
+from homeframe.tv import adb, reach, store
 from homeframe.tv import platform as tv_platform
 
 log = get_logger(__name__)
@@ -333,7 +333,7 @@ async def _read(tv: dict[str, Any], targets: dict[str, str]) -> bool | None:
             _followed[tv["id"]] = now
             if tv["id"] not in targets:
                 try:
-                    targets[tv["id"]] = await adb.connect(tv["last_ip"], tv.get("adb_port") or 5555)
+                    targets[tv["id"]] = await reach.target(tv, background=True)
                 except adb.AdbError:
                     pass
             await _follow_set(tv, tv_set, targets)
@@ -344,7 +344,7 @@ async def _read(tv: dict[str, Any], targets: dict[str, str]) -> bool | None:
         out = await adb.shell(target, CMD, timeout=10)
         if "not found" not in out and "offline" not in out:
             return parse(out, previous)
-    targets[tv["id"]] = await adb.connect(tv["last_ip"], tv.get("adb_port") or 5555)
+    targets[tv["id"]] = await reach.target(tv, background=True)
     return parse(await adb.shell(targets[tv["id"]], CMD, timeout=10), previous)
 
 

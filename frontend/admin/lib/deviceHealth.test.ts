@@ -131,6 +131,18 @@ describe("Diagnose's checks", () => {
       .toMatch(/^Its processor is warm: /);
   });
 
+  it('says a TV out of ADB reach, and how to get it back (#333)', () => {
+    const lost: HealthCheck = { id: 'adb', result: 'fail', reason: 'lost',
+      params: { error: "can't connect to 192.0.2.200:44757: Connection refused" } };
+    expect(checkSentence(lost, 'The den TV')).toBe(
+      "Homeframe can’t reach The den TV over ADB, so it can’t update it, turn it off or use the phone remote. "
+      + "The TV said: can't connect to 192.0.2.200:44757: Connection refused",
+    );
+    const fix = checkFix(lost, 'The den TV') ?? '';
+    expect(fix).toMatch(/turn on Wireless debugging/);
+    expect(fix).toMatch(/Connect again/);
+  });
+
   it('has no fix for a check that passed', () => {
     expect(checkFix({ id: 'ha', result: 'ok', reason: 'connected', params: {} }, 'x')).toBeNull();
   });
@@ -150,6 +162,7 @@ describe("Diagnose's checks", () => {
       restarts: ['week'],
       alerts: ['in_app', 'in_app_fire_tv'],
       remote_access: ['on', 'on_timed'],
+      adb: ['reached', 'lost'],
     };
     for (const [id, list] of Object.entries(reasons)) {
       for (const reason of list) {

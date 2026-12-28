@@ -202,8 +202,10 @@ const INSTALL: [AdbAction, string][] = [
  * The guide. Without `tv` it starts at the room and creates the TV; with one it
  * picks up where this browser left it (or at the device step).
  */
-export function TvSetup({ tv, foundAt, onAdded, onClose }: {
+export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
   tv?: TvInfo;
+  /** Where the guide opens for a TV already added, in place of where it was left. */
+  start?: Step;
   /** Where a TV found on the network is ("ip", or "ip:port" when Wireless debugging is on). */
   foundAt?: string;
   onAdded?: () => void;
@@ -215,7 +217,7 @@ export function TvSetup({ tv, foundAt, onAdded, onClose }: {
   /** The Connect step's answer: Keep the connection says so when the TV already keeps it. */
   const [readyCheck, setReadyCheck] = useState<AdbCheck | null>(null);
   const [step, setStep] = useState<Step>(
-    tv ? saved.step && saved.step !== 'room' ? saved.step : tv.last_ip ? 'connect' : 'device' : 'room',
+    start ?? (tv ? saved.step && saved.step !== 'room' ? saved.step : tv.last_ip ? 'connect' : 'device' : 'room'),
   );
   const [device, setDevice] = useState<Device | null>(
     saved.device ?? (tv?.last_ip ? (tv.adb_port === 5555 ? 'shield' : 'google') : null)

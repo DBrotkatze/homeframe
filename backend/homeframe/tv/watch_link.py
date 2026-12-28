@@ -17,7 +17,7 @@ import uuid
 from typing import Any
 
 from homeframe.core.logging import get_logger
-from homeframe.tv import adb
+from homeframe.tv import adb, reach
 from homeframe.tv import platform as tv_platform
 from homeframe.tv import store as db
 from homeframe.tv.pubsub import hub
@@ -40,14 +40,13 @@ class TvWatchLink:
         return hub.online(tv_id)
 
     async def wake(self, tv_id: str) -> str | None:
-        rows = db.q("select last_ip, adb_port, state from tvs where id = ?", tv_id)
+        rows = db.q("select id, last_ip, adb_port, state from tvs where id = ?", tv_id)
         if rows and tv_platform.is_apple(rows[0]):
             return "An Apple TV can't be woken from Homeframe"
         if not rows or not rows[0]["last_ip"]:
             return "No address for the TV yet"
-        ip, port = rows[0]["last_ip"], int(rows[0]["adb_port"] or 5555)
         try:
-            target = await adb.connect(ip, port)
+            target = await reach.target(rows[0])
             await adb.shell(target, "input keyevent KEYCODE_WAKEUP", timeout=10)
         except Exception as exc:  # noqa: BLE001 - AdbError, a timeout: said, not raised
             log.warning("watch_wake_failed", tv=tv_id, error=str(exc))
@@ -56,12 +55,11 @@ class TvWatchLink:
 
     async def playback(self, tv_id: str) -> str | None:
         """Whether Plex is playing on the box: its media session over ADB."""
-        rows = db.q("select last_ip, adb_port, state from tvs where id = ?", tv_id)
+        rows = db.q("select id, last_ip, adb_port, state from tvs where id = ?", tv_id)
         if not rows or not rows[0]["last_ip"] or tv_platform.is_apple(rows[0]):
             return None
-        ip, port = rows[0]["last_ip"], int(rows[0]["adb_port"] or 5555)
         try:
-            target = await adb.connect(ip, port)
+            target = await reach.target(rows[0], background=True)
             out = await adb.shell(target, "dumpsys media_session", timeout=10)
         except Exception as exc:  # noqa: BLE001 - can't ask is not "not playing"
             log.info("watch_playback_unknown", tv=tv_id, error=str(exc))

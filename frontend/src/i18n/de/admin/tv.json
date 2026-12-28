@@ -30,5 +30,7 @@
   "admin.tv.face.hint": "Ein Ziffernblatt statt Fotos, nur für diesen TV.",
   "admin.tv.face.saver": "Als Bildschirmschoner",
   "admin.tv.face.photos": "Fotos",
-  "admin.tv.sportsLine": "Sport auf dem Startbildschirm: das Spiel eines verfolgten Teams, wenn eines läuft oder heute ist"
+  "admin.tv.sportsLine": "Sport auf dem Startbildschirm: das Spiel eines verfolgten Teams, wenn eines läuft oder heute ist",
+  "admin.tv.connectAgainHint": "Homeframe erreicht den Fernseher nicht mehr (ein neues WLAN, ein Zurücksetzen oder kabelloses Debugging ausgeschaltet)? Verbinde ihn erneut: Die Anleitung koppelt ihn und behält seine Einstellungen.",
+  "admin.tv.connectAgain": "Erneut verbinden"
 }

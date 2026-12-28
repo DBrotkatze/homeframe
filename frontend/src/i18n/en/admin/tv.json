@@ -30,5 +30,7 @@
   "admin.tv.houseRows.hint": "The order of the rows on every TV's home screen. A TV can have its own order on its page, under Extras.",
   "admin.tv.houseRows.saving": "Saving…",
   "admin.tv.houseRows.saved": "Saved. TVs using the house default have it now.",
-  "admin.tv.sportsLine": "Sports on the home screen: a followed team's game, when one is on or today"
+  "admin.tv.sportsLine": "Sports on the home screen: a followed team's game, when one is on or today",
+  "admin.tv.connectAgainHint": "Homeframe can’t reach the TV any more (a new Wi-Fi network, a reset, or Wireless debugging turned off)? Connect to it again: the guide pairs it and keeps its settings.",
+  "admin.tv.connectAgain": "Connect again"
 }
