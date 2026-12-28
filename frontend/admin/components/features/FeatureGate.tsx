@@ -45,8 +45,9 @@ export function FeatureGate({ feature, children }: { feature: string; children: 
       )}
     >
       {featureSummary(info)} <a href={`#/features/${info.id}`}>{t('admin.features.whatItNeeds')}</a>
-      {/* Inside the empty state's one line (a <p>), so a span, not the row's note. */}
-      {isBeta(info) ? <span> <strong>{t('admin.features.gate.beta')}</strong> {betaNote(info)}</span> : null}
+      {/* Inside the empty state's one line (a <p>), so a span, not the row's note;
+          a line of its own (#358), not run on after "What it needs". */}
+      {isBeta(info) ? <span className="hda-gate__beta"><strong>{t('admin.features.gate.beta')}</strong> {betaNote(info)}</span> : null}
       {error ? <Status status={{ tone: 'error', message: error }} /> : null}
     </EmptyState>
   );

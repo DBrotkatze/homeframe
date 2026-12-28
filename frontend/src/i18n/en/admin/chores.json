@@ -298,5 +298,9 @@
   "admin.chores.ledger.title": "Points ledger",
   "admin.chores.ledger.hint": "Every point earned and spent, newest first, and who approved it.",
   "admin.chores.ledger.empty": "Nothing earned or spent yet.",
-  "admin.chores.ledger.approvedBy": "Approved by"
+  "admin.chores.ledger.approvedBy": "Approved by",
+  "admin.chores.kind.daily": "Every day",
+  "admin.chores.kind.weekdays": "Weekdays",
+  "admin.chores.kind.weekly": "Weekly, on some days",
+  "admin.chores.kind.once": "Once"
 }

@@ -298,5 +298,9 @@
   "admin.chores.ledger.title": "سجل النقاط",
   "admin.chores.ledger.hint": "كل نقطة كُسبت أو صُرفت، الأحدث أولًا، ومن وافق عليها.",
   "admin.chores.ledger.empty": "لم يُكسب أو يُصرف شيء بعد.",
-  "admin.chores.ledger.approvedBy": "وافق عليها"
+  "admin.chores.ledger.approvedBy": "وافق عليها",
+  "admin.chores.kind.daily": "كل يوم",
+  "admin.chores.kind.weekdays": "أيام العمل",
+  "admin.chores.kind.weekly": "أسبوعيًا، في أيام محددة",
+  "admin.chores.kind.once": "مرة واحدة"
 }

@@ -4,8 +4,8 @@
   "admin.rules.delete.title": "حذف «{name}»؟",
   "admin.rules.delete.body": "يتوقف كل ما تبدّله عن التبدّل. تُحفظ 7 أيام في الإعدادات ← النشاط، لتتمكن من إعادتها.",
   "admin.rules.deleted": "حُذفت القاعدة «{name}».",
-  "admin.rules.engine": "المحرّك",
-  "admin.rules.engine.hint": "ما يراقبه المحرّك فعلًا وكم مرة انطلق — الفحص الصادق للقائمة أدناه.",
+  "admin.rules.engine": "هل تعمل القواعد؟",
+  "admin.rules.engine.hint": "ما تراقبه القواعد الآن وكم مرة انطلقت كل منها: الفحص الصادق للقائمة أدناه.",
   "admin.rules.title": "القواعد",
   "admin.rules.hint": "جرس الباب يعرض كاميرا، والحركة توقظ شاشة، ووقت النوم يحوّل البيت إلى وجهه الليلي.",
   "admin.rules.add": "أضف قاعدة",
@@ -28,5 +28,5 @@
   "admin.rules.test.didNotRun": "لم تعمل «{name}».",
   "admin.rules.test.reachedNone": "لم تصل «{name}» إلى أي شاشة — تحقّق من شروطها وفترة التهدئة وساعات الهدوء، ومن أن شاشة متصلة.",
   "admin.rules.test.reached": "وصلت «{name}» إلى {count, plural, one {شاشة واحدة} two {شاشتين} few {# شاشات} many {# شاشة} other {# شاشة}}.",
-  "admin.rules.startFrom": "ابدأ من نموذج"
+  "admin.rules.startFrom": "ابدأ من مثال"
 }

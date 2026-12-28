@@ -477,7 +477,7 @@ describe('in the admin\'s language (#332)', () => {
       expect(screen.getByLabelText('Doorbell shows the camera aktiviert')).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Testen' }));
       expect(await screen.findByText('„Doorbell shows the camera“ hat 2 Bildschirme erreicht.')).toBeTruthy();
-      expect(document.body.textContent).not.toMatch(/Last test|Add a rule|Start from a shape|reached/);
+      expect(document.body.textContent).not.toMatch(/Last test|Add a rule|Start from an example|reached/);
       view.unmount();
       await setLocale('ar');
       render(<Rules dashboards={boards} />);

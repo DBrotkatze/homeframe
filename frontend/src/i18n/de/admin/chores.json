@@ -298,5 +298,9 @@
   "admin.chores.ledger.title": "Punktebuch",
   "admin.chores.ledger.hint": "Jeder verdiente und ausgegebene Punkt, neueste zuerst, und wer ihn bestätigt hat.",
   "admin.chores.ledger.empty": "Noch nichts verdient oder ausgegeben.",
-  "admin.chores.ledger.approvedBy": "Bestätigt von"
+  "admin.chores.ledger.approvedBy": "Bestätigt von",
+  "admin.chores.kind.daily": "Jeden Tag",
+  "admin.chores.kind.weekdays": "Werktags",
+  "admin.chores.kind.weekly": "Wöchentlich, an bestimmten Tagen",
+  "admin.chores.kind.once": "Einmal"
 }

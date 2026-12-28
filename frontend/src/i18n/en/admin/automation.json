@@ -160,7 +160,7 @@
   "admin.automation.alerts.severity": "Severity",
   "admin.automation.alerts.severity.hint": "Worst first on the wall — critical outranks warning outranks info.",
   "admin.automation.alerts.domain": "Watch this kind",
-  "admin.automation.alerts.domain.hint": "A domain — lock, cover, binary_sensor.",
+  "admin.automation.alerts.domain.hint": "What to watch: locks, garage doors, windows, sensors…",
   "admin.automation.alerts.classes": "Of these classes",
   "admin.automation.alerts.classes.hint": "Blank for all of that kind.",
   "admin.automation.alerts.states": "Alert when the state is",
@@ -171,7 +171,7 @@
   "admin.automation.alerts.notifyThrough": "Notify through",
   "admin.automation.alerts.notifyThrough.hint": "persistent_notification is the tray card, raised while the alert is live and dismissed when it clears. A notify.<target> service gets one message when it goes live.",
   "admin.automation.alerts.exclude": "Ignore anything matching",
-  "admin.automation.alerts.exclude.hint": "Parts of an entity id to leave out — this house’s door sensors are mostly the car.",
+  "admin.automation.alerts.exclude.hint": "Leave out anything whose name has one of these words.",
   "admin.automation.alerts.exactly": "Also watch these exactly",
   "admin.automation.alerts.exactly.hint": "Optional — added to whatever the kind-match finds.",
   "admin.automation.alerts.text": "What the screen says",
@@ -221,5 +221,5 @@
   "admin.automation.alerts.enabled": "{name} enabled",
   "admin.automation.alerts.close": "Close",
   "admin.automation.alerts.edit": "Edit",
-  "admin.automation.alerts.shapes": "Start from a shape"
+  "admin.automation.alerts.shapes": "Start from an example"
 }

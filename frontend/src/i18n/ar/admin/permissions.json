@@ -1,5 +1,5 @@
 {
-  "admin.permissions.title": "من يستطيع فعل ماذا",
+  "admin.permissions.title": "ما يستطيع كل شخص وكل شاشة فعله",
   "admin.permissions.hint": "امنح شاشة أو شخصًا ملفًا تعريفيًا: طفل أو ضيف أو مبسّط. خادم Homeframe يرفض كل ما لا يسمح به الملف، مهما أرسلت الشاشة.",
   "admin.permissions.save": "حفظ",
   "admin.permissions.saving": "جارٍ الحفظ…",
@@ -152,7 +152,7 @@
   "admin.permissions.voice.sentences.fixWhere": "معرّف الجهاز هو آخر جزء من عنوان صفحته في Home Assistant (الإعدادات ← الأجهزة والخدمات ← الأجهزة). يعيد Homeframe الفحص حين تُحفظ الأتمتة.",
   "admin.permissions.voice.speaker": "بصمة صوت البيت",
   "admin.permissions.voice.speakerHint": "كيان Home Assistant الذي تكتب إليه بصمة صوتك: حالته تسمّي من تحدث أخيرًا (شخصًا، أو اسمًا، أو اسمًا مع الوقت). اتركه فارغًا إن لم يكن للبيت بصمة صوت.",
-  "admin.permissions.matrix.title": "من يستطيع فعل ماذا",
+  "admin.permissions.matrix.title": "الجميع في لمحة",
   "admin.permissions.matrix.hint": "كل شخص وكل شاشة، كما يقرره خادم Homeframe الآن. اختر اسمًا لترى السبب، أو غيّر ملفه أو غرفه، أو أعطه شيئًا لبعض الوقت.",
   "admin.permissions.matrix.who": "من",
   "admin.permissions.matrix.profileFor": "ملف {name}",
