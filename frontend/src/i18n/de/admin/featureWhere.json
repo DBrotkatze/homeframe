@@ -80,5 +80,6 @@
   "admin.featureWhere.ai_assistants": "Funktionen → KI-Assistenten, dann ein Schlüssel unter Einstellungen → API und Assistenten",
   "admin.featureWhere.household_report": "Einstellungen → System → Haushaltsbericht",
   "admin.featureWhere.remote_access": "Einstellungen → Netzwerk & Anmeldung",
-  "admin.featureWhere.network_discovery": "an mit Host-Netzwerk oder dem Add-on"
+  "admin.featureWhere.network_discovery": "an mit Host-Netzwerk oder dem Add-on",
+  "admin.featureWhere.guest_wifi": "Einstellungen → Von selbst → Das WLAN für Gäste"
 }

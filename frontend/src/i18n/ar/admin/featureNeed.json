@@ -151,5 +151,6 @@
   "admin.featureNeed.remote_access.reverse_proxy": "ضع Homeframe خلف وكيل عكسي أو نفق، وأخبره بعنوانه.",
   "admin.featureNeed.remote_access.tls_domain": "استخدم HTTPS مع اسم نطاق.",
   "admin.featureNeed.remote_access.forward_auth": "استخدم Authelia أو Authentik لتسجيل دخول الأشخاص.",
-  "admin.featureNeed.network_discovery.host_networking": "شغّل Homeframe بشبكة المضيف (تفعل ذلك الوظيفة الإضافية وملف compose المرفق)."
+  "admin.featureNeed.network_discovery.host_networking": "شغّل Homeframe بشبكة المضيف (تفعل ذلك الوظيفة الإضافية وملف compose المرفق).",
+  "admin.featureNeed.guest_wifi.home_assistant": "اختر كيانًا في Home Assistant يحفظ كلمة مرور الضيوف، فتحمل البطاقة دائمًا الكلمة الحالية."
 }

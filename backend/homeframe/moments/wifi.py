@@ -124,8 +124,7 @@ def feature_on(ctx: Any) -> bool:
 
     try:
         board = gates.gates_for(ctx)
-        if (board.migrated() is not None and FEATURE not in board.switches()
-                and moment_settings.wifi(ctx) is not None):
+        if FEATURE not in board.switches() and moment_settings.wifi(ctx) is not None:
             gates.switch_on_use(ctx, FEATURE, True)
         return gates.feature_on(ctx, FEATURE)
     except Exception as exc:  # noqa: BLE001 - no switches readable: no card

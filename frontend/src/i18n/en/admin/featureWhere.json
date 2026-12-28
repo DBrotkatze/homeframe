@@ -80,5 +80,6 @@
   "admin.featureWhere.ai_assistants": "Features → AI assistants, then a key under Settings → API and assistants",
   "admin.featureWhere.household_report": "Settings → System → Household report",
   "admin.featureWhere.remote_access": "Settings → Network & sign-in",
-  "admin.featureWhere.network_discovery": "on with host networking or the add-on"
+  "admin.featureWhere.network_discovery": "on with host networking or the add-on",
+  "admin.featureWhere.guest_wifi": "Settings → On its own → The guests' Wi-Fi"
 }

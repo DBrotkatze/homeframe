@@ -263,6 +263,11 @@ def take_lights_back(
     return _overview(ctx)
 
 
+def _wifi_screens(ctx: AppContext) -> dict[str, Any]:
+    """Each screen's Wi-Fi card as hello says it (moments/wifi.py)."""
+    return {p.id: guest_wifi.view_for_screen(ctx, p.id) for p in ctx.panels.list()}
+
+
 @router.put("/wifi")
 def save_wifi(
     body: WifiBody, request: Request, ctx: AppContext = Depends(get_context),
@@ -296,10 +301,14 @@ def save_wifi(
     if ssid and body.security != "nopass" and not wanted.source_entity and not will_have:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
                             "Type the password, or pick where Home Assistant keeps it.")
+    before = _wifi_screens(ctx)
     moment_settings.set_wifi(ctx, ssid, body.password, body.security)
     guest_wifi.save(ctx, wanted if ssid else guest_wifi.WifiSettings())
     # Saving a network is turning the feature on; forgetting it, off (#351).
     switch_on_use(ctx, guest_wifi.FEATURE, bool(ssid))
+    if _wifi_screens(ctx) != before:
+        # A screen gains or loses its menu entry and tile (hello's `wifi`).
+        ctx.directives.reload_all()
     # The name only: the password never reaches the audit trail.
     ctx.audit.record(actor=admin.id, action="moments.wifi", target=ssid or None, request=request)
     return _overview(ctx)

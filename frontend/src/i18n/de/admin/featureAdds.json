@@ -85,5 +85,6 @@
   "admin.featureAdds.voice_search.voice_pipeline": "Hört auf zu lauschen, sobald du fertig gesprochen hast.",
   "admin.featureAdds.voice_search.speaker_address": "Homeframes eigener Signalton, bevor es zuhört.",
   "admin.featureAdds.tablet_speaker.esphome": "Ein Mediaplayer in Home Assistant, für Durchsagen und Signaltöne auf dem Tablet.",
-  "admin.featureAdds.remote_access.forward_auth": "Eine Anmeldung für alle deine Heim-Apps, mit Zwei-Faktor-Authentifizierung."
+  "admin.featureAdds.remote_access.forward_auth": "Eine Anmeldung für alle deine Heim-Apps, mit Zwei-Faktor-Authentifizierung.",
+  "admin.featureAdds.guest_wifi.home_assistant": "Ein Passwort, das dein Router ändert, bei jedem Öffnen der Karte aus Home Assistant gelesen."
 }
