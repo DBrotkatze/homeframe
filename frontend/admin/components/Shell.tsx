@@ -29,7 +29,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Blocks, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
 import { isOn, useFeatures } from './features/useFeatures';
-import { registerCatalog, registerCatalogLoaders, setSurface, t } from '../../src/core/i18n.js';
+import { registerCatalog, registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
 
 // The admin's words (docs/TRANSLATING.md); the screens' are bundled with core/i18n.js.
@@ -37,8 +37,10 @@ registerCatalog('en', adminWords);
 // The admin's own catalog decides its direction: a right-to-left language with
 // no admin words yet leaves the admin in English, left to right (core/i18n.js).
 setSurface('admin');
-// Other languages' admin words, one file per locale, fetched when first said.
-registerCatalogLoaders(import.meta.glob(['../../src/i18n/*/admin.json', '!../../src/i18n/en/**'], { import: 'default' }));
+// Other languages' admin words, one file per feature as English's, each fetched
+// the first time one of its sentences is said (hooks/useAdminWords.ts). The
+// list of them is fetched itself, before a language but English is first said.
+registerCatalogPartsIndex(() => import('../lib/adminCatalogParts'));
 
 /** A tab inside a section; `value` is its segment in the hash ('' for the first). */
 export interface SectionTab {

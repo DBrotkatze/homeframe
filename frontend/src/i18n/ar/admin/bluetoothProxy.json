@@ -1,0 +1,19 @@
+{
+  "admin.bluetoothProxy.title": "وكيل Bluetooth",
+  "admin.bluetoothProxy.about": "يمكن لـ Home Assistant استخدام هذا الجهاز اللوحي وكيلًا لـ Bluetooth، كما يستخدم لوحة ESP32: ما تعلنه مستشعرات Bluetooth والبطاقات وأجهزة مراقبة النباتات القريبة يصل إلى Home Assistant، ويستطيع Bermuda تحديد الغرفة التي توجد فيها. يكتفي الجهاز اللوحي بالاستماع ما لم تسمح أيضًا لـ Home Assistant بالاتصال من خلاله. أضف الجهاز اللوحي ضمن تكامل ESPHome باسم {device} إن لم يكن مضافًا بعد.",
+  "admin.bluetoothProxy.beta": "جديد ولم يُجرَّب بعد على جهاز لوحي حقيقي. يستمع Android في وضع الطاقة المنخفضة، لذا تفوته بعض الإعلانات؛ وتكرر معظم المستشعرات إعلاناتها كل بضع ثوانٍ.",
+  "admin.bluetoothProxy.use": "استخدام كوكيل Bluetooth",
+  "admin.bluetoothProxy.saving": "جارٍ الحفظ…",
+  "admin.bluetoothProxy.on": "مفعّل. يلتقطه الجهاز اللوحي فورًا، ويراه Home Assistant عند إعادة اتصاله، عادةً خلال دقيقة.",
+  "admin.bluetoothProxy.off": "متوقف. يتوقف الجهاز اللوحي عن الاستماع إلى Bluetooth.",
+  "admin.bluetoothProxy.connections": "السماح لـ Home Assistant بالاتصال بالأجهزة من خلاله",
+  "admin.bluetoothProxy.connectionsOn": "مفعّل. يستطيع Home Assistant الاتصال بما يصل إلى ثلاثة أجهزة في وقت واحد من خلال الجهاز اللوحي (الأقفال ومقاييس الحرارة والمستشعرات التي تحتاج إلى اتصال) بعد إعادة اتصاله، عادةً خلال دقيقة. لم يُجرَّب بعد على جهاز لوحي حقيقي.",
+  "admin.bluetoothProxy.connectionsOff": "متوقف. يكتفي الجهاز اللوحي بالاستماع.",
+  "admin.bluetoothProxy.status.none": "لا شيء من الجهاز اللوحي بعد. سيُبلغ عمّا يفعله وكيل Bluetooth خلال دقيقة من تفعيله.",
+  "admin.bluetoothProxy.status.waiting": "بانتظار أن يطلب Home Assistant Bluetooth. أضف الجهاز اللوحي ضمن تكامل ESPHome إن لم يكن مضافًا بعد.",
+  "admin.bluetoothProxy.status.scanning": "يستمع إلى Bluetooth ويمرّره إلى Home Assistant.",
+  "admin.bluetoothProxy.status.noPermission": "الجهاز اللوحي غير مسموح له بعد بالبحث عن Bluetooth. امنح الأذونات مرة أخرى من خطوات الإعداد، أو اسمح على الجهاز اللوحي بـ «الأجهزة القريبة» (وفي Android 11 وما قبله، «الموقع») لتطبيق Homeframe.",
+  "admin.bluetoothProxy.status.bluetoothOff": "Bluetooth متوقف على الجهاز اللوحي. شغّله من إعدادات الجهاز اللوحي.",
+  "admin.bluetoothProxy.status.unsupported": "هذا الجهاز اللوحي لا يدعم Bluetooth Low Energy، لذا لا يمكن أن يكون وكيل Bluetooth.",
+  "admin.bluetoothProxy.status.failed": "أوقف Android البحث. سيعيد الجهاز اللوحي المحاولة بعد نحو 30 ثانية."
+}

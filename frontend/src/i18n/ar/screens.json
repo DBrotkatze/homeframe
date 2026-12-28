@@ -997,5 +997,8 @@
   "window.climate.now": "الآن {temp}°",
   "window.climate.thermostat": "منظم الحرارة {temp}°",
   "window.climate.setTo": "إلى {temp}°",
-  "window.climate.nowSmall": "الآن {temp}°"
+  "window.climate.nowSmall": "الآن {temp}°",
+  "time.justNow": "قبل لحظات",
+  "time.soon": "بعد لحظات",
+  "time.never": "أبدًا"
 }

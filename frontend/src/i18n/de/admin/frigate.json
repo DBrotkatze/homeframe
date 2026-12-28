@@ -1,0 +1,21 @@
+{
+  "admin.frigate.hint": "Optional: Die Kameras von Home Assistant werden auch ohne es gezeigt. Frigate bringt eigene Kameras, was sie erkennen, und Gesichter. Beim Speichern wird die Adresse getestet und die Kameras gezählt.",
+  "admin.frigate.usernameHint": "Nur, wenn Frigate einen verlangt.",
+  "admin.frigate.loginStored": "Ein Login ist gespeichert und bleibt. Gib ein neues Paar ein, um es zu ersetzen.",
+  "admin.frigate.halfLogin": "Gib Benutzername und Passwort an, oder keins von beiden.",
+  "admin.frigate.clearLogin": "Gespeicherten Login entfernen (für ein Frigate, das keinen mehr verlangt)",
+  "admin.frigate.rtspUsername": "RTSP-Benutzername von go2rtc",
+  "admin.frigate.rtspUsernameHint": "Nur, wenn der RTSP-Server von go2rtc ein Passwort verlangt (go2rtc → rtsp → username/password in der Frigate-Konfiguration).",
+  "admin.frigate.rtspPassword": "RTSP-Passwort von go2rtc",
+  "admin.frigate.rtspPasswordChange": "RTSP-Passwort von go2rtc (ändern)",
+  "admin.frigate.rtspStored": "Ein Passwort ist gespeichert und bleibt. Gib ein neues ein, um es zu ändern; leere beide Felder, um den Login zu entfernen.",
+  "admin.frigate.halfRtsp": "Gib RTSP-Benutzername und -Passwort an, oder keins von beiden.",
+  "admin.frigate.cameras": "{count, plural, one {# Kamera} other {# Kameras}}",
+  "admin.frigate.connected": "Verbunden. {count, plural, one {# Kamera} other {# Kameras}}.",
+  "admin.frigate.consequence": "Kamera-Widgets streamen nicht mehr, bis Frigate wieder verbunden ist.",
+  "admin.frigate.names.title": "Kameranamen",
+  "admin.frigate.names.hint": "Wie das Haus jede Kamera nennt, auf Bildschirmen und per Sprache.",
+  "admin.frigate.names.saved": "{count, plural, one {# Name} other {# Namen}} gespeichert. Veröffentliche das Fenster eines Raums neu, damit es sie übernimmt.",
+  "admin.frigate.names.nameFor": "Name für {camera}",
+  "admin.frigate.names.save": "Namen speichern"
+}

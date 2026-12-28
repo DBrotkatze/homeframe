@@ -1,0 +1,11 @@
+{
+  "admin.pc.other": "Andere Wege: der Text-Installer oder Debian selbst",
+  "admin.pc.path.text": "Der Text-Installer",
+  "admin.pc.skipped": "WLAN übersprungen? Der Bildschirm zeigt nach dem Neustart seine eigene WLAN-Einrichtung: Wähle dort dein Netzwerk.",
+  "admin.pc.text.why": "Für einen PC, der das Homeframe-Image nicht startet: Der Bildschirm bleibt dunkel, mit beiden Einträgen seines ersten Menüs, oder der PC zeigt das Menü nie. Dieser installiert auf reinen Textbildschirmen und lädt das System unterwegs herunter, daher braucht der PC ein Netzwerkkabel oder WLAN, nach dem er fragt. Das dauert 15 bis 20 Minuten.",
+  "admin.pc.text.download": "Text-Installer herunterladen",
+  "admin.pc.text.how": "Schreibe ihn auf einen USB-Stick und starte den PC genauso davon. Er fragt nur ohne Kabel nach WLAN, fragt einmal nach, bevor er den genannten Datenträger löscht, installiert und startet mit demselben Code und Einrichtungsschlüssel neu.",
+  "admin.pc.text.help": "Der Text-Installer, Schritt für Schritt",
+  "admin.pc.setup.starts": "Die Einrichtung von Homeframe startet auf dem Bildschirm; Touch, Maus oder Tastatur funktionieren alle.",
+  "admin.pc.setup.network": "Mit eingestecktem Netzwerkkabel ist nichts einzustellen. Ohne Kabel wähle dein WLAN auf dem Bildschirm und gib sein Passwort ein. Du kannst das auch überspringen: Die Installation selbst braucht kein Netzwerk."
+}

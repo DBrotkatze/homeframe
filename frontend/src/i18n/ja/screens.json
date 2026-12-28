@@ -997,5 +997,8 @@
   "window.climate.now": "現在 {temp}°",
   "window.climate.thermostat": "サーモスタット {temp}°",
   "window.climate.setTo": "設定 {temp}°",
-  "window.climate.nowSmall": "現在 {temp}°"
+  "window.climate.nowSmall": "現在 {temp}°",
+  "time.justNow": "たった今",
+  "time.soon": "まもなく",
+  "time.never": "なし"
 }

@@ -420,16 +420,6 @@ export interface AdbCheck {
 
 // --- helpers ----------------------------------------------------------------
 
-/** "4 min ago" from epoch seconds; "never" for a zero. */
-export function ago(ts: number | null | undefined, now = Date.now()): string {
-  if (!ts) return 'never';
-  const seconds = now / 1000 - ts;
-  if (seconds < 90) return 'just now';
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
-  if (seconds < 86400) return `${Math.round(seconds / 3600)} h ago`;
-  return `${Math.round(seconds / 86400)} d ago`;
-}
-
 /** A room id as words: `living_room` → "Living room". */
 export function roomLabel(room: string): string {
   const words = room.replace(/_/g, ' ');

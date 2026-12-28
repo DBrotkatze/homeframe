@@ -1,0 +1,16 @@
+{
+  "admin.mealPlan.label": "Einkaufsliste für den Essensplan",
+  "admin.mealPlan.hint": "Wohin „Auf die Einkaufsliste“ auf dem Mahlzeiten-Bildschirm die Zutaten der Woche setzt. Was schon auf der Liste steht, wird übersprungen.",
+  "admin.mealPlan.kind": "Art der Einkaufsliste",
+  "admin.mealPlan.kind.ha": "To-do-Liste in Home Assistant",
+  "admin.mealPlan.kind.mealie": "Mealie-Einkaufsliste",
+  "admin.mealPlan.todo": "To-do-Liste",
+  "admin.mealPlan.todoHint": "Leer lassen, um die eigene Einkaufsliste jedes Bildschirms zu nutzen (sonst todo.shopping_list).",
+  "admin.mealPlan.list": "Mealie-Liste",
+  "admin.mealPlan.noLists": "Mealie hat noch keine Einkaufslisten.",
+  "admin.mealPlan.firstHint": "Die erste Liste, wenn keine gewählt ist.",
+  "admin.mealPlan.first": "Erste Liste",
+  "admin.mealPlan.fresh": "Kochfortschritt beginnt neu nach",
+  "admin.mealPlan.freshHint": "Stunden. Abgehakte Schritte eines Rezepts, das so lange niemand angefasst hat, werden gelöscht, damit es beim nächsten Kochen bei Schritt 1 beginnt. „Neu beginnen“ löscht sie sofort.",
+  "admin.mealPlan.save": "Mahlzeit-Einstellungen speichern"
+}

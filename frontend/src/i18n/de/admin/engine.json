@@ -1,0 +1,4 @@
+{
+  "admin.engine.running": "Läuft, mit {rules}.",
+  "admin.engine.heldBack": "{count} zurückgehalten"
+}

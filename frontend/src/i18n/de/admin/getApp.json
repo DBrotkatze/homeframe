@@ -1,0 +1,10 @@
+{
+  "admin.getApp.title": "App herunterladen",
+  "admin.getApp.hint": "Für die Erstinstallation auf einem Handy oder Tablet: die Homeframe-App, die dieser Server bereithält. Danach aktualisiert sie sich selbst als persönliche App oder vom Server als Bildschirm eines Raums.",
+  "admin.getApp.qrLabel": "QR-Code zum Herunterladen der Homeframe-App",
+  "admin.getApp.link": "Homeframe {version} herunterladen ({size})",
+  "admin.getApp.how": "Scanne den Code mit der Handykamera oder öffne den Link darauf und installiere die Datei. Android fragt beim ersten Mal, ob Installationen aus dem Browser erlaubt sind.",
+  "admin.getApp.where": "Funktioniert im Heimnetzwerk ohne Anmeldung; unterwegs melde dich zuerst im Browser des Handys bei Homeframe an.",
+  "admin.getApp.none": "Auf diesem Server liegt noch keine Homeframe-App. Lade eine in der Tablet-Anleitung hoch (oder wähle das Gerät → Tablet).",
+  "admin.getApp.error": "Der Server konnte nicht abgefragt werden."
+}

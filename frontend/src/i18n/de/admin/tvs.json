@@ -1,0 +1,4 @@
+{
+  "admin.tvs.homeScreen": "TV-Startbildschirm · {layout}",
+  "admin.tvs.waitingToUpdate": "Wartet auf das Update im Leerlauf: {rooms}."
+}

@@ -71,12 +71,15 @@ const BUDGET_BYTES = 292 * 1024;
 // theme's editor and others: admin/lib/lazyPage.tsx) are chunks fetched after
 // the admin shows, each under the on-demand cap below: about 470 KB at once.
 const ADMIN_BUDGET_BYTES = 600 * 1024;
-// One chunk the admin fetches later (a whole translated catalog is the big one).
+// One chunk the admin fetches later: a page (lib/lazyPage.tsx) or a part of a
+// language's catalog.
 // 150 KB to 180 KB (#332, December 2026): the connection forms' words took
-// German's admin.json to 150.9 KB, and about 2,500 admin sentences are still to
-// move into the catalogs. It is read only by an admin in that language; past
-// this, split a language's catalog by page rather than raise it again.
-const ADMIN_ON_DEMAND_CAP_BYTES = 180 * 1024;
+// German's admin.json to 150.9 KB. Then each language's admin words were split
+// a file per feature as English's (i18n/<tag>/admin/<group>.json), each fetched
+// the first time a page says one of its sentences (hooks/useAdminWords.ts): the
+// largest part is 10.1 KB (Arabic's solo.json), and the largest chunk the
+// screen page's code at 29.8 KB. Down to 40 KB, the screens' own cap.
+const ADMIN_ON_DEMAND_CAP_BYTES = 40 * 1024;
 
 // Substrings that must never appear in the runtime bundle. If one does, a
 // builder-only dependency has leaked across the §13.1 boundary.

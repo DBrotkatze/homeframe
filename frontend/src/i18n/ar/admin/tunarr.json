@@ -1,0 +1,19 @@
+{
+  "admin.tunarr.title": "Tunarr",
+  "admin.tunarr.hint": "اختياري. قنوات بث مباشر مصنوعة من مكتبتك في Plex أو Jellyfin أو Emby: صف بث مباشر على أجهزة التلفاز، وبطاقة «يُعرض الآن على التلفاز» تشغّل قناة على تلفاز. عند الحفظ يُسأل Tunarr عن إصداره.",
+  "admin.tunarr.address": "العنوان",
+  "admin.tunarr.addressHint": "حيث تُفتح صفحة Tunarr على الويب، دون /web. تشغّل أجهزة التلفاز القنوات من هذا العنوان أيضًا، فاستخدم عنوانًا يمكنها الوصول إليه.",
+  "admin.tunarr.save": "اتصال",
+  "admin.tunarr.saving": "جارٍ سؤال Tunarr…",
+  "admin.tunarr.saved": "{count, plural, =0 {تم الاتصال. لا قنوات بعد في Tunarr {version}.} zero {تم الاتصال. Tunarr {version}، لا قنوات.} one {تم الاتصال. Tunarr {version}، قناة واحدة.} two {تم الاتصال. Tunarr {version}، قناتان.} few {تم الاتصال. Tunarr {version}، # قنوات.} many {تم الاتصال. Tunarr {version}، # قناة.} other {تم الاتصال. Tunarr {version}، # قناة.}}",
+  "admin.tunarr.version": "Tunarr {version}",
+  "admin.tunarr.forget": "قطع الاتصال",
+  "admin.tunarr.forgetting": "جارٍ قطع الاتصال…",
+  "admin.tunarr.forgotten": "تم قطع الاتصال. اختفى صف البث المباشر وبطاقة «يُعرض الآن على التلفاز».",
+  "admin.tunarr.cost": "لا تكلّف القنوات شيئًا حين لا يشاهد أحد: لا يعمل Tunarr إلا أثناء تشغيل تلفاز لإحداها.",
+  "admin.tunarr.convertSound": "تحويل صوت القنوات ليتمكن كل تلفاز من تشغيله",
+  "admin.tunarr.convertSoundHint": "لكثير من الأفلام صوت TrueHD أو DTS لا تستطيع معظم أجهزة التلفاز تشغيله، فتُعرض بلا صوت. مع تشغيل هذا الخيار، تشغّل أجهزة التلفاز القنوات عبر Homeframe الذي يحوّل الصوت وحده إلى Dolby Digital 5.1 (ويبقى الصوت الثنائي ثنائيًا). لا تُمس الصورة، فلا يأخذ ذلك من الخادم إلا القليل. حتى 4 أجهزة تلفاز في وقت واحد؛ وما زاد يشغّل القناة من Tunarr مباشرة.",
+  "admin.tunarr.convertSoundUnavailable": "لا يوجد ffmpeg على هذا الخادم، لذا تشغّل أجهزة التلفاز القنوات من Tunarr مباشرة، بصوتها كما هو.",
+  "admin.tunarr.savingOptions": "جارٍ الحفظ…",
+  "admin.tunarr.savedOptions": "تم الحفظ. تعتمده أجهزة التلفاز خلال دقيقة."
+}

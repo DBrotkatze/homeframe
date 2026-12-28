@@ -1,0 +1,14 @@
+{
+  "admin.audio.title": "Audio",
+  "admin.audio.playsOn": "Wiedergabe auf",
+  "admin.audio.playsOn.tablet": "Der eigene Lautsprecher dieses Tablets: Signaltöne, Nachrichten, Durchsagen und Anrufe. Schalte unten den Lautsprecher ein, damit auch die Musik des Hauses hier läuft.",
+  "admin.audio.playsOn.itself": "Der eigene Audioausgang dieses Bildschirms: seine Signaltöne und Wecker. Musik und Durchsagen laufen auf den Lautsprechern des Raums.",
+  "admin.audio.playsOn.room": "Die Lautsprecher des Raums: Dieser Bildschirm hat keinen eigenen Ton, daher spielen seine Signaltöne über den Sprachlautsprecher des Raums.",
+  "admin.audio.levels": "Lautstärke",
+  "admin.audio.levels.house": "Dieser Bildschirm hat keine eigene Lautstärke. Stelle die Pegel an den Lautsprechern des Raums ein.",
+  "admin.audio.quiet": "Ruhezeiten",
+  "admin.audio.quiet.window": "Ruhe von {start} bis {end}.",
+  "admin.audio.quiet.none": "Kein Nachtzeitraum festgelegt.",
+  "admin.audio.quiet.rule": "In dieser Zeit werden Gegensprechanlagen-Anrufe an diesen Bildschirm als verpasst behandelt und Nachrichtentöne bleiben stumm, außer der Anruf oder die Nachricht ist dringend. Ein schlafender Raum zählt ebenfalls als ruhig.",
+  "admin.audio.quiet.change": "Nachtzeitraum in der Übersicht ändern"
+}

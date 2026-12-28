@@ -1,0 +1,23 @@
+{
+  "admin.showNow.title": "عرض صورة الآن",
+  "admin.showNow.what": "اختر صورة من ألبومات البيت فتظهر على هذه الشاشة بعد لحظة، ثم تعود الشاشة إلى ما كانت تعرضه. لا يُنسخ شيء ولا يتغير.",
+  "admin.showNow.open": "اختيار صورة",
+  "admin.showNow.album": "الألبوم",
+  "admin.showNow.allOfImmich": "كل Immich، الأحدث أولًا",
+  "admin.showNow.for": "عرضها لمدة",
+  "admin.showNow.minutes": "{count, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+  "admin.showNow.caption": "التعليق (اختياري)",
+  "admin.showNow.loading": "جارٍ البحث عن الصور…",
+  "admin.showNow.empty": "لا صور في هذا الألبوم.",
+  "admin.showNow.noAlbums": "لا ألبومات بعد. أضف واحدًا من «الصور».",
+  "admin.showNow.photos": "الصور للاختيار منها",
+  "admin.showNow.photo": "الصورة {n}",
+  "admin.showNow.photoTaken": "الصورة {n}، التُقطت {date}",
+  "admin.showNow.show": "عرض",
+  "admin.showNow.more": "{left, plural, one {# إضافية} two {# إضافيتان} few {# إضافية} many {# إضافية} other {# إضافية}}",
+  "admin.showNow.busy": "جارٍ وضعها على الشاشة…",
+  "admin.showNow.done": "هي الآن على {name}.",
+  "admin.showNow.held": "الليل على {name}، فبقيت مظلمة.",
+  "admin.showNow.notConnected": "{name} غير متصلة الآن، فلم يظهر شيء.",
+  "admin.showNow.failed": "تعذّر سرد الصور: {error}"
+}

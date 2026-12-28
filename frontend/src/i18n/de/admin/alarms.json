@@ -1,0 +1,6 @@
+{
+  "admin.alarms.snoozedUntil": "pausiert bis {time}",
+  "admin.alarms.wake.screen.label": "Bildschirm",
+  "admin.alarms.wake.screen.check": "Auch die Bildschirme des Weckers aufhellen",
+  "admin.alarms.wake.screen.hint": "Jeder Bildschirm, auf dem der Wecker klingelt, leuchtet in den Minuten vor dem Wecken warm auf und wird immer heller. Stelle die Minuten auf mehr als 0."
+}

@@ -1,0 +1,23 @@
+{
+  "admin.roomPhotos.title": "الصور في هذه الغرفة",
+  "admin.roomPhotos.open": "تغيير",
+  "admin.roomPhotos.close": "إغلاق",
+  "admin.roomPhotos.legend": "الصور في {name}",
+  "admin.roomPhotos.hint": "ما تعرضه كل شاشة في هذه الغرفة على Frame أو في السكون، ما لم يكن للشاشة ألبومات خاصة بها أو تنص على غير ذلك في صفحتها. ويعرضها التلفزيون في الغرفة أيضًا.",
+  "admin.roomPhotos.mode.label": "هذه الغرفة تعرض",
+  "admin.roomPhotos.mode.none": "صور كل شاشة الخاصة بها",
+  "admin.roomPhotos.mode.own": "ألبوماتها وقواعدها الخاصة",
+  "admin.roomPhotos.mode.same": "مثل غرفة أخرى",
+  "admin.roomPhotos.same.label": "مثل",
+  "admin.roomPhotos.same.hint": "ألبومات تلك الغرفة وقواعدها، مهما صارت.",
+  "admin.roomPhotos.same.choose": "اختر غرفة",
+  "admin.roomPhotos.albums.hint": "تُنشأ الألبومات في «الصور». اختر واحدًا على الأقل.",
+  "admin.roomPhotos.leaveOut.hint": "لا تظهر أبدًا على شاشات هذه الغرفة الصور والمقاطع التي وسمها Immich بأي منها.",
+  "admin.roomPhotos.save.button": "حفظ صور الغرفة",
+  "admin.roomPhotos.save.busy": "جارٍ الحفظ…",
+  "admin.roomPhotos.save.done": "تم الحفظ. تلتقط شاشات {name} الصور خلال دقائق قليلة.",
+  "admin.roomPhotos.save.cleared": "تم الحفظ. تعرض كل شاشة في {name} صورها الخاصة من جديد.",
+  "admin.roomPhotos.summary.none": "صور كل شاشة الخاصة بها",
+  "admin.roomPhotos.summary.same": "مثل {name}",
+  "admin.roomPhotos.summary.own": "{count, plural, one {ألبوم واحد} two {ألبومان} few {# ألبومات} many {# ألبومًا} other {# ألبوم}}"
+}

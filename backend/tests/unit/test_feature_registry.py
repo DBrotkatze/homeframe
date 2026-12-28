@@ -348,5 +348,22 @@ def test_every_dependency_name_is_in_the_admins_catalog() -> None:
     want = {f"admin.depName.{dep_id}": dep["name"] for dep_id, dep in _deps().items()}
     assert catalog == want, "en/admin/depName.json: write it from registry.yaml"
     for lang in ("ar", "de"):
-        words = json.loads((ROOT / f"frontend/src/i18n/{lang}/admin.json").read_text())
-        assert sorted(set(want) - set(words)) == [], f"{lang}/admin.json misses connection names"
+        words = json.loads((ROOT / f"frontend/src/i18n/{lang}/admin/depName.json").read_text())
+        missing = sorted(set(want) - set(words))
+        assert missing == [], f"{lang}/admin/depName.json misses connection names"
+
+
+def test_every_dependency_name_in_a_sentence_is_in_the_admins_catalog() -> None:
+    """"How to set up a smart plug" says the connection's name the way a
+    sentence does (#332), from `admin.depNameInSentence.<id>`: the English
+    words are the server's own `in_sentence`, and every translated admin
+    catalog says each one in its language."""
+    from homeframe.api.features import in_sentence
+
+    part = "admin/depNameInSentence.json"
+    catalog = json.loads((ROOT / f"frontend/src/i18n/en/{part}").read_text())
+    want = {f"admin.depNameInSentence.{i}": in_sentence(d["name"]) for i, d in _deps().items()}
+    assert catalog == want, f"en/{part}: write it from registry.yaml through in_sentence"
+    for lang in ("ar", "de"):
+        words = json.loads((ROOT / f"frontend/src/i18n/{lang}/{part}").read_text())
+        assert sorted(set(want) - set(words)) == [], f"{lang}/{part} misses connection names"

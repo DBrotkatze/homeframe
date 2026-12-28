@@ -1,0 +1,20 @@
+{
+  "admin.looking.ownCamera": "كاميرا هذه الشاشة",
+  "admin.looking.ownCamera.hint": "استخدم الكاميرا الموصولة بهذه الشاشة. تلتقط صورة صغيرة واحدة عندما يتحرك شيء أمامها، وتسأل Frigate لمن هذا الوجه، ولا تحتفظ بشيء.",
+  "admin.looking.ownCamera.saved": "كاميرا هذه الشاشة ترحّب بالناس هنا.",
+  "admin.looking.state.watching": "كاميرا هذه الشاشة تراقب الحركة.",
+  "admin.looking.state.dark": "الغرفة مظلمة جدًا فلا ترى كاميرا هذه الشاشة وجهًا.",
+  "admin.looking.state.no_camera": "لا توجد كاميرا في هذه الشاشة الآن.",
+  "admin.looking.state.busy": "كاميرا هذه الشاشة يستخدمها شيء آخر. ستحاول مرة أخرى بعد قليل.",
+  "admin.looking.state.no_tools": "أدوات الكاميرا غير مثبتة على الشاشة. استخدم «إعداد الصوت على هذه الشاشة» في صفحة الجهاز.",
+  "admin.looking.last.no_face": "آخر صورة، {time}: لا يوجد وجه فيها. قف مواجهًا للشاشة في إضاءة جيدة.",
+  "admin.looking.last.unknown_face": "آخر صورة، {time}: وجه ليس له اسم في Frigate.",
+  "admin.looking.last.low_score": "آخر صورة، {time}: كان Frigate متأكدًا من الوجه بنسبة {score}%. هذه الشاشة تطلب {needed}%.",
+  "admin.looking.last.not_household": "آخر صورة، {time}: قال Frigate «{name}»، وهو ليس اسم وجه أحد من أهل البيت.",
+  "admin.looking.last.greeted": "آخر صورة، {time}: تم التعرّف والترحيب.",
+  "admin.looking.last.seen": "آخر صورة، {time}: تم التعرّف. لا ترحيب جديد: عُرض ترحيب قبل قليل، أو الوقت ليل.",
+  "admin.looking.last.unavailable": "آخر صورة، {time}: تعذّر سؤال Frigate. تأكد من أن Frigate يعمل وأن التعرّف على الوجوه مفعّل فيه (Frigate 0.16 أو أحدث).",
+  "admin.looking.state.failed": "لم تُعطِ كاميرا هذه الشاشة صورة. «التقاط صورة واحدة» في صفحة الجهاز يبيّن السبب.",
+  "admin.looking.state.house_camera": "كاميرا هذه الشاشة تبث ككاميرا للبيت، فيتعرّف Frigate على الوجوه من البث. اكتب اسم كاميرتها في Frigate ككاميرا الوجه.",
+  "admin.looking.state.gestures": "كاميرا هذه الشاشة تبحث عن إيماءات اليد، لذا ينتظر «من ينظر» ما دامت الشاشة مضاءة."
+}

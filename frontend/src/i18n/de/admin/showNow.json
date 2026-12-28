@@ -1,0 +1,23 @@
+{
+  "admin.showNow.title": "Jetzt ein Foto zeigen",
+  "admin.showNow.what": "Wähle ein Foto aus den Alben des Hauses, und es erscheint gleich auf diesem Bildschirm; danach zeigt der Bildschirm wieder, was er vorher gezeigt hat. Nichts wird kopiert oder geändert.",
+  "admin.showNow.open": "Foto wählen",
+  "admin.showNow.album": "Album",
+  "admin.showNow.allOfImmich": "Ganz Immich, neueste zuerst",
+  "admin.showNow.for": "Zeigen für",
+  "admin.showNow.minutes": "{count, plural, one {# Minute} other {# Minuten}}",
+  "admin.showNow.caption": "Beschriftung (optional)",
+  "admin.showNow.loading": "Fotos werden gesucht…",
+  "admin.showNow.empty": "Keine Fotos in diesem Album.",
+  "admin.showNow.noAlbums": "Es gibt noch keine Alben. Füge unter Bilder eines hinzu.",
+  "admin.showNow.photos": "Fotos zur Auswahl",
+  "admin.showNow.photo": "Foto {n}",
+  "admin.showNow.photoTaken": "Foto {n}, aufgenommen {date}",
+  "admin.showNow.show": "Zeigen",
+  "admin.showNow.more": "{left, plural, one {# weiteres} other {# weitere}}",
+  "admin.showNow.busy": "Wird auf den Bildschirm gebracht…",
+  "admin.showNow.done": "Es ist jetzt auf {name}.",
+  "admin.showNow.held": "Auf {name} ist Nacht, daher blieb es dunkel.",
+  "admin.showNow.notConnected": "{name} ist gerade nicht verbunden, daher wurde nichts gezeigt.",
+  "admin.showNow.failed": "Die Fotos konnten nicht aufgelistet werden: {error}"
+}

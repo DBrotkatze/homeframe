@@ -1,0 +1,23 @@
+{
+  "admin.found.kioskSatellite.kind": "جهاز لوحي أندرويد يشغّل Kiosk Satellite",
+  "admin.found.kioskSatellite.action": "اعتماده كما هو",
+  "admin.found.waiting.app": "تطبيق Homeframe على {label}",
+  "admin.found.waiting.appBare": "تطبيق Homeframe",
+  "admin.found.waiting.tv": "تطبيق Homeframe للتلفزيون على {label}",
+  "admin.found.waiting.tvBare": "تطبيق Homeframe للتلفزيون",
+  "admin.found.waiting.browser": "المتصفح: {label}",
+  "admin.found.waiting.code": "الرمز {code}",
+  "admin.found.waiting.scannedHere": "مسح الرمز في هذه الصفحة",
+  "admin.found.waiting.scanned": "مسح رمز «إضافة شاشة»",
+  "admin.found.waiting.setUp": "إعداد",
+  "admin.found.waiting.setUpLabel": "إعداد {title}",
+  "admin.found.waiting.list": "يعرض رمز اقتران",
+  "admin.found.setUp": "إعداد: {name}",
+  "admin.found.thisAddress": "إن طلبت شاشة جديدة عنوان Homeframe، فاكتب هذا عليها: {address}",
+  "admin.found.title": "يعرض رمزًا الآن",
+  "admin.found.hint": "الشاشة التي فتحت صفحة الاقتران، أو تطبيق Homeframe أو تطبيق التلفزيون، تظهر هنا مع رمزها. «إعداد» يملأ الرمز.",
+  "admin.found.waiting.none": "لا شيء يعرض رمزًا بعد. يظهر هنا بعد ثوانٍ من ظهور الشاشة.",
+  "admin.found.list.summary": "عُثر عليها على شبكتك ({count})",
+  "admin.found.list.looking": "عُثر عليها على شبكتك (جارٍ البحث…)",
+  "admin.found.list.hint": "أجهزة التلفزيون والأجهزة اللوحية والحواسيب التي تعلن عن نفسها أو تردّ على منافذ الشاشة. يفتح كل منها الدليل الذي يعدّه."
+}

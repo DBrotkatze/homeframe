@@ -1,0 +1,5 @@
+{
+  "admin.signIn.ingress.title": "أعد تحميل هذه الصفحة",
+  "admin.signIn.ingress.line": "يسجّل Home Assistant دخولك هنا. أعد تحميل هذه الصفحة للمتابعة.",
+  "admin.signIn.ingress.reload": "أعد تحميل هذه الصفحة"
+}

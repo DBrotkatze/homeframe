@@ -18,7 +18,8 @@ vi.mock('../api', async (importOriginal) => {
 });
 vi.mock('./ui/confirm', () => ({ confirmDialog: vi.fn(async () => true) }));
 
-import { ago, clamp, Eink, interval, notesFrom } from './Eink';
+import { clamp, Eink, interval, notesFrom } from './Eink';
+import { formatRelative } from '../../src/core/format.js';
 import type { EinkDisplay, EinkListing } from '../api/eink';
 
 const REFRESH = {
@@ -268,13 +269,13 @@ describe('the words for times', () => {
     expect(interval(5400)).toBe('1 h 30 min');
   });
 
-  it('says how long ago', () => {
+  it('says how long ago a display was seen, from its ISO time (core/format.js formatRelative)', () => {
     const now = Date.parse('2026-10-31T12:00:00Z');
-    expect(ago(null, now)).toBe('never');
-    expect(ago('2026-10-31T11:59:40Z', now)).toBe('just now');
-    expect(ago('2026-10-31T11:48:00Z', now)).toBe('12 min ago');
-    expect(ago('2026-10-31T09:00:00Z', now)).toBe('3 h ago');
-    expect(ago('2026-10-28T12:00:00Z', now)).toBe('3 days ago');
+    expect(formatRelative(null, now)).toBe('never');
+    expect(formatRelative('2026-10-31T11:59:40Z', now)).toBe('just now');
+    expect(formatRelative('2026-10-31T11:48:00Z', now)).toBe('12 minutes ago');
+    expect(formatRelative('2026-10-31T09:00:00Z', now)).toBe('3 hours ago');
+    expect(formatRelative('2026-10-28T12:00:00Z', now)).toBe('3 days ago');
   });
 
   describe('a Kindle or Kobo (#148)', () => {

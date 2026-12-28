@@ -1,0 +1,21 @@
+{
+  "admin.frigate.hint": "اختياري: تظهر كاميرات Home Assistant من دونه. يضيف Frigate كاميراته وما ترصده والوجوه. عند الحفظ يُختبر العنوان وتُعدّ الكاميرات.",
+  "admin.frigate.usernameHint": "فقط إن طلبه Frigate.",
+  "admin.frigate.loginStored": "هناك بيانات دخول محفوظة وستبقى. اكتب زوجًا جديدًا لاستبدالها.",
+  "admin.frigate.halfLogin": "أدخل اسم المستخدم وكلمة المرور معًا، أو لا شيء منهما.",
+  "admin.frigate.clearLogin": "إزالة بيانات الدخول المحفوظة (لـFrigate لم يعد يطلبها)",
+  "admin.frigate.rtspUsername": "اسم مستخدم RTSP في go2rtc",
+  "admin.frigate.rtspUsernameHint": "فقط إن طلب خادم RTSP في go2rtc كلمة مرور (go2rtc ← rtsp ← username/password في إعدادات Frigate).",
+  "admin.frigate.rtspPassword": "كلمة مرور RTSP في go2rtc",
+  "admin.frigate.rtspPasswordChange": "كلمة مرور RTSP في go2rtc (تغيير)",
+  "admin.frigate.rtspStored": "هناك كلمة مرور محفوظة وستبقى. اكتب كلمة جديدة لتغييرها؛ أفرغ الحقلين لإزالة بيانات الدخول.",
+  "admin.frigate.halfRtsp": "أدخل اسم مستخدم RTSP وكلمة مروره معًا، أو لا شيء منهما.",
+  "admin.frigate.cameras": "{count, plural, zero {لا كاميرات} one {كاميرا واحدة} two {كاميرتان} few {# كاميرات} many {# كاميرا} other {# كاميرا}}",
+  "admin.frigate.connected": "تم الاتصال. {count, plural, zero {لا كاميرات} one {كاميرا واحدة} two {كاميرتان} few {# كاميرات} many {# كاميرا} other {# كاميرا}}.",
+  "admin.frigate.consequence": "تتوقف أدوات الكاميرا عن البث حتى يُتصل بـFrigate مجددًا.",
+  "admin.frigate.names.title": "أسماء الكاميرات",
+  "admin.frigate.names.hint": "ما يسمّي به المنزل كل كاميرا، على الشاشات وبالصوت.",
+  "admin.frigate.names.saved": "تم حفظ {count, plural, zero {لا أسماء} one {اسم واحد} two {اسمين} few {# أسماء} many {# اسمًا} other {# اسم}}. أعِد نشر نافذة الغرفة لتلتقطها.",
+  "admin.frigate.names.nameFor": "اسم {camera}",
+  "admin.frigate.names.save": "حفظ الأسماء"
+}

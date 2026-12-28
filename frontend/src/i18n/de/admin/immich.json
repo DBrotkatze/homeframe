@@ -1,0 +1,6 @@
+{
+  "admin.immich.hint": "Optional – damit kann Bilder Immich-Alben verknüpfen und die TVs zeigen seine Erinnerungen „An diesem Tag“.",
+  "admin.immich.keyHint": "Immich → Kontoeinstellungen → API-Schlüssel.",
+  "admin.immich.consequence": "Verknüpfte Immich-Alben werden auf den Bildschirmen nicht mehr gezeigt, bis Immich wieder verbunden ist.",
+  "admin.immich.connected": "Verbunden. {count, plural, one {# Album} other {# Alben}} in Immich."
+}

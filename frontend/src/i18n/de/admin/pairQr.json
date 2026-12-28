@@ -1,0 +1,12 @@
+{
+  "admin.pairQr.title": "Mit der Homeframe-App scannen",
+  "admin.pairQr.hint": "Für ein Handy oder Tablet, das diesen Server nicht selbst findet, zum Beispiel in einem anderen Netzwerk oder WLAN.",
+  "admin.pairQr.qrLabel": "QR-Code für die Homeframe-App",
+  "admin.pairQr.none": "Kein Code",
+  "admin.pairQr.making": "Code wird erstellt…",
+  "admin.pairQr.how": "Öffne auf dem Gerät die Homeframe-App und tippe auf „Code scannen“. Es verbindet sich mit diesem Server und erscheint hier mit seinem Code.",
+  "admin.pairQr.once": "Der Code gilt einmal, für 10 Minuten; ein neuer erscheint von selbst. Er enthält die Adresse dieses Servers ({origin}) und sonst nichts.",
+  "admin.pairQr.error": "Der Server konnte nicht gefragt werden.",
+  "admin.pairQr.retry": "Erneut versuchen",
+  "admin.pairQr.scannedList": "Diesen Code gescannt"
+}

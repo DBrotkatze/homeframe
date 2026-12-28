@@ -1,0 +1,20 @@
+{
+  "admin.looking.ownCamera": "Die Kamera dieses Bildschirms",
+  "admin.looking.ownCamera.hint": "Nutze die an diesen Bildschirm angeschlossene Kamera. Sie macht ein kleines Bild, wenn sich etwas davor bewegt, fragt Frigate, wessen Gesicht es ist, und speichert nichts.",
+  "admin.looking.ownCamera.saved": "Die Kamera dieses Bildschirms begrüßt hier Personen.",
+  "admin.looking.state.watching": "Die Kamera dieses Bildschirms achtet auf Bewegung.",
+  "admin.looking.state.dark": "Der Raum ist zu dunkel, als dass die Kamera dieses Bildschirms ein Gesicht erkennen könnte.",
+  "admin.looking.state.no_camera": "Dieser Bildschirm hat gerade keine Kamera.",
+  "admin.looking.state.busy": "Die Kamera dieses Bildschirms wird von etwas anderem genutzt. Sie versucht es gleich erneut.",
+  "admin.looking.state.no_tools": "Die Kamera-Werkzeuge des Bildschirms sind nicht installiert. Nutze „Ton auf diesem Bildschirm einrichten“ auf seiner Geräteseite.",
+  "admin.looking.state.failed": "Die Kamera dieses Bildschirms hat kein Bild geliefert. „Ein Bild aufnehmen“ auf seiner Geräteseite sagt, warum.",
+  "admin.looking.last.no_face": "Letztes Bild, {time}: kein Gesicht darauf. Schau bei gutem Licht zum Bildschirm.",
+  "admin.looking.last.unknown_face": "Letztes Bild, {time}: ein Gesicht, für das Frigate keinen Namen hat.",
+  "admin.looking.last.low_score": "Letztes Bild, {time}: Frigate war sich beim Gesicht zu {score} % sicher. Dieser Bildschirm verlangt {needed} %.",
+  "admin.looking.last.not_household": "Letztes Bild, {time}: Frigate sagte „{name}“, was nicht der Gesichtsname einer Person im Haushalt ist.",
+  "admin.looking.last.greeted": "Letztes Bild, {time}: erkannt und begrüßt.",
+  "admin.looking.last.seen": "Letztes Bild, {time}: erkannt. Keine neue Begrüßung: Vor kurzem wurde eine gezeigt, oder es ist Nacht.",
+  "admin.looking.last.unavailable": "Letztes Bild, {time}: Frigate konnte nicht gefragt werden. Prüfe, ob Frigate läuft und seine Gesichtserkennung an ist (Frigate 0.16 oder neuer).",
+  "admin.looking.state.house_camera": "Die Kamera dieses Bildschirms streamt als Hauskamera, daher erkennt Frigate Gesichter aus dem Stream. Benenne seine Frigate-Kamera als Gesichtskamera.",
+  "admin.looking.state.gestures": "Die Kamera dieses Bildschirms achtet auf Handgesten, daher wartet „Wer schaut“, solange der Bildschirm leuchtet."
+}

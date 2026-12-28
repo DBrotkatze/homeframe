@@ -1,0 +1,23 @@
+{
+  "admin.found.kioskSatellite.kind": "Android-Tablet mit Kiosk Satellite",
+  "admin.found.kioskSatellite.action": "So übernehmen, wie es ist",
+  "admin.found.waiting.app": "Homeframe-App auf {label}",
+  "admin.found.waiting.appBare": "Homeframe-App",
+  "admin.found.waiting.tv": "Homeframe-TV-App auf {label}",
+  "admin.found.waiting.tvBare": "Homeframe-TV-App",
+  "admin.found.waiting.browser": "Browser: {label}",
+  "admin.found.waiting.code": "Code {code}",
+  "admin.found.waiting.scannedHere": "hat den Code auf dieser Seite gescannt",
+  "admin.found.waiting.scanned": "hat einen Code von „Bildschirm hinzufügen“ gescannt",
+  "admin.found.waiting.setUp": "Einrichten",
+  "admin.found.waiting.setUpLabel": "{title} einrichten",
+  "admin.found.waiting.list": "Zeigt einen Kopplungscode",
+  "admin.found.setUp": "Einrichten: {name}",
+  "admin.found.thisAddress": "Fragt ein neuer Bildschirm nach der Adresse von Homeframe, gib dort Folgendes ein: {address}",
+  "admin.found.title": "Zeigt gerade einen Code",
+  "admin.found.hint": "Ein Bildschirm mit geöffneter Kopplungsseite, die Homeframe-App oder die TV-App erscheint hier mit ihrem Code. Einrichten trägt den Code ein.",
+  "admin.found.waiting.none": "Noch zeigt nichts einen Code. Er erscheint hier ein paar Sekunden, nachdem ihn der Bildschirm zeigt.",
+  "admin.found.list.summary": "In deinem Netzwerk gefunden ({count})",
+  "admin.found.list.looking": "In deinem Netzwerk gefunden (suche…)",
+  "admin.found.list.hint": "TVs, Tablets und Computer, die sich melden oder an den Ports eines Bildschirms antworten. Jedes öffnet die Anleitung zur Einrichtung."
+}

@@ -1,0 +1,98 @@
+/**
+ * A catalog in parts (core/i18n.js registerCatalogParts): the admin's words in
+ * another language, one file per feature, each fetched the first time one of
+ * its sentences is asked for (#332). Until then the sentence is English, never
+ * its id; a part fetched ahead arrives quietly; one that fails leaves English
+ * and is not asked for again on every redraw.
+ */
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  onWords, onWordsWanted, prefetchCatalogParts, registerCatalog, registerCatalogParts, setLocale, t, wordsPending,
+} from './i18n.js';
+
+registerCatalog('en', {
+  'admin.alpha.title': 'Alpha',
+  'admin.alpha.untranslated': 'Only English',
+  'admin.beta.title': 'Beta',
+  'admin.gamma.title': 'Gamma',
+  'admin.delta.title': 'Delta',
+  'admin.broken.title': 'Broken',
+});
+
+afterEach(() => setLocale('en'));
+
+/** A part loader that counts its calls. */
+function part(words, { fail = false } = {}) {
+  const load = () => {
+    load.calls += 1;
+    return fail ? Promise.reject(new Error('offline')) : Promise.resolve(words);
+  };
+  load.calls = 0;
+  return load;
+}
+
+describe('a catalog in parts', () => {
+  it('fetches a part the first time one of its sentences is asked for, and that part only', async () => {
+    const alpha = part({ 'admin.alpha.title': 'Alfa' });
+    const beta = part({ 'admin.beta.title': 'Bêta' });
+    registerCatalogParts({ '../i18n/sv/admin/alpha.json': alpha, '../i18n/sv/admin/beta.json': beta });
+    await setLocale('sv');
+    expect(alpha.calls + beta.calls).toBe(0);
+
+    const wanted = [];
+    const arrived = [];
+    const stopWanted = onWordsWanted(() => wanted.push(1));
+    const stopWords = onWords((name) => arrived.push(name));
+    expect(t('admin.alpha.title')).toBe('Alpha'); // English while it is on its way
+    expect(wanted).toHaveLength(1);
+    expect(t('admin.alpha.title')).toBe('Alpha');
+    await wordsPending();
+    expect(alpha.calls).toBe(1);
+    expect(wordsPending()).toBeNull();
+    expect(arrived).toEqual(['sv']);
+    expect(t('admin.alpha.title')).toBe('Alfa');
+    // A sentence the part does not translate stays English, asked for no further.
+    expect(t('admin.alpha.untranslated')).toBe('Only English');
+    expect(alpha.calls).toBe(1);
+    expect(wanted).toHaveLength(1);
+    expect(beta.calls).toBe(0);
+    stopWanted();
+    stopWords();
+  });
+
+  it('fetches the rest ahead quietly, announcing only a part a sentence waited for', async () => {
+    const gamma = part({ 'admin.gamma.title': 'Gamma (fi)' });
+    const delta = part({ 'admin.delta.title': 'Delta (fi)' });
+    registerCatalogParts({ '../i18n/fi/admin/gamma.json': gamma, '../i18n/fi/admin/delta.json': delta });
+    await setLocale('fi');
+    const arrived = [];
+    const stop = onWords((name) => arrived.push(name));
+    await prefetchCatalogParts('fi', (next) => next());
+    stop();
+    expect(gamma.calls).toBe(1);
+    expect(delta.calls).toBe(1);
+    expect(arrived).toEqual([]);
+    expect(t('admin.gamma.title')).toBe('Gamma (fi)');
+    expect(wordsPending()).toBeNull();
+  });
+
+  it('leaves English when a part fails, without asking again on every redraw', async () => {
+    const broken = part({}, { fail: true });
+    registerCatalogParts({ '../i18n/nl/admin/broken.json': broken });
+    await setLocale('nl');
+    expect(t('admin.broken.title')).toBe('Broken');
+    await wordsPending();
+    expect(wordsPending()).toBeNull();
+    expect(t('admin.broken.title')).toBe('Broken');
+    expect(broken.calls).toBe(1);
+  });
+
+  it('takes no folder that is not a language, and never English', async () => {
+    const english = part({ 'admin.alpha.title': 'Not this' });
+    const odd = part({ 'admin.alpha.title': 'Nor this' });
+    registerCatalogParts({ '../i18n/en/admin/alpha.json': english, '../i18n/not_a_tag!/admin/alpha.json': odd });
+    await setLocale('en');
+    expect(t('admin.alpha.title')).toBe('Alpha');
+    expect(english.calls + odd.calls).toBe(0);
+  });
+});

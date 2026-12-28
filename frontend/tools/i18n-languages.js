@@ -66,7 +66,7 @@ const NATIVE_DIGITS = { ar: 'arab', fa: 'arabext', ur: 'arabext' };
 
 /**
  * The files a catalog is made of: `<surface>.json`, or one file per feature in
- * a `<surface>/` folder (English's admin words: src/i18n/en/admin.ts), by name.
+ * a `<surface>/` folder (the admin's words, in every language), by name.
  */
 export function catalogFiles(dir, locale, surface) {
   if (surface === 'screens') return screenFiles(dir, locale);

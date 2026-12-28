@@ -1,0 +1,6 @@
+{
+  "admin.alarms.wake.screen.label": "الشاشة",
+  "admin.alarms.wake.screen.check": "زِد سطوع شاشات المنبه أيضًا",
+  "admin.alarms.wake.screen.hint": "كل شاشة يرنّ عليها المنبه تضيء ويزداد سطوعها خلال الدقائق التي تسبق المنبه، مع وهج دافئ. اجعل الدقائق أكثر من 0.",
+  "admin.alarms.snoozedUntil": "مؤجَّل حتى {time}"
+}

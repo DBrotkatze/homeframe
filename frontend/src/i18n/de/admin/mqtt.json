@@ -1,0 +1,13 @@
+{
+  "admin.mqtt.hint": "Optional. Zeigt jeden Bildschirm in Home Assistant als Gerät und überträgt Kamera-Ereignisse.",
+  "admin.mqtt.host": "Host",
+  "admin.mqtt.port": "Port",
+  "admin.mqtt.passwordStored": "Gespeichert. Gib ein neues ein, um es zu ersetzen.",
+  "admin.mqtt.prefix": "Topic-Präfix",
+  "admin.mqtt.prefixHint": "Ändere es nur, wenn ein anderer Homeframe-Server denselben Broker nutzt.",
+  "admin.mqtt.prefixError": "Kein + oder # – das sind MQTT-Platzhalter.",
+  "admin.mqtt.tls": "TLS (der verschlüsselte Port des Brokers, meist 8883)",
+  "admin.mqtt.notAnswering": "Gespeichert, aber der Broker hat nicht geantwortet. Prüfe Host, Port und Zugangsdaten.",
+  "admin.mqtt.connected": "Verbunden. Bildschirme erscheinen in Home Assistant als Geräte.",
+  "admin.mqtt.consequence": "Bildschirme erscheinen in Home Assistant nicht mehr als Geräte. Der Broker selbst bleibt unberührt."
+}

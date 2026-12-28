@@ -1,0 +1,16 @@
+{
+  "admin.mealPlan.label": "قائمة تسوق خطة الوجبات",
+  "admin.mealPlan.hint": "المكان الذي يضع فيه زر «إضافة إلى قائمة التسوق» في شاشة الوجبات مكوّنات الأسبوع. تُتخطّى العناصر الموجودة في القائمة.",
+  "admin.mealPlan.kind": "نوع قائمة التسوق",
+  "admin.mealPlan.kind.ha": "قائمة مهام Home Assistant",
+  "admin.mealPlan.kind.mealie": "قائمة تسوق Mealie",
+  "admin.mealPlan.todo": "قائمة المهام",
+  "admin.mealPlan.todoHint": "اتركه فارغًا لاستخدام قائمة التسوق الخاصة بكل شاشة (وإلا todo.shopping_list).",
+  "admin.mealPlan.list": "قائمة Mealie",
+  "admin.mealPlan.noLists": "لا توجد قوائم تسوق في Mealie بعد.",
+  "admin.mealPlan.firstHint": "القائمة الأولى عندما لا تُختار أي قائمة.",
+  "admin.mealPlan.first": "القائمة الأولى",
+  "admin.mealPlan.fresh": "يبدأ تقدّم الطهي من جديد بعد",
+  "admin.mealPlan.freshHint": "بالساعات. تُمحى الخطوات المؤشَّر عليها في وصفة لم يلمسها أحد طوال هذه المدة، فتبدأ من الخطوة 1 في المرة التالية التي تُطهى فيها. «البدء من جديد» يمحوها فورًا.",
+  "admin.mealPlan.save": "حفظ إعدادات الوجبات"
+}

@@ -1,0 +1,6 @@
+{
+  "admin.templates.gallery": "Galerie durchsuchen",
+  "admin.templates.fromGallery": "Aus der Community-Galerie, installiert {when}",
+  "admin.templates.builtInConflict": "Du hast eine eingebaute Vorlage namens „{name}“. Diese wird daneben installiert.",
+  "admin.templates.alreadyHave": "Du hast „{name}“ bereits."
+}

@@ -1,0 +1,23 @@
+{
+  "admin.roomPhotos.title": "Fotos in diesem Raum",
+  "admin.roomPhotos.open": "Ändern",
+  "admin.roomPhotos.close": "Schließen",
+  "admin.roomPhotos.legend": "Fotos in {name}",
+  "admin.roomPhotos.hint": "Was jeder Bildschirm in diesem Raum im Bilderrahmen oder in Ruhe zeigt, sofern der Bildschirm keine eigenen Alben hat oder auf seiner Seite etwas anderes festlegt. Ein TV im Raum zeigt sie ebenfalls.",
+  "admin.roomPhotos.mode.label": "Dieser Raum zeigt",
+  "admin.roomPhotos.mode.none": "Die eigenen Fotos jedes Bildschirms",
+  "admin.roomPhotos.mode.own": "Eigene Alben und Regeln",
+  "admin.roomPhotos.mode.same": "Dasselbe wie ein anderer Raum",
+  "admin.roomPhotos.same.label": "Wie",
+  "admin.roomPhotos.same.hint": "Die Alben und Regeln dieses Raums, was auch immer daraus wird.",
+  "admin.roomPhotos.same.choose": "Raum wählen",
+  "admin.roomPhotos.albums.hint": "Alben werden unter Bilder erstellt. Wähle mindestens eins.",
+  "admin.roomPhotos.leaveOut.hint": "Fotos und Clips, die Immich mit einem davon getaggt hat, erscheinen nie auf den Bildschirmen dieses Raums.",
+  "admin.roomPhotos.save.button": "Fotos des Raums speichern",
+  "admin.roomPhotos.save.busy": "Wird gespeichert…",
+  "admin.roomPhotos.save.done": "Gespeichert. Die Bildschirme von {name} übernehmen die Fotos innerhalb weniger Minuten.",
+  "admin.roomPhotos.save.cleared": "Gespeichert. Jeder Bildschirm in {name} zeigt wieder seine eigenen Fotos.",
+  "admin.roomPhotos.summary.none": "die eigenen jedes Bildschirms",
+  "admin.roomPhotos.summary.same": "dasselbe wie {name}",
+  "admin.roomPhotos.summary.own": "{count, plural, one {# Album} other {# Alben}}"
+}

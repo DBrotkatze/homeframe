@@ -32,12 +32,19 @@
  * Missing words never show as an id: the active locale, then its language
  * ("pt-BR" -> "pt"), then US English, then the id itself (a test catches that).
  *
- * Every other language is one file per surface, i18n/<tag>/screens.json (and
- * the admin's i18n/<tag>/admin.json; its English is one file per feature,
- * i18n/en/admin/, merged by i18n/en/admin.ts), found when the bundle is built
- * (import.meta.glob) and fetched only when a screen first says that language:
- * a wall carries English, and the words of the one language it speaks.
- * Until they arrive it says English; `onWords` tells the runtime to redraw.
+ * Every other language is one file per surface, i18n/<tag>/screens.json,
+ * found when the bundle is built (import.meta.glob) and fetched only when a
+ * screen first says that language: a wall carries English, and the words of
+ * the one language it speaks. Until they arrive it says English; `onWords`
+ * tells the runtime to redraw.
+ *
+ * The admin's words are one file per feature in every language,
+ * i18n/<tag>/admin/<group>.json holding the ids `admin.<group>.*` (English's
+ * merged and bundled by i18n/en/admin.ts). Another language's are parts
+ * (`registerCatalogParts`): each is fetched the first time a sentence of its
+ * group is asked for, so a page fetches the words it says and no others.
+ * Until a part arrives that sentence is English (`wordsPending` says one is
+ * on its way; the admin holds the page back for it, admin/hooks/useAdminWords.ts).
  *
  * `en-XA` is the pseudo-locale: every catalog sentence with its letters
  * accented and padded by a third, in brackets, so a crawl at `?locale=en-XA`
@@ -107,6 +114,11 @@ function catalogName(name) {
 
 const loaders = new Map(); // locale -> [() => Promise<{ id: message }>]
 const started = new Map(); // loader -> its promise
+const parts = new Map(); // locale -> Map(`<surface>.<group>.` -> () => Promise<{ id: message }>)
+const inFlight = new Map(); // part loader -> its promise, until it settles
+const pendingParts = new Set(); // the promises of parts a sentence is waiting for
+const partIndexes = []; // () => Promise: modules that register parts (registerCatalogPartsIndex)
+const wantedListeners = new Set();
 const wordsListeners = new Set();
 
 // British spelling (core/spelling.js and its rules) arrives like a catalog:
@@ -151,6 +163,143 @@ export function registerCatalogLoaders(found) {
 }
 
 /**
+ * A catalog in parts, one file per group of ids, each fetched the first time
+ * one of its sentences is asked for: `import.meta.glob` output, keyed by path,
+ * `../i18n/de/admin/nav.json` holding German's `admin.nav.*`. The English
+ * folder is bundled, never fetched.
+ *
+ * @param {Record<string, () => Promise<unknown>>} found
+ */
+export function registerCatalogParts(found) {
+  for (const [path, load] of Object.entries(found ?? {})) {
+    const pieces = path.split('/');
+    const group = (pieces.at(-1) ?? '').replace(/\.json$/, '');
+    const surface = pieces.at(-2) ?? '';
+    let name;
+    try {
+      name = catalogName(Intl.getCanonicalLocales(pieces.at(-3) ?? '')[0] ?? '');
+    } catch {
+      continue; // a folder that is not a language tag
+    }
+    if (!name || name === SOURCE_LOCALE || !group || !surface) continue;
+    const own = parts.get(name) ?? new Map();
+    own.set(`${surface}.${group}.`, load);
+    parts.set(name, own);
+  }
+}
+
+/**
+ * Where a catalog's parts are listed, fetched before any language but English
+ * is first said (`loadCatalogs`): a module that calls `registerCatalogParts`
+ * when it loads. An English admin never fetches the list of the others'
+ * parts (admin/lib/adminCatalogParts.ts).
+ *
+ * @param {() => Promise<unknown>} load
+ */
+export function registerCatalogPartsIndex(load) {
+  if (!partIndexes.includes(load)) partIndexes.push(load);
+}
+
+/** The part of `name`'s catalog that holds `id`, if it comes in parts. */
+function partFor(name, id) {
+  const own = parts.get(name);
+  if (!own) return null;
+  const second = id.indexOf('.', id.indexOf('.') + 1);
+  return second > 0 ? own.get(id.slice(0, second + 1)) ?? null : null;
+}
+
+/** How long a part that failed to arrive waits before it is asked for again. */
+const PART_RETRY_MS = 30_000;
+
+/**
+ * Start fetching one part (once; a failed one is tried again after
+ * PART_RETRY_MS). `asked`: a sentence of it is wanted now, so its arrival is
+ * announced (`onWords`) and waited for (`wordsPending`); a part fetched ahead
+ * arrives quietly unless one is asked for meanwhile.
+ */
+function fetchPart(name, load, asked) {
+  if (started.has(load)) return started.get(load);
+  const job = Promise.resolve()
+    .then(load)
+    .then((messages) => {
+      registerCatalog(name, /** @type {Record<string, string>} */ (messages));
+      inFlight.delete(load);
+      if (pendingParts.delete(job)) {
+        for (const listener of [...wordsListeners]) {
+          try { listener(name); } catch { /* one listener never stops the rest */ }
+        }
+      }
+    })
+    .catch(() => {
+      // Offline, say: English stands, and the part is asked for again a while
+      // later rather than on every redraw.
+      inFlight.delete(load);
+      pendingParts.delete(job);
+      setTimeout(() => { if (started.get(load) === job) started.delete(load); }, PART_RETRY_MS);
+    });
+  started.set(load, job);
+  inFlight.set(load, job);
+  if (asked) wantJob(job);
+  return job;
+}
+
+function wantJob(job) {
+  if (pendingParts.has(job)) return;
+  pendingParts.add(job);
+  for (const listener of [...wantedListeners]) {
+    try { listener(); } catch { /* one listener never stops the rest */ }
+  }
+}
+
+/** A sentence of `name`'s part `load` is wanted: fetched if it is not here, waited for if it is on its way. */
+function wantPart(name, load) {
+  if (!started.has(load)) fetchPart(name, load, true);
+  else if (inFlight.has(load)) wantJob(inFlight.get(load));
+}
+
+/**
+ * When parts asked for are still on their way: a promise that settles once
+ * they have all arrived (or failed), else null.
+ *
+ * @returns {Promise<void> | null}
+ */
+export function wordsPending() {
+  return pendingParts.size ? Promise.all([...pendingParts]).then(() => undefined) : null;
+}
+
+/** Call `listener()` each time a sentence asks for a part that is not here yet; returns a stop function. */
+export function onWordsWanted(listener) {
+  wantedListeners.add(listener);
+  return () => wantedListeners.delete(listener);
+}
+
+/**
+ * Fetch every part `tag` reads from that is not here yet, one after another
+ * (each through `wait`, an idle moment by default): what an admin does once
+ * it shows, so a page opened later has its words already.
+ *
+ * @param {string} [tag]
+ * @param {(next: () => void) => void} [wait]
+ * @returns {Promise<void>}
+ */
+export function prefetchCatalogParts(tag = locale, wait = (next) => setTimeout(next, 0)) {
+  const queue = [];
+  for (const name of chainFor(tag)) {
+    for (const load of parts.get(name)?.values() ?? []) {
+      if (!started.has(load)) queue.push([name, load]);
+    }
+  }
+  return new Promise((resolve) => {
+    const next = () => {
+      const item = queue.shift();
+      if (!item) { resolve(); return; }
+      wait(() => { void fetchPart(item[0], item[1], false).finally(next); });
+    };
+    next();
+  });
+}
+
+/**
  * Fetch the catalogs `tag` reads from (itself, then its language), once each.
  * Resolves when they are registered; a catalog that fails to arrive (a wall
  * offline) leaves English and is tried again next time.
@@ -160,7 +309,16 @@ export function registerCatalogLoaders(found) {
  */
 export function loadCatalogs(tag = locale) {
   const jobs = [];
-  for (const name of chainFor(tag)) {
+  const chain = chainFor(tag);
+  if (chain.some((name) => name !== SOURCE_LOCALE && name !== 'en-GB')) {
+    for (const load of partIndexes) {
+      if (!started.has(load)) {
+        started.set(load, Promise.resolve().then(load).catch(() => { started.delete(load); }));
+      }
+      jobs.push(started.get(load));
+    }
+  }
+  for (const name of chain) {
     for (const load of loaders.get(name) ?? []) {
       if (!started.has(load)) {
         started.set(load, Promise.resolve()
@@ -419,6 +577,9 @@ function lookup(id) {
   for (const name of chainFor(locale)) {
     const message = catalogs.get(catalogName(name))?.[id];
     if (typeof message === 'string') return { name: catalogName(name), message };
+    // Its part not fetched yet: on its way now, and the next catalog says it meanwhile.
+    const part = partFor(catalogName(name), id);
+    if (part) wantPart(catalogName(name), part);
     if (name === 'en-GB') {
       // British English: the US sentence, spelled the British way (parse below).
       const us = catalogs.get(SOURCE_LOCALE)?.[id];
@@ -480,6 +641,16 @@ export function t(id, values = {}) {
 /** True when the catalogs hold `id` (for tests and the scanner). */
 export function hasMessage(id) {
   return lookup(id) !== null;
+}
+
+/**
+ * True when the active language's own catalogs hold `id`: not English said
+ * in its place (a word with two forms falls back to the other form in the
+ * same language before it falls back to English: features/names.ts).
+ */
+export function isTranslated(id) {
+  const found = lookup(id);
+  return found !== null && found.name !== SOURCE_LOCALE && !found.derived;
 }
 
 /** Every id in a locale's catalog. */

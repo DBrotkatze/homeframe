@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { ApiError } from '../api';
 import {
-  ago, tvHub,
+  tvHub,
   type PlexTitle, type Season, type SeasonPick, type SeasonPreview, type SeasonsView, type SeasonSuggestion,
   type SeasonWindow, type SuggestionState,
 } from '../tvhub';
@@ -23,7 +23,7 @@ import { useAction } from './action';
 import { confirmDialog } from './ui/confirm';
 import { Button, Check, Chip, ChipButton, Empty, Field, Input, Note, RowForm, Select, Status, StatusWord } from './ui/ad';
 import { Section } from './Shell';
-import { isolate } from '../../src/core/format.js';
+import { formatRelativeSeconds, isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 
 /** Month, weekday and ordinal words, said from the catalog when they are asked for. */
@@ -103,7 +103,7 @@ function Sources({ view }: { view: SeasonsView }) {
           </StatusWord>
           <span className="text-sm text-ink-2">
             {view.plex.configured
-              ? lib.scanned_at ? `${t('admin.seasons.sources.read', { count: lib.items, ago: ago(lib.scanned_at) })}${lib.error ? t('admin.seasons.sources.lastTry', { error: lib.error }) : ''}` : t('admin.seasons.sources.notRead')
+              ? lib.scanned_at ? `${t('admin.seasons.sources.read', { count: lib.items, ago: formatRelativeSeconds(lib.scanned_at) })}${lib.error ? t('admin.seasons.sources.lastTry', { error: lib.error }) : ''}` : t('admin.seasons.sources.notRead')
               : t('admin.seasons.sources.needsPlex')}
           </span>
           <a className="hda-link inline-flex min-h-11 items-center" href="#/settings">{view.plex.configured ? t('admin.seasons.sources.changeConnections') : t('admin.seasons.sources.setUpPlex')}</a>

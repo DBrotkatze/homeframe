@@ -1,0 +1,6 @@
+{
+  "admin.musicAssistant.hint": "اختياري — لا تحتاجه إلا أداة الموسيقى. Music Assistant خادم مستقل، منفصل عن إضافة Home Assistant.",
+  "admin.musicAssistant.tokenHint": "فقط إن طلبه الخادم.",
+  "admin.musicAssistant.notAnswering": "تم الحفظ، لكن Music Assistant لم يُجب: {error}. العنوان محفوظ؛ صحّحه واختبر مجددًا.",
+  "admin.musicAssistant.consequence": "تصمت أداة الموسيقى حتى يُتصل بخادم مجددًا."
+}

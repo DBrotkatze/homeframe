@@ -1,0 +1,10 @@
+{
+  "admin.photosFrom.label": "Fotos",
+  "admin.photosFrom.hint": "Ein Bildschirm zeigt seine eigenen Bilderrahmen-Alben, sonst die Fotos seines Raums (Einrichtung → Räume), sonst die seines Bildschirmschoners. „Wie“ folgt einem anderen Raum oder Bildschirm samt allen Regeln.",
+  "admin.photosFrom.auto": "Seine eigenen, dann die des Raums",
+  "admin.photosFrom.own": "Nur seine eigenen, nie die des Raums",
+  "admin.photosFrom.sameAs": "Wie {name}",
+  "admin.photosFrom.rooms": "Ein Raum",
+  "admin.photosFrom.screens": "Ein anderer Bildschirm",
+  "admin.photosFrom.saved": "{name} zeigt jetzt: {what}."
+}

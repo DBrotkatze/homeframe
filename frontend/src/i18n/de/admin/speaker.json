@@ -1,0 +1,23 @@
+{
+  "admin.speaker.title": "Lautsprecher",
+  "admin.speaker.about": "Music Assistant kann auf diesem Tablet synchron zu deinen anderen Lautsprechern spielen: Dort erscheint es als „{player}“. Home Assistant bekommt einen Mediaplayer für Durchsagen, Signaltöne und Links: Füge das Tablet unter der ESPHome-Integration als {device} hinzu, falls es dort noch nicht ist. Die Musik wird leiser, solange der Sprachassistent zuhört oder spricht, bei einer Durchsage und wenn eine Nachricht, ein Küchentimer oder die Türklingel einen Signalton gibt, und ist bei einem Gegensprechanlagen-Anruf oder einem Wecker stumm.",
+  "admin.speaker.use": "Als Lautsprecher verwenden",
+  "admin.speaker.address": "Adresse von Music Assistant (optional)",
+  "admin.speaker.addressHint": "Lass die Adresse leer, um den unter Einstellungen verbundenen Music Assistant zu nutzen oder das Tablet ihn in deinem Netzwerk finden zu lassen.",
+  "admin.speaker.addressBad": "Die Adresse beginnt mit ws:// und hat keine Leerzeichen, zum Beispiel ws://music-assistant.local:8927/sendspin.",
+  "admin.speaker.saving": "Wird gespeichert…",
+  "admin.speaker.saved": "Gespeichert. Das Tablet übernimmt es sofort.",
+  "admin.speaker.save": "Lautsprecher speichern",
+  "admin.speaker.duck": "Musik bei Signaltönen und Nachrichten leiser stellen",
+  "admin.speaker.duckOn": "Die Musik wird bei einem Signalton für ein paar Sekunden leiser.",
+  "admin.speaker.duckOff": "Die Musik läuft bei einem Signalton in ihrer Lautstärke weiter.",
+  "admin.speaker.status.waiting": "Vom Tablet kam noch nichts. Es meldet innerhalb einer Minute nach dem Einschalten und Verbinden, was sein Lautsprecher tut.",
+  "admin.speaker.status.connecting": "Suche nach Music Assistant…",
+  "admin.speaker.status.cannotConnect": "Music Assistant ist noch nicht erreichbar: {error}",
+  "admin.speaker.status.connected": "Mit {server} verbunden. Es läuft nichts.",
+  "admin.speaker.status.playing": "Spielt Musik von {server}.",
+  "admin.speaker.status.server": "Music Assistant",
+  "admin.speaker.ios.about": "Music Assistant kann auf diesem iPhone oder iPad synchron zu deinen anderen Lautsprechern spielen: Dort erscheint es als „{player}“. Es spielt, solange die App geöffnet ist, und läuft weiter, wenn das Gerät sperrt oder die App beiseitegelegt wird, bis die Musik stoppt. Die Musik wird leiser, solange der Sprachassistent zuhört oder spricht, bei einer Durchsage und wenn eine Nachricht, ein Küchentimer oder die Türklingel einen Signalton gibt, und ist bei einem Gegensprechanlagen-Anruf oder einem Wecker stumm.",
+  "admin.speaker.ios.saved": "Gespeichert. Die App übernimmt es sofort.",
+  "admin.speaker.ios.status.waiting": "Vom Gerät kam noch nichts. Es meldet innerhalb einer Minute nach dem Einschalten und Verbinden, was sein Lautsprecher tut."
+}

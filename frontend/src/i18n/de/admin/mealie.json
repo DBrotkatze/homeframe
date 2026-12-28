@@ -1,0 +1,5 @@
+{
+  "admin.mealie.hint": "Optional – für Rezepte und Mahlzeiten: die Sammlung durchsuchen, ein Rezept am Wandbildschirm lesen, die Woche planen und ihre Zutaten auf die Einkaufsliste setzen. Beim Speichern wird Mealie nach seiner Version gefragt.",
+  "admin.mealie.tokenHint": "Mealie → Profil → API-Tokens.",
+  "admin.mealie.notAnswering": "Gespeichert, aber Mealie hat nicht geantwortet. Prüfe die Adresse und das Token."
+}

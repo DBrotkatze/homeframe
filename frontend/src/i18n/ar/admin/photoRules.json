@@ -1,0 +1,16 @@
+{
+  "admin.photoRules.which.label": "أي الصور",
+  "admin.photoRules.which.hint": "تحكم هذه على صور Immich ومقاطعه بحسب مفضلاتها ونجومها وأرشيفها. تظهر الرفوعات والمشاهد المدمجة دائمًا.",
+  "admin.photoRules.favorites": "المفضلة فقط",
+  "admin.photoRules.archived": "استبعاد الصور المؤرشفة",
+  "admin.photoRules.rating.label": "التقييم",
+  "admin.photoRules.rating.any": "أي تقييم",
+  "admin.photoRules.rating.atLeast": "{count, plural, one {نجمة واحدة أو أكثر} two {نجمتان أو أكثر} few {# نجوم أو أكثر} many {# نجمة أو أكثر} other {# نجمة أو أكثر}}",
+  "admin.photoRules.first.label": "ما يأتي أولًا",
+  "admin.photoRules.first.hint": "«بلا تكرار» يتذكر ما عرضته هذه الشاشة، فلا تعود صورة حتى يأتي دور كل صورة. الذكريات صور من هذه المجموعة التُقطت في مثل هذا اليوم في سنوات سابقة.",
+  "admin.photoRules.first.hintTvs": "«بلا تكرار» يتذكر ما عرضته كل شاشة، فلا تعود صورة حتى يأتي دور كل صورة. الذكريات صور من هذه المجموعة التُقطت في مثل هذا اليوم في سنوات سابقة. تتبع التلفزيونات هذه القواعد أيضًا؛ وعلى التلفزيون يحتاج «بلا تكرار» إلى تطبيق التلفزيون 0.16.5 أو أحدث.",
+  "admin.photoRules.noRepeats": "بلا تكرار",
+  "admin.photoRules.recent": "تفضيل الصور الحديثة",
+  "admin.photoRules.memories": "في مثل هذا اليوم",
+  "admin.photoRules.birthdays": "أعياد الميلاد"
+}

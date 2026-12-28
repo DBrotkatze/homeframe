@@ -997,5 +997,8 @@
   "window.climate.now": "当前 {temp}°",
   "window.climate.thermostat": "恒温器 {temp}°",
   "window.climate.setTo": "设为 {temp}°",
-  "window.climate.nowSmall": "当前 {temp}°"
+  "window.climate.nowSmall": "当前 {temp}°",
+  "time.justNow": "刚刚",
+  "time.soon": "马上",
+  "time.never": "从未"
 }

@@ -1,0 +1,18 @@
+{
+  "admin.features.off": "متوقف",
+  "admin.features.howToSetUp": "كيفية إعداد {what}",
+  "admin.features.setUpIn": "أعدّه في {where}.",
+  "admin.features.about": "حول {name}",
+  "admin.features.recommended": "مُوصى بها",
+  "admin.features.noMatch": "لا توجد ميزة مطابقة. جرّب كلمة أخرى.",
+  "admin.features.group.working": "تعمل ({count})",
+  "admin.features.group.working.hint": "مفعّلة وتؤدي عملها.",
+  "admin.features.group.setup": "تحتاج إلى إعداد ({count})",
+  "admin.features.group.setup.hint": "مفعّلة، لكن كل واحدة تنتظر شيئًا. افتح «ما تحتاجه» لترى ما هو.",
+  "admin.features.group.off": "مطفأة ({count})",
+  "admin.features.group.off.hint": "فعّل ما يناسب منزلك، والمُوصى بها أولًا. كل ميزة تقول ما تحتاجه.",
+  "admin.features.learnMore": "اعرف المزيد",
+  "admin.features.needsWhat": "تحتاج {feature} إلى {what}.",
+  "admin.features.orAnother": "{name} (أو بديل يؤدي العمل نفسه)",
+  "admin.features.optional": "اختياري"
+}

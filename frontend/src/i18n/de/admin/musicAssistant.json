@@ -1,0 +1,6 @@
+{
+  "admin.musicAssistant.hint": "Optional – nur für das Musik-Widget nötig. Music Assistant ist ein eigener Server, getrennt vom Home-Assistant-Add-on.",
+  "admin.musicAssistant.tokenHint": "Nur, wenn der Server eines verlangt.",
+  "admin.musicAssistant.notAnswering": "Gespeichert, aber Music Assistant hat nicht geantwortet: {error}. Die Adresse bleibt gespeichert; korrigiere sie und teste erneut.",
+  "admin.musicAssistant.consequence": "Das Musik-Widget verstummt, bis wieder ein Server verbunden ist."
+}

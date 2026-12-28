@@ -1,0 +1,10 @@
+{
+  "admin.photosFrom.label": "الصور",
+  "admin.photosFrom.hint": "تعرض الشاشة ألبومات Frame الخاصة بها، وإلا صور غرفتها (الإعداد ← الغرف)، وإلا صور شاشة التوقف الخاصة بها. «مثل» يتبع غرفة أخرى أو شاشة أخرى بقواعدها.",
+  "admin.photosFrom.auto": "ألبوماتها الخاصة ثم ألبومات غرفتها",
+  "admin.photosFrom.own": "ألبوماتها الخاصة فقط، دون الغرفة",
+  "admin.photosFrom.sameAs": "مثل {name}",
+  "admin.photosFrom.rooms": "غرفة",
+  "admin.photosFrom.screens": "شاشة أخرى",
+  "admin.photosFrom.saved": "تعرض {name} الآن: {what}."
+}

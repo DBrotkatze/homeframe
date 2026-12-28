@@ -8,7 +8,8 @@ import { goTo } from '../lib/utils';
 import { useCallback, useEffect, useState } from 'react';
 
 import { ApiError } from '../api';
-import { ago, tvHub, type TvInfo, type TvNote } from '../tvhub';
+import { formatRelativeSeconds } from '../../src/core/format.js';
+import { tvHub, type TvInfo, type TvNote } from '../tvhub';
 import { confirmDialog } from './ui/confirm';
 import { Button, Empty, EmptyState, Field, Input, Select, Status, Textarea } from './ui/ad';
 import { Section } from './Shell';
@@ -94,7 +95,7 @@ export function TvNotes({ tvs }: { tvs: TvInfo[] }) {
               <div className="hda-rowitem" key={note.id}>
                 <span>
                   <span>{note.text}</span>
-                  <span className="hda-rowitem__meta">{rooms(note, tvs)} · {ago(note.created)}</span>
+                  <span className="hda-rowitem__meta">{rooms(note, tvs)} · {formatRelativeSeconds(note.created)}</span>
                 </span>
                 <span className="hda-rowitem__actions">
                   <Button size="tiny" onClick={() => remove(note)}>Remove</Button>

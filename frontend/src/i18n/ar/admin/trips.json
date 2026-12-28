@@ -1,0 +1,4 @@
+{
+  "admin.trips.calendarsFailed": "تعذّرت قراءة التقاويم الآن ({error})؛ وهذه آخر قائمة قُرئت.",
+  "admin.trips.none": "لا رحلات في الأيام الـ{days} القادمة."
+}
