@@ -249,3 +249,30 @@ def test_the_preview_is_an_admins_and_refuses_what_publish_refuses(connected: Ad
     with without_session(connected) as anonymous:
         out = anonymous.post("/api/window/rooms/kitchen/preview", json={"tiles": []})
     assert out.status_code in (401, 403)
+
+
+def test_home_hears_when_a_published_boards_device_leaves_home_assistant(
+    connected: AdminClient, ha: MockHA
+) -> None:
+    """The status names the board, the tile and the device once it is gone
+    (#357, core/board_devices.py): not only on Check for problems or Publish."""
+    import time
+
+    out = connected.put(
+        "/api/window/rooms/kitchen", json={"tiles": [{"key": "device:switch.coffee"}]}
+    )
+    assert out.status_code == 200, out.text
+    before = connected.get("/api/status").json()["gone_devices"]
+    assert not [row for row in before if row["entity_id"] == "switch.coffee"]
+    ha.state.states.pop("switch.coffee")
+    # Published since the last check: the status asks for another, and says what it found.
+    deadline = time.monotonic() + 10
+    found: list = []
+    while time.monotonic() < deadline and not found:
+        rows = connected.get("/api/status").json()["gone_devices"]
+        found = [row for row in rows if row["entity_id"] == "switch.coffee"]
+        time.sleep(0.2)
+    assert found == [{
+        "board_id": "kitchen-window", "board_name": found[0]["board_name"] if found else "",
+        "place": "tile", "label": "Coffee maker", "entity_id": "switch.coffee",
+    }]
