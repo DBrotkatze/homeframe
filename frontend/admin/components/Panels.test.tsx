@@ -209,6 +209,22 @@ describe('the glass leads', () => {
   });
 });
 
+describe('every kind of screen is in the list (#366)', () => {
+  it('lists an e-ink display with its page, and offers Add a screen above the list', async () => {
+    const hall = statusScreen({ id: 'hall', source: 'eink', kind: 'eink', name: 'Hall e-ink', state: 'working', href: '#/screens/eink/hall' });
+    render(
+      <WithHouseStatus screens={[statusScreen({ id: 'kitchen', state: 'working' }), hall]}><Panels dashboards={DASHBOARDS} /></WithHouseStatus>,
+    );
+    const eink = await row('Hall e-ink');
+    expect(eink.getAttribute('data-eink')).toBe('hall');
+    expect(within(eink).getByText('E-ink display')).toBeTruthy();
+    expect(within(eink).getByText('Its e-ink page')).toBeTruthy();
+    expect(within(eink).getByText('Working')).toBeTruthy();
+    expect(within(eink).getByRole('link', { name: 'Open Hall e-ink' }).getAttribute('href')).toBe('#/screens/eink/hall');
+    expect(screen.getByRole('link', { name: 'Add a screen' }).getAttribute('href')).toBe('#/screens/add');
+  });
+});
+
 describe('the token is shown exactly once (FR-SEC-2)', () => {
   it('reveals the kiosk URL on creation, and forgets it on Done', async () => {
     mocks.createPanel.mockResolvedValue({

@@ -11,7 +11,7 @@ A battery e-ink display shows a calm picture of the day (weather, the week's eve
 
 ## What to set up, and where
 
-Screens → Add a screen → **E-ink**, and follow the steps for your display. A TRMNL display shows a code; type it in Homeframe. [TRMNL's bring-your-own-server guide](https://docs.usetrmnl.com/go/diy/byos).
+Screens → Add a screen → **E-ink**, and follow the steps for your display. Once added, a display is in the Screens list with the walls and TVs, with its status; its name opens its page. A TRMNL display shows a code; type it in Homeframe. [TRMNL's bring-your-own-server guide](https://docs.usetrmnl.com/go/diy/byos).
 
 ## How often it refreshes
 

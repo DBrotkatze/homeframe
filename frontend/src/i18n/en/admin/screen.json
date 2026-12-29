@@ -209,6 +209,7 @@
   "admin.screen.list.retired": "A retired board",
   "admin.screen.list.roomBoard": "{name} (the room's)",
   "admin.screen.list.nothing": "Nothing yet",
+  "admin.screen.list.einkShows": "Its e-ink page",
   "admin.screen.list.fully": "Tablet (Fully Kiosk)",
   "admin.screen.list.noRoom": "No room",
   "admin.screen.list.open": "Open {name}",
