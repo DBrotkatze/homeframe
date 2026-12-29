@@ -347,7 +347,7 @@ and **Restore Google home** undoes it in one click. The app comes from your own
 server, signed with the project's release key, not from an unknown store.
 
 **Is it in my language?**
-US and British English (Design → Look → Language and units); the screens also
+US and British English (Settings → Language and units); the screens also
 speak Arabic. Every word lives in a catalog, so a new language needs no code:
 see [docs/TRANSLATING.md](docs/TRANSLATING.md) and
 [#25](https://github.com/homeframe/homeframe/issues/25). Translations

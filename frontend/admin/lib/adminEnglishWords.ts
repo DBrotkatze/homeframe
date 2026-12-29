@@ -2,7 +2,7 @@
  * The admin's English words, as the admin loads them (#332).
  *
  * Bundled: the groups every page says from its first paint, whatever page it
- * opens on (CORE): the rail and tabs (nav), the language picker, signing in,
+ * opens on (CORE): the rail and tabs (nav), Jump to's words, the language picker, signing in,
  * the help sheet, a table's caption and the unsaved-changes dialog (it opens
  * over whatever page somebody leaves). Every other group is a part, fetched
  * the first time one of its sentences is asked for, as another language's are
@@ -27,12 +27,12 @@
 import { registerCatalog, registerEnglishParts } from '../../src/core/i18n.js';
 
 /** The groups bundled with the admin (i18n/en/admin/<group>.json). */
-export const CORE = ['help', 'language', 'nav', 'signIn', 'table', 'unsaved'];
+export const CORE = ['help', 'jump', 'language', 'nav', 'signIn', 'table', 'unsaved'];
 
 const core = import.meta.glob<Record<string, string>>(
   [
-    '../../src/i18n/en/admin/help.json', '../../src/i18n/en/admin/language.json', '../../src/i18n/en/admin/nav.json',
-    '../../src/i18n/en/admin/signIn.json', '../../src/i18n/en/admin/table.json', '../../src/i18n/en/admin/unsaved.json',
+    '../../src/i18n/en/admin/help.json', '../../src/i18n/en/admin/jump.json', '../../src/i18n/en/admin/language.json',
+    '../../src/i18n/en/admin/nav.json', '../../src/i18n/en/admin/signIn.json', '../../src/i18n/en/admin/table.json', '../../src/i18n/en/admin/unsaved.json',
   ],
   { eager: true, import: 'default' },
 );
@@ -41,7 +41,7 @@ const core = import.meta.glob<Record<string, string>>(
 export const parts = import.meta.glob<Record<string, string>>(
   [
     '../../src/i18n/en/admin/*.json',
-    '!../../src/i18n/en/admin/help.json', '!../../src/i18n/en/admin/language.json', '!../../src/i18n/en/admin/nav.json',
+    '!../../src/i18n/en/admin/help.json', '!../../src/i18n/en/admin/jump.json', '!../../src/i18n/en/admin/language.json', '!../../src/i18n/en/admin/nav.json',
     '!../../src/i18n/en/admin/signIn.json', '!../../src/i18n/en/admin/table.json', '!../../src/i18n/en/admin/unsaved.json',
     '!../../src/i18n/en/admin/depWhat.json', '!../../src/i18n/en/admin/depWhy.json', '!../../src/i18n/en/admin/featureAdds.json',
     '!../../src/i18n/en/admin/featureBeta.json', '!../../src/i18n/en/admin/featureNeed.json', '!../../src/i18n/en/admin/featureSolo.json',

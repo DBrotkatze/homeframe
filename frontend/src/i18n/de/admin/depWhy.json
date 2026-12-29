@@ -11,6 +11,7 @@
   "admin.depWhy.ha_cameras": "Kameras auf Bildschirmen und die Türklingelkamera ohne Frigate. Homeframe liest sie über Home Assistant.",
   "admin.depWhy.ha_calendar": "Die heutigen Termine auf Bildschirmen, der Tag jeder Person im Morgenbriefing, Reise-Countdowns und Termine hinzufügen von einem Bildschirm aus.",
   "admin.depWhy.ha_teamtracker": "Die Sport-Kachel liest die Spiele deiner Teams zuerst daraus, sodass Homeframe bei ESPN nichts für ein Team anfragt, dem TeamTracker folgt.",
+  "admin.depWhy.ha_package_tracking": "Wie viele Pakete heute kommen und welche zugestellt wurden, auf den Bildschirmen und im Morgenüberblick.",
   "admin.depWhy.ha_todo": "Eine Einkaufsliste auf dem Küchenbildschirm, und die Zutaten eines Essensplans werden darauf gesendet.",
   "admin.depWhy.ha_companion_app": "Warnungen auf deinem Handy, wenn du nicht bei den Bildschirmen bist, und Zuhause/unterwegs-Erkennung für jede Person.",
   "admin.depWhy.homeframe_integration": "Automationen können Warnungen auslösen, Kameras zeigen, Durchsagen machen, Notizen hinterlassen und die TVs steuern, und jeder Bildschirm erscheint als Gerät.",
@@ -69,5 +70,6 @@
   "admin.depWhy.builtin_charge_limit": "Verhindert, dass ein Tablet, das immer am Strom hängt, bei 100 Prozent bleibt, ohne dass du etwas dazukaufen musst.",
   "admin.depWhy.eink_device": "Ein ruhiges Bild des Tages, das wochenlang mit einer Akkuladung läuft.",
   "admin.depWhy.esp_touch_panel": "Eine Raumfernbedienung an der Wand zum Preis eines Lichtschalters.",
-  "admin.depWhy.waze_route_lookup": "„In 10 Min. losfahren“ vor jedem Termin mit Ort, ohne einen Sensor für jeden Ort."
+  "admin.depWhy.waze_route_lookup": "„In 10 Min. losfahren“ vor jedem Termin mit Ort, ohne einen Sensor für jeden Ort.",
+  "admin.depWhy.air_sensors": "Eine ruhige Zeile auf den Bildschirmen, wenn die Luft schlecht ist, viele Pollen fliegen oder die Sonne stark ist, und ein Hinweis, die Fenster zu öffnen oder zu schließen."
 }

@@ -78,6 +78,8 @@
   "admin.featureAdds.chores.ha_people": "Grown-ups come from Home Assistant's people.",
   "admin.featureAdds.chores.mqtt_broker": "Points and chores due as Home Assistant sensors.",
   "admin.featureAdds.sports.ha_teamtracker": "Your teams' games from Home Assistant, with no requests to ESPN from Homeframe.",
+  "admin.featureAdds.packages.ha_package_tracking": "How many packages come today, and which ones were delivered.",
+  "admin.featureAdds.packages.frigate": "A package left at the door, with a picture.",
   "admin.featureAdds.ok_to_wake.home_assistant": "A light that changes color with the pictures.",
   "admin.featureAdds.ok_to_wake.bed_sensor": "The moon as soon as the room is asleep, before its set time.",
   "admin.featureAdds.meal_plan.ha_todo": "Send the week's ingredients to your Home Assistant shopping list.",
@@ -86,5 +88,7 @@
   "admin.featureAdds.voice_search.speaker_address": "Homeframe's own chime before listening.",
   "admin.featureAdds.tablet_speaker.esphome": "A media player in Home Assistant, for announcements and chimes on the tablet.",
   "admin.featureAdds.remote_access.forward_auth": "One sign-in for all your home apps, with two-factor.",
-  "admin.featureAdds.event_leave_by.bermuda": "The TV and screens in the room you are in say it, not only those of people who share their brief everywhere."
+  "admin.featureAdds.event_leave_by.bermuda": "The TV and screens in the room you are in say it, not only those of people who share their brief everywhere.",
+  "admin.featureAdds.guest_wifi.home_assistant": "A password your router changes, read from Home Assistant each time the card opens.",
+  "admin.featureAdds.energy_screens.car_integration": "\"The car is done charging\" on the screens."
 }

@@ -227,6 +227,10 @@ class DashboardStore:
     def list_published(self) -> list[Dashboard]:
         return [Dashboard.model_validate(r) for r in self._published.list_all()]
 
+    def published_mark(self) -> tuple[tuple[str, int], ...]:
+        """Moves whenever a board is published, rolled back or taken down."""
+        return self._published.stamps()
+
     def is_published(self, dashboard_id: str) -> bool:
         return self._published.exists(dashboard_id)
 

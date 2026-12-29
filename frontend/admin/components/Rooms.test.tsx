@@ -100,6 +100,8 @@ describe('Rooms', () => {
     expect(await screen.findByLabelText('Name of Kitchen')).toBeTruthy();
     // No sensors yet is said plainly, because a room with none never fires.
     expect(screen.getByText(/never counts as occupied/i)).toBeTruthy();
+    // Jump to finds the row by this (#368).
+    expect(document.getElementById('room-row-kitchen')?.tagName).toBe('LI');
   });
 
   it('creates a room under a slugged id with no sensors yet', async () => {

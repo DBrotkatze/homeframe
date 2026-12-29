@@ -42,14 +42,15 @@ def test_a_browser_screen_paired_with_no_agent_reads_working(admin_client: Admin
     assert body["counts"] == {"total": 1, "working": 1, "attention": 0, "setup": 0}
 
 
-def test_a_screen_not_opened_yet_is_setting_up_and_out_of_the_total(
+def test_a_screen_not_opened_yet_is_setting_up_and_in_the_total(
     admin_client: AdminClient,
 ) -> None:
+    """Every screen listed is in the total (#357), the one still being set up
+    counted as neither working nor needing attention."""
     _browser_screen(admin_client)
     body = admin_client.get("/api/status").json()
     assert body["screens"][0]["status"]["state"] == "setup"
-    assert body["counts"]["total"] == 0
-    assert body["counts"]["setup"] == 1
+    assert body["counts"] == {"total": 1, "working": 0, "attention": 0, "setup": 1}
 
 
 def test_status_says_whether_home_assistant_is_connected(admin_client: AdminClient) -> None:

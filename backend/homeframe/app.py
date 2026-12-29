@@ -204,6 +204,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.leave.service import leave_of
 
     await leave_of(ctx).start()
+    # Air quality, pollen and UV (air/): holds its sensors while on, and the alert.
+    from homeframe.air.service import air_of
+
+    await air_of(ctx).start()
+    # Energy on the screens (energy/): holds its sensors while on, and the TVs' line.
+    from homeframe.energy.service import energy_of
+
+    await energy_of(ctx).start()
     # Live TV channels (tunarr/): one reader of Tunarr's guide for every screen.
     from homeframe.tunarr.service import tunarr_of
 
@@ -246,6 +254,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.moments.doorbell import doorbell_of
 
     await doorbell_of(ctx).start()
+    # Packages (deliveries/, #348): today's deliveries and a package at the door,
+    # read from Home Assistant only while the feature is on.
+    from homeframe.deliveries.service import deliveries_of
+
+    await deliveries_of(ctx).start()
     # A guest's evening lights, and the morning: waking, the kitchen, the lights
     # on the way (moments/guest.py, moments/morning.py).
     from homeframe.moments.guest import guest_of
@@ -376,6 +389,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await console_time_of(ctx).stop()
         await trips_of(ctx).stop()
         await leave_of(ctx).stop()
+        await air_of(ctx).stop()
+        await energy_of(ctx).stop()
         await tunarr_of(ctx).stop()
         await hdhomerun_of(ctx).stop()
         await inbox_service_of(ctx).stop()
@@ -385,6 +400,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         from homeframe.moments.doorbell import doorbell_of
 
         await doorbell_of(ctx).stop()
+        from homeframe.deliveries.service import deliveries_of
+
+        await deliveries_of(ctx).stop()
         from homeframe.moments.guest import guest_of
         from homeframe.moments.morning import morning_of
 

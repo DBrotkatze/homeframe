@@ -22,5 +22,7 @@
   "admin.pictures.drawings.saving": "Wird gespeichert…",
   "admin.pictures.drawings.saved": "Gespeichert. Bildschirme, die dieses Album zeigen, nennen das die Zeichnungen von {name}.",
   "admin.pictures.drawings.cleared": "Gespeichert. Das ist wieder ein Foto-Album.",
-  "admin.pictures.drawings.kind": "Zeichnungen von {name}"
+  "admin.pictures.drawings.kind": "Zeichnungen von {name}",
+  "admin.pictures.crossLink": "Familienfotos auf einem Bildschirm brauchen zwei Schritte: Leg sie hier in Alben, dann wähl als Bildschirmschoner, wann und wie ein Bildschirm sie zeigt.",
+  "admin.pictures.crossLinkTo": "Bildschirmschoner"
 }

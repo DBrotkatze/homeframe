@@ -3,8 +3,8 @@
 import type { NightMode, Phase } from '../types';
 import { t } from '../../src/core/i18n.js';
 
-/** Where every night setting is listed, with a link to each (Design → Look → Night). */
-export const NIGHT_HOME = '#/design/look/night';
+/** Where every night setting is listed, with a link to each (Design → Night). */
+export const NIGHT_HOME = '#/design/night';
 
 /** The look a board takes after dark: evening if it has one, else night, else day (core/theme.js `resolvePhase`). */
 function darkLook(phases: Phase[]): Phase {

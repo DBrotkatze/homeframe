@@ -86,6 +86,22 @@ def test_help_articles_are_listed_read_and_searched(admin_client: AdminClient) -
 
 
 @needs_help
+def test_help_articles_are_grouped_by_the_index_headings(admin_client: AdminClient) -> None:
+    listed = admin_client.get("/api/help").json()["articles"]
+    by_name = {a["name"]: a for a in listed}
+    # The index is the grouping, not an article in it; every other article is listed once.
+    assert "index" not in by_name
+    assert len(by_name) == len(listed) == len(help_articles.articles()) - 1
+    assert by_name["getting-started"]["group"] == "Start here"
+    assert by_name["raspberry-pi"]["group"] == "Set up a screen"
+    # In the index's order: a group's articles sit together, Start here first.
+    order = [a["group"] for a in listed]
+    assert order[0] == "Start here"
+    runs = [g for i, g in enumerate(order) if i == 0 or order[i - 1] != g]
+    assert len(runs) == len(set(runs))
+
+
+@needs_help
 def test_a_help_name_that_is_not_an_article_is_404(admin_client: AdminClient) -> None:
     assert admin_client.get("/api/help/no-such-article").status_code == 404
     assert admin_client.get("/api/help/..%2Fetc").status_code == 404

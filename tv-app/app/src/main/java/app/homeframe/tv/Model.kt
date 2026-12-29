@@ -284,6 +284,13 @@ data class Bundle(
     /** Trash day as the server says it now (its tv/trash.py), for a TV whose info card shows it;
      *  absent outside the evening before and the day, and for every other TV. */
     val trash: TrashLine? = null,
+    /** Packages as the server says them now (its deliveries/, #348), for a TV whose info card shows
+     *  them: "2 packages today", "A package is at the door". Absent with the feature off, nothing to
+     *  say, or an older server: the card then reads the house's packages entity, as before. */
+    val packages: PackagesLine? = null,
+    /** Energy's line as the server says it (its energy/service.py, #347), for a TV whose info card
+     *  shows it: the car done charging, a good time to run the dishwasher. Absent: nothing to say. */
+    val energy: EnergyLine? = null,
     /** Official weather alerts in effect (the server's tv/weather_alerts.py, #240), most severe first;
      *  only for a TV whose editor turned them on. Absent: none, and no line. */
     val weather_alerts: List<WeatherAlert> = emptyList(),
@@ -319,6 +326,12 @@ data class Bundle(
  */
 @Serializable data class TrashLine(val text: String = "", val `when`: String = "", val date: String = "",
                                    val recycling: Boolean = false, val moved: Boolean = false)
+
+/** The server's packages line, already in the TV's language; [porch]: one is at the door now. */
+@Serializable data class PackagesLine(val text: String = "", val porch: Boolean = false)
+
+/** Energy's line (#347): [text] the whole line in this TV's language; the server sends a new config when it changes. */
+@Serializable data class EnergyLine(val text: String = "")
 
 /**
  * One official weather alert as the server sends it: what ([event], the service's own word for it),

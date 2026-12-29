@@ -149,6 +149,27 @@ export function PairByCode({ focus = false, onPaired, adopting, handed }: {
     ? tvs.map((entry) => ({ id: entry.id, name: entry.name }))
     : panels.filter((panel) => panel.kind !== 'fully').map((panel) => ({ id: panel.id, name: panel.name }));
 
+  // The room first, then the name it suggests ("Hall screen", "Den TV"), until
+  // somebody types their own (#368): the same as Add a tablet and Add a TV.
+  const suggestName = (roomId: string, nextShows: Shows = shows) => {
+    if (personal) return;
+    const roomName = rooms.find((entry) => entry.id === roomId)?.name ?? '';
+    const key = tv ? 'admin.tvSetup.defaultName' : nextShows === 'frame' ? 'admin.pair.nameFor.frame' : 'admin.pair.nameFor.screen';
+    const suggested = roomName ? t(key, { room: roomName }).replace(/[\u2066-\u2069]/g, '') : '';
+    if (!name.trim() || name === autoName) {
+      setName(suggested);
+      setAutoName(suggested);
+    }
+  };
+  const chooseRoom = (roomId: string) => {
+    setRoom(roomId);
+    suggestName(roomId);
+  };
+  const chooseShows = (next: Shows) => {
+    setShows(next);
+    suggestName(room, next);
+  };
+
   const reset = () => {
     setWaiting(null);
     setCode('');
@@ -361,6 +382,17 @@ export function PairByCode({ focus = false, onPaired, adopting, handed }: {
                 { value: 'existing', label: tv ? 'Replace a TV' : 'Replace a screen', disabled: replaceable.length === 0 },
               ]}
             />
+            {/* The room first (#368): it names the screen, and picks its board. Each
+                select named by its own word alone (#296): the Board hint mentions
+                the room, so no <label> holds it, and a search for "Room" finds one select. */}
+            {mode === 'new' && !personal ? (
+              <Field as="div" label={t('admin.pair.room')}>
+                <Select aria-label={t('admin.pair.room')} value={room} onChange={(event) => chooseRoom(event.target.value)}>
+                  <option value="">{tv ? t('admin.pair.roomPick') : t('admin.pair.noRoom')}</option>
+                  {rooms.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                </Select>
+              </Field>
+            ) : null}
             {mode === 'new' && !tv && !personal ? (
               <Field
                 label={t('admin.pair.shows.label')}
@@ -370,7 +402,7 @@ export function PairByCode({ focus = false, onPaired, adopting, handed }: {
                 <Segmented<Shows>
                   label={t('admin.pair.shows.label')}
                   value={shows}
-                  onChange={setShows}
+                  onChange={chooseShows}
                   options={[
                     { value: 'board', label: t('admin.pair.shows.board') },
                     { value: 'frame', label: t('admin.pair.shows.frame') },
@@ -380,24 +412,15 @@ export function PairByCode({ focus = false, onPaired, adopting, handed }: {
             ) : null}
             {mode === 'new' ? (
               <div className="hda-fields hda-fields--pair">
-                <Field label={t(tv ? 'admin.pair.name.tv' : 'admin.pair.name.screen')} hint={name.trim() ? `Its id will be ${id}.` : undefined}>
+                <Field label={t(tv ? 'admin.pair.name.tv' : 'admin.pair.name.screen')} hint={name.trim() ? t('admin.pair.idWillBe', { id }) : undefined}>
                   <Input
                     value={name}
-                    placeholder={tv ? 'Den TV' : personal
+                    placeholder={tv ? t('admin.pair.namePlaceholder.tv') : personal
                       ? t(waiting?.form === 'tablet' ? 'admin.personal.namePlaceholder.tablet' : 'admin.personal.namePlaceholder.phone')
-                      : 'Hall screen'}
+                      : t('admin.pair.namePlaceholder.screen')}
                     onChange={(event) => setName(event.target.value)}
                   />
                 </Field>
-                {/* Each select named by its own word alone (#296): the Board
-                    hint mentions the room, so no <label> holds it, and a
-                    search for "Room" finds one select. */}
-                {!personal && <Field as="div" label={t('admin.pair.room')}>
-                  <Select aria-label={t('admin.pair.room')} value={room} onChange={(event) => setRoom(event.target.value)}>
-                    <option value="">{tv ? 'Choose a room' : '—'}</option>
-                    {rooms.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-                  </Select>
-                </Field>}
                 {!tv && !frame && !personal && (
                   <Field as="div" label={t('admin.pair.board')} hint={t('admin.starter.pair.boardHint')}>
                     <Select aria-label={t('admin.pair.board')} value={board} onChange={(event) => setBoard(event.target.value)}>

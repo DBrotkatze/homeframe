@@ -15,6 +15,7 @@
   notes     the display's own notes, one a day (`EinkDisplay.notes`)
   trip      the house's next trip, the line every screen says (trips/service.py)
   trash     trash day, from the evening before and on the day (standalone/trash.py)
+  packages  a package at the door, else today's, with Packages on (deliveries/, #372)
   okwake    the ok-to-wake clock of the room (#136, rules/okwake.py): a child's
             who sleeps there, else a screen's own in the same room
   sports    the household's teams, where the board has a Sports tile (#316,
@@ -553,6 +554,19 @@ def trash_for(ctx, now: datetime, locale: str) -> str | None:
         return None
 
 
+def packages_for(ctx, locale: str) -> str | None:
+    """Packages as the TVs say them ("A package is at the door", "2 packages
+    today"), with the feature on and something to say; else None."""
+    try:
+        from homeframe.deliveries.service import deliveries_of
+
+        said = deliveries_of(ctx).tv_line(locale)
+    except Exception as exc:  # noqa: BLE001 - a face without packages is still a face
+        log.info("eink_packages_unread", error=str(exc))
+        return None
+    return said["text"] if said else None
+
+
 def _okwake_policy(ctx, room_id: str | None):
     """The room's ok-to-wake clock as a screen policy (#136): a child's who
     sleeps there, else the clock of a screen in the room; None without one."""
@@ -660,6 +674,7 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
     daily = note_of_the_day(display.notes, display.note_override, now.date())
     trip = await trip_for(ctx)
     trash = trash_for(ctx, now, locale)
+    packages = packages_for(ctx, locale)
     wake = okwake_for(ctx, display.room_id, now, locale, hour12)
     changes = okwake_changes(ctx, display.room_id, now)
 
@@ -669,7 +684,7 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
         log.info("eink_states_unread", display_id=display.id, error=str(exc))
         face = Face(title=title, drawn_at=now, hour12=hour12, locale=locale,
                     alerts=alerts, note=note,
-                    daily_note=daily, trip=trip, trash=trash, okwake=wake,
+                    daily_note=daily, trip=trip, trash=trash, packages=packages, okwake=wake,
                     battery=battery, problem=word(locale, "ha_unreachable"))
         return Gathered(face, Presence(), watched, changes)
     states = {s["entity_id"]: s for s in raw or [] if isinstance(s, dict) and "entity_id" in s}
@@ -745,6 +760,7 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
         daily_note=daily,
         trip=trip,
         trash=trash,
+        packages=packages,
         okwake=wake,
         battery=battery,
         problem=problem,

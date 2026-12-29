@@ -44,5 +44,7 @@
   "admin.people.kidProfile.off": "{name} hat wieder das Erwachsenen-Profil.",
   "admin.people.role.label": "Rolle",
   "admin.people.role.permissions": "Was sie dürfen: Berechtigungen",
-  "admin.people.advanced": "Erweitert: Kalender, Briefing, Nachrichten, Aufgaben und mehr von {name}"
+  "admin.people.advanced": "Erweitert: Kalender, Briefing, Nachrichten, Aufgaben und mehr von {name}",
+  "admin.people.addedHere": "Hier angelegt",
+  "admin.people.notInHa": "Nicht in Home Assistant"
 }

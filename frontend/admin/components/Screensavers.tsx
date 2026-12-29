@@ -233,6 +233,10 @@ export function Screensavers() {
   if (profiles === null) return <Empty>Loading screensavers…</Empty>;
   return (
     <>
+      <p className="hda-field__hint" data-cross-link="">
+        {t('admin.screensaver.crossLink')}{' '}
+        <a className="hda-link" href="#/design/pictures">{t('admin.screensaver.crossLinkTo')}</a>
+      </p>
       {profiles.map((profile) => (
         <Section
           key={profile.id}

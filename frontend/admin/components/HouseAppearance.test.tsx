@@ -7,7 +7,7 @@
  * and the save reports how many panels it reached rather than just "saved".
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../api', () => ({
@@ -21,6 +21,8 @@ vi.mock('../api', () => ({
 }));
 
 import { api } from '../api';
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
 import { _resetEntityCache } from './EntityPicker';
 import { contrastRatio, HouseAppearance } from './HouseAppearance';
 
@@ -40,9 +42,11 @@ beforeEach(() => {
   mocked.searchEntities?.mockResolvedValue({ total: 0, entities: [] });
 });
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
   for (const fn of Object.values(mocked)) fn.mockReset();
+  // A save applies the house's language to the admin too: the next test starts in English.
+  await setLocale('en-US');
 });
 
 describe('contrastRatio', () => {
@@ -60,8 +64,8 @@ describe('contrastRatio', () => {
 describe('HouseAppearance', () => {
   it('loads the record, and Save is idle until something changes', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
-    render(<HouseAppearance />);
-    const save = (await screen.findByRole('button', { name: 'Save appearance' })) as HTMLButtonElement;
+    render(<HouseAppearance part="language" />);
+    const save = (await screen.findByRole('button', { name: 'Save language and units' })) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     expect(screen.getByRole('button', { name: 'As the language writes it' }).getAttribute('aria-pressed')).toBe('true');
   });
@@ -69,8 +73,8 @@ describe('HouseAppearance', () => {
   it('lists every language with a catalog, partial ones with their coverage, and says Arabic is right to left', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
     mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 0 }));
-    render(<HouseAppearance />);
-    await screen.findByRole('button', { name: 'Save appearance' });
+    render(<HouseAppearance part="language" />);
+    await screen.findByRole('button', { name: 'Save language and units' });
     const select = screen.getByLabelText('Language') as HTMLSelectElement;
     const values = [...select.options].map((option) => option.value);
     expect(values).toEqual(['en-US', 'en-GB', 'ar', 'ar-u-nu-arab', 'de', 'ja', 'zh', 'zh-Hant', 'auto']);
@@ -88,33 +92,33 @@ describe('HouseAppearance', () => {
     fireEvent.change(select, { target: { value: 'ar' } });
     expect(screen.getByText(/Written right to left/)).toBeTruthy();
     expect(screen.getByText(/Partly translated/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Save appearance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save language and units' }));
     await waitFor(() => expect(mocked.saveAppearance).toHaveBeenCalledWith({ ...SETTINGS, locale: 'ar' }));
   });
 
   it('sends the clock choice and reports how many panels it reached', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
     mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 3 }));
-    render(<HouseAppearance />);
-    await screen.findByRole('button', { name: 'Save appearance' });
+    render(<HouseAppearance part="language" />);
+    await screen.findByRole('button', { name: 'Save language and units' });
 
     fireEvent.click(screen.getByRole('button', { name: '24-hour · 15:30' }));
     fireEvent.click(screen.getByLabelText('Show seconds'));
     expect(mocked.saveAppearance).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save appearance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save language and units' }));
     await waitFor(() =>
       expect(mocked.saveAppearance).toHaveBeenCalledWith({ ...SETTINGS, hour12: false, show_seconds: true }),
     );
-    expect(await screen.findByText('Saved — 3 panels reloaded.')).toBeTruthy();
+    expect(await screen.findByText('Saved. 3 screens reloaded.')).toBeTruthy();
     // Settled: nothing dirty any more, and the reply's count did not become state.
-    expect((screen.getByRole('button', { name: 'Save appearance' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Save language and units' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('sends how screens look to Themes: no face, accent or night ink here any more', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
-    render(<HouseAppearance />);
-    await screen.findByRole('button', { name: 'Save appearance' });
+    render(<HouseAppearance part="look" />);
+    await screen.findByRole('button', { name: 'Save the look' });
     expect(screen.getByRole('link', { name: 'Themes' }).getAttribute('href')).toBe('#/design/themes');
     expect(screen.queryByRole('button', { name: 'Bloom' })).toBeNull();
     expect(screen.queryByLabelText('Accent in daylight — hex')).toBeNull();
@@ -124,15 +128,51 @@ describe('HouseAppearance', () => {
   it('keeps calendar words off every screen, as a list', async () => {
     mocked.getAppearance?.mockResolvedValue({ ...SETTINGS, calendar_hide: ['sam working'] });
     mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 1 }));
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="look" />);
 
     const words = (await screen.findByLabelText(/Leave out events containing/)) as HTMLInputElement;
     expect(words.value).toBe('sam working');
     fireEvent.change(words, { target: { value: 'sam working, On Call ,' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save appearance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save the look' }));
 
     await waitFor(() =>
       expect(mocked.saveAppearance).toHaveBeenCalledWith({ ...SETTINGS, calendar_hide: ['sam working', 'On Call'] }),
     );
+  });
+});
+
+describe('Language and units in its own words (#368)', () => {
+  it('says the clock and its Save in German, with no English left', async () => {
+    const words = translatedAdmin('de');
+    registerCatalog('de', words);
+    await setLocale('de');
+    mocked.getAppearance?.mockResolvedValue(SETTINGS);
+    render(<HouseAppearance part="language" />);
+    expect(await screen.findByRole('button', { name: words['admin.language.save']! })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: words['admin.language.clock.title']! })).toBeTruthy();
+    expect(screen.getByRole('group', { name: words['admin.language.clock.format']! })).toBeTruthy();
+    expect(screen.getByLabelText(words['admin.language.clock.seconds']!)).toBeTruthy();
+    for (const english of ['Save appearance', 'Clock', 'Time format', 'Show seconds', '12-hour · 3:30 PM']) {
+      expect(screen.queryByText(english)).toBeNull();
+    }
+  });
+
+  it('gives each part its own Save', async () => {
+    mocked.getAppearance?.mockResolvedValue(SETTINGS);
+    render(<HouseAppearance part="night" />);
+    expect(await screen.findByRole('button', { name: 'Save night' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save appearance' })).toBeNull();
+  });
+});
+
+describe('the house-wide text size (#358)', () => {
+  it('sets the least every screen draws at, beside each screen’s own', async () => {
+    mocked.getAppearance?.mockResolvedValue(SETTINGS);
+    mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 2 }));
+    render(<HouseAppearance part="look" />);
+    const group = await screen.findByRole('group', { name: 'Text size on every screen' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Large' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save the look' }));
+    await waitFor(() => expect(mocked.saveAppearance).toHaveBeenCalledWith({ ...SETTINGS, text_size: 'large' }));
   });
 });

@@ -9,7 +9,7 @@ import { translatedAdmin } from '../../src/i18n/translated-admin';
 
 import type { Integration, StatusScreen } from '../api';
 import type { FeatureCatalog } from '../api/features';
-import { concerns, isNewHouse, nextSteps, opensGuide, type Concern, type HouseState } from './Home';
+import { concerns, GONE_WHERE, goneWhere, isNewHouse, nextSteps, opensGuide, type Concern, type HouseState } from './Home';
 
 const NOW = Date.UTC(2026, 9, 29, 15, 0, 0);
 const BASE: HouseState = { haConnected: true, screens: [], alerts: [], checkin: null };
@@ -109,6 +109,54 @@ describe('what needs attention', () => {
       // The browser's date is the house's tomorrow: a check-in named that is not this morning's.
       expect(concerns({ ...house, checkin: { ...checkin, day: '2026-10-30' } }, NOW)).toEqual([]);
     });
+  });
+
+  it('names a board using a device that is gone, where on it and which, linked to the board (#357)', () => {
+    const list = concerns({
+      ...BASE,
+      goneDevices: [
+        { board_id: 'kitchen', board_name: 'Kitchen', place: 'tile', label: 'Coffee', entity_id: 'switch.old_coffee' },
+        { board_id: 'kitchen', board_name: 'Kitchen', place: 'setting', label: 'locks', entity_id: 'lock.side_gate' },
+      ],
+    }, NOW);
+    expect(list.map((c) => [c.title, c.detail, c.href, c.tone])).toEqual([
+      ['The “Kitchen” board uses a device that’s gone',
+        'The tile “Coffee” uses Old coffee, which is no longer in Home Assistant. Open the board to choose another or remove the tile.',
+        '#/design/board/kitchen', 'warn'],
+      ['The “Kitchen” board uses a device that’s gone',
+        'Doors and locks: Side gate is no longer in Home Assistant. Open the board to choose another.',
+        '#/design/board/kitchen', 'warn'],
+    ]);
+  });
+
+  it('names every window setting a gone device can be in, and any other by its own name (#366)', () => {
+    const at = (place: 'setting' | 'widget' | 'tile', label: string) => goneWhere({ board_id: 'b', board_name: 'B', place, label, entity_id: 'sensor.x' });
+    expect(at('setting', 'handheld')).toBe('Handheld view');
+    expect(at('setting', 'cameras')).toBe('Cameras');
+    expect(at('setting', 'todo')).toBe('Shopping list');
+    // A setting without words of its own yet is still named, not "Board settings".
+    expect(at('setting', 'sleep_sensor')).toBe('The board’s “sleep sensor” setting');
+    expect(at('widget', 'clock')).toBe('The “clock” widget');
+    expect(at('setting', '')).toBe('Board settings');
+    // Every one has its words in each admin language.
+    const de = translatedAdmin('de');
+    const ar = translatedAdmin('ar');
+    for (const key of GONE_WHERE) {
+      expect(at('setting', key), key).not.toMatch(/admin\.home|Board settings/);
+      expect(de[`admin.home.goneDevice.where.${key}`], `de ${key}`).toBeTruthy();
+      expect(ar[`admin.home.goneDevice.where.${key}`], `ar ${key}`).toBeTruthy();
+    }
+  });
+
+  it('says what to try when Home Assistant is down (#357)', () => {
+    const [row] = concerns({ ...BASE, haConnected: false }, NOW);
+    expect(row!.detail).toMatch(/Check that Home Assistant is running, then check its address under Connections/);
+  });
+
+  it('puts Diagnose and Restart only beside a screen in trouble, not one being set up (#357)', () => {
+    const garage = screen({ id: 'garage', name: 'Garage TV', state: 'setup' });
+    const list = concerns({ ...BASE, screens: [TV, garage] }, NOW);
+    expect(list.map((c) => c.screen)).toEqual([{ source: 'tv', id: 'office' }, undefined]);
   });
 
   it('names a screen that needs attention after itself', () => {

@@ -11,6 +11,7 @@
   "admin.depNameInSentence.ha_cameras": "Kameras in Home Assistant",
   "admin.depNameInSentence.ha_calendar": "Kalender in Home Assistant",
   "admin.depNameInSentence.ha_teamtracker": "TeamTracker in Home Assistant",
+  "admin.depNameInSentence.ha_package_tracking": "Sendungsverfolgung in Home Assistant",
   "admin.depNameInSentence.ha_todo": "To-do- und Einkaufslisten in Home Assistant",
   "admin.depNameInSentence.ha_companion_app": "die Home-Assistant-App auf Handys",
   "admin.depNameInSentence.homeframe_integration": "die Homeframe-Integration für Home Assistant",
@@ -69,5 +70,6 @@
   "admin.depNameInSentence.builtin_charge_limit": "das eigene Ladelimit des Tablets",
   "admin.depNameInSentence.eink_device": "ein E-Ink-Display (TRMNL oder ESPHome)",
   "admin.depNameInSentence.esp_touch_panel": "einen kleinen ESP32-Touchscreen",
-  "admin.depNameInSentence.waze_route_lookup": "die Waze-Routenabfrage"
+  "admin.depNameInSentence.waze_route_lookup": "die Waze-Routenabfrage",
+  "admin.depNameInSentence.air_sensors": "Sensoren für Luftqualität, Pollen oder UV"
 }

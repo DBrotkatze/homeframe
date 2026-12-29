@@ -9,7 +9,8 @@ export type MessageDeliver = 'auto' | 'phone' | 'both';
 
 export interface SentMessage {
   id: string;
-  to_kind: 'person' | 'room';
+  /** 'house': everyone (#368), on every screen, TV and phone. */
+  to_kind: 'person' | 'room' | 'house';
   to: string;
   to_name: string;
   text: string;
@@ -54,6 +55,8 @@ export interface MessageScreen {
 export interface NewMessage {
   person?: string;
   room?: string;
+  /** Everyone (#368): every screen, TV and phone in the house. */
+  everyone?: boolean;
   text: string;
   urgent?: boolean;
   hours?: number;

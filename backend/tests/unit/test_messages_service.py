@@ -275,3 +275,39 @@ def test_phone_is_allowed_for_somebody_whose_app_is_paired(tmp_path) -> None:
     )
     message = service.send(person="Sam", text="Hi", deliver="phone")
     assert message.status == "showing" and "Sam's phone" in message.reason
+
+
+# --- everyone (#368) ----------------------------------------------------------------------
+
+
+def test_a_message_for_everyone_reaches_every_screen_with_its_words(house) -> None:
+    house.state["sam"] = PersonView("person.sam", "Sam", None, True)
+    house.state["tvs"] = (Tv("kitchen-tv", "Kitchen TV", "kitchen"),)
+    message = house.service.send(everyone=True, text="Dinner is ready", sender="Alex")
+    assert (message.to_kind, message.to, message.to_name) == ("house", "house", "Everyone")
+    assert message.status == "showing"
+    for key in ("kitchen-wall", "office-tab"):
+        [shown] = house.ctx.directives.last(key)
+        assert shown["to_kind"] == "house" and shown["masked"] is False
+        assert shown["text"] == "Dinner is ready" and shown["from"] == "Alex"
+    [(chip, to)] = [sent for sent in house.ctx.house.tv if sent[0]["action"] == "show_alert"]
+    assert to == ["kitchen-tv"] and chip["data"]["title"] == "For everyone"
+    asyncio.run(house.service.acknowledge(message.id, "office-tab"))
+    assert house.ctx.directives.last("kitchen-wall") == []
+    assert house.service.history()[0]["seen_on"] == "Office tablet"
+
+
+def test_everyone_is_one_kind_of_its_own(house) -> None:
+    with pytest.raises(Invalid, match="one person, one room or everyone"):
+        house.service.send(everyone=True, person="Sam", text="Hi")
+    with pytest.raises(Invalid, match="one person, one room or everyone"):
+        house.service.send(everyone=True, room="kitchen", text="Hi")
+    with pytest.raises(Invalid, match="every screen and phone"):
+        house.service.send(everyone=True, text="Hi", deliver="phone")
+
+
+def test_everyone_needs_somewhere_to_show(tmp_path) -> None:
+    service = MessageService(make_ctx(), JsonStore(tmp_path).collection("messages"))
+    service.world = lambda: World((), (), ROOMS, {}, "away")
+    with pytest.raises(Invalid, match="no screens or phones"):
+        service.send(everyone=True, text="Hi")

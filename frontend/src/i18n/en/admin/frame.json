@@ -83,7 +83,7 @@
   "admin.frame.house.ownHint": "Instead of the house’s: a bedroom Frame can follow the bedroom’s sleep state. Leave empty to follow the house.",
   "admin.frame.house.ownPicker": "Sleep signal",
   "admin.frame.house.hint": "Night starts when the house goes to sleep, as well as at the times above.",
-  "admin.frame.house.none": "The house has no sleep entity yet: set it under Design → Look. Until then the times above decide.",
+  "admin.frame.house.none": "The house has no sleep entity yet: set it under Design → Night. Until then the times above decide.",
   "admin.frame.presence.legend": "Presence",
   "admin.frame.presence.label": "Turn off when the room is empty",
   "admin.frame.presence.hint": "Uses the room’s presence sensors, and comes back on when somebody walks in.",

@@ -58,6 +58,9 @@ export const ICONS = {
   automation: s('M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 0 0 0-6.8ZM12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6 6l1.55 1.55M16.45 16.45 18 18M18 6l-1.55 1.55M7.55 16.45 6 18'),
   calendar: s('M4.4 6.4h15.2a.8.8 0 0 1 .8.8V19a.8.8 0 0 1-.8.8H4.4a.8.8 0 0 1-.8-.8V7.2a.8.8 0 0 1 .8-.8ZM8 4v4M16 4v4M3.6 10.6h16.8'),
   weather: s('M7.2 18.2h10.6a3.6 3.6 0 0 0 .6-7.15A6 6 0 0 0 6.9 9.6a4.3 4.3 0 0 0 .3 8.6Z'),
+  // The sun with its rays (high UV, pages/window-air.js) and a leaf (pollen).
+  sunRays: s('M12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 0 0 0-7.2ZM12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M5.9 5.9l1.4 1.4M16.7 16.7l1.4 1.4M18.1 5.9l-1.4 1.4M7.3 16.7l-1.4 1.4'),
+  leaf: s('M5 19C5 10.5 10.4 5 19.2 4.8C19.4 13.6 13.6 19 5 19ZM5 19l7.5-7.5'),
   vacuum: s('M12 3.6a8.4 8.4 0 1 0 0 16.8a8.4 8.4 0 0 0 0-16.8ZM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 0 0 0-7.2ZM12 12h.01'),
   timer: s('M9.6 2.9h4.8M12 6a7 7 0 1 0 .01 0M12 9.4V13l2.5 1.6'),
 
@@ -113,6 +116,8 @@ export const ICONS = {
   chevronRight: m('M9.4 6.6 14.8 12l-5.4 5.4'),
   // A fork and a knife: the week's meals (pages/meals.js).
   food: s('M7 3.8v6.4M5 3.8v4.4a2 2 0 0 0 4 0V3.8M7 10.2v10M16.6 20.2V3.8c-2 .9-3.2 3.3-3.2 6.2v3.4h3.2'),
+  // A box with its lid's seam: packages (pages/window-day.js packagesLine, #348).
+  package: s('M4 7.6 12 3.8l8 3.8v8.8L12 20.2 4 16.4ZM4 7.6l8 3.8 8-3.8M12 11.4v8.8M8 5.7l8 3.8'),
   close: s('M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8'),
   alert: s('M12 4.2 3.2 19h17.6ZM12 10v4.2M12 16.6h.01'),
   helpCircle: s('M12 3.7a8.3 8.3 0 1 0 0 16.6a8.3 8.3 0 0 0 0-16.6ZM9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.6-2.5 2-2.5 3.6M12 16.8h.01'),

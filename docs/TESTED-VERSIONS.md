@@ -1,7 +1,7 @@
 # Tested versions
 
 The versions of each connected service that Homeframe is tested with. The
-admin's **Settings → Integrations** compares the version a service reports
+admin's **Settings → Connections** (its Integrations list) compares the version a service reports
 with this table and says **Tested**, **Newer than tested**, **Older than
 supported** or **Known problem** ([INTEGRATIONS.md](INTEGRATIONS.md)).
 

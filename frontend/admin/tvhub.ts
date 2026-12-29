@@ -171,6 +171,7 @@ export interface TvOtherInput {
   notify: string[];
   /** A media_player or assist_satellite that announces urgent alerts. */
   speaker: string;
+  /** The tts entity a media player speaks with ("": the first one Home Assistant has). */
   tts: string;
   /** Lights flashed briefly for urgent alerts. */
   flash: string[];
@@ -386,6 +387,19 @@ export interface HaEntityLite {
   entity_id: string;
   name: string;
   state: string;
+}
+
+/** Where a pop-up can go (#363): a notify entity, or a notify action (a legacy service, not an entity). */
+export interface NotifyTarget {
+  id: string;
+  name: string;
+  kind: 'entity' | 'action';
+}
+
+/** What a Try it did, per target (#363). */
+export interface OtherInputTry {
+  ok: boolean;
+  results: { kind: 'notify' | 'speaker' | 'flash' | 'phone'; target: string; ok: boolean }[];
 }
 
 export interface TvEvent {
@@ -621,6 +635,11 @@ export const tvHub = {
 
   // --- Home Assistant, for the editor's pickers ---------------------------
   haEntities: () => request<HaEntityLite[]>('GET', `${BASE}/ha/entities`),
+  /** Notify entities and notify actions, for alerts on another input (#363). */
+  haNotifyTargets: () => request<NotifyTarget[]>('GET', `${BASE}/ha/notify-targets`),
+  /** A short test through the targets of `setting` (as edited, saved or not). Audited, rate-limited. */
+  tryOtherInput: (id: string, setting: TvOtherInput) =>
+    request<OtherInputTry>('POST', `${BASE}/tvs/${enc(id)}/other-input/try`, { other_input: setting }),
 
   // --- health -------------------------------------------------------------
   /** `today` is the house's date (the server's zone), the one a check-in's `day` is named in. */

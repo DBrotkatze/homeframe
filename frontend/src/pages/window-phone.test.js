@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 import { runtimeCssFiles } from '../../tools/runtime-css.mjs';
 
-import { choresFor, eventLine, screenFor, isPhoneFace, PHONE_SECTIONS, phoneCameras, phoneLayout, quickTiles, roomSummary, whoIsHome } from './window-phone.js';
+import { choresFor, eventLine, screenFor, isPhoneFace, PHONE_SECTIONS, phoneCameras, phoneLayout, phoneLeave, quickTiles, roomSummary, whoIsHome } from './window-phone.js';
 import { miniSource, PAUSED_KEEP_MS } from './window-phone-player.js';
 
 
@@ -79,9 +79,23 @@ describe('the phone face', () => {
       { kind: 'timer', entity: 'timer.k' }, { kind: 'media', entity: 'media_player.k' },
       { kind: 'entity', entity: 'sensor.car_battery' }, { kind: 'cover', entities: ['cover.blind'] },
     ];
-    const kinds = quickTiles({ tiles, car: { battery: 'sensor.car_battery' } }).map((t) => t.kind);
+    const rooms = [{ label: 'A', lights: ['light.a'] }];
+    const kinds = quickTiles({ tiles, rooms, car: { battery: 'sensor.car_battery' } }).map((t) => t.kind);
     expect(kinds).toEqual(['timer', 'media', 'cover']);
     expect(quickTiles({ tiles, phone: { quick: [] } })).toEqual([]);
+  });
+
+  it("shows a room board's lights in Quick, as the wall does (#360)", () => {
+    const lights = { kind: 'light', label: 'Lights', entity: 'light.a', entities: ['light.a', 'light.b'] };
+    // A room's own board: no house rooms, so its light tile is its lights.
+    expect(quickTiles({ tiles: [lights] })).toEqual([lights]);
+    // Rooms switches only one of them: the tile stays.
+    expect(quickTiles({ tiles: [lights], rooms: [{ label: 'A', lights: ['light.a'] }] })).toEqual([lights]);
+    // Rooms switches them all: Rooms is where they are.
+    expect(quickTiles({ tiles: [lights], rooms: [{ label: 'A', lights: ['light.a', 'light.b'] }] })).toEqual([]);
+    // An away phone has no Rooms section: the tile is its only switch.
+    const away = { tiles: [lights], rooms: [{ label: 'A', lights: ['light.a', 'light.b'] }], phone: { context: 'away' } };
+    expect(quickTiles(away)).toEqual([lights]);
   });
 
   it('says who is home in words', () => {
@@ -98,6 +112,27 @@ describe('the phone face', () => {
     const name = (p) => p.id;
     expect(whoIsHome([{ id: 'שירה', state: 'home' }, { id: 'B', state: 'בית ספר' }], name))
       .toBe('\u2068שירה\u2069 is home · B is at \u2068בית ספר\u2069');
+  });
+
+  it('says when to leave for their next event, leading once it is close (#365)', () => {
+    const now = new Date(2026, 10, 2, 8, 0);
+    const at = (minutes, extra = {}) => ({
+      key: `k${minutes}`, person: 'person.alex', name: 'Alex', event: 'Dentist', location: '9 Oak Ave',
+      at_ms: now.getTime() + minutes * 60_000, start_ms: now.getTime() + (minutes + 25) * 60_000, minutes: 25, ...extra,
+    });
+    // Their own phone: no name, and "soon" leads with the screen's class.
+    expect(phoneLeave([at(10)], 'person.alex', now)).toEqual({
+      lead: [['car', 'Leave in 10 min for Dentist', '', 'is-leave-soon']], rest: [],
+    });
+    // An hour out it is a quiet line after the others, with the drive.
+    const quiet = phoneLeave([at(40)], 'person.alex', now);
+    expect(quiet.lead).toEqual([]);
+    expect(quiet.rest[0][1]).toMatch(/^Leave at 8:40\sAM for Dentist · 25 min drive$/);
+    // A phone with no person of its own (those who share everywhere): named.
+    expect(phoneLeave([at(3)], '', now).lead[0][1]).toBe('Alex: time to leave for Dentist');
+    // Late, or nothing to say: nothing.
+    expect(phoneLeave([at(-10)], 'person.alex', now)).toEqual({ lead: [], rest: [] });
+    expect(phoneLeave(undefined, '', now)).toEqual({ lead: [], rest: [] });
   });
 
   it('sums a room up in one line', () => {

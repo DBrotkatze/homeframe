@@ -35,7 +35,7 @@ from homeframe.core.device_tiles import (
 from homeframe.core.logging import get_logger
 from homeframe.core.window_plan import Candidate, build_config, house_context, plan_room
 from homeframe.ha import vehicles
-from homeframe.ha.cameras import house_cameras
+from homeframe.ha.cameras import frigate_twin, house_cameras
 from homeframe.hdhomerun.service import hdhomerun_of
 from homeframe.models.dashboard import (
     ENTITY_ID_RE,
@@ -74,6 +74,26 @@ def _has_teams(ctx: AppContext) -> bool:
     try:
         return bool(sports_of(ctx).teams())
     except Exception:  # noqa: BLE001 - the room's tiles do not wait on the teams
+        return False
+
+
+def _has_guest_wifi(ctx: AppContext) -> bool:
+    """Whether the guests' Wi-Fi is set and switched on (moments/wifi.py)."""
+    from homeframe.moments import wifi
+
+    try:
+        return wifi.feature_on(ctx) and wifi.configured(ctx)
+    except Exception:  # noqa: BLE001 - the room's tiles do not wait on the Wi-Fi
+        return False
+
+
+def _packages_on(ctx: AppContext) -> bool:
+    """Whether Packages is on (deliveries/service.py)."""
+    from homeframe.features.gates import feature_on
+
+    try:
+        return feature_on(ctx, "packages")
+    except Exception:  # noqa: BLE001 - the room's tiles do not wait on the switches
         return False
 
 
@@ -140,11 +160,28 @@ async def _inputs(ctx: AppContext, room_id: str) -> dict[str, Any]:
         sports = Candidate("sports", "sports", "Sports", default=False)
         plan["_objects"].append(sports)
         plan["candidates"].append(sports.to_dict())
+    if _has_guest_wifi(ctx):
+        # The guests' Wi-Fi (#351): one Guest Wi-Fi tile, offered once it is
+        # set, and never picked for anybody. It is drawn only on the screens
+        # that show the card (moments/wifi.py), whatever board it is on.
+        wifi = Candidate("wifi", "wifi", "Guest Wi-Fi", default=False)
+        plan["_objects"].append(wifi)
+        plan["candidates"].append(wifi.to_dict())
+    if _packages_on(ctx):
+        # Packages (#348): one tile, offered once the feature is on, and never
+        # picked for anybody.
+        packages = Candidate("packages", "packages", "Packages", default=False)
+        plan["_objects"].append(packages)
+        plan["candidates"].append(packages.to_dict())
     return {
         "name": name,
         "plan": plan,
         # For a device picked from the list (`device:<entity>`, device_candidate).
         "states": states,
+        # The cameras the boards offer: Frigate's names with Frigate in use (a
+        # picked Home Assistant camera becomes its Frigate twin), else Home
+        # Assistant's entity ids.
+        "cameras": cameras,
         "registry": registry,
         "context": house_context(
             states,
@@ -202,14 +239,23 @@ def device_candidate(
     name = str(attrs.get("friendly_name") or "") or entity_id.split(".", 1)[1].replace(
         "_", " "
     ).capitalize()
+    camera = chosen == "camera"
+    # A camera tile names its camera, a Home Assistant one by its entity id
+    # (ha/cameras.py); every other tile its entity. With Frigate in use, Home
+    # Assistant's camera that is one of Frigate's is Frigate's (#366): its
+    # picture and video, as the room's own cameras are.
+    shown = (frigate_twin(entity_id, inputs.get("cameras") or []) or entity_id) if camera else None
     return Candidate(
         f"{DEVICE_PREFIX}{entity_id}",
         chosen,
         label or name,
-        entity=entity_id,
+        entity=None if camera else entity_id,
+        camera=shown,
         entities=[entity_id] if chosen in ("light", "cover") else [],
         default=False,
         kinds=kinds,
+        # A light of its own, whichever room's lights also hold it (#366).
+        picked=chosen == "light",
         ends_entity=(
             appliance_ends(entity_id, inputs.get("registry") or {})
             if chosen == "appliance"
@@ -272,7 +318,7 @@ def _keep_unmatched(
         entity = tile.get("entity")
         key = f"{DEVICE_PREFIX}{entity}"
         if (
-            tile.get("kind") in DEVICE_KINDS
+            (tile.get("kind") in DEVICE_KINDS or tile.get("picked"))
             and isinstance(entity, str)
             and not any(c["key"] == key for c in plan["candidates"])
         ):
@@ -285,7 +331,9 @@ def _keep_unmatched(
             )
             device = Candidate(
                 key, str(tile["kind"]), str(tile.get("label") or entity), entity=entity,
+                entities=list(tile.get("entities") or []),
                 default=False, kinds=kinds or [str(tile["kind"])],
+                picked=bool(tile.get("picked")),
                 ends_entity=(
                     appliance_ends(entity, (inputs or {}).get("registry") or {})
                     if tile.get("kind") == "appliance" else None
@@ -302,6 +350,7 @@ def _keep_unmatched(
             entities=list(tile.get("entities") or []),
             camera=tile.get("camera"),
             tv_room=tile.get("tv_room"),
+            picked=bool(tile.get("picked")),
         )
         plan["_objects"].append(kept)
         plan["candidates"].append(kept.to_dict())
@@ -317,7 +366,20 @@ def _matches(candidate: dict[str, Any], tile: dict[str, Any]) -> bool:
     if kind == "camera":
         return candidate.get("camera") == tile.get("camera")
     if candidate["key"] == "lights":
-        return True
+        # A light picked from the list is its own tile, even one the room's
+        # lights hold too (#366: marked `picked`). One the room's lights do not
+        # hold is one too (another room's lamp, #357, or a board from before
+        # the mark).
+        if tile.get("picked"):
+            return False
+        members = tile.get("entities") or [tile.get("entity")]
+        return not (
+            len(members) == 1
+            and members[0] not in {candidate.get("entity"), *candidate.get("entities", [])}
+        )
+    if kind == "light" and bool(candidate.get("picked")) != bool(tile.get("picked")):
+        # A picked light is its own tile, never the room's Lights led by the same light.
+        return False
     if candidate["key"] == "blinds":
         return bool(
             set(candidate.get("entities", [])) & set(tile.get("entities") or [tile.get("entity")])

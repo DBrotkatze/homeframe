@@ -48,7 +48,7 @@ export function Integrations() {
 
   if (error) {
     return (
-      <Section id="integrations" title={t('admin.integrations.title')}>
+      <Section id="services" title={t('admin.integrations.title')}>
         <Status status={{ tone: 'error', message: t('admin.integrations.loadFailed', { error }) }} />
       </Section>
     );
@@ -70,7 +70,7 @@ export function Integrations() {
 
   return (
     <>
-      <Section id="integrations" title={t('admin.integrations.title')} hint={t('admin.integrations.hint')}>
+      <Section id="services" title={t('admin.integrations.title')} hint={t('admin.integrations.hint')}>
         {attention.length ? (
           <IntegrationList label={t('admin.integrations.group.attention')} items={attention} onTested={tested} />
         ) : null}

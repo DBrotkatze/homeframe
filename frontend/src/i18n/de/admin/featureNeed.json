@@ -134,6 +134,9 @@
   "admin.featureNeed.chores.ha_people": "Personen in Home Assistant erscheinen hier.",
   "admin.featureNeed.chores.mqtt_broker": "Verbinde einen MQTT-Broker, um Punkte in Automationen zu nutzen.",
   "admin.featureNeed.sports.ha_teamtracker": "Liest zuerst TeamTracker, wenn Home Assistant es hat.",
+  "admin.featureNeed.packages.home_assistant": "Pakete kommen aus deinen Sensoren in Home Assistant.",
+  "admin.featureNeed.packages.ha_package_tracking": "Füge 17TRACK oder Mail and Packages zu Home Assistant hinzu.",
+  "admin.featureNeed.packages.frigate": "Eine Kamera, die Pakete erkennt, über Frigate oder Home Assistant, meldet ein Paket vor der Tür.",
   "admin.featureNeed.ok_to_wake.home_assistant": "Mit Home Assistant wählst du ein Licht, das der Uhr folgt.",
   "admin.featureNeed.ok_to_wake.bed_sensor": "Ein Bildschirm, der einem Schlafsignal folgt, startet den Mond, wenn der Raum einschläft.",
   "admin.featureNeed.meal_plan.mealie": "Braucht Mealie, verbunden unter Einstellungen → Verbindungen.",
@@ -153,6 +156,11 @@
   "admin.featureNeed.remote_access.forward_auth": "Nutze Authelia oder Authentik, um Personen anzumelden.",
   "admin.featureNeed.network_discovery.host_networking": "Betreibe Homeframe mit Host-Netzwerk (das Add-on und die mitgelieferte Compose-Datei tun das).",
   "admin.featureNeed.event_leave_by.waze_route_lookup": "Füge Waze Travel Time in Home Assistant hinzu (kostenlos, ohne Schlüssel), damit jeder Ort nachgeschlagen werden kann, oder wähle für jede Person einen Fahrzeit-Sensor.",
-  "admin.featureNeed.event_leave_by.ha_calendar": "Wähle unter Personen die Kalender jeder Person; das Losfahren gilt für die Personen, die ein Termin nennt oder in deren Kalender er steht.",
-  "admin.featureNeed.event_leave_by.bermuda": "Mit Raumerkennung sagen dir die Bildschirme in deiner Nähe, wann du losmusst."
+  "admin.featureNeed.event_leave_by.ha_calendar": "Wähle unter Personen die Kalender jeder Person und lege unter Design → Aussehen fest, für wen ein gemeinsamer Kalender des Hauses ist; das Losfahren gilt für die Personen, die ein Termin nennt oder in deren Kalender er steht.",
+  "admin.featureNeed.event_leave_by.bermuda": "Mit Raumerkennung sagen dir die Bildschirme in deiner Nähe, wann du losmusst.",
+  "admin.featureNeed.guest_wifi.home_assistant": "Wähle eine Home-Assistant-Entität mit dem Gästepasswort, dann hat die Karte immer das aktuelle.",
+  "admin.featureNeed.air_quality.air_sensors": "Füge in Home Assistant eine Integration für Luftqualität, Pollen oder UV hinzu (AirNow, Google Pollen, OpenUV) oder einen PM2.5- oder CO2-Sensor.",
+  "admin.featureNeed.sensor_chores.home_assistant": "Die Sensoren kommen aus Home Assistant, etwa ein Pflanzensensor, ein Katzenklo, ein Wasserfilter oder eine Spülmaschine.",
+  "admin.featureNeed.energy_screens.ha_energy": "Richte zuerst das Energie-Dashboard von Home Assistant ein, mit deinem Netz und, falls vorhanden, Solar oder einer Batterie.",
+  "admin.featureNeed.energy_screens.car_integration": "Füge in Home Assistant die Integration deines Autos oder deiner Wallbox hinzu."
 }

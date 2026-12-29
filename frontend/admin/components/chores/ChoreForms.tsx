@@ -13,21 +13,36 @@ import { blankTrigger, HouseFields, TriggerFields, triggerOk } from './HouseForm
 import { StepPictures } from './StepPictures';
 import { Button, Check, Field, FIELD_FLOW, Input, RowForm, Segmented, Select, Textarea } from '../ui/ad';
 import { formatLocale, t } from '../../../src/core/i18n.js';
-import { formatTime } from '../../../src/core/format.js';
+import { formatTime, isolate } from '../../../src/core/format.js';
 
-export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** Monday (0) to Sunday (6), short, in the admin's language: "Mon", "Mo", "الاثنين". */
+export function dayName(day: number): string {
+  // 1 January 2024 was a Monday.
+  return new Date(2024, 0, 1 + day).toLocaleDateString(formatLocale(), { weekday: 'short' });
+}
+
+const DAYS = [0, 1, 2, 3, 4, 5, 6];
+
+/** "Sat, Sun", as the language lists things. */
+function dayList(days: number[]): string {
+  const names = days.map(dayName);
+  try {
+    return new Intl.ListFormat(formatLocale(), { type: 'unit', style: 'short' }).format(names);
+  } catch {
+    return names.join(', ');
+  }
+}
 
 /** "Every day", "Weekdays", "Sat, Sun", "Tue, every other week", "On 7 Nov". */
 export function scheduleWords(schedule: Schedule): string {
-  if (schedule.kind === 'daily') return 'Every day';
-  if (schedule.kind === 'weekdays') return 'Weekdays';
-  if (schedule.kind === 'weekly') {
-    const days = schedule.days.map((d) => DAY_NAMES[d]).join(', ');
-    return days + everyWords(schedule.every ?? 1);
-  }
-  if (!schedule.date) return 'Once';
+  if (schedule.kind === 'daily') return t('admin.chores.schedule.daily');
+  if (schedule.kind === 'weekdays') return t('admin.chores.schedule.weekdays');
+  if (schedule.kind === 'weekly') return dayList(schedule.days) + everyWords(schedule.every ?? 1);
+  if (!schedule.date) return t('admin.chores.schedule.once');
   const [y, m, d] = schedule.date.split('-').map(Number);
-  return `On ${new Date(y!, m! - 1, d!).toLocaleDateString(formatLocale(), { day: 'numeric', month: 'short' })}`;
+  return t('admin.chores.schedule.onDate', {
+    date: new Date(y!, m! - 1, d!).toLocaleDateString(formatLocale(), { day: 'numeric', month: 'short' }),
+  });
 }
 
 /**
@@ -64,28 +79,24 @@ function today(): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-const KINDS: Array<{ value: ScheduleKind; label: string }> = [
-  { value: 'daily', label: 'Every day' },
-  { value: 'weekdays', label: 'Weekdays' },
-  { value: 'weekly', label: 'Some days' },
-  { value: 'once', label: 'Once' },
-];
+const KINDS: ScheduleKind[] = ['daily', 'weekdays', 'weekly', 'once'];
 
 function ScheduleFields({ value, onChange }: { value: Schedule; onChange: (next: Schedule) => void }) {
   const toggle = (day: number) => onChange({
     ...value, days: value.days.includes(day) ? value.days.filter((d) => d !== day) : [...value.days, day].sort(),
   });
+  const kinds = KINDS.map((kind) => ({ value: kind, label: t(`admin.chores.kind.${kind}`) }));
   return (
     <>
-      <Field label="How often" as="div">
-        <Segmented label="How often" value={value.kind} options={KINDS}
+      <Field label={t('admin.chores.schedule.label')} as="div">
+        <Segmented label={t('admin.chores.schedule.label')} value={value.kind} options={kinds}
           onChange={(kind) => onChange(kind === 'weekly' ? { ...value, kind } : { ...value, kind, every: 1, starts: null })} />
       </Field>
       {value.kind === 'weekly' && (
-        <Field label="On" as="div" error={value.days.length ? undefined : 'Pick at least one day'}>
+        <Field label={t('admin.chores.schedule.days')} as="div" error={value.days.length ? undefined : t('admin.chores.schedule.days.missing')}>
           <div className="flex flex-wrap gap-sm">
-            {DAY_NAMES.map((name, day) => (
-              <Check key={name} label={name} checked={value.days.includes(day)} onChange={() => toggle(day)} />
+            {DAYS.map((day) => (
+              <Check key={day} label={dayName(day)} checked={value.days.includes(day)} onChange={() => toggle(day)} />
             ))}
           </div>
         </Field>
@@ -109,7 +120,7 @@ function ScheduleFields({ value, onChange }: { value: Schedule; onChange: (next:
         </Field>
       )}
       {value.kind === 'once' && (
-        <Field label="On the day">
+        <Field label={t('admin.chores.schedule.date')}>
           <Input type="date" value={value.date ?? ''} onChange={(event) => onChange({ ...value, date: event.target.value || null })} />
         </Field>
       )}
@@ -121,10 +132,10 @@ function WindowFields({ value, onChange }: { value: DueWindow; onChange: (next: 
   const invalid = Boolean(value.start && value.end && value.start >= value.end);
   return (
     <>
-      <Field label="From" hint="Before this it waits quietly. Optional.">
+      <Field label={t('admin.chores.window.start')} hint={t('admin.chores.window.start.hint')}>
         <Input type="time" value={value.start ?? ''} onChange={(event) => onChange({ ...value, start: event.target.value || null })} />
       </Field>
-      <Field label="Done by" hint="After this it shows as late. Optional." error={invalid ? 'Done by has to be after From' : undefined}>
+      <Field label={t('admin.chores.window.end')} hint={t('admin.chores.window.end.hint')} error={invalid ? t('admin.chores.window.invalid') : undefined}>
         <Input type="time" value={value.end ?? ''} onChange={(event) => onChange({ ...value, end: event.target.value || null })} />
       </Field>
     </>
@@ -140,8 +151,8 @@ function PersonSelect({ label, value, people, onChange, anyone = false, hint }: 
   return (
     <Field label={label} hint={hint}>
       <Select value={value} onChange={(event) => onChange(event.target.value)}>
-        {!value && <option value="">Choose…</option>}
-        {people.map((p) => <option key={p.id} value={p.id}>{p.name}{p.kid ? ' (kid)' : ''}</option>)}
+        {!value && <option value="">{t('admin.chores.form.choose')}</option>}
+        {people.map((p) => <option key={p.id} value={p.id}>{p.kid ? t('admin.chores.form.kid', { name: p.name }) : p.name}</option>)}
         {anyone && <option value={ANYONE}>{t('admin.chores.anyone.option')}</option>}
       </Select>
     </Field>
@@ -178,9 +189,9 @@ function Actions({ ok, saving, isNew, onSave, onCancel }: { ok: boolean; saving:
   return (
     <div className="flex flex-wrap gap-xs">
       <Button variant="primary" disabled={!ok || saving} state={saving ? 'loading' : 'idle'} onClick={onSave}>
-        {saving ? 'Saving…' : isNew ? 'Add' : 'Save'}
+        {saving ? t('admin.chores.form.saving') : isNew ? t('admin.chores.form.add') : t('admin.chores.form.save')}
       </Button>
-      <Button variant="quiet" onClick={onCancel}>Cancel</Button>
+      <Button variant="quiet" onClick={onCancel}>{t('admin.chores.form.cancel')}</Button>
     </div>
   );
 }
@@ -199,14 +210,15 @@ export function ChoreForm({ initial, people, isNew, saving, onSave, onCancel, pe
     { value: 'sensor', label: t('admin.chores.house.made.sensor') },
   ];
   return (
-    <RowForm reveal title={isNew ? 'A new chore' : `Chore · ${initial.name}`} hint="Who does it, how often, by when, and what it is worth.">
+    <RowForm reveal title={isNew ? t('admin.chores.form.chore.new') : t('admin.chores.form.chore.edit', { name: isolate(initial.name) })}
+      hint={t('admin.chores.form.chore.hint')}>
       <div className={FIELD_FLOW}>
-        <Field label="Chore"><Input value={draft.name} placeholder="Feed the cat" maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
-        <PersonSelect label="For" value={draft.assignee} people={people} anyone
+        <Field label={t('admin.chores.form.chore.name')}><Input value={draft.name} placeholder={t('admin.chores.form.chore.placeholder')} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
+        <PersonSelect label={t('admin.chores.form.for')} value={draft.assignee} people={people} anyone
           hint={draft.assignee === ANYONE ? t('admin.chores.anyone.hint') : undefined}
           onChange={(assignee) => setDraft(assignee === ANYONE
             ? { ...draft, assignee, rotation: [], skip_away: false } : { ...draft, assignee })} />
-        <PointsField label="Points" value={draft.points} onChange={(points) => setDraft({ ...draft, points })} />
+        <PointsField label={t('admin.chores.form.points')} value={draft.points} onChange={(points) => setDraft({ ...draft, points })} />
       </div>
       <div className={FIELD_FLOW}>
         <Field label={t('admin.chores.house.made.label')} as="div" hint={t('admin.chores.house.made.hint')}>
@@ -245,16 +257,16 @@ export function RoutineForm({ initial, people, isNew, saving, onSave, onCancel }
   const homework = draft.kind === 'homework';
   return (
     <RowForm reveal
-      title={homework ? (isNew ? t('admin.chores.homework.new') : t('admin.chores.homework.edit', { name: initial.name })) : isNew ? 'A new routine' : `Routine · ${initial.name}`}
-      hint={homework ? t('admin.chores.homework.hint') : 'A checklist in order — getting ready, bedtime. Points come once, when the last step is ticked.'}
+      title={homework ? (isNew ? t('admin.chores.homework.new') : t('admin.chores.homework.edit', { name: initial.name })) : isNew ? t('admin.chores.form.routine.new') : t('admin.chores.form.routine.edit', { name: isolate(initial.name) })}
+      hint={homework ? t('admin.chores.homework.hint') : t('admin.chores.form.routine.hint')}
     >
       <div className={FIELD_FLOW}>
-        <Field label={homework ? t('admin.chores.homework.name') : 'Routine'}><Input value={draft.name} placeholder={homework ? undefined : 'Bedtime'} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
-        <PersonSelect label="For" value={draft.person} people={people} onChange={(person) => setDraft({ ...draft, person })} />
-        <PointsField label="Points when done" value={draft.points} onChange={(points) => setDraft({ ...draft, points })} />
+        <Field label={homework ? t('admin.chores.homework.name') : t('admin.chores.form.routine.name')}><Input value={draft.name} placeholder={homework ? undefined : t('admin.chores.form.routine.placeholder')} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
+        <PersonSelect label={t('admin.chores.form.for')} value={draft.person} people={people} onChange={(person) => setDraft({ ...draft, person })} />
+        <PointsField label={t('admin.chores.form.routine.points')} value={draft.points} onChange={(points) => setDraft({ ...draft, points })} />
       </div>
-      <Field label={homework ? t('admin.chores.homework.subjects') : 'Steps'} hint={homework ? t('admin.chores.homework.subjectsHint') : 'One a line, in order. Up to 20.'}>
-        <Textarea rows={5} value={stepsText} placeholder={homework ? undefined : 'Pajamas\nTeeth\nStory'} onChange={(e) => setStepsText(e.target.value)} />
+      <Field label={homework ? t('admin.chores.homework.subjects') : t('admin.chores.form.routine.steps')} hint={homework ? t('admin.chores.homework.subjectsHint') : t('admin.chores.form.routine.steps.hint')}>
+        <Textarea rows={5} value={stepsText} placeholder={homework ? undefined : t('admin.chores.form.routine.steps.placeholder')} onChange={(e) => setStepsText(e.target.value)} />
       </Field>
       {homework ? (
         <Field as="div" label={t('admin.chores.homework.checkLabel')} hint={t('admin.chores.homework.checkHint')}>
@@ -285,10 +297,11 @@ export function RewardForm({ initial, people, isNew, saving, onSave, onCancel }:
     ...draft, people: draft.people.includes(id) ? draft.people.filter((p) => p !== id) : [...draft.people, id],
   });
   return (
-    <RowForm reveal title={isNew ? 'A new reward' : `Reward · ${initial.name}`} hint="What points buy. Spending always needs a grown-up: their phone, or their PIN on a wall.">
+    <RowForm reveal title={isNew ? t('admin.chores.form.reward.new') : t('admin.chores.form.reward.edit', { name: isolate(initial.name) })}
+      hint={t('admin.chores.form.reward.hint')}>
       <div className={FIELD_FLOW}>
-        <Field label="Reward"><Input value={draft.name} placeholder="Pick the film" maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
-        <PointsField label="Costs" min={1} value={draft.cost} onChange={(cost) => setDraft({ ...draft, cost })} />
+        <Field label={t('admin.chores.form.reward.name')}><Input value={draft.name} placeholder={t('admin.chores.form.reward.placeholder')} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
+        <PointsField label={t('admin.chores.form.reward.cost')} min={1} value={draft.cost} onChange={(cost) => setDraft({ ...draft, cost })} />
       </div>
       <div className={FIELD_FLOW}>
         <Field label={t('admin.chores.reward.grants')} hint={t('admin.chores.reward.grants.hint')}>
@@ -308,7 +321,7 @@ export function RewardForm({ initial, people, isNew, saving, onSave, onCancel }:
           </Select>
         </Field>
       </div>
-      <Field label="Who can spend on it" as="div" hint="Nobody ticked is everybody.">
+      <Field label={t('admin.chores.form.reward.people')} as="div" hint={t('admin.chores.form.reward.people.hint')}>
         <div className="flex flex-wrap gap-sm">
           {people.map((p) => <Check key={p.id} label={p.name} checked={draft.people.includes(p.id)} onChange={() => toggle(p.id)} />)}
         </div>

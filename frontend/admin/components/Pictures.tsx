@@ -310,6 +310,11 @@ export function Pictures() {
 
   return (
     <>
+      {/* Family photos on a screen are two pages (#358): the albums here, how a screen shows them there. */}
+      <p className="hda-field__hint" data-cross-link="">
+        {t('admin.pictures.crossLink')}{' '}
+        <a className="hda-link" href="#/design/screensavers">{t('admin.pictures.crossLinkTo')}</a>
+      </p>
       <Section
         id="picture-albums-new"
         title="New album"

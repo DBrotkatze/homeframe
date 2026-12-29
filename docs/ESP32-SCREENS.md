@@ -150,7 +150,7 @@ and keeps **−**, the setpoint and **+**.
 ### At night
 
 The screen follows the room's night setting, the one the walls use (the
-board's night entity, else the house's under **Design → Look → Night**; a
+board's night entity, else the house's under **Design → Night**; a
 house that has not said when it sleeps: 23:00 to 06:00).
 
 | When | The backlight |

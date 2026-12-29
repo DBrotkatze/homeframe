@@ -1,3 +1,11 @@
 {
-  "admin.help.noMatch": "Nichts passt zu „{query}“. Versuche ein anderes Wort."
+  "admin.help.noMatch": "Nichts passt zu „{query}“. Versuche ein anderes Wort.",
+  "admin.help.title": "Hilfe",
+  "admin.help.open": "Hilfe",
+  "admin.help.close": "Hilfe schließen",
+  "admin.help.search": "Hilfe durchsuchen",
+  "admin.help.all": "Alle Hilfeartikel",
+  "admin.help.results": "Suchergebnisse",
+  "admin.help.missing": "Diesen Hilfeartikel gibt es nicht. Such nach dem, was du brauchst.",
+  "admin.help.group.more": "Weitere"
 }

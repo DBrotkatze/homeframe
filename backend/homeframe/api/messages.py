@@ -1,7 +1,8 @@
 """Messages for people and rooms (messages/service.py, docs/MESSAGES.md).
 
   GET  /api/messages                 admin: the history, the household, the rooms, the setting
-  POST /api/messages                 admin: send one to a person or a room
+  POST /api/messages                 admin: send one to a person, a room or
+                                     everyone (#368)
   POST /api/messages/{id}/cancel     admin: take one off every screen
   PUT  /api/messages/settings        admin: who sees the words (privacy), the chime
 
@@ -42,6 +43,8 @@ router = APIRouter(prefix="/api/messages", tags=["messages"])
 class SendBody(BaseModel):
     person: str | None = Field(default=None, max_length=128)
     room: str | None = Field(default=None, max_length=128)
+    # Everyone (#368): every screen, TV and phone in the house.
+    everyone: bool = False
     text: str = Field(min_length=1, max_length=TEXT_MAX)
     urgent: bool = False
     hours: float | None = Field(default=None, ge=0, le=MAX_HOURS)
@@ -106,6 +109,7 @@ async def send(
         text=body.text,
         person=body.person,
         room=body.room,
+        everyone=body.everyone,
         urgent=body.urgent,
         hours=body.hours,
         sender=admin.name or admin.id,

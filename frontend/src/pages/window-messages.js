@@ -28,7 +28,9 @@ export function installMessages(w) {
 
   function entryFor(m) {
     const who = String(m.for ?? '');
-    const name = m.to_kind === 'room'
+    const name = m.to_kind === 'house'
+      ? (m.from ? t('messages.forEveryoneFrom', { from: String(m.from) }) : t('messages.forEveryone'))
+      : m.to_kind === 'room'
       ? t('messages.forRoom', { room: who })
       : m.masked ? t('messages.privateFor', { name: who })
       : m.from ? t('messages.forFrom', { name: who, from: String(m.from) })

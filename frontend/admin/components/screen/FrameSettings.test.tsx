@@ -159,7 +159,7 @@ describe('a screen’s Frame section', () => {
     mocks.getFrame.mockResolvedValue({ frame: DEFAULTS, defaults: DEFAULTS, paused: false, page_dims: true, house_night: false });
     render(<FrameSection panel={HALL_FRAME} onChanged={vi.fn()} />);
     expect(await screen.findByText('This screen has no backlight Homeframe can set, so dimming is drawn over the photos.')).toBeTruthy();
-    expect(screen.getByText(/set it under Design → Look/)).toBeTruthy();
+    expect(screen.getByText(/set it under Design → Night/)).toBeTruthy();
   });
 
   it('moves the photos on, pauses and resumes', async () => {

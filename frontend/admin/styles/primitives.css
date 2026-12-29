@@ -757,3 +757,17 @@ button.hda-chip[aria-pressed='true'] { background: var(--color-accent); color: v
   .hda-activity__item { grid-template-columns: minmax(0, 1fr) auto; }
   .hda-activity__item time { grid-column: 1 / -1; }
 }
+
+/* A row Jump to brought into view (lib/spotlight.ts, #368): a soft wash that
+   fades out, opacity only, over the row's own background. */
+.hda-spotlit { position: relative; }
+.hda-spotlit::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-xs));
+  border-radius: var(--radius-row);
+  background: var(--color-accent-soft);
+  pointer-events: none;
+  animation: hda-spotlight 2400ms var(--ease-out) forwards;
+}
+@keyframes hda-spotlight { 0%, 50% { opacity: 1; } to { opacity: 0; } }

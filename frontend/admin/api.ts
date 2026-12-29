@@ -35,6 +35,8 @@ import { briefsApi } from './api/briefs';
 import { activityApi } from './api/activity';
 import { messagesApi } from './api/messages';
 import { momentsApi } from './api/moments';
+import { airApi } from './api/air';
+import { energyApi } from './api/energy';
 import { integrationsApi } from './api/integrations';
 import { themesApi } from './api/themes';
 import { packagesApi } from './api/packages';
@@ -93,6 +95,8 @@ export const api = {
   ...activityApi,
   ...messagesApi,
   ...momentsApi,
+  ...airApi,
+  ...energyApi,
   ...integrationsApi,
   ...themesApi,
   ...packagesApi,
@@ -160,7 +164,10 @@ export type {
   NewGrant, OverrideCapability, OverrideEffect, PermissionPerson, PermissionScreen, PermissionsConfig, PermissionsView, ProfileId,
   ProfileOptions, SceneStatus, SceneWhy, SentenceAutomation, VoiceCategory, VoiceOptions, VoiceTablet, VoiceView,
 } from './api/permissions';
-export type { FoundDoorbell, MomentSettings, MomentsOverview, WifiSecurity } from './api/moments';
+export type { FoundDoorbell, GuestWifiBody, GuestWifiView, MomentSettings, MomentsOverview, WifiSecurity, WifiWords } from './api/moments';
+export type { AirMeasure, AirNotice, AirOverview, AirRole, AirSensor, AirSettings } from './api/air';
+export type { EnergyFound, EnergyNow, EnergyOverview, EnergyRole, EnergySettings } from './api/energy';
+export { ENERGY_ROLES } from './api/energy';
 export type {
   DeliveryPerson, Integration, IntegrationCompat, IntegrationPower, IntegrationProblem, IntegrationState, IntegrationsView,
 } from './api/integrations';
@@ -259,6 +266,7 @@ export type {
   FoundScreen,
   FoundScreens,
   TextSize,
+  ScreenTextSize,
   ScreenTransform,
   StayOpen,
   ScreenNow,
@@ -320,7 +328,7 @@ export type {
   CameraWatch,
   VerifyMode,
 } from './api/automation';
-export type { HouseStatus, ScreenKind, ScreenState, ScreenStatus, ScreenTone, StatusScreen } from './api/status';
+export type { GoneDevice, HouseStatus, ScreenKind, ScreenState, ScreenStatus, ScreenTone, StatusScreen } from './api/status';
 export type {
   CompiledTheme, ContrastMove, ContrastPair, ContrastReport, StageTokens, ThemeAssignments, ThemeDetail, ThemeFile,
   ThemeScope, ThemeStage, ThemeSummary,

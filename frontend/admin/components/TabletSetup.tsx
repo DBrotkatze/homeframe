@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { api, ApiError, type PanelInfo, type RoomInfo, type TabletCheck } from '../api';
+import { AddressPort } from './ui/AddressPort';
 import { Button, Field, Input, Note, Select, Status } from './ui/ad';
 import { Section } from './Shell';
 import { GuideStep, On } from './guide/GuideStep';
@@ -25,11 +26,14 @@ import { useAction } from './action';
 import { parseAddress, type Address } from './TvSetup';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
+import { freeId } from '../lib/ids';
 import { inline } from '../lib/inline';
 import type { OwnedDevice } from '../api/panels';
 
 type Step = 'screen' | 'need' | 'debugging' | 'pair' | 'install' | 'provision' | 'home' | 'owner' | 'check';
-const STEPS: Step[] = ['screen', 'need', 'debugging', 'pair', 'install', 'provision', 'home', 'owner', 'check'];
+// What it needs comes first (#358): an Android too old for the setup is found
+// before a screen is made for it.
+const STEPS: Step[] = ['need', 'screen', 'debugging', 'pair', 'install', 'provision', 'home', 'owner', 'check'];
 
 /** How often the guide asks whether the app has reported, and for how long. */
 export const REPORT_MS = 3000;
@@ -118,7 +122,7 @@ export function TabletSetup({ panel, foundAt, onAdded, onClose }: {
 }) {
   const [made, setMade] = useState<{ id: string; name: string } | null>(panel ? { id: panel.id, name: panel.name } : null);
   const [saved] = useState<Saved>(() => (panel ? readSaved(panel.id) : {}));
-  const [step, setStep] = useState<Step>(panel ? saved.step && saved.step !== 'screen' ? saved.step : 'need' : 'screen');
+  const [step, setStep] = useState<Step>(panel && saved.step && saved.step !== 'screen' ? saved.step : 'need');
   const [addressText, setAddressText] = useState(saved.address ?? panel?.adb_address ?? foundAt ?? '');
   const id = made?.id ?? '';
   const address = parseAddress(addressText, null);
@@ -147,7 +151,7 @@ export function TabletSetup({ panel, foundAt, onAdded, onClose }: {
 
   return (
     <div className="hda-stack min-w-0 max-w-(--measure)" data-step={step}>
-      {step === 'screen' && <ScreenStep number={at} devices={devices} onCreated={(created, device) => { setMade(created); setDeviceId(device); onAdded?.(); setStep('need'); }} />}
+      {step === 'screen' && <ScreenStep number={at} devices={devices} back={go('need')} onCreated={(created, device) => { setMade(created); setDeviceId(device); onAdded?.(); setStep('debugging'); }} />}
 
       {step === 'need' && (
         <Step
@@ -160,7 +164,7 @@ export function TabletSetup({ panel, foundAt, onAdded, onClose }: {
             ...(switching ? [t('admin.tabletSetup.need.switching')] : []),
           ]}
           back={panel ? onClose : undefined}
-          next={go('debugging')}
+          next={go(made ? 'debugging' : 'screen')}
         />
       )}
 
@@ -177,7 +181,7 @@ export function TabletSetup({ panel, foundAt, onAdded, onClose }: {
             }),
             t('admin.tabletSetup.debugging.keepOpen'),
           ]}
-          back={go('need')}
+          back={go(panel ? 'need' : 'screen')}
           next={go('pair')}
         />
       )}
@@ -274,43 +278,47 @@ async function notGranted(id: string, address: Address | null): Promise<string[]
   return Object.entries(granted.granted).filter(([, ok]) => !ok).map(([name]) => name.replace(/_/g, ' '));
 }
 
-function ScreenStep({ number, devices, onCreated }: {
+function ScreenStep({ number, devices, back, onCreated }: {
   number: number;
   devices: OwnedDevice[];
+  back: () => void;
   onCreated: (made: { id: string; name: string }, device: string) => void;
 }) {
   const [device, setDevice] = useState('');
   const [rooms, setRooms] = useState<RoomInfo[]>([]);
   const [room, setRoom] = useState('');
-  const [id, setId] = useState('');
-  const [name, setName] = useState('');
+  // The room first, then the name it suggests ("Hall tablet"), until somebody types their own (#358).
+  const [typed, setTyped] = useState<string | null>(null);
+  const roomName = rooms.find((entry) => entry.id === room)?.name ?? '';
+  const name = typed ?? (roomName ? t('admin.tabletSetup.screen.nameFor', { room: roomName }) : '');
   const { status, run, busy } = useAction();
   useEffect(() => {
     api.listRooms().then(({ rooms: list }) => setRooms(list)).catch(() => undefined);
   }, []);
   const add = () =>
     run(t('admin.tabletSetup.screen.adding'), async () => {
+      // No id to type: one is made from the name, never one already taken.
+      const { panels } = await api.listPanels().catch(() => ({ panels: [] as PanelInfo[] }));
+      const wanted = freeId(name.trim(), panels.map((panel) => panel.id), 'tablet');
       // The token this returns is not shown: the app is handed its own over ADB.
-      await api.createPanel({ id: id.trim(), name: name.trim(), ...(room ? { room_id: room } : {}) });
+      const made = await api.createPanel({ id: wanted, name: name.trim(), ...(room ? { room_id: room } : {}) });
+      const id = made?.panel?.id ?? wanted;
       // Before any step that could make it the home app: the server refuses that for such a device.
-      if (device) await api.updatePanel(id.trim(), { device_model: device });
-      onCreated({ id: id.trim(), name: name.trim() }, device);
+      if (device) await api.updatePanel(id, { device_model: device });
+      onCreated({ id, name: name.trim() }, device);
       return t('admin.tabletSetup.screen.added', { name: isolate(name.trim()) });
     });
   return (
-    <Step number={number} title={t('admin.tabletSetup.screen.title')} lines={[t('admin.tabletSetup.screen.line')]}>
+    <Step number={number} title={t('admin.tabletSetup.screen.title')} lines={[t('admin.tabletSetup.screen.line')]} back={busy ? undefined : back}>
       <div className="hda-fields hda-fields--pair">
-        <Field label={t('admin.tabletSetup.screen.id')}>
-          <Input mono value={id} placeholder="hall-tablet" onChange={(event) => setId(event.target.value)} />
-        </Field>
-        <Field label={t('admin.tabletSetup.screen.name')}>
-          <Input value={name} placeholder={t('admin.tabletSetup.screen.namePlaceholder')} onChange={(event) => setName(event.target.value)} />
-        </Field>
         <Field label={t('admin.tabletSetup.screen.room')}>
           <Select value={room} onChange={(event) => setRoom(event.target.value)}>
-            <option value="">—</option>
+            <option value="">{t('admin.tabletSetup.screen.noRoom')}</option>
             {rooms.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
           </Select>
+        </Field>
+        <Field label={t('admin.tabletSetup.screen.name')}>
+          <Input value={name} placeholder={t('admin.tabletSetup.screen.namePlaceholder')} onChange={(event) => setTyped(event.target.value)} />
         </Field>
         {devices.length > 0 ? (
           <Field label={t('admin.owned.tablet.device')} hint={t('admin.owned.tablet.device.hint')}>
@@ -322,7 +330,7 @@ function ScreenStep({ number, devices, onCreated }: {
         ) : null}
       </div>
       <div className="hda-row">
-        <Button variant="primary" disabled={busy || !id.trim() || !name.trim()} state={busy ? 'loading' : 'idle'} onClick={() => void add()}>
+        <Button variant="primary" disabled={busy || !/[a-z0-9]/i.test(name)} state={busy ? 'loading' : 'idle'} onClick={() => void add()}>
           {t(busy ? 'admin.tabletSetup.screen.adding' : 'admin.tabletSetup.next')}
         </Button>
         <Status status={status} className="hda-grow" />
@@ -382,11 +390,14 @@ function PairStep({ number, id, addressText, onAddress, back, next }: {
       nextDisabled={check?.state !== 'ready'}
     >
       <div className="hda-fields hda-fields--pair">
-        <Field label={t('admin.tabletSetup.menu.address')} hint={t('admin.tabletSetup.pair.addressHint')} error={addressText.trim() && !connect ? t('admin.tabletSetup.pair.like', { example: '192.0.2.40:37123' }) : undefined}>
-          <Input mono inputMode="decimal" autoComplete="off" value={addressText} placeholder="192.0.2.40:37123" onChange={(event) => onAddress(event.target.value)} />
+        {/* An address and its port, each with a keyboard that fits it: an
+            iPhone's number pad has no colon, a keyboard with one opens on
+            letters (#357, #366). */}
+        <Field as="div" label={t('admin.tabletSetup.menu.address')} hint={t('admin.tabletSetup.pair.addressHint')} error={addressText.trim() && !connect ? t('admin.tabletSetup.pair.like', { example: '192.0.2.40:37123' }) : undefined}>
+          <AddressPort label={t('admin.tabletSetup.menu.address')} value={addressText} hostPlaceholder="192.0.2.40" portPlaceholder="37123" onChange={onAddress} />
         </Field>
-        <Field label={t('admin.tabletSetup.pair.pairingAddress')} error={where.trim() && !pairing ? t('admin.tabletSetup.pair.like', { example: '192.0.2.40:41234' }) : undefined}>
-          <Input mono inputMode="decimal" autoComplete="off" value={where} placeholder="192.0.2.40:41234" onChange={(event) => setWhere(event.target.value)} />
+        <Field as="div" label={t('admin.tabletSetup.pair.pairingAddress')} error={where.trim() && !pairing ? t('admin.tabletSetup.pair.like', { example: '192.0.2.40:41234' }) : undefined}>
+          <AddressPort label={t('admin.tabletSetup.pair.pairingAddress')} value={where} hostPlaceholder="192.0.2.40" portPlaceholder="41234" onChange={setWhere} />
         </Field>
         <Field label={t('admin.tabletSetup.menu.code')}>
           <Input

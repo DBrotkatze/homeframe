@@ -12,7 +12,7 @@ Homeframe's voice assistant can answer in two ways. Which one you get depends on
 | A local model (Ollama, llama.cpp, through Home Assistant) | **Fast conversation** | as above, depending on your hardware | on a wall screen, yes; elsewhere say "stop" | Home Assistant |
 | Home Assistant's own assistant (no AI) | **Fast conversation** | the quickest for "turn on the kitchen lights" | on a wall screen, yes; elsewhere say "stop" | Home Assistant |
 
-The admin shows the same list under Settings → API and assistants → **Voice assistant**, with the mode of the provider you pick.
+The admin shows the same list under Settings → Advanced → **Voice assistant**, with the mode of the provider you pick.
 
 **Why Claude isn't realtime.** The Claude API takes text and gives text. It has no way to hear sound or speak, so it can only be the brain between speech-to-text and a voice. That's still fast when every part streams (below). On a wall screen you can talk over its answer as with a realtime model; on other speakers, say "stop".
 
@@ -31,7 +31,7 @@ Nothing to turn on: it works as soon as Home Assistant and its parts are new eno
 
 ## Follow-up questions
 
-One setting for every wall screen, whichever AI answers: Settings → API and assistants → Voice assistant → **Follow-up questions**.
+One setting for every wall screen, whichever AI answers: Settings → Advanced → Voice assistant → **Follow-up questions**.
 
 - **When the answer asks something back** (the default): after "Which light, the main one or the lamp?" the screen keeps listening, so you just answer. After "The kitchen light is on." it's done.
 - **After every answer**: the screen keeps listening after each answer, so you can go on ("and the hall too"). With realtime voice it listens for 8 seconds. With Home Assistant's voice pipeline, Home Assistant decides how long (about 15 seconds), and the screen plays its "done" sound if you said nothing.
@@ -43,7 +43,7 @@ Talking over an answer works the same either way.
 Realtime voice is off on every new and upgraded Homeframe. To try it:
 
 1. Get a key: OpenAI at platform.openai.com → API keys (pay as you go), or Gemini at aistudio.google.com → Get API key (free tier with daily limits).
-2. Settings → API and assistants → **Voice assistant**: pick the provider, paste the key, **Save**.
+2. Settings → Advanced → **Voice assistant**: pick the provider, paste the key, **Save**.
 3. **Test** asks the provider one made-up question with your key and shows how long it took to start talking.
 
 The key stays encrypted on your Homeframe server. Screens never get it, it's never shown again, and it's never written to a log.

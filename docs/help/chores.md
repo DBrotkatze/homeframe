@@ -28,7 +28,7 @@ Homework is a routine for one child whose steps are the subjects. It's on their 
 
 1. Household → Chores → **Add homework**. It starts on **Weekdays** (Monday to Friday), after school until 7 PM, checked by a grown-up. Change any of it.
 2. Under **Subjects**, write one a line: Math, Reading, Spelling. Each one is a row the child ticks off.
-3. Under **How often**, pick the days it's due (**Some days** and which ones, for homework on some days only).
+3. Under **How often**, pick the days it's due (**Weekly, on some days** and which ones, for homework on some days only).
 
 On the child's chart the subjects show like a routine's steps. With **A grown-up checks it before it counts** on, ticking the last subject leaves the homework **Waiting for a grown-up to check**, with a **Checked** button. On a grown-up's own phone the tap is the check; on a wall it asks for a grown-up's PIN, the same one that approves a reward. Only then is it done, and the points are added. A grown-up who ticks the last subject on their own phone has checked it. Unticking a subject later takes the points back, and it waits again.
 
@@ -46,6 +46,8 @@ The dishwasher finishes, and "Empty the dishwasher" appears for whoever's turn i
 The chore appears when the entity *changes to* that state. One is open at a time: the dishwasher reporting "clean" twice makes one chore, and so does a restart of Home Assistant or Homeframe. An open chore stays on the list, marked late, until somebody does it. It is never counted as missed.
 
 For trash day, use a calendar or a schedule helper that is `on` that day, or use an ordinary weekly chore with **Takes turns**.
+
+For a condition that lasts and should clear itself (dry soil, a full litter box, a worn filter), see [Chores made by sensors](sensor-chores.md).
 
 ## Whose turn it is
 
@@ -215,6 +217,7 @@ Homeframe fires these events, for your own automations (a phone notification whe
 | Event | When | Data |
 | --- | --- | --- |
 | `homeframe_chore_created` | A sensor created a chore | `chore_id`, `chore`, `person`, `entity_id`, `due` |
+| `homeframe_chore_cleared` | A [sensor rule's](sensor-chores.md) chore cleared itself | `chore_id`, `chore`, `entity_id` |
 | `homeframe_chore_completed` | A chore was ticked | `chore_id`, `chore`, `person`, `person_name`, `points`, `balance`, `due`, `by` |
 | `homeframe_routine_completed` | A routine's last step was ticked | `routine_id`, `routine`, `person`, `points`, `by` |
 | `homeframe_reward_redeemed` | Points were spent | `reward_id`, `reward`, `person`, `cost`, `approved_by`, `points` |

@@ -40,6 +40,7 @@
   "admin.featureName.energy": "Energy use",
   "admin.featureName.rules": "Rules",
   "admin.featureName.guest_board": "Guest board",
+  "admin.featureName.guest_wifi": "Guest Wi-Fi",
   "admin.featureName.room_presence": "Where is everyone",
   "admin.featureName.sleep_detection": "Sleep and occupancy",
   "admin.featureName.tablet_presence": "People and pets seen by a tablet",
@@ -68,6 +69,7 @@
   "admin.featureName.chores": "Chores and rewards",
   "admin.featureName.pets_fed": "Pets and Pets fed",
   "admin.featureName.sports": "Sports scores",
+  "admin.featureName.packages": "Packages",
   "admin.featureName.kids": "Kids' profiles",
   "admin.featureName.ok_to_wake": "OK-to-wake clock",
   "admin.featureName.inbox_wall": "Inbox approvals on wall screens",
@@ -81,5 +83,8 @@
   "admin.featureName.household_report": "Household report",
   "admin.featureName.remote_access": "Use Homeframe away from home",
   "admin.featureName.network_discovery": "Found on the network",
-  "admin.featureName.event_leave_by": "Leave-by for events"
+  "admin.featureName.event_leave_by": "Leave-by for events",
+  "admin.featureName.air_quality": "Air quality, pollen and UV",
+  "admin.featureName.sensor_chores": "Chores made by sensors",
+  "admin.featureName.energy_screens": "Energy on the screens"
 }

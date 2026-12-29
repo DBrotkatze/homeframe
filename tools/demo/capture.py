@@ -73,13 +73,14 @@ ADMIN_ROUTES = [
     "/screens/panel/den-tablet", "/screens/tv/living-room",
     "/rooms", "/rooms/kitchen", "/rooms/bedroom", "/people", "/people/where", "/people/accounts",
     "/people/permissions",
-    "/design", "/design/themes", "/design/templates", "/design/look", "/design/pictures",
+    "/design", "/design/themes", "/design/templates", "/design/look", "/design/night", "/design/pictures",
     "/design/screensavers",
     "/household", "/household/brief", "/household/brief/alex-s-mornings", "/household/music",
     "/household/alarms", "/household/chores", "/household/seasons", "/household/countdowns",
-    "/features", "/automations", "/automations/rules",
+    "/household/trash",
+    "/features", "/automations", "/automations/rules", "/automations/moments",
     "/settings", "/settings/network", "/settings/backup", "/settings/system", "/settings/activity",
-    "/settings/sources", "/settings/services", "/settings/integrations", "/settings/advanced",
+    "/settings/sources", "/settings/language", "/settings/advanced",
     "/settings/guide",
     "/account",
 ]
@@ -93,7 +94,7 @@ RUNTIME_GETS = [
     "/api/alarms/sounds", "/api/intercom", "/api/voice", "/api/photos/manifest",
     "/api/photos/send/targets", "/api/ha/energy/summary", "/api/cover-limits", "/api/ignored",
     "/api/media/watch/targets", "/api/chores/board", "/api/chores", "/api/where",
-    "/api/standalone/countdowns/next", "/api/standalone/trash/next",
+    "/api/standalone/countdowns/next", "/api/standalone/trash/next", "/api/air/now", "/api/energy/now",
 ]
 
 #: The admin's GETs whose paths the source builds from a variable, and those a

@@ -34,6 +34,8 @@ const mocks = vi.hoisted(() => ({
   setAway: vi.fn(async (person: string, days: string[]) => ({ person, days })),
   history: vi.fn(),
   confirmDialog: vi.fn(async () => true),
+  // #352: chores made by sensors, its own section with its own tests (chores/SensorChores.test.tsx).
+  sensorChores: vi.fn(async () => ({ on: false, rules: [], presets: [] })),
 }));
 
 vi.mock('../api/chores', () => ({ choresApi: mocks }));
@@ -52,7 +54,7 @@ import { Chores } from './Chores';
 import { scheduleWords } from './chores/ChoreForms';
 import { choose } from './menu.testutil';
 import { windowWords } from './chores/ChoreForms';
-import { _resetClockFormat, setClockFormat } from '../../src/core/format.js';
+import { _resetClockFormat, isolate, setClockFormat } from '../../src/core/format.js';
 import { registerCatalog, setLocale } from '../../src/core/i18n.js';
 import { translatedAdmin } from '../../src/i18n/translated-admin';
 
@@ -142,7 +144,7 @@ describe('Chores & rewards', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add a chore' }));
     fireEvent.change(screen.getByLabelText('Chore'), { target: { value: 'Feed the cat' } });
     fireEvent.change(screen.getByLabelText('Points'), { target: { value: '2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Some days' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weekly, on some days' }));
     const add = screen.getByRole('button', { name: 'Add' }) as HTMLButtonElement;
     expect(add.disabled).toBe(true);
     expect(screen.getByText('Pick at least one day')).toBeTruthy();
@@ -180,7 +182,7 @@ describe('Chores & rewards', () => {
     await screen.findByText('Dishes');
     fireEvent.click(screen.getByRole('button', { name: 'Add a chore' }));
     fireEvent.change(screen.getByLabelText('Chore'), { target: { value: 'Bins out' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Some days' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Weekly, on some days' }));
     fireEvent.click(screen.getByLabelText('Tue'));
     fireEvent.change(screen.getByLabelText('Repeats'), { target: { value: '2' } });
     const starts = screen.getByLabelText(/^Starting the week of/) as HTMLInputElement;
@@ -280,7 +282,7 @@ describe('Chores & rewards', () => {
     fireEvent.click(screen.getByRole('button', { name: 'A sensor' }));
     const add = screen.getByRole('button', { name: 'Add' }) as HTMLButtonElement;
     // No schedule to fill in, and nothing to save until there is a trigger.
-    expect(screen.queryByRole('button', { name: 'Some days' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Weekly, on some days' })).toBeNull();
     expect(add.disabled).toBe(true);
     fireEvent.click(await screen.findByRole('button', { name: 'Dishwasher' }));
     expect((screen.getByLabelText(/^To the state/) as HTMLInputElement).value).toBe('clean');
@@ -675,6 +677,17 @@ describe('away days and turns in the history (#136)', () => {
     expect(swapped!.textContent).toMatch(/^Alex · .*, swapped with Robin$/);
     expect(away!.textContent).toMatch(/^Robin · .*, as Alex was away$/);
   });
+
+  it('marks a chore its sensor cleared, with no points (#352)', async () => {
+    mocks.history.mockResolvedValue({ entries: [
+      { id: 'h3', chore: 'dishes', name: 'Dishes', day: '2026-11-06', at: '2026-11-06T09:00:00', person: '', person_name: '', by: 'sensor', cleared: 'sensor' },
+    ] });
+    render(<Chores />);
+    choose((await screen.findByText('Dishes')).closest('tr')!, 'History');
+    const chore = await screen.findByRole('group', { name: 'Who did Dishes' });
+    await waitFor(() => expect(within(chore).getAllByRole('listitem')).toHaveLength(1));
+    expect(within(chore).getByRole('listitem').textContent).toMatch(/^Cleared by the sensor, no points · /);
+  });
 });
 
 describe('chore times follow the house clock (#332)', () => {
@@ -707,6 +720,17 @@ describe('in the admin\'s language (#332)', () => {
       expect(screen.getAllByRole('columnheader', { name: words['admin.chores.col.points']! }).length).toBeGreaterThan(0);
       expect(screen.queryByText('Add a kid profile')).toBeNull();
       expect(screen.queryByText('Points ledger')).toBeNull();
+      // The chore form (#145) in the same language: its labels, the kid mark and its buttons.
+      fireEvent.click(screen.getByRole('button', { name: words['admin.chores.chore.add']! }));
+      const form = await screen.findByText(words['admin.chores.form.chore.new']!);
+      expect(form).toBeTruthy();
+      expect(screen.getByLabelText(words['admin.chores.form.chore.name']!)).toBeTruthy();
+      expect(screen.getByLabelText(words['admin.chores.form.for']!)).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.chores.form.add']! })).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.chores.form.cancel']! })).toBeTruthy();
+      expect(screen.getByRole('option', { name: words['admin.chores.form.kid']!.replace('{name}', isolate('Robin')) })).toBeTruthy();
+      expect(screen.queryByText(/\(kid\)/)).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
     });
   }
 });

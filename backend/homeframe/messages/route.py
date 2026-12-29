@@ -37,6 +37,12 @@ chosen screens, wherever those are, privately by the privacy setting when a
 screen is not in the room the person is in. "both" adds their phones; "auto"
 goes to their phones only when none of the chosen screens can show it now.
 
+**Everyone** (#368, `to_kind` "house"): every screen and TV in the house and
+every phone with Homeframe (a signed-in phone, a personal app) at once, words
+and all: a message for everyone is nobody's secret. Not their notification
+services (push.py), which are each one person's. Chosen screens narrow it to
+those screens, still with every phone.
+
 A screen in its night, or in a room that is asleep, is quiet: it gets nothing
 that is not urgent, and a message whose only screens are quiet waits for
 morning rather than going to a phone instead.
@@ -168,7 +174,7 @@ class Route:
 class Addressed:
     """What the router needs of a message."""
 
-    to_kind: Literal["person", "room"]
+    to_kind: Literal["person", "room", "house"]
     to: str
     to_name: str
     urgent: bool = False
@@ -180,6 +186,8 @@ class Addressed:
 
 
 def route(message: Addressed, world: World) -> Route:
+    if message.to_kind == "house":
+        return _to_house(message, world)
     if message.screens:
         return _chosen(message, world)
     if message.to_kind == "room":
@@ -207,6 +215,42 @@ def _to_room(message: Addressed, world: World) -> Route:
         + tuple(Delivery(t.id, t.name, "tv") for t in awake_tvs),
         f"On the screens in {room_name}",
     )
+
+
+def _every_phone(world: World) -> tuple[Delivery, ...]:
+    """Every person's phones with Homeframe, each key once: theirs, never masked."""
+    out: dict[str, Delivery] = {}
+    for person in world.people.values():
+        for key in person.phones:
+            out.setdefault(key, Delivery(key, f"{person.name}'s phone", "phone"))
+    return tuple(out.values())
+
+
+def _to_house(message: Addressed, world: World) -> Route:
+    """Everyone (#368): every awake screen and TV (or the chosen ones), and every phone."""
+    screens, tvs = list(world.screens), list(world.tvs)
+    if message.screens:
+        wanted = set(message.screens)
+        screens = [s for s in screens if s.key in wanted]
+        tvs = [t for t in tvs if t.id in wanted]
+    awake_screens, awake_tvs = _awake(screens, message.urgent), _awake(tvs, message.urgent)
+    deliveries = tuple(Delivery(s.key, s.name, "screen") for s in awake_screens)
+    deliveries += tuple(Delivery(t.id, t.name, "tv") for t in awake_tvs)
+    phones = _every_phone(world)
+    if deliveries:
+        where = (f"On {_names([d.name for d in deliveries])}" if message.screens
+                 else "On every screen in the house")
+        if phones:
+            return Route(deliveries + phones, f"{where}, and on everyone's phones")
+        return Route(deliveries, where)
+    if phones:
+        return Route(phones, "On everyone's phones")
+    which = "the chosen screens are" if message.screens else "every screen is"
+    if screens or tvs:
+        return Route((), f"Waiting for morning: {which} quiet")
+    if message.screens:
+        return Route((), "Waiting for the chosen screens to open")
+    return Route((), "Waiting for a screen to open")
 
 
 def _mode(message: Addressed, person: PersonView) -> Deliver:

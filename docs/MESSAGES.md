@@ -1,6 +1,6 @@
 # Messages for people
 
-Send a message to a **person** or a **room**, not to a device: "tell Sam the
+Send a message to a **person**, a **room** or **everyone**, not to a device: "tell Sam the
 package is here". Homeframe decides where it shows, holds it while there is
 nowhere good to show it, and takes it off every screen once somebody has seen
 it.
@@ -36,6 +36,19 @@ are, the default, is, in this order:
 A message to a **room** shows on every screen in that room, walls, tablets and
 TVs alike. A room with no screens is refused when the message is sent, so
 nobody waits for a message that can never show.
+
+A message to **everyone** (**To → Everyone** in the admin, `"everyone": true`
+in `POST /api/messages` and the `notify_person` action of the integration API) shows on every wall, tablet and TV
+in the house and on every phone with Homeframe (the Homeframe app paired as
+someone's own, Homeframe signed in on a phone), all at once and with its
+words: it is nobody's secret, so the privacy setting does not hide it. It
+does not go to people's phone notifications (ntfy, the Home Assistant app),
+which are each one person's. Screens in their night skip it unless it is
+urgent, as for any message; **Choose the screens** narrows it to those
+screens, still with every phone. Got it anywhere ends it everywhere. A house
+with no screens and no phones refuses it when it is sent. It needs the same
+as any message: an admin, or an integration token or API key with the
+`screens` scope, and it is written in the audit log the same way.
 
 ### Where: their room, their phone, or both
 

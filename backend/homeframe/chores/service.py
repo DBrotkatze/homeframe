@@ -17,6 +17,12 @@ What the house adds (#145, chores/house.py):
   it is, and stays open (late, once past its due time) until somebody does
   it. One open at a time, so a dishwasher that reports `clean` twice makes
   one chore.
+- **A sensor rule makes a chore (#352)**, opt-in (`sensor_chores`): a
+  `sensor_rule` is a condition, not a change: the fern's moisture below 20,
+  the filter's life under 10 %. Its chore is made once the condition has held
+  for the rule's hold, and clears itself, with no points, once the sensor has
+  been back to normal as long (chores/sensed.py). Its entity is held only
+  while the feature is on; switched off, its chores wait unseen.
 - **Whose turn.** A chore with a `rotation` goes round its people, moving on
   each time it is done, or (#136) each day or each week. A parent can give
   one turn to somebody else, and a person who is away can be passed over
@@ -47,12 +53,12 @@ import asyncio
 import secrets
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from homeframe.chores import house, publish
+from homeframe.chores import house, publish, sensed
 from homeframe.chores.household import Member, household
 from homeframe.chores.model import (
     ANYONE,
@@ -143,6 +149,10 @@ class ChoreService:
         self._triggers: frozenset[str] = frozenset()
         # #136: who is away, worked out at most once for each operation.
         self._away: set[str] | None = None
+        # #352: whether chores made by sensor rules are on, read once for each
+        # operation, and the entities the rules read (held only while on).
+        self._rules: bool | None = None
+        self._rule_entities: frozenset[str] = frozenset()
 
     @property
     def store(self) -> ChoreStore:
@@ -171,7 +181,7 @@ class ChoreService:
             for chore in setup.chores:
                 if (
                     chore.active
-                    and chore.trigger is None
+                    and not chore.sensed
                     and chore.schedule.kind != "once"
                     and chore.schedule.scheduled_on(day)
                     and chore.id not in record["done"]
@@ -195,6 +205,7 @@ class ChoreService:
     def _load(self) -> tuple[ChoreSetup, dict[str, Any], datetime]:
         now = self._clock()
         self._away = None
+        self._rules = None
         setup = self._store.setup()
         if setup.pets:
             self._adopt_pets(setup)
@@ -217,14 +228,16 @@ class ChoreService:
     def _today(days: dict[str, Any], now: datetime) -> dict[str, Any]:
         return days["days"].setdefault(now.date().isoformat(), _blank_day())
 
-    @staticmethod
-    def _chores_today(setup: ChoreSetup, days: dict[str, Any], today: date) -> list[Chore]:
+    def _chores_today(self, setup: ChoreSetup, days: dict[str, Any], today: date) -> list[Chore]:
         out = []
         record = days["days"].get(today.isoformat()) or {}
         for chore in setup.chores:
             if not chore.active:
                 continue
-            if chore.trigger is not None:
+            if chore.sensor_rule is not None and not self.rules_on():
+                # #352 switched off: its chores wait, unseen, until it is back on.
+                continue
+            if chore.sensed:
                 # A sensor's chore: while it is open, and the day it was done.
                 if chore.id in days["open"] or chore.id in (record.get("done") or {}):
                     out.append(chore)
@@ -358,7 +371,7 @@ class ChoreService:
     def _moves_on(chore: Chore, day: date) -> bool:
         """Whether a chore that goes round by the day or the week moves on as `day` ends."""
         if chore.rotate == "daily":
-            return chore.trigger is not None or chore.schedule.scheduled_on(day)
+            return chore.sensed or chore.schedule.scheduled_on(day)
         return chore.rotate == "weekly" and day.weekday() == 6
 
     def _turn_row(self, chore: Chore, days: dict[str, Any],
@@ -504,7 +517,7 @@ class ChoreService:
         held = record["done"].get(chore.id)
         if held is not None:
             return held.get("person") or chore.assignee
-        opened = days["open"].get(chore.id) if chore.trigger is not None else None
+        opened = days["open"].get(chore.id) if chore.sensed else None
         if opened is not None:
             return opened.get("person") or chore.assignee
         return self._turn(chore, days)
@@ -513,7 +526,7 @@ class ChoreService:
         """Whether an away person's chore needs doing soon enough to offer round."""
         if state == "done" or state == "later":
             return False
-        if state == "late" or chore.trigger is not None:
+        if state == "late" or chore.sensed:
             return True
         end = clock_time(chore.window.end)
         if end is not None:
@@ -550,6 +563,9 @@ class ChoreService:
         line = {"id": secrets.token_hex(6), "chore": chore_id, "name": name, "day": day,
                 "at": mark.get("at") or "", "person": mark.get("person") or "",
                 "by": mark.get("by") or ""}
+        if mark.get("cleared"):
+            # #352: a sensor rule's chore cleared itself, with no points.
+            line["cleared"] = mark["cleared"]
         if mark.get("from"):
             # A stand-in: whose turn or chore it was.
             line["for"] = mark["from"]
@@ -621,7 +637,7 @@ class ChoreService:
     ) -> str:
         if chore.id in record["done"]:
             return "done"
-        if chore.trigger is not None:
+        if chore.sensed:
             due = self._due(chore, days)
             return "late" if due is not None and now > due else "open"
         first = chore.schedule.first_day()
@@ -650,9 +666,9 @@ class ChoreService:
             "id": chore.id, "name": chore.name, "points": chore.points,
             "window": chore.window.model_dump(),
             "state": self._chore_state(chore, days, record, now),
-            "once": chore.schedule.kind == "once" and chore.trigger is None,
+            "once": chore.schedule.kind == "once" and not chore.sensed,
         }
-        if chore.trigger is not None:
+        if chore.sensed:
             # Due by the clock on its row, as a scheduled chore's window is.
             due = self._due(chore, days)
             today = due is not None and due.date() == now.date()
@@ -1008,7 +1024,7 @@ class ChoreService:
         else:
             full = {**_blank_day(), **record}
             for chore in self._chores_today(setup, days, day):
-                if (chore.id not in full["done"] and chore.trigger is None
+                if (chore.id not in full["done"] and not chore.sensed
                         and chore.schedule.kind != "once"
                         and self._whose(chore, days, full) == person_id):
                     due += 1
@@ -1378,7 +1394,7 @@ class ChoreService:
         record = {**_blank_day(), **(held["days"].get(today.isoformat()) or {})}
         out: list[dict[str, Any]] = []
         for chore in setup.chores:
-            if not chore.active or chore.trigger is not None:
+            if not chore.active or chore.sensed:
                 continue
             # A chore for anyone (#157) is nobody's until it is done.
             people = [] if chore.open else list(chore.rotation) or [chore.assignee]
@@ -1459,7 +1475,7 @@ class ChoreService:
                     mark["from"] = owner
                 elif chore.rotation:
                     mark.update(self._turn_note(chore, days, owner))
-                if chore.trigger is not None:
+                if chore.sensed:
                     # Kept so that undoing it opens the same chore again.
                     mark["opened"] = days["open"].pop(chore.id, None)
                 if chore.rotation and chore.rotate == "done":
@@ -1468,7 +1484,7 @@ class ChoreService:
                     self._note_fed(record, chore.pet, person, now, chore=chore.id)
                 mark["hist"] = self._note_history(chore, mark, now)
                 record["done"][chore.id] = mark
-                if chore.schedule.kind == "once" and chore.trigger is None:
+                if chore.schedule.kind == "once" and not chore.sensed:
                     days["closed"][chore.id] = now.date().isoformat()
                 event = (publish.EVENT_CHORE, chore, person)
             elif not done and held is not None:
@@ -1604,7 +1620,7 @@ class ChoreService:
         with self._lock:
             setup, days, now = self._load()
             chore = next((c for c in setup.chores if c.id == chore_id and c.active), None)
-            if chore is None or chore.trigger is None or chore.id in days["open"]:
+            if chore is None or not chore.sensed or chore.id in days["open"]:
                 return False
             record = self._today(days, now)
             earlier = record["done"].pop(chore.id, None)
@@ -1616,30 +1632,162 @@ class ChoreService:
             days["open"][chore.id] = {
                 "at": now.isoformat(timespec="seconds"),
                 "person": person,
-                "due": house.due_at(chore.trigger, now).isoformat(timespec="seconds"),
+                "due": house.due_at(chore.sensor_rule or chore.trigger, now).isoformat(
+                    timespec="seconds"),
             }
             self._store.save_days(days)
             view = self._view(setup, days, now)
-        log.info("chore_opened_by_sensor", chore=chore.id, entity=chore.trigger.entity_id,
+        log.info("chore_opened_by_sensor", chore=chore.id, entity=chore.sensor_entity,
                  person=person)
         self._fire(publish.EVENT_OPENED, {
             "chore_id": chore.id, "chore": chore.name,
             "person": None if person == ANYONE else person,
-            "entity_id": chore.trigger.entity_id, "due": days["open"][chore.id]["due"],
+            "entity_id": chore.sensor_entity, "due": days["open"][chore.id]["due"],
         })
         self.publish(view)
         return True
 
     def _on_states(self, changes: dict[str, Any]) -> None:
-        """The state store's listener: a trigger's entity changed."""
-        if self._triggers.isdisjoint(changes):
+        """The state store's listener: a trigger's or a sensor rule's entity changed."""
+        if self._triggers.isdisjoint(changes) and self._rule_entities.isdisjoint(changes):
             return
         try:
-            self.note_states({entity_id: str(state.get("state") or "")
-                              for entity_id, state in changes.items()
-                              if state and entity_id in self._triggers})
+            triggers = {entity_id: str(state.get("state") or "")
+                        for entity_id, state in changes.items()
+                        if state and entity_id in self._triggers}
+            if triggers:
+                self.note_states(triggers)
+            rules = {entity_id: state for entity_id, state in changes.items()
+                     if entity_id in self._rule_entities}
+            if rules:
+                self.note_rules(rules)
         except Exception:  # noqa: BLE001 - a listener must not take the store down
             log.exception("chores_trigger_failed")
+
+    # --- chores made by sensor rules (#352) ----------------------------------
+
+    def rules_on(self, *, fresh: bool = False) -> bool:
+        """Whether chores made by sensor rules are switched on (off by default).
+        Read once for each operation; `fresh` reads the switch again."""
+        if self._rules is None or fresh:
+            from homeframe.features.gates import feature_on
+
+            try:
+                self._rules = bool(feature_on(self._ctx, sensed.FEATURE))
+            except Exception:  # noqa: BLE001 - unreadable switches: off
+                self._rules = False
+        return self._rules
+
+    def note_rules(self, states: dict[str, dict[str, Any] | None]) -> dict[str, list[str]]:
+        """Entities and their states now (Home Assistant's, with attributes):
+        each rule that reads one looks at it (chores/sensed.py `step`). Returns
+        the chores this made and cleared. Nothing with the feature off."""
+        made: list[str] = []
+        clear: list[str] = []
+        if not self.rules_on():
+            return {"opened": [], "cleared": []}
+        with self._lock:
+            setup = self._store.setup()
+            watched = [c for c in setup.chores if c.active and c.sensor_rule is not None
+                       and c.sensor_rule.entity_id in states]
+            if not watched:
+                return {"opened": [], "cleared": []}
+            days = self._store.days()
+            now = self._clock()
+            changed = False
+            for chore in watched:
+                rule = chore.sensor_rule
+                assert rule is not None
+                look = sensed.step(rule, days["sensing"].get(chore.id),
+                                   sensed.reading(rule, states.get(rule.entity_id)), now,
+                                   open_now=chore.id in days["open"])
+                if look.changed:
+                    days["sensing"][chore.id] = look.track
+                    changed = True
+                if look.make:
+                    made.append(chore.id)
+                if look.clear:
+                    clear.append(chore.id)
+            if changed:
+                self._store.save_days(days)
+        return {"opened": [c for c in made if self.open_from_sensor(c)],
+                "cleared": [c for c in clear if self.clear_from_sensor(c)]}
+
+    def clear_from_sensor(self, chore_id: str) -> bool:
+        """The sensor is back to normal: the chore it made leaves the chart, with
+        no points to anyone (somebody who did it can still say so before). False
+        when none of its chores is open."""
+        with self._lock:
+            setup, days, now = self._load()
+            chore = next((c for c in setup.chores if c.id == chore_id), None)
+            if chore is None or chore.sensor_rule is None or chore.id not in days["open"]:
+                return False
+            opened = days["open"].pop(chore.id)
+            record = self._today(days, now)
+            at = now.isoformat(timespec="seconds")
+            record.setdefault("cleared", []).append({
+                "id": chore.id, "at": at,
+                "opened": (opened or {}).get("at"), "person": (opened or {}).get("person"),
+            })
+            if chore.rotation and chore.rotate == "done":
+                # Somebody did it, even if nobody ticked it: the next one is
+                # the next person's, as a ticked one would be.
+                self._advance(chore, days)
+            # In its history, as the sensor's: nobody's, and no points.
+            self._note_history(chore, {"at": at, "by": "sensor", "cleared": "sensor"}, now)
+            self._store.save_days(days)
+            view = self._view(setup, days, now)
+        log.info("chore_cleared_by_sensor", chore=chore.id, entity=chore.sensor_entity)
+        self._fire(publish.EVENT_CLEARED, {
+            "chore_id": chore.id, "chore": chore.name, "entity_id": chore.sensor_entity,
+        })
+        self.publish(view)
+        return True
+
+    async def rule_status_now(self) -> dict[str, dict[str, Any]]:
+        """`rule_status` for the admin's page, with a reading even while the
+        feature is off: then the rules' entities are held only for this one
+        read (acquired, read, released), never kept."""
+        if self.rules_on(fresh=True):
+            return self.rule_status()
+        store = getattr(self._ctx, "states", None)
+        entities = sorted({c.sensor_rule.entity_id for c in self._store.setup().chores
+                           if c.sensor_rule is not None})
+        if store is None or not entities:
+            return self.rule_status(states={})
+        await store.acquire(entities)
+        try:
+            read = {entity_id: store.get(entity_id) for entity_id in entities}
+        finally:
+            await store.release(entities)
+        return self.rule_status(states=read)
+
+    def rule_status(self, states: Mapping[str, Any] | None = None) -> dict[str, dict[str, Any]]:
+        """For the admin: each sensor rule's reading now, whether it needs
+        doing, since when, and whether its chore is open. Read from the state
+        store (what is held), or from `states` when given."""
+        if states is None:
+            states = getattr(self._ctx, "states", None)
+        setup = self._store.setup()
+        days = self._store.days()
+        out: dict[str, dict[str, Any]] = {}
+        for chore in setup.chores:
+            rule = chore.sensor_rule
+            if rule is None:
+                continue
+            state = states.get(rule.entity_id) if states is not None else None
+            value = sensed.reading(rule, state)
+            track = days["sensing"].get(chore.id) or {}
+            out[chore.id] = {
+                "value": value,
+                "unit": ((state or {}).get("attributes") or {}).get("unit_of_measurement"),
+                "needs": (sensed.needs_doing(rule, value, bool(track.get("bad")))
+                          if value is not None else None),
+                "since": track.get("since"),
+                "open": chore.id in days["open"],
+                "due": (days["open"].get(chore.id) or {}).get("due"),
+            }
+        return out
 
     def note_states(self, states: dict[str, str]) -> list[str]:
         """Entities and what they say now; returns the chores this opened.
@@ -1974,6 +2122,7 @@ class ChoreService:
         with self._lock:
             earlier = self._store.setup().chores
             before = {c.id: c.trigger for c in earlier}
+            ruled = {c.id: c.sensor_rule for c in earlier}
             went_round = {c.id: c.rotation for c in earlier}
             # A goal whose reward was deleted is no goal (a paused one waits).
             offered = {r.id for r in setup.rewards}
@@ -1984,15 +2133,25 @@ class ChoreService:
             days = self._store.days()
             kept = {c.id: c for c in setup.chores}
             stale = {cid for cid in (*days["open"], *days["armed"], *days["turns"],
-                                     *days["swaps"])
+                                     *days["swaps"], *days["sensing"])
                      if cid not in kept}
             # A turn given away belongs to the order it was given in.
             unswap = {cid for cid in days["swaps"]
                       if cid in kept and kept[cid].rotation != went_round.get(cid)}
             reset = {cid for cid, chore in kept.items()
                      if cid in days["armed"] and chore.trigger != before.get(cid)}
-            if stale or reset or unswap:
-                for name in ("open", "armed", "turns", "swaps"):
+            # A rule changed (#352): its sensor is looked at afresh, and a
+            # chore it no longer makes leaves the chart.
+            reruled = {cid for cid, chore in kept.items()
+                       if cid in days["sensing"] and chore.sensor_rule != ruled.get(cid)}
+            unruled = {cid for cid, chore in kept.items()
+                       if cid in days["open"] and ruled.get(cid) is not None and not chore.sensed}
+            if stale or reset or unswap or reruled or unruled:
+                for cid in reruled:
+                    days["sensing"].pop(cid, None)
+                for cid in unruled:
+                    days["open"].pop(cid, None)
+                for name in ("open", "armed", "turns", "swaps", "sensing"):
                     for cid in stale:
                         days[name].pop(cid, None)
                 for cid in unswap:
@@ -2006,6 +2165,10 @@ class ChoreService:
         self.refresh()
         return setup
 
+    async def follow(self) -> None:
+        """Hold (or let go of) what the chart reads now: after a switch is flipped."""
+        await self._follow()
+
     async def _follow(self) -> None:
         """Have the state store follow what the chart reads: each trigger's
         entity, and the people (who is away). Then look at the triggers as
@@ -2016,12 +2179,16 @@ class ChoreService:
         setup = self._store.setup()
         triggers = {c.trigger.entity_id for c in setup.chores
                     if c.active and c.trigger is not None}
+        # #352: a sensor rule's entity only while the feature is on.
+        rules = {c.sensor_rule.entity_id for c in setup.chores
+                 if c.active and c.sensor_rule is not None} if self.rules_on(fresh=True) else set()
         people = {m.entity_id for m in household(self._ctx)
                   if m.entity_id.startswith("person.")} if setup.offer_away else set()
-        wanted = triggers | people
+        wanted = triggers | rules | people
         add, drop = wanted - self._interest, self._interest - wanted
         self._interest = wanted
         self._triggers = frozenset(triggers)
+        self._rule_entities = frozenset(rules)
         try:
             if add:
                 await states.acquire(add)
@@ -2029,6 +2196,9 @@ class ChoreService:
                 await states.release(drop)
             seen = {e: str((states.get(e) or {}).get("state") or "") for e in triggers}
             self.note_states({e: value for e, value in seen.items() if value})
+            if rules:
+                # Also how the holds count on: each tick looks again.
+                self.note_rules({e: states.get(e) for e in rules})
         except Exception as exc:  # noqa: BLE001 - the chart works without it
             log.warning("chores_follow_failed", error=str(exc))
 

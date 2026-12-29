@@ -39,7 +39,7 @@ export function HelpLink({ article, children, className }: { article: string; ch
   );
 }
 
-type Row = { name: string; title: string; line: string };
+type Row = { name: string; title: string; line: string; group?: string };
 
 export function HelpHost() {
   const [open, setOpen] = useState(false);
@@ -67,7 +67,7 @@ export function HelpHost() {
     let live = true;
     api.helpArticle(name).then(
       (body) => { if (live) { setArticle(body); titleRef.current?.focus(); } },
-      () => { if (live) { setArticle(null); setError('That help article is not there. Search for what you need.'); } },
+      () => { if (live) { setArticle(null); setError(t('admin.help.missing')); } },
     );
     return () => { live = false; };
   }, [open, name, index.length]);
@@ -82,7 +82,33 @@ export function HelpHost() {
     return () => { live = false; window.clearTimeout(timer); };
   }, [query]);
 
-  const rows: Row[] = results ?? index.map((entry) => ({ name: entry.name, title: entry.title, line: entry.summary }));
+  const rows: Row[] = results ?? index.map((entry) => ({ name: entry.name, title: entry.title, line: entry.summary, group: entry.group ?? '' }));
+  // The index by task (#358): each heading of docs/help/index.md over its articles,
+  // in the index's order; search results are one list, best first.
+  const grouped: Array<{ title: string; rows: Row[] }> = [];
+  if (!results) {
+    for (const row of rows) {
+      const title = row.group || t('admin.help.group.more');
+      const last = grouped[grouped.length - 1];
+      if (last && last.title === title) last.rows.push(row);
+      else grouped.push({ title, rows: [row] });
+    }
+  }
+  const list = (items: Row[], label: string) => (
+    <ul className="hda-help__list" aria-label={label}>
+      {results && results.length === 0 ? (
+        <li className="hda-help__none">{t('admin.help.noMatch', { query: query.trim() })}</li>
+      ) : null}
+      {items.map((row) => (
+        <li key={row.name}>
+          <button type="button" onClick={() => { setQuery(''); setName(row.name); }}>
+            <strong>{row.title}</strong>
+            {row.line ? <span>{row.line}</span> : null}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
   const showing = article && !query.trim();
 
   return (
@@ -92,17 +118,17 @@ export function HelpHost() {
         <DialogPrimitive.Content className="hda-sheet" aria-describedby={undefined}>
           <div className="hda-sheet__head">
             <DialogPrimitive.Title className="hda-sheet__title" ref={titleRef} tabIndex={-1}>
-              {showing ? article.title : 'Help'}
+              {showing ? article.title : t('admin.help.title')}
             </DialogPrimitive.Title>
-            <DialogPrimitive.Close className="hda-btn hda-btn--quiet hda-btn--icon" aria-label="Close help">
+            <DialogPrimitive.Close className="hda-btn hda-btn--quiet hda-btn--icon" aria-label={t('admin.help.close')}>
               <X aria-hidden="true" />
             </DialogPrimitive.Close>
           </div>
           <Input
             type="search"
             value={query}
-            aria-label="Search help"
-            placeholder="Search help"
+            aria-label={t('admin.help.search')}
+            placeholder={t('admin.help.search')}
             onChange={(event) => setQuery(event.target.value)}
           />
           {error ? <p className="hda-help__error" role="alert">{error}</p> : null}
@@ -110,23 +136,20 @@ export function HelpHost() {
             <>
               <Markdown markdown={article.markdown} onArticle={(next) => setName(next)} />
               <button type="button" className="hda-btn hda-btn--quiet hda-btn--sm justify-self-start" onClick={() => setName(null)}>
-                All help articles
+                {t('admin.help.all')}
               </button>
             </>
           ) : (
-            <ul className="hda-help__list" aria-label={results ? 'Search results' : 'Help articles'}>
-              {results && results.length === 0 ? (
-                <li className="hda-help__none">{t('admin.help.noMatch', { query: query.trim() })}</li>
-              ) : null}
-              {rows.map((row) => (
-                <li key={row.name}>
-                  <button type="button" onClick={() => { setQuery(''); setName(row.name); }}>
-                    <strong>{row.title}</strong>
-                    {row.line ? <span>{row.line}</span> : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            results ? list(rows, t('admin.help.results')) : (
+              <div className="hda-help__groups">
+                {grouped.map((group) => (
+                  <section key={group.title} className="hda-help__group">
+                    <h3 className="hda-help__grouphead">{group.title}</h3>
+                    {list(group.rows, group.title)}
+                  </section>
+                ))}
+              </div>
+            )
           )}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

@@ -23,7 +23,7 @@ Some services can only call a URL. Tick **Webhook** when you make a key (or late
 4. The assistant opens Homeframe in your browser. Sign in as an admin if you are asked to.
 5. Homeframe shows who wants to connect: the assistant's name, where it comes from, and where your browser is sent back to. Check that it is the assistant you just set up.
 6. Choose what it may do. Homeframe lists only what the assistant asked for: you can untick any of it, and you cannot give it more than it asked for. Reading, the screens and the lists come ticked; TVs and music, media requests, board suggestions and deleting are listed only when the assistant asked for them, and are off until you tick them. You can also give it a name of your own, such as "Claude on the laptop".
-7. **Connect**. The assistant is listed under Settings → API and assistants → **Connected assistants**, with when it was last used.
+7. **Connect**. The assistant is listed under Settings → Advanced → **Connected assistants**, with when it was last used.
 
 The assistant then sees the screens, rooms, boards and lists, and can show a message, send a screen to a board, raise an alert, leave a note, start a timer or add to the shopping list, as far as you allowed.
 
@@ -63,7 +63,7 @@ Boards shows which boards have a suggestion waiting. An assistant can only sugge
 
 ## When an assistant asks for more
 
-An assistant that needs something you did not give it (adding to the shopping list, say) can ask. Its request waits under **Assistants are asking**, at the top of Settings → API and assistants and in Household → Inbox, with what it wants and why. Nothing changes until you answer:
+An assistant that needs something you did not give it (adding to the shopping list, say) can ask. Its request waits under **Assistants are asking**, at the top of Settings → Advanced and in Household → Inbox, with what it wants and why. Nothing changes until you answer:
 
 - **Approve** gives it what is ticked, for as long as you choose: an hour, a day, a week, or until you take it back. You can untick part of what it asked for, but never give more.
 - **Turn down** leaves it as it was.

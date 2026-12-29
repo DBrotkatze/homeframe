@@ -205,6 +205,17 @@ class JsonCollection:
     def list_ids(self) -> list[str]:
         return sorted(p.stem for p in self._dir.glob("*.json"))
 
+    def stamps(self) -> tuple[tuple[str, int], ...]:
+        """Each record's id and when it was last written: moves on any write or
+        delete, without reading a record."""
+        out = []
+        for path in self._dir.glob("*.json"):
+            try:
+                out.append((path.stem, path.stat().st_mtime_ns))
+            except OSError:  # deleted between the listing and the look
+                continue
+        return tuple(sorted(out))
+
     def list_all(self) -> list[dict[str, Any]]:
         """Load every record, skipping (and logging) any that fail to load.
 

@@ -23,8 +23,13 @@ function whenWords(at: string): string {
 }
 
 /** One line: "Sam · Tue, Dec 8, 5:12 PM", with "for Robin" when they stood
- *  in, "swapped with Robin" for a traded turn, or "Robin was away". */
+ *  in, "swapped with Robin" for a traded turn, or "Robin was away"; or, for
+ *  a chore a sensor cleared, "Cleared by the sensor · Tue, Dec 8, 5:12 PM". */
 export function historyWords(line: HistoryLine, show: 'person' | 'chore'): string {
+  if (line.cleared === 'sensor') {
+    // Nobody ticked it: the sensor said it was done (#352), and no points came of it.
+    return t('admin.chores.history.cleared', { name: isolate(line.name), when: whenWords(line.at), show });
+  }
   const who = show === 'person'
     ? isolate(line.person_name || t('admin.chores.history.gone'))
     : isolate(line.name);

@@ -521,10 +521,11 @@ def test_eink_states() -> None:
     [
         (
             ["working", "asleep", "offline", "attention", "setup"],
-            {"total": 4, "working": 2, "attention": 2, "setup": 1},
+            {"total": 5, "working": 2, "attention": 2, "setup": 1},
         ),
         ([], {"total": 0, "working": 0, "attention": 0, "setup": 0}),
     ],
 )
-def test_counts_leave_setting_up_out_of_the_total(states, expected) -> None:
+def test_counts_put_setting_up_in_the_total_and_in_neither_side(states, expected) -> None:
+    """Every screen listed is in the total (#357)."""
     assert ss.counts(states) == expected

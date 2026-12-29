@@ -61,6 +61,32 @@ def articles() -> dict[str, Article]:
     return out
 
 
+LINK = re.compile(r"\]\(([a-z0-9][a-z0-9-]{0,63})\.md\)")
+
+
+@lru_cache(maxsize=1)
+def groups() -> list[tuple[str, list[str]]]:
+    """The index's headings (docs/help/index.md), each a task ("Set up a
+    screen"), with the articles linked under it, in the index's order. An
+    article linked under two headings counts under the first."""
+    index = articles().get("index")
+    if index is None:
+        return []
+    out: list[tuple[str, list[str]]] = []
+    seen: set[str] = set()
+    for line in index.body.splitlines():
+        if line.startswith("## "):
+            out.append((line[3:].strip(), []))
+            continue
+        if not out:
+            continue
+        for name in LINK.findall(line):
+            if name not in seen and name in articles():
+                seen.add(name)
+                out[-1][1].append(name)
+    return [(title, names) for title, names in out if names]
+
+
 def get(name: str) -> Article | None:
     if not NAME.match(name):
         return None

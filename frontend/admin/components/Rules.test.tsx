@@ -71,6 +71,7 @@ vi.mock('../api', async (importOriginal) => {
 import { ApiError } from '../api';
 import { _resetEntityCache } from './EntityPicker';
 import { Rules } from './Rules';
+import { presets } from './rules/presets';
 
 const doorbell: ContextRule = {
   id: 'doorbell',
@@ -187,6 +188,12 @@ describe('an empty list', () => {
 });
 
 describe('the presets', () => {
+  it('each has its own key, so a label still on its way never leaves a button empty (#357)', () => {
+    const ids = presets(null).map((preset) => preset.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.every(Boolean)).toBe(true);
+  });
+
   it('one-click creates the right shape for the doorbell reaction', async () => {
     seed([]);
     render(<Rules dashboards={boards} />);
@@ -477,7 +484,7 @@ describe('in the admin\'s language (#332)', () => {
       expect(screen.getByLabelText('Doorbell shows the camera aktiviert')).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Testen' }));
       expect(await screen.findByText('„Doorbell shows the camera“ hat 2 Bildschirme erreicht.')).toBeTruthy();
-      expect(document.body.textContent).not.toMatch(/Last test|Add a rule|Start from a shape|reached/);
+      expect(document.body.textContent).not.toMatch(/Last test|Add a rule|Start from an example|reached/);
       view.unmount();
       await setLocale('ar');
       render(<Rules dashboards={boards} />);

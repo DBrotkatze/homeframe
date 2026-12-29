@@ -30,7 +30,8 @@ def test_a_screen_saves_its_text_size_and_reloads(
             reloaded.append(panel_id) or steps.append(text_size) or 0
         ),
     )
-    assert admin_client.get("/api/panels/hall").json()["text_size"] == "standard"
+    # A new screen follows the house's (#368).
+    assert admin_client.get("/api/panels/hall").json()["text_size"] is None
     saved = admin_client.patch("/api/panels/hall", json={"text_size": "larger"})
     assert saved.status_code == 200, saved.text
     assert saved.json()["text_size"] == "larger"
@@ -116,3 +117,61 @@ def test_the_reload_directive_carries_the_step() -> None:
     bus.reload("hall", text_size={"screen": "large"})
     bus.reload("hall")
     assert got == [{"type": "reload", "text_size": {"screen": "large"}}, {"type": "reload"}]
+
+
+def test_a_screen_follows_the_houses_step_unless_it_has_its_own() -> None:
+    # #358: one text size for the whole house; #368: a screen's own, smaller or larger.
+    from homeframe.models.appearance import Appearance
+
+    def hello(panel_step: str | None, house: str) -> dict:
+        ctx = _ctx(panel_step=panel_step)
+        ctx.appearance = SimpleNamespace(get=lambda: Appearance(text_size=house))
+        return _Hello(ctx, panel_id="hall")._text_size()
+
+    assert hello(None, "large")["screen"] == "large"
+    assert hello(None, "standard")["screen"] == "standard"
+    # A screen set larger than the house keeps its own, and so does one set smaller.
+    assert hello("larger", "large")["screen"] == "larger"
+    assert hello("standard", "larger")["screen"] == "standard"
+    assert hello("large", "larger")["screen"] == "large"
+
+
+def test_a_screen_set_smaller_than_the_house_and_back_to_the_houses(
+    admin_client: AdminClient, app, monkeypatch
+) -> None:
+    admin_client.post("/api/panels", json={"id": "hall", "name": "Hallway"})
+    current = admin_client.get("/api/appearance").json()
+    admin_client.put("/api/appearance", json={**current, "text_size": "larger"})
+    steps: list[dict] = []
+    monkeypatch.setattr(
+        app.state.ctx.directives, "reload",
+        lambda panel_id, text_size=None, by=None: steps.append(text_size) or 0,
+    )
+    smaller = admin_client.patch("/api/panels/hall", json={"text_size": "standard"})
+    assert smaller.status_code == 200, smaller.text
+    assert smaller.json()["text_size"] == "standard"
+    # Kept as its own: a reread does not fold it back into the house's.
+    assert app.state.ctx.panels.get("hall").text_size == "standard"
+    back = admin_client.patch("/api/panels/hall", json={"text_size": "house"})
+    assert back.json()["text_size"] is None
+    assert steps == [{"screen": "standard"}, {"screen": "larger"}]
+
+
+def test_an_older_record_s_standard_was_the_houses() -> None:
+    # Before #368 "standard" meant "at least the house's": it goes on following it.
+    from homeframe.models.panel import Panel
+
+    old = {"id": "hall", "name": "Hallway", "text_size": "standard"}
+    assert Panel.model_validate(old).text_size is None
+    assert Panel.model_validate({**old, "text_size": "large"}).text_size == "large"
+    kept = Panel.model_validate({**old, "text_size_null_is_house": True})
+    assert kept.text_size == "standard"
+    assert Panel.model_validate(kept.to_record()).text_size == "standard"
+
+
+def test_the_house_saves_its_text_size(admin_client: AdminClient) -> None:
+    current = admin_client.get("/api/appearance").json()
+    assert current["text_size"] == "standard"
+    saved = admin_client.put("/api/appearance", json={**current, "text_size": "large"})
+    assert saved.status_code == 200, saved.text
+    assert admin_client.get("/api/appearance").json()["text_size"] == "large"

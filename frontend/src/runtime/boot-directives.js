@@ -17,6 +17,7 @@ import { setNowPlayingShown } from '../core/now-playing-pref.js';
 import { whenFreeToGreet, whenFreeToShow } from '../core/greet.js';
 import { setHaConnected } from '../core/health.js';
 import { setNotes } from '../core/notes.js';
+import { setPackages } from '../core/packages.js';
 import { createMessageWake, onMessages, setMessages } from '../core/messages.js';
 import { resolve as resolveWidget } from '../widgets/registry.js';
 import { createAlarmRing } from './alarm-ring.js';
@@ -235,6 +236,11 @@ export function wireDirectives(rt) {
       case 'notes':
         // A family note added or removed (backend tv/notes.py).
         setNotes(directive.notes);
+        break;
+
+      case 'packages':
+        // Today's packages or one at the door changed (backend deliveries/service.py).
+        setPackages(directive.packages);
         break;
 
       case 'message_chime':

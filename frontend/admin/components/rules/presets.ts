@@ -12,10 +12,14 @@ import { t } from '../../../src/core/i18n.js';
  * The later six reach the whole house rather than one panel: the camera rule
  * (rules/camera.py), and the alert, note and morning-brief actions
  * (rules/outputs.py), which land on the walls and the TVs alike.
+ *
+ * Each has a fixed `id` for a React key: a label says nothing ('') until its
+ * words arrive, and eleven buttons keyed by '' kept their empty labels (#357).
  */
-export function presets(firstBoard: string | null): { label: string; build: () => ContextRule }[] {
+export function presets(firstBoard: string | null): { id: string; label: string; build: () => ContextRule }[] {
   return [
     {
+      id: 'doorbell',
       label: t('admin.rulePresets.doorbell.label'),
       build: () => ({
         ...emptyRule(),
@@ -35,6 +39,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'motion',
       label: t('admin.rulePresets.motion.label'),
       build: () => ({
         ...emptyRule(),
@@ -50,6 +55,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'bedtime',
       label: t('admin.rulePresets.bedtime.label'),
       build: () => ({
         ...emptyRule(),
@@ -62,6 +68,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'home',
       label: t('admin.rulePresets.home.label'),
       build: () => ({
         ...emptyRule(),
@@ -74,6 +81,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'quiet',
       label: t('admin.rulePresets.quiet.label'),
       build: () => ({
         ...emptyRule(),
@@ -89,6 +97,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
     {
       // The camera rule (rules/camera.py): it lands with every gate on its
       // default and every extra off; the cameras are the one thing to pick.
+      id: 'camera',
       label: t('admin.rulePresets.camera.label'),
       build: () => ({
         ...emptyRule(),
@@ -102,6 +111,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'package',
       label: t('admin.rulePresets.package.label'),
       build: () => ({
         ...emptyRule(),
@@ -114,6 +124,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'openAfterDark',
       label: t('admin.rulePresets.openAfterDark.label'),
       build: () => ({
         ...emptyRule(),
@@ -128,6 +139,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'appliance',
       label: t('admin.rulePresets.appliance.label'),
       build: () => ({
         ...emptyRule(),
@@ -141,6 +153,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'pet',
       label: t('admin.rulePresets.pet.label'),
       build: () => ({
         ...emptyRule(),
@@ -153,6 +166,7 @@ export function presets(firstBoard: string | null): { label: string; build: () =
       }),
     },
     {
+      id: 'brief',
       label: t('admin.rulePresets.brief.label'),
       build: () => ({
         ...emptyRule(),

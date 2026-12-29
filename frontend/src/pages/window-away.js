@@ -27,7 +27,8 @@ export const awayWordsShort = () => t('house.away.short');
 export function tileNeedsHouse(tile) {
   // Pets fed (#157) is the chores' own record: Homeframe's, not Home Assistant's.
   // Live TV (#310) is Tunarr's, read by Homeframe: not Home Assistant's either.
-  if (!tile || tile.kind === 'page' || tile.kind === 'pets' || tile.kind === 'live_tv') return false;
+  // The guests' Wi-Fi (#351) is the server's own secret store.
+  if (!tile || tile.kind === 'page' || tile.kind === 'pets' || tile.kind === 'live_tv' || tile.kind === 'wifi' || tile.kind === 'packages') return false;
   // A camera by its Frigate name is read by Homeframe itself, not through Home Assistant.
   if (tile.kind === 'camera' && tile.camera) return false;
   return needsHouse([...(Array.isArray(tile.entities) ? tile.entities : []), tile.entity]);

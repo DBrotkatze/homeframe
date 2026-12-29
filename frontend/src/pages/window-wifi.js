@@ -1,7 +1,8 @@
 /**
- * The guests' Wi-Fi card (window-menu.js opens it on a Guest screen; backend
- * moments/guest.py): the network's name and password in words, and the code a
- * phone's camera joins with. The code is drawn here as SVG from `qrcode`'s
+ * The guests' Wi-Fi card (window-menu.js opens it, and a board's Guest Wi-Fi
+ * tile; backend moments/wifi.py, #351): the network's name, the code a phone's
+ * camera joins with, and the password in words only where the server sent it
+ * (not on a Kid or Guest screen unless the admin allows it). The code is drawn here as SVG from `qrcode`'s
  * module matrix, loaded only when the card opens (it is no start-up's business),
  * and built from DOM nodes, so the screens' content policy needs nothing new.
  */
@@ -57,7 +58,10 @@ export function wifiSheet(w) {
       ];
       if (wifi.password) rows.push(label(t('wifi.password')), el('p', { class: 'hd-wifi__password', text: wifi.password }));
       const words = el('div', { class: 'hd-wifi__words', children: rows });
-      body.replaceChildren(words, el('p', { class: 'hd-wifi__note', text: t('wifi.scan') }));
+      const notes = [el('p', { class: 'hd-wifi__note', text: t('wifi.scan') })];
+      // The code only (a Kid or Guest screen): say what to do without a camera.
+      if (!wifi.password && wifi.security !== 'nopass') notes.push(el('p', { class: 'hd-wifi__note', text: t('wifi.ask') }));
+      body.replaceChildren(words, ...notes);
       body.prepend(await qrSvg(wifi.qr));
     } catch {
       setText(note, t('wifi.none'));

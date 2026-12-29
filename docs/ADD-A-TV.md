@@ -93,7 +93,7 @@ A TV's page fills these from Home Assistant until you set them yourself:
   Assistant area) has a voice assistant.
 
 Cameras show under the names set in **Settings → Connections → Camera names**, and
-the bedtime dim follows the house's sleep state (**Design → Look → Night**).
+the bedtime dim follows the house's sleep state (**Design → Night**).
 
 ## The morning screen and the TV health check
 
@@ -231,6 +231,30 @@ leaks, and any alert raised as `alert` or `critical`. Other alerts wait on
 the TV, go to the phones, or show only as the pop-up, as you choose. The
 speaker and the lights are only used for urgent alerts. Each target hears an
 alert once, even when several TVs in the room have it.
+
+- **Pop-up targets.** Pick from the list, which has both Home Assistant's
+  notify entities and its notify actions (older integrations, such as LG
+  webOS, offer actions rather than entities). Type one it doesn't list and
+  press Enter: `lg_den` becomes `notify.lg_den`.
+- **Text-to-speech engine.** When the speaker is a media player, pick the
+  `tts` engine it speaks with. Left alone, it uses the first one Home
+  Assistant has. A voice assistant speaks with its own voice.
+- **Try it.** **Send a test** sends a short test to every target on the page
+  right now, saved or not, the way an urgent alert would: the pop-up, the
+  speaker, the lights and the phones. It's for admins only, is written to the
+  audit log, and allows three tries a minute.
+
+An alert that comes in while Homeframe is on screen is checked again every few
+seconds while it's still up. If the TV switches to a console before the alert
+clears, the alert still goes on to its targets, once. An alert the TV app missed
+because it was offline goes to the TV again when the app reconnects, so a held
+alert is waiting when you come back to Homeframe.
+
+The pop-up and the spoken words are in the TV's language (its own, or the
+house's). A doorbell ring says "Someone is at …" in that language. Alerts
+written by you or by Home Assistant are said as they were written. With a
+media player, Homeframe asks the text-to-speech engine for that language, and
+the engine uses its own language if it doesn't have that one.
 
 ## How a TV reaches Home Assistant
 
