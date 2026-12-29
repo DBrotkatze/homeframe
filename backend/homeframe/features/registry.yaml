@@ -1380,7 +1380,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → One-press buttons and pop-ups"
+      admin: "Screens → the TV → Buttons → One-press buttons and pop-ups"
     help_article: home-assistant-helpers
     depends_on:
       - id: ha_helpers
@@ -1804,7 +1804,7 @@ features:
     summary: The car's battery, range, charging and lock on screens and the TV.
     devices: [wall, tablet, tv, phone]
     enable:
-      admin: "on from Home Assistant's car; Screens → the TV → What the info lines read → Car"
+      admin: "on from Home Assistant's car; Screens → the TV → Home screen → What the info lines read → Car"
     help_article: car
     depends_on:
       - id: car_integration
@@ -2461,7 +2461,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → One-press buttons and pop-ups → Speakers on the music card"
+      admin: "Screens → the TV → Buttons → One-press buttons and pop-ups → Speakers on the music card"
     help_article: music-assistant
     depends_on:
       - id: ha_music_assistant
@@ -2530,7 +2530,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → Extras → Plex row (Plex itself: Settings → Connections → Plex)"
+      admin: "Screens → the TV → Home screen → Extras → Plex row (Plex itself: Settings → Connections → Plex)"
     help_article: plex-rows-publisher
     depends_on:
       - id: plex
@@ -2587,7 +2587,7 @@ features:
     devices: [tv, wall, tablet, phone]
     builds_on: [tv_app]
     enable:
-      admin: "Settings → Connections → HDHomeRun or Tunarr (the row: Screens → the TV → Extras; the tile: Rooms → a room → Tiles & scenes)"
+      admin: "Settings → Connections → HDHomeRun or Tunarr (the row: Screens → the TV → Home screen → Extras; the tile: Rooms → a room → Tiles & scenes)"
     help_article: tunarr
     depends_on:
       - any_of: [hdhomerun, tunarr]
@@ -2603,7 +2603,7 @@ features:
     summary: Request a film from the TV or a screen, and see what is on its way.
     devices: [tv, wall, tablet, phone]
     enable:
-      admin: "Settings → Connections → Overseerr; Screens → the TV → Extras → Coming soon"
+      admin: "Settings → Connections → Overseerr; Screens → the TV → Home screen → Extras → Coming soon"
     help_article: overseerr
     depends_on:
       - id: overseerr

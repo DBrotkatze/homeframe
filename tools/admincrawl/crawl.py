@@ -525,6 +525,14 @@ def gates(page: Page, state: str) -> list[str]:
             failures += editor_route_gates(page)
         except Exception as error:  # noqa: BLE001 - a step that could not be done is a failure
             failures.append(f"editor-route: the walk stopped: {str(error).splitlines()[0][:200]}")
+        try:
+            failures += editor_phone_gates(page)
+        except Exception as error:  # noqa: BLE001 - a step that could not be done is a failure
+            failures.append(f"editor-phone: the walk stopped: {str(error).splitlines()[0][:200]}")
+        try:
+            failures += more_menu_gates(page)
+        except Exception as error:  # noqa: BLE001 - a step that could not be done is a failure
+            failures.append(f"more-menu: the walk stopped: {str(error).splitlines()[0][:200]}")
     return failures
 
 
@@ -692,6 +700,88 @@ def arrange_gates(page: Page) -> list[str]:
         for said in page.evaluate(ARRANGE_JS):
             failures.append(f"arrange: at {width} wide, {said}")
         page.screenshot(path=str(OUT_DIR[0] / f"seeded-board-arrange-{width}-light.png"))
+    if before:
+        page.set_viewport_size(before)
+    return failures
+
+
+# Runs in the board editor at a phone's width (#356): the editor is inside the
+# page (the phone's bottom bar is there), nothing is wider than the window, and
+# Save and Publish are on the screen.
+EDITOR_PHONE_JS = r"""
+() => {
+  const out = [];
+  const W = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > W + 1) out.push('the page is wider than the window');
+  const bar = document.querySelector('.hda-bottombar');
+  if (!bar || getComputedStyle(bar).display === 'none') out.push("the phone's bottom bar is not there: the editor is outside the page");
+  const head = document.querySelector('input[aria-label="Board name"]')?.closest('header');
+  if (!head) return [...out, 'the board name and its header are not there'];
+  for (const word of ['Save', 'Publish']) {
+    const button = [...head.querySelectorAll('button')].find((b) => b.textContent.trim() === word);
+    if (!button) { out.push(`${word} is not in the header`); continue; }
+    const r = button.getBoundingClientRect();
+    if (r.width <= 0 || r.left < -0.5 || r.right > W + 0.5) out.push(`${word} is not on the screen`);
+  }
+  return out;
+}
+"""
+
+
+def editor_phone_gates(page: Page) -> list[str]:
+    """The board editor at 390 wide (#356): inside the page, no sideways scroll, Save and Publish on the screen."""
+    failures: list[str] = []
+    before = page.viewport_size
+    open_route(page, "/design")
+    way_in = page.get_by_role("button", name="Kitchen board", exact=True)
+    if way_in.count() == 0:
+        way_in = page.get_by_role("button", name="Open", exact=True)
+    way_in.first.click(timeout=10000)
+    page.locator('input[aria-label="Board name"]').wait_for(timeout=10000)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(400)
+    for said in page.evaluate(EDITOR_PHONE_JS):
+        failures.append(f"editor-phone: at 390 wide, {said}")
+    page.screenshot(path=str(OUT_DIR[0] / "seeded-board-editor-390-light.png"))
+    if before:
+        page.set_viewport_size(before)
+    return failures
+
+
+#: A More… menu on a page scrolled down (#356), at a narrow window and a laptop's, each short enough to scroll.
+MORE_WIDTHS = ((500, 420), (1280, 460))
+
+
+def more_menu_gates(page: Page) -> list[str]:
+    """A row's More… on a scrolled page (#356): opening it leaves the page where it was and
+    the menu in sight (the scroll lock had turned the body into a clipped box: the page
+    jumped to its top and the menu opened out of sight)."""
+    failures: list[str] = []
+    before = page.viewport_size
+    for width, height in MORE_WIDTHS:
+        page.set_viewport_size({"width": width, "height": height})
+        # A screen's page: its More… sits in its header, above a long form.
+        open_route(page, "/screens/panel/kitchen")
+        more = page.locator('button[aria-label^="More for "]')
+        more.first.wait_for(timeout=10000)
+        target = more.first
+        # The page scrolled so the button sits low in the window, as on a long list.
+        page.evaluate("(el) => { el.scrollIntoView({ block: 'end' }); window.scrollBy(0, 40); }", target.element_handle())
+        page.wait_for_timeout(200)
+        scrolled = page.evaluate("() => window.scrollY")
+        target.click(timeout=10000)
+        menu = page.locator('[role="menu"]')
+        menu.wait_for(timeout=5000)
+        page.wait_for_timeout(300)
+        after = page.evaluate("() => window.scrollY")
+        if abs(after - scrolled) > 2:
+            failures.append(f"more-menu: at {width} wide, opening More… moved the page from {scrolled} to {after}")
+        box = menu.bounding_box()
+        if not box or box["y"] + box["height"] <= 0 or box["y"] >= height or box["x"] + box["width"] <= 0 or box["x"] >= width:
+            failures.append(f"more-menu: at {width} wide, the menu opened out of sight ({box})")
+        page.screenshot(path=str(OUT_DIR[0] / f"seeded-more-menu-{width}-light.png"))
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
     if before:
         page.set_viewport_size(before)
     return failures

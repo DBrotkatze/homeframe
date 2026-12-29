@@ -297,5 +297,6 @@
   "admin.screen.textSize.houseOwn": "حجم البيت",
   "admin.screen.textSize.savedHouse": "تعرض {name} النص الآن بحجم البيت.",
   "admin.screen.diagnostics.health": "كيف حالها وما تبلّغ به عن نفسها، بجانب كل شاشة أخرى:",
-  "admin.screen.diagnostics.healthLink": "صحة الأجهزة"
+  "admin.screen.diagnostics.healthLink": "صحة الأجهزة",
+  "admin.screen.board.edit": "تعديل ما تعرضه"
 }

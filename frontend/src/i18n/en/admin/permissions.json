@@ -283,5 +283,7 @@
   "admin.permissions.grants.cancel": "Cancel",
   "admin.permissions.grants.ended": "Recently ended",
   "admin.permissions.grants.endedRevoked": "{name}: {what}, ended early {time}",
-  "admin.permissions.grants.endedExpired": "{name}: {what}, ran out {time}"
+  "admin.permissions.grants.endedExpired": "{name}: {what}, ran out {time}",
+  "admin.permissions.unsavedWhat": "who can do what",
+  "admin.permissions.grants.unsavedWhat": "the access you were giving"
 }

@@ -8,7 +8,7 @@ Only if your car has a Home Assistant integration.
 
 ## What to install, and where
 
-Add your car's integration to Home Assistant, for example [Tesla Fleet](https://www.home-assistant.io/integrations/tesla_fleet/), Teslemetry, Kia/Hyundai, BMW, Volvo or Ford. Homeframe finds the car by itself. If you have more than one, pick which one under Screens → the TV → What the info lines read → Which car.
+Add your car's integration to Home Assistant, for example [Tesla Fleet](https://www.home-assistant.io/integrations/tesla_fleet/), Teslemetry, Kia/Hyundai, BMW, Volvo or Ford. Homeframe finds the car by itself. If you have more than one, pick which one under Screens → the TV → Home screen → What the info lines read → Which car.
 
 ## How Homeframe finds it
 

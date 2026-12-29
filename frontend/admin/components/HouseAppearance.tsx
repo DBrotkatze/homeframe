@@ -26,6 +26,7 @@ import { EntityPicker } from './EntityPicker';
 import { HouseCalendarGoers } from './HouseCalendarGoers';
 import { horizonError, HouseTrips } from './HouseTrips';
 import { Button, Check, Field, Input, Segmented, Select, Status } from './ui/ad';
+import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { choiceFor, languageChoices } from './languages';
 import { LanguageCoverage } from './LanguageCoverage';
 import { NightOverview } from './NightOverview';
@@ -140,6 +141,10 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
       .catch((cause: Error) => setStatus({ tone: 'error', message: cause?.message ?? t('admin.appearance.loadFailed') }));
   }, []);
 
+  const dirty = settings !== null && saved !== null && JSON.stringify(settings) !== JSON.stringify(saved);
+  // A tab, the menu or Back with a change not saved asks first: Design → Look dropped a °C change silently (#356).
+  useUnsaved(dirty, t(`admin.appearance.unsaved.${part}`));
+
   if (!settings) {
     return status ? <Status status={status} /> : <p className="hda-empty">{t('admin.appearance.loading')}</p>;
   }
@@ -148,7 +153,6 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
     setSettings({ ...settings, ...change });
   };
 
-  const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
   const save = async () => {
     setSaving(true);
     setStatus({ tone: 'busy', message: t('admin.appearance.saving') });
