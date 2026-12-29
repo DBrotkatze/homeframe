@@ -20,12 +20,14 @@ from datetime import date
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Path, Query, Request, UploadFile
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from homeframe.auth.deps import get_context, require_admin
+from homeframe.auth.users import User
 from homeframe.core.context import AppContext
 from homeframe.core.logging import get_logger
+from homeframe.core.ratelimit import RateLimiter
 from homeframe.core.screen_url import screen_host
 from homeframe.models.appearance import Appearance
 from homeframe.models.dashboard import ID_PATTERN
@@ -372,12 +374,82 @@ async def ha_entities(
     domains: str = "light,switch,cover,scene,script,fan,lock,climate,media_player,"
     "calendar,weather,sensor,binary_sensor,input_boolean,person,timer,input_datetime,"
     # The input and the speaker of Alerts while another input is on (#340).
-    "select,input_select,assist_satellite",
+    "select,input_select,assist_satellite,"
+    # Its text-to-speech engine, and its notify entities (#363).
+    "tts,notify",
 ) -> list[dict[str, Any]]:
     # The TV editor asks without `domains`, so every domain its lists offer
     # (TvEditor.tsx) has to be here: one left out is a search box that never
     # finds anything, and a person removed from a TV could not be put back (#300).
     return await tvs.ha_entities(set(domains.split(",")))
+
+
+@router.get("/ha/notify-targets")
+async def ha_notify_targets(ctx: AppContext = Depends(get_context)) -> list[dict[str, Any]]:
+    """Where a TV's alerts on another input may pop up (#363): Home Assistant's notify
+    entities and its notify actions (the legacy services, an LG webOS TV's among them),
+    which are not entities. `kind` "entity" or "action"."""
+    from homeframe.core.errors import Unavailable
+
+    try:
+        entities = await tvs.ha_entities({"notify"})
+    except Unavailable:
+        entities = []
+    out = [{"id": e["entity_id"], "name": e["name"], "kind": "entity"} for e in entities]
+    seen = {entry["id"] for entry in out}
+    registry = getattr(ctx, "registry", None)
+    services = (getattr(registry, "services", None) or {}).get("notify") or ()
+    for name in sorted(services):
+        target = f"notify.{name}"
+        # `send_message` is the entities' own action, not a target.
+        if name == "send_message" or target in seen:
+            continue
+        out.append({"id": target, "name": name, "kind": "action"})
+    return out
+
+
+class TryOtherInput(BaseModel):
+    # The setting as the editor has it (saved or not); None: the TV's saved one.
+    other_input: dict[str, Any] | None = None
+
+
+# A Try it speaks, flashes and pops up: three a minute per admin and TV.
+TRY_LIMITER = RateLimiter(max_events=3, window_seconds=60)
+
+
+@router.post("/tvs/{tv_id}/other-input/try")
+async def try_other_input(
+    tv_id: str,
+    body: TryOtherInput,
+    request: Request,
+    ctx: AppContext = Depends(get_context),
+    admin: User = Depends(require_admin),
+) -> Any:
+    """A short test through the targets of a TV's alerts on another input (#363): each
+    one once, whatever the TV shows. Audited."""
+    from homeframe.tv import other_input
+
+    row = tv_db.tv_row(tvs._tv(tv_id))
+    raw = body.other_input if body.other_input is not None \
+        else (row.get("config") or {}).get(other_input.KEY)
+    setting = other_input.clean(raw)
+    if setting is None or not other_input.targets(setting, True):
+        raise HTTPException(400, "no targets to try")
+    router_ = getattr(ctx, "tv_other_input", None)
+    if router_ is None:
+        raise HTTPException(503, "the TV runtime is not running")
+    key = f"{admin.id}:{tv_id}"
+    if not TRY_LIMITER.check(key):
+        return JSONResponse({"detail": "Too many tries"}, status_code=429,
+                            headers={"Retry-After": str(TRY_LIMITER.retry_after(key))})
+    results = await router_.try_it(tv_id, setting)
+    ctx.audit.record(
+        actor=admin.id, action="tv.other_input.try", target=tv_id,
+        detail={"targets": [f"{r['kind']}:{r['target']}" for r in results],
+                "reached": sum(1 for r in results if r["ok"])},
+        request=request, outcome="ok" if any(r["ok"] for r in results) else "failed",
+    )
+    return {"ok": any(r["ok"] for r in results), "results": results}
 
 
 # -- health and announcements -------------------------------------------------

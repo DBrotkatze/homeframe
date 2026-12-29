@@ -278,3 +278,211 @@ def test_a_ring_reaches_the_tvs_its_chip_was_not_sent_to(monkeypatch) -> None:
     moment = SimpleNamespace(_ctx=SimpleNamespace(tv_other_input=router))
     doorbell.DoorbellMoment._other_input(moment, DOORBELL, {"den"})  # type: ignore[arg-type]
     assert seen == ["living"]
+
+
+# --- while it is still up (#363) -------------------------------------------------------
+
+
+class _Clock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def _kept_router(monkeypatch, **kwargs):
+    """A router whose entity's answer, clock and hub can be changed as a test goes."""
+    services = _Services()
+    messages = _Messages()
+    monkeypatch.setattr(messages_service, "messages_of", lambda ctx: messages)
+    registry = SimpleNamespace(services={"notify": {"living_room_tv"}}, get_entity=lambda e: None)
+    ctx = SimpleNamespace(services=services, registry=registry, house=None)
+    setting = kwargs.pop("setting", {**SETTING, "phones": []})
+    row = {"id": "living", "room": "living", "name": "Living room",
+           "config": {"other_input": setting}, "state": {"awake": True}}
+    now = {"entity": _mp("HDMI 1")}
+    clock = _Clock()
+    to_tv: list[tuple[str, dict[str, Any]]] = []
+
+    async def entity_state(entity_id: str):
+        return now["entity"]
+
+    async def send_tv(tv_id: str, message: dict[str, Any]) -> bool:
+        to_tv.append((tv_id, message))
+        return True
+
+    router = OtherInput(ctx, clock=clock, tv_row=lambda tv: row if tv == "living" else None,
+                        online=lambda tv: True, set_on=lambda tv: True,
+                        entity_state=entity_state, send_tv=send_tv)
+    return SimpleNamespace(router=router, services=services, now=now, clock=clock,
+                           to_tv=to_tv, row=row, ctx=ctx)
+
+
+async def _settle() -> None:
+    for _ in range(5):
+        await asyncio.sleep(0)
+
+
+async def test_an_alert_up_when_the_tv_switches_to_a_console_still_goes_on(monkeypatch) -> None:
+    t = _kept_router(monkeypatch)
+    t.router.after_command("living", {"type": "command", "action": "show_alert",
+                                      "data": {**DOORBELL, "seconds": 120}}, True)
+    await _settle()
+    assert t.services.calls == []  # Homeframe is the picture: its chip is enough
+    # Thirty seconds later the TV is on the PlayStation, the doorbell still up.
+    t.clock.now += 30
+    t.now["entity"] = _mp("PlayStation 5")
+    assert await t.router.recheck() is False  # sent on: nothing left to look at
+    assert [s["kind"] for s in t.router.sent] == ["notify", "speaker", "flash"]
+    # Once: looked at again, nothing more.
+    await t.router.recheck()
+    assert len(t.router.sent) == 3
+    t.router.close()
+
+
+async def test_an_alert_gone_or_cleared_is_not_sent_on_later(monkeypatch) -> None:
+    t = _kept_router(monkeypatch)
+    t.router.after_command("living", {"type": "command", "action": "show_alert",
+                                      "data": {**DOORBELL, "seconds": 120}}, True)
+    t.router.after_command("living", {"type": "command", "action": "show_alert",
+                                      "data": {**DOORBELL, "key": "smoke", "kind": "smoke",
+                                               "title": "Smoke in the kitchen"}}, True)
+    await _settle()
+    t.router.after_command("living", {"type": "command", "action": "clear_alert",
+                                      "data": {"key": "smoke"}}, True)
+    # The ring's two minutes are over by the time the console is on.
+    t.clock.now += 121
+    t.now["entity"] = _mp("PlayStation 5")
+    assert await t.router.recheck() is False
+    assert t.router.sent == []
+    t.router.close()
+
+
+async def test_a_chip_missed_while_offline_is_sent_again_on_hello(monkeypatch) -> None:
+    t = _kept_router(monkeypatch)
+    washer = {**WASHER, "seconds": 300}
+    # The app was offline: the hub could not deliver either.
+    t.router.after_command("living", {"type": "command", "action": "show_alert",
+                                      "data": washer}, False)
+    t.router.after_command("living", {"type": "command", "action": "show_alert",
+                                      "data": {**WASHER, "key": "dryer"}}, False)
+    t.router.after_command("living", {"type": "command", "action": "clear_alert",
+                                      "data": {"key": "dryer"}}, False)
+    await _settle()
+    t.clock.now += 100
+    assert await t.router.hello("living") == ["washer"]
+    (tv, message), = t.to_tv
+    assert tv == "living" and message["action"] == "show_alert"
+    # On its home screen, not over what plays, for the time it has left.
+    assert message["data"]["resend"] is True
+    assert message["data"]["seconds"] == 200
+    # Once: the next hello has nothing for it.
+    assert await t.router.hello("living") == []
+    t.router.close()
+
+
+async def test_a_delivered_chip_or_a_tv_without_the_setting_gets_no_resend(monkeypatch) -> None:
+    t = _kept_router(monkeypatch)
+    t.router.after_command("living", {"type": "command", "action": "show_alert",
+                                      "data": WASHER}, True)
+    await _settle()
+    assert await t.router.hello("living") == []
+    off = _kept_router(monkeypatch, setting={**SETTING, "enabled": False})
+    off.router.after_command("living", {"type": "command", "action": "show_alert",
+                                        "data": WASHER}, False)
+    await _settle()
+    assert await off.router.hello("living") == []
+    assert t.to_tv == [] and off.to_tv == []
+    t.router.close()
+    off.router.close()
+
+
+async def test_an_alert_rules_chip_is_left_to_its_own_resend(monkeypatch) -> None:
+    t = _kept_router(monkeypatch)
+    t.ctx.alert_watcher = SimpleNamespace(tv_chips=lambda: [
+        {"action": "show_alert", "data": {"key": "garage", "kind": "garage"}}])
+    t.router.after_command("living", {"type": "command", "action": "show_alert",
+                                      "data": {"key": "garage", "kind": "garage",
+                                               "title": "Garage is open"}}, False)
+    await _settle()
+    assert await t.router.hello("living") == []
+    assert t.to_tv == []
+    t.router.close()
+
+
+# --- the TV's language (#363) ----------------------------------------------------------
+
+RING = {"key": "doorbell-front", "kind": "doorbell", "title": "Someone is at the front door",
+        "message": "Doorbell", "actions": [],
+        "door": {"place": "the front door", "test": False, "name": "Haustür", "lang": "de"}}
+
+
+def test_a_ring_is_said_in_the_tvs_language() -> None:
+    assert oi.words_of(RING, "en") == ("Someone is at the front door",) * 2
+    # German, and the house wrote the door's name in German: its own name.
+    assert oi.words_of(RING, "de") == ("Haustür: Jemand ist da",) * 2
+    # Arabic, the name not Arabic: the hub's English place, in the Arabic sentence.
+    assert oi.words_of(RING, "ar")[0] == "شخص ما عند the front door"
+    arabic = {**RING, "door": {**RING["door"], "name": "الباب الأمامي", "lang": "en"}}
+    assert oi.words_of(arabic, "ar")[0] == "شخص ما عند الباب الأمامي"
+    test = {**RING, "door": {**RING["door"], "test": True}}
+    assert oi.words_of(test, "de")[0] == "Test: Haustür: Jemand ist da"
+    # A language with no words of its own yet: English.
+    assert oi.words_of(RING, "fr")[0] == "Someone is at the front door"
+    # What the household wrote is said as written.
+    assert oi.words_of(WASHER, "de") == ("The washer is done", "The washer is done")
+
+
+async def test_the_pop_up_and_the_speaker_use_the_tvs_language(monkeypatch) -> None:
+    router, services, _ = _router(
+        monkeypatch, setting={**SETTING, "speaker": "media_player.kitchen", "tts": "tts.piper",
+                              "flash": [], "phones": []},
+        entity=_mp("PlayStation 5"))
+    router._ctx.appearance = SimpleNamespace(  # noqa: SLF001
+        get=lambda: SimpleNamespace(locale="de-DE"))
+    from homeframe.moments import doorbell
+
+    monkeypatch.setattr(doorbell, "tts_for", lambda ctx, chosen: chosen)
+    await router.handle("living", RING)
+    assert services.calls == [
+        ("notify", "living_room_tv",
+         {"title": "Haustür: Jemand ist da", "message": "Haustür: Jemand ist da"}, None),
+        ("tts", "speak", {"media_player_entity_id": "media_player.kitchen",
+                          "message": "Haustür: Jemand ist da", "language": "de"},
+         {"entity_id": "tts.piper"}),
+    ]
+
+
+async def test_an_engine_without_the_language_says_it_in_its_own() -> None:
+    from homeframe.moments import doorbell
+
+    calls: list[dict[str, Any]] = []
+
+    class Services:
+        async def call(self, domain, service, *, service_data=None, target=None, caller=""):
+            calls.append(service_data)
+            return SimpleNamespace(ok="language" not in service_data, error="no such language")
+
+    ctx = SimpleNamespace(services=Services())
+    said = await doorbell.speak(ctx, "media_player.kitchen", "tts.piper", "Hallo", caller="t",
+                                what="t", tts=lambda chosen: chosen, language="de")
+    assert said is None
+    assert [c.get("language") for c in calls] == ["de", None]
+
+
+# --- Try it (#363) ----------------------------------------------------------------------
+
+
+async def test_try_it_reaches_every_target_whatever_the_tv_shows(monkeypatch) -> None:
+    # Homeframe is the picture, and the same test twice: each target still hears it.
+    router, services, messages = _router(monkeypatch, entity=_mp("HDMI 1"))
+    for _ in range(2):
+        out = await router.try_it("living", SETTING)
+    assert [(o["kind"], o["ok"]) for o in out] == [
+        ("notify", True), ("speaker", True), ("flash", True), ("phone", True)]
+    assert len(services.calls) == 6 and len(messages.sent) == 2
+    assert services.calls[0][2]["title"] == "Homeframe test"
+    assert "shows another input" in services.calls[0][2]["message"]
+    assert messages.sent[0]["urgent"] is False
+    assert router.sent == []  # no alert was sent on

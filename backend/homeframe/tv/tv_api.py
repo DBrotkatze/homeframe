@@ -774,6 +774,12 @@ async def tv_socket(ws: WebSocket) -> None:
                         await hub.send(
                             tv["id"], {"type": "command", "id": uuid.uuid4().hex[:12], **chip}
                         )
+                if kind == "hello":
+                    # Alerts it missed while offline, for a TV with alerts on another
+                    # input set (tv/other_input.py, #363): a held one waits on it.
+                    router = getattr(getattr(ws.app.state, "ctx", None), "tv_other_input", None)
+                    if router is not None:
+                        await router.hello(tv["id"])
                 if msg.get("last_crash"):
                     with open(db.path(f"crash-{os.path.basename(tv['room'])}.txt"), "w") as fh:
                         fh.write(msg["last_crash"])
