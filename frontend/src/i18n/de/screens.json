@@ -1080,6 +1080,7 @@
   "link.refused.title": "Diese Seite kann hier nicht gezeigt werden",
   "link.refused.why": "Die Website lässt sich nur von ihren eigenen Seiten zeigen. Öffne sie im Browser auf einem Handy oder Computer, oder ändere die Einstellungen der Website, damit andere Seiten sie zeigen dürfen.",
   "link.address": "Adresse",
+  "link.haName": "Home Assistant",
   "link.refused.help": "Die Hilfe „Eigene Links“ sagt, was du bei einer {app}-Seite ändern musst.",
   "messages.forEveryone": "Für alle",
   "messages.forEveryoneFrom": "Für alle, von {from}",

@@ -83,7 +83,7 @@ export function linkRefused(link) {
       el('p', { class: 'hd-link__label', text: t('link.address') }),
       el('p', { class: 'hd-link__address', text: link.url, attrs: { dir: 'ltr' } }),
       // The product's name isolated: on an Arabic page it is a left-to-right name in a right-to-left sentence.
-      el('p', { class: 'hd-link__help', text: t('link.refused.help', { app: isolate('Home Assistant') }) }),
+      el('p', { class: 'hd-link__help', text: t('link.refused.help', { app: isolate(t('link.haName')) }) }),
     ],
   });
 }
