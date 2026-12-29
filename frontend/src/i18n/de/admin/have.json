@@ -15,7 +15,7 @@
   "admin.have.cameras.label": "Kameras",
   "admin.have.cameras.hint": "Live-Kameras auf den Bildschirmen, aus Home Assistant oder Frigate, und wer an der Tür ist.",
   "admin.have.plex.label": "Plex",
-  "admin.have.plex.hint": "Auf dem TV ansehen und was in deiner Bibliothek neu ist. Jellyfin und Emby werden noch nicht unterstützt.",
+  "admin.have.plex.hint": "Auf dem TV ansehen und was in deiner Bibliothek neu ist.",
   "admin.have.music.label": "Music Assistant",
   "admin.have.music.hint": "Was in jedem Raum läuft, und Musik auf jedem Lautsprecher.",
   "admin.have.calendars.label": "Kalender",
@@ -37,5 +37,7 @@
   "admin.have.saved": "Gespeichert. {count, plural, =0 {Nichts Neues einzuschalten.} one {# Funktion eingeschaltet.} other {# Funktionen eingeschaltet.}}",
   "admin.have.loading": "Schaue nach, was Home Assistant hat…",
   "admin.have.error": "Was Home Assistant hat, konnte nicht gelesen werden. Du kannst trotzdem ankreuzen, was du hast.",
-  "admin.have.recommended.none": "Nichts davon wurde in Home Assistant gefunden. Hake an, was du hast, oder drücke Weiter: Du kannst später unter Funktionen alles einschalten."
+  "admin.have.recommended.none": "Nichts davon wurde in Home Assistant gefunden. Hake an, was du hast, oder drücke Weiter: Du kannst später unter Funktionen alles einschalten.",
+  "admin.have.media_server.label": "Jellyfin oder Emby",
+  "admin.have.media_server.hint": "Dasselbe wie Plex, von deinem Jellyfin- oder Emby-Server: seine Reihen auf dem TV, Auf dem TV ansehen und die saisonalen Reihen."
 }

@@ -22,6 +22,7 @@ import asyncio
 import base64
 import re
 import secrets
+from dataclasses import replace
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
@@ -29,6 +30,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from homeframe import __version__
+from homeframe.air.service import air_of
+from homeframe.air.words import glyphs as air_glyphs
 from homeframe.auth.deps import get_context, require_admin
 from homeframe.auth.users import User
 from homeframe.core.context import AppContext
@@ -147,6 +150,12 @@ async def spec_for(ctx: AppContext, screen: EspScreen, server: str) -> Spec:
     with_ha = with_home_assistant(ctx)
     locale = screen_locale(ctx, screen)
     words = screen_words(locale)
+    # The air's line (#371) with the feature on; in a Chinese or Japanese house
+    # its words' characters go in the font as well.
+    air = air_of(ctx).on()
+    if air and words.glyphs:
+        more = set(words.glyphs) | set(air_glyphs(locale))
+        words = replace(words, glyphs="".join(sorted(more)))
     controls = Controls()
     if with_ha and screen.room_id:
         try:
@@ -165,6 +174,7 @@ async def spec_for(ctx: AppContext, screen: EspScreen, server: str) -> Spec:
         home_assistant=with_ha, controls=controls, palette=palette_for(ctx, screen),
         version=__version__, timezone=house_zone_name(), words=words, rotation=screen.rotation,
         sports=has_sports_tile(window_config(ctx, board_for(ctx, screen))),
+        air=air,
     )
 
 

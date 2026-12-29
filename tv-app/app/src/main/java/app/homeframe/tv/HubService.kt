@@ -205,7 +205,8 @@ class HubService : LifecycleService() {
             "announce" -> Announce.show(this, (c.data["text"] ?: c.data["message"])?.toString().orEmpty(), c.data["title"]?.toString().orEmpty(),
                 (c.data["seconds"] as? Number)?.toLong() ?: c.data["seconds"]?.toString()?.toLongOrNull() ?: 60L,
                 c.data["chime"] != false && c.data["chime"] != "false")
-            "play_plex" -> (c.data["rating_key"] as? String)?.let { rk ->
+            // Watch on TV from Jellyfin or Emby (#354): the title opens in that server's TV app
+            "play_plex" -> if (c.data["server"] is String) LibraryLinks.open(this, c.data) else (c.data["rating_key"] as? String)?.let { rk ->
                 val machine = c.data["machine_id"] as? String ?: Repo.state(Repo.bundle.value.config.entities.plex_new)?.attrs?.get("machine_id") as? String
                 if (machine != null) Apps.openPlex(this, machine, rk, c.data["title"] as? String ?: "")
             }

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
 from homeframe.auth.deps import current_panel, get_context, require_admin, require_viewer
@@ -55,6 +55,10 @@ class WifiBody(BaseModel):
     words: Literal["household", "everyone"] | None = None
     #: A Home Assistant entity whose state is the password; empty: none.
     source_entity: str | None = Field(default=None, max_length=255)
+    #: The TVs (ids) whose Wi-Fi screen shows it; None keeps what is saved.
+    tvs: list[str] | None = Field(default=None, max_length=guest_wifi.MAX_SCREENS)
+    #: A network that does not announce its name (the code's `H:true`); None keeps it.
+    hidden: bool | None = None
 
 
 class DoorbellTestBody(BaseModel):
@@ -136,6 +140,19 @@ def _speakers(ctx: AppContext) -> tuple[list[dict[str, str]], list[dict[str, str
             sorted(voices, key=lambda s: s["entity_id"]))
 
 
+def _tvs() -> list[dict[str, str]]:
+    """Every TV by id and name; none where there is no TV store."""
+    try:
+        from homeframe.tv import store as tv_db
+
+        rows = tv_db.q("select id, name from tvs")
+    except Exception:  # noqa: BLE001 - no TV store: no TVs to list
+        log.info("moments_tv_listing_failed")
+        return []
+    return [{"id": r["id"], "name": r["name"] or r["id"]}
+            for r in sorted(rows, key=lambda r: (str(r["name"] or "").lower(), r["id"]))]
+
+
 def _overview(ctx: AppContext) -> dict[str, Any]:
     settings = moment_settings.load(ctx)
     rooms = {room.id: room.name for room in ctx.panels.list_rooms()}
@@ -156,6 +173,8 @@ def _overview(ctx: AppContext) -> dict[str, Any]:
         "wifi": guest_wifi.admin_view(ctx),
         "screens": [{"id": p.id, "name": p.name} for p in
                     sorted(ctx.panels.list(), key=lambda p: (p.name or "").lower())],
+        # The TVs, for the Wi-Fi's "Where it shows" (Homeframe for TV's Wi-Fi screen).
+        "tvs": _tvs(),
         "rooms": [{"id": i, "name": n} for i, n in sorted(rooms.items(), key=lambda p: p[1])],
         "kitchen": house.kitchen(ctx, settings.kitchen_room),
         # The values the screens use, and each one's name for people.
@@ -268,9 +287,25 @@ def _wifi_screens(ctx: AppContext) -> dict[str, Any]:
     return {p.id: guest_wifi.view_for_screen(ctx, p.id) for p in ctx.panels.list()}
 
 
+def _wifi_tvs(ctx: AppContext) -> dict[str, Any]:
+    """Each TV's Wi-Fi screen as its config says it (tv/tv_api.py `bundle_for`)."""
+    return {t["id"]: guest_wifi.view_for_tv(ctx, t["id"]) for t in _tvs()}
+
+
+async def _tell_tvs() -> None:
+    """A TV gains or loses its Wi-Fi button at once."""
+    try:
+        from homeframe.tv import tvs
+
+        await tvs.push_all()
+    except Exception:  # noqa: BLE001 - a TV reads it on its next connect
+        log.exception("guest_wifi_tv_push_failed")
+
+
 @router.put("/wifi")
 def save_wifi(
-    body: WifiBody, request: Request, ctx: AppContext = Depends(get_context),
+    body: WifiBody, request: Request, background: BackgroundTasks,
+    ctx: AppContext = Depends(get_context),
     admin: User = Depends(require_admin),
 ) -> dict[str, Any]:
     from homeframe.features.gates import switch_on_use
@@ -293,6 +328,8 @@ def save_wifi(
             words=body.words or current.words,
             source_entity=(current.source_entity if body.source_entity is None
                            else body.source_entity),
+            tvs=current.tvs if body.tvs is None else body.tvs,
+            hidden=current.hidden if body.hidden is None else body.hidden,
         )
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -301,7 +338,7 @@ def save_wifi(
     if ssid and body.security != "nopass" and not wanted.source_entity and not will_have:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
                             "Type the password, or pick where Home Assistant keeps it.")
-    before = _wifi_screens(ctx)
+    before, tvs_before = _wifi_screens(ctx), _wifi_tvs(ctx)
     moment_settings.set_wifi(ctx, ssid, body.password, body.security)
     guest_wifi.save(ctx, wanted if ssid else guest_wifi.WifiSettings())
     # Saving a network is turning the feature on; forgetting it, off (#351).
@@ -309,6 +346,8 @@ def save_wifi(
     if _wifi_screens(ctx) != before:
         # A screen gains or loses its menu entry and tile (hello's `wifi`).
         ctx.directives.reload_all()
+    if _wifi_tvs(ctx) != tvs_before:
+        background.add_task(_tell_tvs)
     # The name only: the password never reaches the audit trail.
     ctx.audit.record(actor=admin.id, action="moments.wifi", target=ssid or None, request=request)
     return _overview(ctx)

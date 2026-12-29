@@ -30,12 +30,17 @@ export function GuestWifi({ overview, onSaved }: { overview: MomentsOverview; on
   const [entity, setEntity] = useState(kept?.source_entity ?? '');
   const [screens, setScreens] = useState<string[]>(kept?.screens ?? []);
   const [words, setWords] = useState<WifiWords>(kept?.words ?? 'household');
+  const [tvs, setTvs] = useState<string[]>(kept?.tvs ?? []);
+  const [hidden, setHidden] = useState(Boolean(kept?.hidden));
   const [guestNetwork, setGuestNetwork] = useState(false);
   const { status, run, busy } = useAction();
   // A new name is asked again: is it the guest network? (never the main one).
   const renamed = ssid.trim() !== (kept?.ssid ?? '');
-  const toggleScreen = (id: string, on: boolean) =>
-    setScreens((now) => (on ? [...now.filter((s) => s !== id), id] : now.filter((s) => s !== id)));
+  const toggle = (id: string, on: boolean) => (now: string[]) =>
+    (on ? [...now.filter((s) => s !== id), id] : now.filter((s) => s !== id));
+  const toggleScreen = (id: string, on: boolean) => setScreens(toggle(id, on));
+  const toggleTv = (id: string, on: boolean) => setTvs(toggle(id, on));
+  const allTvs = overview.tvs ?? [];
 
   const saveIt = (forget = false) => {
     void run(t('admin.moments.saving'), async () => {
@@ -43,7 +48,7 @@ export function GuestWifi({ overview, onSaved }: { overview: MomentsOverview; on
       const body = forget
         ? { ssid: '' }
         : {
-          ssid: ssid.trim(), security, screens, words, guest_network: guestNetwork,
+          ssid: ssid.trim(), security, screens, tvs, words, hidden, guest_network: guestNetwork,
           source_entity: !open && fromHouse ? entity : '',
           ...(open ? { password: '' } : password ? { password } : {}),
         };
@@ -53,6 +58,8 @@ export function GuestWifi({ overview, onSaved }: { overview: MomentsOverview; on
       if (forget) {
         setSsid('');
         setScreens([]);
+        setTvs([]);
+        setHidden(false);
         setEntity('');
         setFromHouse(false);
       }
@@ -67,6 +74,8 @@ export function GuestWifi({ overview, onSaved }: { overview: MomentsOverview; on
       <Field label={t('admin.moments.wifi.ssid')} htmlFor="guest-wifi-ssid">
         <Input id="guest-wifi-ssid" maxLength={32} value={ssid} onChange={(event) => setSsid(event.target.value)} />
       </Field>
+      <Check label={t('admin.moments.wifi.hidden')} checked={hidden}
+        onChange={(event) => setHidden(event.target.checked)} />
       <Field label={t('admin.moments.wifi.security')} htmlFor="guest-wifi-security">
         <Select id="guest-wifi-security" value={security} onChange={(event) => setSecurity(event.target.value as WifiSecurity)}>
           <option value="WPA">{t('admin.moments.wifi.wpa')}</option>
@@ -100,6 +109,14 @@ export function GuestWifi({ overview, onSaved }: { overview: MomentsOverview; on
             onChange={(event) => toggleScreen(screen.id, event.target.checked)} />
         ))}
       </FieldGroup>
+      {allTvs.length ? (
+        <FieldGroup legend={t('admin.moments.wifi.tvs')} hint={t('admin.moments.wifi.tvsHint')}>
+          {allTvs.map((tv) => (
+            <Check key={tv.id} label={tv.name || tv.id} checked={tvs.includes(tv.id)}
+              onChange={(event) => toggleTv(tv.id, event.target.checked)} />
+          ))}
+        </FieldGroup>
+      ) : null}
 
       <Field label={t('admin.moments.wifi.words')} htmlFor="guest-wifi-words" hint={t('admin.moments.wifi.wordsHint')}>
         <Select id="guest-wifi-words" value={words} onChange={(event) => setWords(event.target.value as WifiWords)}>

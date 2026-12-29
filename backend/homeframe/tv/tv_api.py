@@ -108,6 +108,7 @@ TV_EDITABLE = {
     # with other screens and set in the admin; a TV's own edit would be
     # overwritten on its next config, or change every screen on the profile.
     "new_in_plex",
+    "library_rows",
     "coming_soon",
     "live_tv",
     "show_sports",
@@ -217,6 +218,9 @@ permissions: Any = None
 plex_feeds: Any = None
 # Who fills those rows, and this server building them (seasons/rows_source.PlexRowsSource).
 plex_rows: Any = None
+# Jellyfin and Emby (#354, mediaserver/service.MediaServers), bound at startup; none in a
+# bare TV app, whose TVs then have no library rows.
+media_servers: Any = None
 # Tunarr's live channels (tunarr/service.TunarrService), bound at startup; none in a bare TV app.
 live_tv: Any = None
 # The antenna's channels (hdhomerun/service.HdhrService), bound at startup: the
@@ -319,6 +323,24 @@ def energy_for(cfg: dict[str, Any], tag: str | None) -> dict[str, Any] | None:
         return energy_now(tag)
     except Exception:  # noqa: BLE001 - a config without energy is still a config
         log.info("tv_energy_failed")
+        return None
+
+
+# Air quality, pollen and UV (air/service.py `line(tag)`, #371): the most
+# pressing line in a language, bound at startup; None in a bare app.
+air_now: Any = None
+
+
+def air_for(cfg: dict[str, Any], tag: str | None) -> dict[str, Any] | None:
+    """The air's line for a TV that shows it on its info card: `air` in
+    `info_panel`; None for every other TV, with the feature off, or with the
+    air, pollen and UV all fine."""
+    if air_now is None or "air" not in (cfg.get("info_panel") or []):
+        return None
+    try:
+        return air_now(tag)
+    except Exception:  # noqa: BLE001 - a config without the air is still a config
+        log.info("tv_air_failed")
         return None
 
 
@@ -533,6 +555,7 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
     trash = trash_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
     packages = packages_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
     energy = energy_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
+    air = air_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
     saver = await library.album_items(cfg.get("screensaver", {}).get("albums", ["bundled"]))
     # What each captioned picture's line says (pictures/captions.py): the TV app
     # words it in its own language; `screensaver_captions` is the English line
@@ -614,11 +637,16 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         **({"packages": packages} if packages else {}),
         # Energy (#347), for a TV whose info card shows it: "The car is done charging".
         **({"energy": energy} if energy else {}),
+        # The air, pollen and UV (#371), for a TV whose info card shows it.
+        **({"air": air} if air else {}),
         # Official weather alerts in effect (tv/weather_alerts.py, #240), for a TV
         # that shows them; absent for every other TV and when there is none.
         **({"weather_alerts": official} if official else {}),
         # "For Halloween" and the like: only while a season is on and has the titles for it.
         "seasonal": seasonal.rows() if seasonal is not None else [],
+        # The house's Jellyfin and Emby servers (#354): which app opens their titles. A
+        # TV shows their rows when its `library_rows` is on (GET /api/tv/library).
+        "media_servers": media_servers.servers() if media_servers is not None else [],
         # Requested in Overseerr and not in Plex yet, for a TV that shows it.
         "coming_soon": seasonal.coming_soon()
         if seasonal is not None and cfg.get("coming_soon") else [],
@@ -634,7 +662,25 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         # Who's watching and each kid's TV time today (#344, kid_time.py); only for a
         # TV the admin set to ask.
         **({"kid_time": kids} if (kids := _kid_time(tv)) else {}),
+        # The guests' Wi-Fi screen (#370): only on a TV that shows it.
+        **({"wifi": True} if _wifi_here(tv) else {}),
     }
+
+
+def _wifi_here(tv: dict[str, Any]) -> bool:
+    """Whether this TV has the guests' Wi-Fi screen (moments/wifi.py
+    `view_for_tv`): the card itself is asked for when it opens (`tv_wifi`), so
+    the password is never in the config."""
+    ctx = getattr(permissions, "ctx", None)
+    if ctx is None:
+        return False
+    from homeframe.moments import wifi as guest_wifi
+
+    try:
+        return guest_wifi.view_for_tv(ctx, tv["id"]) is not None
+    except Exception:  # noqa: BLE001 - a TV without its Wi-Fi screen still gets its config
+        log.exception("tv_wifi_view_failed", tv=tv["id"])
+        return False
 
 
 def _kid_time(tv: dict[str, Any]) -> dict[str, Any] | None:
@@ -882,8 +928,9 @@ async def tv_socket(ws: WebSocket) -> None:
             elif isinstance(kind, str) and kind.startswith("ha_"):
                 await ha.handle(msg)
             elif kind in ("tv_lists", "tv_list_check", "tv_list_update",
-                          "tv_guide", "tv_guide_page"):
-                # The lists page (#241) and the guide page, in either mode (ha_proxy.py).
+                          "tv_guide", "tv_guide_page", "tv_wifi"):
+                # The lists page (#241), the guide page and the guests' Wi-Fi
+                # screen (#370), in either mode (ha_proxy.py).
                 await ha.handle_tv(msg)
     except WebSocketDisconnect:
         pass
@@ -992,6 +1039,68 @@ async def plex_feed(name: str, x_device_token: str | None = Header(None)) -> Res
     if body is None:
         raise HTTPException(404)
     return Response(body, media_type="application/json", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/api/tv/library")
+async def library_rows(x_device_token: str | None = Header(None)) -> dict[str, Any]:
+    """The Jellyfin and Emby rows (#354): each server set up, its New, Continue
+    watching, Next up and Favorites, as last read (mediaserver/service.py)."""
+    tv_for_token(x_device_token)
+    if media_servers is None:
+        return {"servers": []}
+    return media_servers.tv_view()
+
+
+@router.get("/media/{kind}/image/{item_id}/{which}")
+async def media_server_image(
+    kind: str, item_id: str, which: str, t: str | None = None,
+    x_device_token: str | None = Header(None),
+):
+    """A Jellyfin or Emby poster or backdrop (`poster` / `art`): from the server once,
+    then from disk. A TV never holds the server's API key."""
+    tv_for_token(x_device_token or t)
+    path = await media_servers.image(kind, item_id, which) if media_servers is not None else None
+    if path is None:
+        raise HTTPException(404)
+    return FileResponse(
+        path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"}
+    )
+
+
+@router.get("/api/tv/library/search")
+async def library_search(
+    q: str = Query(min_length=1, max_length=80), x_device_token: str | None = Header(None)
+) -> dict[str, Any]:
+    """The TV search's Jellyfin and Emby part: movies and shows, one card each."""
+    tv_for_token(x_device_token)
+    if media_servers is None:
+        return {"results": []}
+    return {"results": await media_servers.search(q)}
+
+
+class LibraryAction(BaseModel):
+    server: str = Field(pattern="^(jellyfin|emby)$")
+    rating_key: str = Field(min_length=1, max_length=64, pattern="^[A-Za-z0-9-]+$")
+    action: str = Field(pattern="^(watched|unwatched)$")
+
+
+@router.post("/api/tv/library/action")
+async def library_action(
+    body: LibraryAction, x_device_token: str | None = Header(None)
+) -> dict[str, Any]:
+    """A Jellyfin or Emby poster's Mark watched / unwatched, for the user whose rows
+    they are. The rows are read again at once; the TV reads them back a moment later."""
+    tv = tv_for_token(x_device_token)
+    if media_servers is None or not media_servers.config.configured(body.server):
+        raise HTTPException(404, "that server is not set up")
+    from homeframe.mediaserver.client import MediaServerError
+
+    try:
+        await media_servers.action(body.server, body.rating_key, body.action)
+    except MediaServerError as exc:
+        log.info("tv_library_action_failed", tv=tv["id"], code=exc.code)
+        raise HTTPException(502, "the server did not take it") from exc
+    return {"ok": True}
 
 
 def _converting() -> bool:

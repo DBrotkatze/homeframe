@@ -40,6 +40,11 @@ class AirSettings(BaseModel):
     uv_from: int = Field(default=6, ge=3, le=11)
     #: A room is stuffy from this much CO2, in ppm: open a window.
     co2_from: int = Field(default=1000, ge=600, le=5000)
+    #: A room's humidity as a nudge (#371): dry under `dry_from` % (a
+    #: humidifier), damp from `damp_from` % (a window or the fan).
+    humidity: bool = True
+    dry_from: int = Field(default=30, ge=15, le=45)
+    damp_from: int = Field(default=60, ge=50, le=85)
     #: Also in the morning brief, for the day.
     brief: bool = True
     #: An alert on the walls and TVs when the air turns bad. Off unless turned on.
@@ -64,6 +69,8 @@ class AirSettings(BaseModel):
             pollen=POLLEN_LEVELS.index(self.pollen_from),
             uv=self.uv_from,
             co2=self.co2_from,
+            dry=self.dry_from if self.humidity else None,
+            damp=self.damp_from if self.humidity else None,
         )
 
 

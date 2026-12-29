@@ -58,7 +58,7 @@
   "admin.featureWhere.screen_sound": "Bildschirme → der Bildschirm → Übersicht → Ton in anderen Räumen (welche Lautsprecher im eigenen Raum des Bildschirms spielen)",
   "admin.featureWhere.tv_music": "Bildschirme → der TV → Tasten → Ein-Tasten-Buttons und Pop-ups → Lautsprecher auf der Musikkarte",
   "admin.featureWhere.youtube_wall": "Funktionen → YouTube auf Wandbildschirmen, dann „YouTube-Videos erlauben“ auf der Geräteseite jedes Bildschirms",
-  "admin.featureWhere.seasons": "Haushalt → Staffeln (Plex selbst: Einstellungen → Verbindungen → Plex)",
+  "admin.featureWhere.seasons": "Haushalt → Staffeln (der Server selbst: Einstellungen → Verbindungen → Plex, Jellyfin oder Emby)",
   "admin.featureWhere.plex_rows": "Bildschirme → der TV → Startbildschirm → Extras → Plex-Reihe (Plex selbst: Einstellungen → Verbindungen → Plex)",
   "admin.featureWhere.house_guide": "Einstellungen → Verbindungen → Homedocs",
   "admin.featureWhere.live_tv": "Einstellungen → Verbindungen → HDHomeRun oder Tunarr (die Reihe: Bildschirme → der TV → Startbildschirm → Extras; die Kachel: Räume → ein Raum → Kacheln & Szenen)",
@@ -71,6 +71,7 @@
   "admin.featureWhere.packages": "Haushalt → Pakete",
   "admin.featureWhere.kids": "Haushalt → Aufgaben → Kinderprofil hinzufügen",
   "admin.featureWhere.allowance_money": "Haushalt → Aufgaben → Taschengeld-Geldbörsen → Taschengeld",
+  "admin.featureWhere.internet_time": "Haushalt → Aufgaben → Bildschirmzeit → Internetzeit",
   "admin.featureWhere.ok_to_wake": "die Seite eines Bildschirms → Nacht und Ruhe → Wecken-erlaubt-Uhr; oder Personen → ein Kind → Wecken-erlaubt-Uhr",
   "admin.featureWhere.inbox_wall": "Haushalt → Posteingang → Posteingangs-Einstellungen → Auf Wandbildschirmen bestätigen",
   "admin.featureWhere.meal_plan": "Einstellungen → Verbindungen → Mealie",
@@ -88,5 +89,6 @@
   "admin.featureWhere.air_quality": "Einstellungen → Kalender & Wetter → Luft, Pollen und UV",
   "admin.featureWhere.sensor_chores": "Haushalt → Aufgaben → Aufgaben von Sensoren",
   "admin.featureWhere.energy_screens": "Haushalt → Energie",
-  "admin.featureWhere.game_mode": "Funktionen → Spielmodus und „Spielt gerade“; Bildschirme → der Fernseher → Tasten → Spielmodus"
+  "admin.featureWhere.game_mode": "Funktionen → Spielmodus und „Spielt gerade“; Bildschirme → der Fernseher → Tasten → Spielmodus",
+  "admin.featureWhere.library_rows": "Bildschirme → der TV → Extras → Jellyfin- und Emby-Reihen (der Server selbst: Einstellungen → Verbindungen → Jellyfin oder Emby)"
 }

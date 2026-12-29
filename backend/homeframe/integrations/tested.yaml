@@ -51,6 +51,16 @@ services:
     newest: "1.43"
     how: Plex Media Server 1.43.5 in a real home.
 
+  jellyfin:
+    oldest: "10.9"
+    newest: "10.11"
+    how: tests/doubles/mock_media_server.py answers 10.11.0 (Jellyfin's 10.9 per-user paths); not yet run against a real server.
+
+  emby:
+    oldest: "4.7"
+    newest: "4.9"
+    how: tests/doubles/mock_media_server.py answers 4.9.0.0; not yet run against a real server.
+
   immich:
     oldest: null
     newest: "3.4"

@@ -127,7 +127,7 @@ def test_status_never_errors_even_with_nothing_configured(
 
 def test_status_reports_available_once_configured(configured: AdminClient) -> None:
     body = configured.get("/api/media/status").json()
-    assert body == {"available": True, "version": "1.33.2"}
+    assert body == {"available": True, "version": "1.33.2", "library": "plex"}
 
 
 # --- search -----------------------------------------------------------------

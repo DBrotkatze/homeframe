@@ -16,6 +16,7 @@
   trip      the house's next trip, the line every screen says (trips/service.py)
   trash     trash day, from the evening before and on the day (standalone/trash.py)
   packages  a package at the door, else today's, with Packages on (deliveries/, #372)
+  air       the most pressing air, pollen or UV line, with the feature on (air/, #371)
   okwake    the ok-to-wake clock of the room (#136, rules/okwake.py): a child's
             who sleeps there, else a screen's own in the same room
   sports    the household's teams, where the board has a Sports tile (#316,
@@ -100,8 +101,8 @@ def _id_of(value: Any) -> str | None:
 
 
 def named_pages_for(ctx, board_id: str | None) -> list[dict[str, Any]]:
-    """The board's named pages (#305) as [{name, tiles}], or none: fewer than
-    two is the board as one set (panels/basic_face.py `named_pages_of`)."""
+    """The board's named pages (#305) as [{id, name, tiles}], or none: fewer
+    than two is the board as one set (panels/basic_face.py `named_pages_of`)."""
     if not board_id:
         return []
     board = ctx.dashboards.get_published(board_id)
@@ -109,7 +110,7 @@ def named_pages_for(ctx, board_id: str | None) -> list[dict[str, Any]]:
     pages = list(named.pages) if named is not None else []
     if len(pages) < 2:
         return []
-    return [{"name": page.name, "tiles": list(page.tiles)} for page in pages]
+    return [{"id": page.id, "name": page.name, "tiles": list(page.tiles)} for page in pages]
 
 
 def window_config(ctx, board_id: str | None) -> dict[str, Any] | None:
@@ -409,12 +410,20 @@ def states_from(
 def named_lists(
     states: dict, config: dict, pages: list[dict[str, Any]], locale: str = "en-US",
     now: datetime | None = None, sports: list[State] | None = None,
+    only: str | None = None,
 ) -> list[NamedList]:
     """A house list per named page (#305): each page's tiles; a tile no page
     names is on the first, as on the walls (core/named-pages.js). The first
     is home: the doors and locks are on it, and so is every line on another
     page that wants a look, so the home page never hides an open door. A page
-    with no line to draw (only cameras, say) is left out."""
+    with no line to draw (only cameras, say) is left out.
+
+    `only`: a display that shows one page (#353, `EinkDisplay.named_page`)
+    gets that page alone, under its name, with every line elsewhere that
+    wants a look (an open door) as home has them; even with nothing of its
+    own to draw, it is the page asked for. A page the board no longer has:
+    every page, as without."""
+    at_only = next((at for at, page in enumerate(pages) if only and page.get("id") == only), None)
     keyed = tile_lines(states, config, locale, now, sports)
     claimed = {key for page in pages for key in page["tiles"]}
     lists: list[list[State]] = [[] for _ in pages]
@@ -422,9 +431,17 @@ def named_lists(
         for at, page in enumerate(pages):
             if key in page["tiles"] or (at == 0 and key not in claimed):
                 lists[at].extend(lines)
-    home = doors_from(states, config.get("locks"), locale) + lists[0]
+    doors = doors_from(states, config.get("locks"), locale)
+    if at_only is not None and at_only > 0:
+        own = list(lists[at_only])
+        own += [line for other in [doors, *lists[:at_only], *lists[at_only + 1:]]
+                for line in other if line.attention and line not in own]
+        return [NamedList(pages[at_only]["name"], _attention_first(own))]
+    home = doors + lists[0]
     home += [line for other in lists[1:] for line in other
              if line.attention and line not in home]
+    if at_only == 0:
+        return [NamedList(pages[0]["name"], _attention_first(home))]
     out = [NamedList(pages[0]["name"], _attention_first(home))]
     out += [NamedList(page["name"], _attention_first(lines))
             for page, lines in zip(pages[1:], lists[1:], strict=True) if lines]
@@ -567,6 +584,19 @@ def packages_for(ctx, locale: str) -> str | None:
     return said["text"] if said else None
 
 
+def air_for(ctx, locale: str) -> str | None:
+    """The air, pollen and UV as the TVs say them ("Tree pollen high today"),
+    with the feature on and something to say; else None."""
+    try:
+        from homeframe.air.service import air_of
+
+        said = air_of(ctx).line(locale)
+    except Exception as exc:  # noqa: BLE001 - a face without the air is still a face
+        log.info("eink_air_unread", error=str(exc))
+        return None
+    return said["text"] if said else None
+
+
 def _okwake_policy(ctx, room_id: str | None):
     """The room's ok-to-wake clock as a screen policy (#136): a child's who
     sleeps there, else the clock of a screen in the room; None without one."""
@@ -675,6 +705,7 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
     trip = await trip_for(ctx)
     trash = trash_for(ctx, now, locale)
     packages = packages_for(ctx, locale)
+    air = air_for(ctx, locale)
     wake = okwake_for(ctx, display.room_id, now, locale, hour12)
     changes = okwake_changes(ctx, display.room_id, now)
 
@@ -684,7 +715,8 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
         log.info("eink_states_unread", display_id=display.id, error=str(exc))
         face = Face(title=title, drawn_at=now, hour12=hour12, locale=locale,
                     alerts=alerts, note=note,
-                    daily_note=daily, trip=trip, trash=trash, packages=packages, okwake=wake,
+                    daily_note=daily, trip=trip, trash=trash, packages=packages, air=air,
+                    okwake=wake,
                     battery=battery, problem=word(locale, "ha_unreachable"))
         return Gathered(face, Presence(), watched, changes)
     states = {s["entity_id"]: s for s in raw or [] if isinstance(s, dict) and "entity_id" in s}
@@ -743,7 +775,8 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
     states, got_forecast = in_screen_units(states, weather_id, got_forecast, appearance, locale)
     teams = await sports_for(ctx, config, now, hour12, locale)
     pages = named_pages_for(ctx, board_id)
-    named = named_lists(states, config, pages, locale, now, teams) if pages else []
+    named = (named_lists(states, config, pages, locale, now, teams, only=display.named_page)
+             if pages else [])
 
     face = Face(
         title=title,
@@ -761,6 +794,7 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
         trip=trip,
         trash=trash,
         packages=packages,
+        air=air,
         okwake=wake,
         battery=battery,
         problem=problem,

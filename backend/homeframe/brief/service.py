@@ -356,6 +356,14 @@ class BriefService:
             air = []
         if air:
             brief["air"] = air
+            # And said aloud (brief/words.py `_air`), in the house's language (#371).
+            try:
+                said = air_of(self._ctx).brief_words(air)
+            except Exception as exc:  # noqa: BLE001 - English words from the facts then
+                log.info("brief_air_words_failed", error=str(exc))
+                said = ""
+            if said:
+                brief["air_said"] = said
         # Packages (deliveries/, #348): how many come today, what was delivered,
         # one at the door; left out with the feature off or nothing to say.
         try:

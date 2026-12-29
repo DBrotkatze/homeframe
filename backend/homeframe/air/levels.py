@@ -18,6 +18,9 @@ own language (frontend pages/window-air.js), the server in the house's
   Pollen.com's 0-to-12 index (the `iqvia` integration) by its own bands.
 - **Indoor CO2** in ppm: past about 1,000 a room feels stuffy, and a window
   helps (unless the air outside is bad).
+- **Indoor humidity** in %: under about 30 the air is dry (a humidifier helps),
+  past about 60 a room is damp, and mold likes it (a window or the fan helps,
+  unless the air outside is bad) (#371).
 """
 
 from __future__ import annotations
@@ -171,7 +174,7 @@ def pollen_kind(*names: str) -> str:
 # --- readings ------------------------------------------------------------------------------
 
 #: What a sensor measures.
-MEASURES = ("aqi", "pm25", "co2", "pollen", "uv")
+MEASURES = ("aqi", "pm25", "co2", "pollen", "uv", "humidity")
 _GONE = {"", "unknown", "unavailable", "none"}
 
 
@@ -198,12 +201,16 @@ class Sensor:
     platform: str = ""
     # A weather entity's `uv_index` attribute, not its state.
     attribute: str = ""
+    # The Home Assistant area it is in (a room's id), for a room's sensor:
+    # the alert goes to that room's screens only (#371).
+    area: str = ""
 
 
 @dataclass(frozen=True)
 class Reading:
     sensor: Sensor
-    # The AQI for aqi and pm25; ppm for co2; the level 0-5 for pollen; the index for uv.
+    # The AQI for aqi and pm25; ppm for co2; the level 0-5 for pollen; the
+    # index for uv; % for humidity.
     value: float
 
     def to_dict(self) -> dict[str, Any]:
@@ -249,6 +256,8 @@ def read(sensor: Sensor, state: Mapping[str, Any] | None) -> Reading | None:
         if unit and unit not in ("µg/m³", "μg/m³", "ug/m3", "µg/m3", "μg/m3"):
             return None
         return Reading(sensor, float(pm25_to_aqi(number)))
+    if sensor.measure == "humidity" and number > 100:
+        return None
     return Reading(sensor, number)
 
 
@@ -264,6 +273,9 @@ class Limits:
     pollen: int = 4
     uv: float = 6
     co2: int = 1000
+    #: A room's humidity, under this % (dry) and from this % (damp); None: not said.
+    dry: int | None = 30
+    damp: int | None = 60
 
 
 def notices(
@@ -275,10 +287,11 @@ def notices(
     indoor: bool = True,
 ) -> list[dict[str, Any]]:
     """The lines worth saying now, most pressing first: bad air outdoors, then
-    in a room, a stuffy room, high pollen, high UV. One of each at most, the
-    worst. `daylight` False drops UV (no sun, no sunscreen); `uv_today` is the
-    day's forecast peak, for the morning brief, said as well as the reading
-    now; `indoor` False leaves the rooms out (the brief is for the day)."""
+    in a room, a stuffy room, a damp room, a dry room, high pollen, high UV.
+    One of each at most, the worst. `daylight` False drops UV (no sun, no
+    sunscreen); `uv_today` is the day's forecast peak, for the morning brief,
+    said as well as the reading now; `indoor` False leaves the rooms out (the
+    brief is for the day)."""
     readings = list(readings)
     out: list[dict[str, Any]] = []
 
@@ -311,6 +324,19 @@ def notices(
         # Opening a window is no advice while the air outside is bad.
         if stuffy is not None and stuffy.value >= limits.co2 and not bad_outside:
             out.append({"kind": "stuffy", "ppm": round(stuffy.value), "room": stuffy.sensor.room})
+        rooms = [r for r in readings if r.sensor.measure == "humidity" and not r.sensor.outdoor]
+        damp = max(rooms, key=lambda r: r.value, default=None)
+        # A window or the fan for a damp room; neither while the air outside is bad.
+        if (
+            damp is not None
+            and limits.damp is not None
+            and damp.value >= limits.damp
+            and not bad_outside
+        ):
+            out.append({"kind": "damp", "humidity": round(damp.value), "room": damp.sensor.room})
+        dry = min(rooms, key=lambda r: r.value, default=None)
+        if dry is not None and limits.dry is not None and dry.value < limits.dry:
+            out.append({"kind": "dry", "humidity": round(dry.value), "room": dry.sensor.room})
     pollen = [r for r in readings if r.sensor.measure == "pollen"]
     top = max((r.value for r in pollen), default=None)
     if top is not None and top >= limits.pollen:
@@ -334,3 +360,17 @@ def notices(
     if uv is not None and uv >= limits.uv:
         out.append({"kind": "uv", "band": uv_band(uv), "uv": round(uv)})
     return out
+
+
+#: A kid's screen's "outside today" (#371), from the day's lines: play inside
+#: (bad air outside), a hat and sunscreen (strong sun), or lots of pollen.
+OUTSIDE_HINTS = (("outdoor", "inside"), ("uv", "sun"), ("pollen", "pollen"))
+
+
+def outside_hint(said: Iterable[Mapping[str, Any]]) -> str:
+    """The one "outside today" hint for a kid's screen from `notices`' lines,
+    most pressing first; "" with nothing to say about outside. Children are
+    one of the AQI's sensitive groups, so the air outside past the household's
+    line is already a reason to play inside."""
+    kinds = {str(n.get("kind")) for n in said}
+    return next((hint for kind, hint in OUTSIDE_HINTS if kind in kinds), "")

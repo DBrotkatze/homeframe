@@ -1,0 +1,21 @@
+{
+  "admin.mediaServer.hint": "Optional. {name}'s rows on the TVs (New, Continue watching, Next up, Favorites), {name} in the TV's search, Watch on TV, and the seasonal rows when Plex is not set up. Saving asks {name} for its name.",
+  "admin.mediaServer.addressHint": "Where {name}'s web page opens. The TVs never reach it: their posters come through Homeframe.",
+  "admin.mediaServer.keyHint.jellyfin": "In Jellyfin's administration settings: API Keys → add a key. Kept encrypted on this server; the TVs never see it.",
+  "admin.mediaServer.keyHint.emby": "In Emby: Settings → Advanced → API Keys → New API Key. Kept encrypted on this server; the TVs never see it.",
+  "admin.mediaServer.user": "User (optional)",
+  "admin.mediaServer.userHint": "Whose Continue watching, Next up and Favorites the TVs show, by the name you sign in to it with. Empty: its first administrator.",
+  "admin.mediaServer.save": "Connect",
+  "admin.mediaServer.saving": "Asking {name}…",
+  "admin.mediaServer.saved": "Connected to {server}. The TVs have its rows within a minute.",
+  "admin.mediaServer.version": "{name} {version}",
+  "admin.mediaServer.readNow": "Read now",
+  "admin.mediaServer.reading": "Reading…",
+  "admin.mediaServer.read": "Read. The TVs have the new rows within a minute.",
+  "admin.mediaServer.couldNotRead": "Could not read {name}.",
+  "admin.mediaServer.lastRead": "Rows read {ago}.",
+  "admin.mediaServer.notRead": "Not read yet.",
+  "admin.mediaServer.lastTry": "Last try: {error}",
+  "admin.mediaServer.turnOn": "A TV shows them once its Extras → Jellyfin and Emby rows is on.",
+  "admin.mediaServer.forgetConsequence": "Its rows leave the TVs, and its key is deleted from this server."
+}

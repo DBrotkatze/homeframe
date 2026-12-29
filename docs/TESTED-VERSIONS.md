@@ -12,6 +12,8 @@ supported** or **Known problem** ([INTEGRATIONS.md](INTEGRATIONS.md)).
 | Frigate | `frigate` | any | 0.18 |  |
 | Seerr (or Overseerr) | `overseerr` | any | 3.5 | Overseerr 1.33 and Seerr 3 both work. |
 | Plex | `plex` | any | 1.43 | Plex Media Server. |
+| Jellyfin | `jellyfin` | 10.9 | 10.11 | Tested with a stand-in; not yet with a real server. |
+| Emby | `emby` | 4.7 | 4.9 | Tested with a stand-in; not yet with a real server. |
 | Immich | `immich` | any | 3.4 | Immich 3 and the releases before it both work. |
 | Mealie | `mealie` | 1.0 | 3.32 |  |
 | HDHomeRun | `hdhomerun` | any | 20261224 | Antenna channels; the version is the tuner's firmware. No sign-in. |

@@ -32,6 +32,30 @@ class BoardPagesTest {
         assertEquals(null, BoardPages.page(emptyList(), 0))
     }
 
+    @Test fun `Back on a later page shows the first again, once, and only from the row`() {
+        // #353: one Back for the page, the next is Home's own
+        assertEquals(0, BoardPages.backTo(2, inRow = true))
+        assertEquals(null, BoardPages.backTo(0, inRow = true))
+        // the highlight on the apps or Plex rows: Back is Home's, whatever page is lit
+        assertEquals(null, BoardPages.backTo(2, inRow = false))
+    }
+
+    @Test fun `a later page goes back to the first on its own only once the highlight has left the row`() {
+        assertTrue(BoardPages.returns(1, inRow = false))
+        assertFalse(BoardPages.returns(1, inRow = true))
+        assertFalse(BoardPages.returns(0, inRow = false))
+    }
+
+    @Test fun `each page's tab has its own focus key, the one Up from the Plex tabs goes to`() {
+        assertEquals("page:0", BoardPages.tabKey(0))
+        assertEquals(listOf("page:0", "page:1"), pages.indices.map { BoardPages.tabKey(it) })
+        HomeFocus.pagesAt = 1
+        HomeFocus.rowAbovePlex = false
+        try {
+            assertTrue(HomeFocus.aboveTabs() === HomeFocus.req(BoardPages.tabKey(1)))
+        } finally { HomeFocus.pagesAt = null }
+    }
+
     @Test fun `the pages come in the tv's config`() {
         val cfg = json.decodeFromString(TvConfig.serializer(),
             """{"pages":[{"name":"Home","tiles":[{"entity":"light.lamp","label":"Lamp"}]},{"name":"Kids","tiles":[]}]}""")

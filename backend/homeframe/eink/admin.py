@@ -27,6 +27,7 @@ from homeframe.auth.users import User
 from homeframe.core.context import AppContext
 from homeframe.core.languages import validate_screen_locale
 from homeframe.eink import esphome, readers
+from homeframe.eink.data import board_for, named_pages_for
 from homeframe.eink.dither import LEVELS
 from homeframe.eink.models import (
     ID_PATTERN,
@@ -36,6 +37,7 @@ from homeframe.eink.models import (
     SIZES,
     EinkDisplay,
     RefreshSettings,
+    page_floor,
 )
 from homeframe.eink.render import MAX_SIZE, MIN_SIZE, Spec
 from homeframe.eink.service import EinkService
@@ -63,13 +65,29 @@ def _check_room_board(ctx: AppContext, room_id: str | None, board_id: str | None
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That board is not published")
 
 
+def board_pages(ctx: AppContext, display: EinkDisplay) -> list[dict[str, str]]:
+    """The named pages of the board a display reads (#353), `[{id, name}]`: what
+    its Settings offer to show alone. None for a board of one page."""
+    try:
+        pages = named_pages_for(ctx, board_for(ctx, display))
+    except Exception:  # noqa: BLE001 - the list still shows without them
+        return []
+    return [{"id": page["id"], "name": page["name"]} for page in pages if page.get("id")]
+
+
+def public(ctx: AppContext, display: EinkDisplay) -> dict:
+    """A display as the admin sees it, with its board's named pages."""
+    return {**display.public(), "board_pages": board_pages(ctx, display)}
+
+
 @router.get("/displays")
 def list_displays(
-    request: Request, _admin: User = Depends(require_admin)
+    request: Request, ctx: AppContext = Depends(get_context),
+    _admin: User = Depends(require_admin),
 ) -> dict:
     eink = service(request)
     return {
-        "displays": [d.public() for d in eink.store.list()],
+        "displays": [public(ctx, d) for d in eink.store.list()],
         "models": [
             {"id": m.id, "name": m.name, "protocol": m.protocol, "width": m.width,
              "height": m.height, "levels": m.levels, "note": m.note, "reader": m.reader}
@@ -207,8 +225,11 @@ class DisplayPatch(Placement):
     # Its own language; "" goes back to the house's.
     locale: str | None = Field(default=None, max_length=35)
     large_text: bool | None = None
-    # How often its pages turn on their own, in minutes; 0: never (EinkDisplay.page_minutes).
+    # How often its pages turn on their own, in minutes; 0: never (EinkDisplay.page_minutes),
+    # else at least the panel's floor (models.py page_floor).
     page_minutes: int | None = Field(default=None, ge=0, le=1440)
+    # The one named page it shows (EinkDisplay.named_page); "" goes back to every page in turn.
+    named_page: str | None = Field(default=None, max_length=32)
     # Explicit nulls clear these.
     clear_room: bool = False
     clear_board: bool = False
@@ -230,12 +251,21 @@ def patch_display(
         update["room_id"] = None
     if body.clear_board:
         update["board_id"] = None
+    if body.named_page is not None:
+        update["named_page"] = body.named_page or None
     try:
         changed = EinkDisplay.model_validate({**display.to_record(), **update})
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    floor = page_floor(changed.levels)
+    if body.page_minutes is not None and 0 < body.page_minutes < floor:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            f"Turn the page is at least {floor} minutes on this display")
+    if body.named_page and body.named_page not in {p["id"] for p in board_pages(ctx, changed)}:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            "Its board has no page by that name")
     eink.store.save(changed)
-    return {"display": changed.public()}
+    return {"display": public(ctx, changed)}
 
 
 @router.delete("/displays/{display_id}")

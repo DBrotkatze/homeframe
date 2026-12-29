@@ -58,7 +58,7 @@
   "admin.featureWhere.screen_sound": "Screens → the screen → Overview → Sound in other rooms (which speakers play in the screen's own room)",
   "admin.featureWhere.tv_music": "Screens → the TV → Buttons → One-press buttons and pop-ups → Speakers on the music card",
   "admin.featureWhere.youtube_wall": "Features → YouTube on wall screens, then Allow YouTube videos on each screen's Device page",
-  "admin.featureWhere.seasons": "Household → Seasons (Plex itself: Settings → Connections → Plex)",
+  "admin.featureWhere.seasons": "Household → Seasons (the server itself: Settings → Connections → Plex, Jellyfin or Emby)",
   "admin.featureWhere.plex_rows": "Screens → the TV → Home screen → Extras → Plex row (Plex itself: Settings → Connections → Plex)",
   "admin.featureWhere.house_guide": "Settings → Connections → Homedocs",
   "admin.featureWhere.live_tv": "Settings → Connections → HDHomeRun or Tunarr (the row: Screens → the TV → Home screen → Extras; the tile: Rooms → a room → Tiles & scenes)",
@@ -71,6 +71,7 @@
   "admin.featureWhere.packages": "Household → Packages",
   "admin.featureWhere.kids": "Household → Chores → Add a kid profile",
   "admin.featureWhere.allowance_money": "Household → Chores → Allowance wallets → Allowance money",
+  "admin.featureWhere.internet_time": "Household → Chores → Screen time → Internet time",
   "admin.featureWhere.ok_to_wake": "a screen's page → Night and resting → OK-to-wake clock; or People → a child → OK-to-wake clock",
   "admin.featureWhere.inbox_wall": "Household → Inbox → Inbox settings → Approve on wall screens",
   "admin.featureWhere.meal_plan": "Settings → Connections → Mealie",
@@ -88,5 +89,6 @@
   "admin.featureWhere.air_quality": "Settings → Calendars & weather → Air, pollen and UV",
   "admin.featureWhere.sensor_chores": "Household → Chores → Chores made by sensors",
   "admin.featureWhere.energy_screens": "Household → Energy",
-  "admin.featureWhere.game_mode": "Features → Game mode and playing now; Screens → the TV → Buttons → Game mode"
+  "admin.featureWhere.game_mode": "Features → Game mode and playing now; Screens → the TV → Buttons → Game mode",
+  "admin.featureWhere.library_rows": "Screens → the TV → Extras → Jellyfin and Emby rows (the server itself: Settings → Connections → Jellyfin or Emby)"
 }

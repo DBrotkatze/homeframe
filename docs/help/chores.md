@@ -2,7 +2,7 @@
 
 Chores, routines and rewards are set up under **Household → Chores** and ticked off on any screen from the house menu. Because Homeframe knows your home, four things go further than a paper chart: a sensor can create a chore, finishing the day's chores can switch something on, an away person's chore is offered to whoever is home, and pets get a "fed" row. A chore can also be [for anyone](#a-chore-for-anyone).
 
-Rewards go further too: [a goal to save for](#a-goal-to-save-for), [streaks](#streaks), [chores that take turns](#whose-turn-it-is) on a schedule, optional [allowance wallets](#allowance-wallets) with [allowance money](allowance-money.md) (chores that pay, a savings goal), [TV time for kids](#tv-time-for-kids) and [console time](#console-time). Each is off or invisible until you set it up.
+Rewards go further too: [a goal to save for](#a-goal-to-save-for), [streaks](#streaks), [chores that take turns](#whose-turn-it-is) on a schedule, optional [allowance wallets](#allowance-wallets) with [allowance money](allowance-money.md) (chores that pay, a savings goal), [TV time for kids](#tv-time-for-kids), [console time](#console-time) and [internet time](internet-time.md) through your router. Each is off or invisible until you set it up.
 
 ![A child's chore chart on a wall screen: today's chores, a bedtime routine, and what they unlock](../images/chores-kid.png)
 
@@ -210,6 +210,10 @@ At **Bedtime**, console time is over for the day whatever is left: the heads-up 
 **Turning off the plug cuts the console's power right away.** A game that isn't saved is lost, and cutting the power during a system update can harm the console. If your console's integration has a media player that can turn it off (an Xbox goes to sleep), pick that instead, or run a script that does something gentler first.
 
 The chore chart shows the time left under each kid's face ("Console · 20 min left"), and their page says when bedtime ends it ("Console time stops at 8:00 PM (bedtime)") and what's counting now ("Counting now: PS5"). A kid's own phone shows the same at the top of **Your chores**. A reward can add console minutes. A grown-up can add 15 minutes: **Console · +15 min** on the kid's page of the chore chart (a tap on a grown-up's own phone, their PIN on a wall), **+15 min** under **More console time (grown-up)** on a TV that asks who's watching (with their PIN), or **15 more minutes today** in the admin's row menu. Time counts every 15 seconds while the console is on.
+
+## Internet time
+
+A kid's phone, tablet or laptop can count against their internet time, and be paused at your router when it's up, at bedtime or while chores come first, through your router's Home Assistant integration (UniFi Network, FRITZ!Box Tools, OPNsense, or a script for AdGuard Home or Pi-hole). It's a beta feature, off until you turn it on under Household → Chores → **Screen time** → **Internet time**. See [Internet time](internet-time.md).
 
 ## In Home Assistant
 

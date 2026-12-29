@@ -213,6 +213,9 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-ui:$media3")
     implementation("androidx.security:security-crypto:1.1.0")
+    // The guests' Wi-Fi code (#370, GuestWifi.kt): ZXing's QR encoder, plain Java, no Android
+    // parts and nothing else pulled in (Apache-2.0); the same version as the tablet app.
+    implementation("com.google.zxing:core:3.6.0")
     // Installs the APK's baseline profile (src/main/baseline-prof.txt + the Compose libraries' own)
     // so ART compiles the UI code ahead of time; without it a sideloaded build ran interpreted /
     // JIT ("status=verify"), and Back to Home spent 464 ms just measuring (MOT-14, 2026-11-26).

@@ -2,7 +2,8 @@
  * Screen time (#344, backend api/allowance.py): each kid's daily minutes of a
  * kind ("tv" now; "console" and "internet" later), "chores first", and the
  * TV's own rules (which TVs ask "Who's watching?", each kid's apps), and the
- * consoles counted against console time (#341, backend consoles/).
+ * consoles counted against console time (#341, backend consoles/), and the
+ * devices paused at the router for internet time (#345, backend internet/).
  */
 
 import { request } from './http';
@@ -16,6 +17,8 @@ export interface Allowance {
   chores_first: boolean;
   /** Bedtime (#367): "HH:MM", after which the kind is over for the day; null: none. */
   bedtime?: string | null;
+  /** Until when bedtime lasts the next morning (#345), "HH:MM"; null: it ends at midnight. */
+  morning?: string | null;
   active: boolean;
 }
 
@@ -76,6 +79,53 @@ export interface ConsoleSetup {
   now: ConsoleNow[];
 }
 
+/** How a router blocks a device (#345): its switch off (UniFi, FRITZ Box), on (a firewall
+ *  rule), a script of the house's own, or nothing (only counted). */
+export type NetBlock = 'off' | 'on' | 'script' | 'none';
+export type NetRouter = 'unifi' | 'fritz' | 'opnsense' | 'adguard' | 'pihole' | 'other';
+
+/** A kid's network device for internet time (#345). */
+export interface NetDevice {
+  id: string;
+  name: string;
+  person: string;
+  /** A router's device tracker, a binary sensor or switch, or a data-rate sensor; '' nothing. */
+  online_entity: string;
+  /** For a data-rate sensor: in use at or above this, in its own unit; null is 0.1. */
+  rate: number | null;
+  block: NetBlock;
+  block_entity: string;
+  router: NetRouter;
+  active: boolean;
+}
+
+/** A kid's internet now: devices, what is counting, paused (until when) or blocked. */
+export interface InternetNow {
+  devices: number;
+  paused: boolean;
+  blocked: boolean;
+  counting: string[];
+  blocks: boolean;
+  until?: string;
+}
+
+export interface InternetSetup {
+  devices: NetDevice[];
+  now: Record<string, InternetNow>;
+  /** Whether the feature is switched on. */
+  on: boolean;
+}
+
+/** One of the router's own devices in Home Assistant, offered to give a kid. */
+export interface FoundDevice {
+  name: string;
+  online_entity: string;
+  block_entity: string;
+  block: NetBlock;
+  router: NetRouter;
+  platform: string;
+}
+
 export interface AllowanceSetup {
   allowances: Allowance[];
   warn_minutes: number;
@@ -84,6 +134,7 @@ export interface AllowanceSetup {
   today: Record<string, Record<string, AllowanceDay>>;
   tv: TvTime;
   consoles: ConsoleSetup;
+  internet?: InternetSetup;
 }
 
 const rule = (person: string, kind: string) =>
@@ -104,4 +155,7 @@ export const allowanceApi = {
   removeKidPin: (person: string) =>
     request<{ person: string; pin: boolean }>('DELETE', `/api/allowance/tv/pins/${encodeURIComponent(person)}`),
   saveConsoles: (consoles: Console[]) => request<ConsoleSetup>('PUT', '/api/allowance/consoles', { consoles }),
+  saveInternet: (devices: NetDevice[]) => request<InternetSetup>('PUT', '/api/allowance/internet', { devices }),
+  /** The router's own devices in Home Assistant (#345). */
+  foundInternet: () => request<{ devices: FoundDevice[] }>('GET', '/api/allowance/internet/found'),
 };

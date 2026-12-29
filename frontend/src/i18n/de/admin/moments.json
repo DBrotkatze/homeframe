@@ -106,5 +106,8 @@
   "admin.moments.wifi.wordsHint": "Der Code enthält das Passwort, ein Handy, das ihn scannt, kann sich also verbinden. Der Text ist für einen Laptop ohne Kamera.",
   "admin.moments.wifi.words.household": "Nicht auf Kind- oder Gast-Bildschirmen (sie zeigen den Code)",
   "admin.moments.wifi.words.everyone": "Auf jedem Bildschirm, der die Karte zeigt",
-  "admin.moments.wifi.guestNetwork": "Das ist mein Gästenetz, nicht das meiner eigenen Geräte"
+  "admin.moments.wifi.guestNetwork": "Das ist mein Gästenetz, nicht das meiner eigenen Geräte",
+  "admin.moments.wifi.hidden": "Das ist ein verstecktes Netz (es zeigt seinen Namen nicht)",
+  "admin.moments.wifi.tvs": "Fernseher, die es zeigen",
+  "admin.moments.wifi.tvsHint": "Ein angehakter Fernseher hat auf seinem Startbildschirm eine WLAN-Taste, die den Code öffnet. Ein Gast-Fernseher hat sie auch."
 }

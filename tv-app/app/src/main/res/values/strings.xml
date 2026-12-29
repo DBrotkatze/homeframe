@@ -481,6 +481,16 @@
     <string name="guide_title">Guide</string>
     <string name="guide_loading">Opening the guide…</string>
     <string name="guide_unavailable">The guide can\'t be read right now.</string>
+    <!-- the guests' Wi-Fi (#370, GuestWifiUi.kt) -->
+    <string name="wifi_title">Guest Wi-Fi</string>
+    <string name="wifi_loading">One moment</string>
+    <string name="wifi_none">The Wi-Fi is not set up yet: ask your host.</string>
+    <string name="wifi_network">Network</string>
+    <string name="wifi_password">Password</string>
+    <string name="wifi_scan">Point your phone\'s camera at the code to join.</string>
+    <string name="wifi_ask">No camera? Ask for the password.</string>
+    <string name="wifi_code">Code to join the Wi-Fi</string>
+    <string name="wifi_hidden">The network is hidden: on a laptop, add it by its name.</string>
     <string name="guide_none">The guide has no pages yet.</string>
     <string name="guide_page_unavailable">This page can\'t be read right now.</string>
     <string name="lists_details">Details</string>
@@ -659,6 +669,15 @@
     </string-array>
     <!-- Live TV (Tunarr, #310) -->
     <string name="settings_live_tv">Live TV row</string>
+    <string name="library_tab_next_up">Next up</string>
+    <string name="library_tab_favorites">Favorites</string>
+    <string name="library_tab_on">%1$s · %2$s</string>
+    <string name="library_install_app">Install the %1$s app on this TV to open it</string>
+    <string name="library_mark_failed">Couldn\'t reach %1$s</string>
+    <string name="library_open_app">Open %1$s</string>
+    <string name="search_in_library">In %1$s</string>
+    <string name="search_nothing_in_library">Nothing in %2$s for “%1$s”</string>
+    <string name="settings_library_rows">Jellyfin and Emby rows</string>
     <string name="settings_sports">Sports on the home screen</string>
     <string name="live_row">Live TV</string>
     <string name="live_next">Next %1$s · %2$s</string>

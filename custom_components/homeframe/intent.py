@@ -32,6 +32,10 @@ here is one, with its `description` and slots), or fired by a custom agent:
   gives it only when the house's voice ID (or the conversation's user) says a
   grown-up is speaking, only to a kid or a guest, and never a lock, the
   alarm, the garage, a door or the cameras.
+- `HomeframePauseInternet`: "pause Sam's internet", "pause the internet for
+  Sam for an hour", "turn Sam's internet back on" (#345). Homeframe does it
+  only when it recognizes a grown-up speaking, and only for a kid with
+  devices for internet time.
 
 Each one is a single call to Homeframe (`voice/action`), with the satellite it
 was said to; Homeframe finds the screens, holds a Kid or Guest screen's voice
@@ -61,6 +65,7 @@ from .const import (
     INTENT_ADD_TO_LIST,
     INTENT_CLEAR_SCREEN,
     INTENT_GRANT_ACCESS,
+    INTENT_PAUSE_INTERNET,
     INTENT_REQUEST_MEDIA,
     INTENT_SEND_MESSAGE,
     INTENT_SHOW_CAMERA,
@@ -572,6 +577,36 @@ class GrantAccessIntent(intent.IntentHandler):
         return response
 
 
+class PauseInternetIntent(intent.IntentHandler):
+    """"Pause Sam's internet", "turn Sam's internet back on" (#345)."""
+
+    intent_type = INTENT_PAUSE_INTERNET
+    description = (
+        "Pauses a kid's internet at the house's router, or turns it back on. who: the kid's "
+        "name. state: 'pause' or 'resume'. duration: for a pause, how long, as said ('an "
+        "hour', '30 minutes'), at most a day; leave it out to pause until it is resumed. "
+        "Homeframe does it only when it recognizes a grown-up speaking."
+    )
+    slot_schema = {
+        vol.Required("who"): cv.string,
+        vol.Optional("state"): vol.In(["pause", "resume"]),
+        vol.Optional("duration"): cv.string,
+    }
+
+    async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
+        slots = self.async_validate_slots(intent_obj.slots)
+        who, duration = _said(slots, "who"), _said(slots, "duration")
+        if not duration and " for " in who:
+            # "pause the internet for Mia for 30 minutes": the wildcard took it all.
+            who, duration = (part.strip() for part in who.split(" for ", 1))
+        payload: dict[str, Any] = {"action": "internet", "who": who,
+                                   "state": _said(slots, "state") or "pause"}
+        if duration:
+            payload["duration"] = duration
+        response, _answer = await _voice_action(intent_obj, payload)
+        return response
+
+
 async def async_setup_intents(hass: HomeAssistant) -> None:
     """Register the intents once. Home Assistant's intent integration calls this
     itself (this module is an intent platform), and so does `async_setup`, for
@@ -582,6 +617,7 @@ async def async_setup_intents(hass: HomeAssistant) -> None:
     if INTENT_SEND_MESSAGE not in known:
         intent.async_register(hass, SendMessageIntent())
     for handler in (ShowCameraIntent(), ShowOnScreenIntent(), ClearScreenIntent(),
-                    AddToListIntent(), WhatsOnIntent(), GrantAccessIntent()):
+                    AddToListIntent(), WhatsOnIntent(), GrantAccessIntent(),
+                    PauseInternetIntent()):
         if handler.intent_type not in known:
             intent.async_register(hass, handler)

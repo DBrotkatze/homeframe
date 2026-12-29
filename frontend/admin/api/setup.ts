@@ -56,7 +56,7 @@ export const setupGuideApi = {
 
 export type SetupStepId =
   | 'welcome' | 'ha' | 'rooms' | 'people' | 'have' | 'sources'
-  | 'frigate' | 'immich' | 'media' | 'music' | 'mqtt' | 'mealie'
+  | 'frigate' | 'immich' | 'media' | 'media_server' | 'music' | 'mqtt' | 'mealie'
   | 'pictures' | 'screen' | 'done';
 
 export type SetupStepState = 'done' | 'skipped';

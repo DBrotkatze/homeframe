@@ -9,8 +9,8 @@
 import type { ComponentType } from 'react';
 
 import {
-  Frigate, HaHooks, Hdhomerun, HomeAssistant, Homedocs, Immich, Kroger, Mealie, Mqtt, MusicAssistant, Overseerr, Plex, Tunarr,
-  WatchTargets,
+  Emby, Frigate, HaHooks, Hdhomerun, HomeAssistant, Homedocs, Immich, Jellyfin, Kroger, Mealie, Mqtt, MusicAssistant, Overseerr,
+  Plex, Tunarr, WatchTargets,
 } from '../Connections';
 
 export interface ConnectionForm {
@@ -26,6 +26,8 @@ export const CONNECTION_FOR: Record<string, ConnectionForm> = {
   music_assistant: { section: 'connection-music', Form: MusicAssistant },
   overseerr: { section: 'connection-overseerr', Form: Overseerr },
   plex: { section: 'plex', Form: Plex },
+  jellyfin: { section: 'connection-jellyfin', Form: Jellyfin },
+  emby: { section: 'connection-emby', Form: Emby },
   immich: { section: 'connection-immich', Form: Immich },
   mealie: { section: 'connection-mealie', Form: Mealie },
   tunarr: { section: 'connection-tunarr', Form: Tunarr },

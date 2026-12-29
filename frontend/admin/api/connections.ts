@@ -112,6 +112,13 @@ export const serviceConnectionsApi = {
   saveTunarr: (body: { base_url: string }) => request<TunarrStatus & { channels: number }>('PUT', '/api/tunarr/config', body),
   forgetTunarr: () => request<TunarrStatus>('DELETE', '/api/tunarr/config'),
   tunarrOptions: (body: { convert_sound?: boolean }) => request<TunarrStatus>('PUT', '/api/tunarr/options', body),
+  /** Jellyfin and Emby (#354): saving asks the server for its name and the user, and saves only then. The key is never returned. */
+  getMediaServers: () => request<{ servers: MediaServerStatus[] }>('GET', '/api/media-servers'),
+  saveMediaServer: (kind: MediaServerKind, body: { base_url: string; api_key?: string; user: string }) =>
+    request<{ servers: MediaServerStatus[]; connected: MediaServerStatus }>('PUT', `/api/media-servers/${kind}`, body),
+  forgetMediaServer: (kind: MediaServerKind) => request<{ servers: MediaServerStatus[] }>('DELETE', `/api/media-servers/${kind}`),
+  refreshMediaServer: (kind: MediaServerKind) =>
+    request<{ servers: MediaServerStatus[]; ok: boolean }>('POST', `/api/media-servers/${kind}/refresh`),
   /** The house guide (Homedocs): saving reads what the link shares, and saves only when it shares pages. */
   getHouseGuide: () => request<HouseGuideStatus>('GET', '/api/house-guide/config'),
   saveHouseGuide: (body: { link: string }) => request<HouseGuideStatus & { pages: number }>('PUT', '/api/house-guide/config', body),
@@ -259,6 +266,26 @@ export interface HdhrFound {
 export type HdhrTest =
   | { ok: false; error: string }
   | { ok: true; model: string; tuner_count: number; free_tuners: number; channels: number; drm_skipped: number; guide: 'ok' | 'off' | 'failed'; guide_error?: string };
+
+export type MediaServerKind = 'jellyfin' | 'emby';
+
+/** GET /api/media-servers: one server's connection (never its key). */
+export interface MediaServerStatus {
+  kind: MediaServerKind;
+  name: string;
+  configured: boolean;
+  base_url: string;
+  has_key: boolean;
+  /** Whose rows: empty for the server's first administrator. */
+  user: string;
+  /** What the server said it is when it was saved. */
+  server: { name?: string; version?: string; id?: string };
+  /** When its rows were last read (epoch seconds), and why the last read failed. */
+  read_at: number | null;
+  error: string;
+  /** How many titles each row has now. */
+  rows: Record<string, number>;
+}
 
 /** GET /api/tunarr/config: the address Homeframe and the TVs reach Tunarr at, and the version it said. */
 export interface TunarrStatus {

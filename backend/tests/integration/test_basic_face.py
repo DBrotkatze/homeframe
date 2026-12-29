@@ -814,3 +814,27 @@ def test_a_deleted_screens_icon_opens_nothing(house) -> None:
         assert icon.get("/api/basic/face").status_code == 401
         assert _first_open(icon, unspent).status_code == 303
         assert _first_open(icon, unspent).headers["location"] == "/pair"
+
+
+def test_the_air_is_said_on_the_page_when_it_matters(house, monkeypatch) -> None:
+    """#371: the air's most pressing line, in the screen's words; none when
+    the air, pollen and UV are fine or the feature is off."""
+    from homeframe.air import service as air
+
+    admin, token = house
+    with without_session(admin) as raw:
+        assert face(raw, token)["air"] is None
+    told: list[str] = []
+
+    class Air:
+        def line(self, tag):
+            told.append(tag)
+            return {"text": "Tree pollen high today", "kind": "pollen"}
+
+    monkeypatch.setattr(air, "air_of", lambda ctx: Air())
+    with without_session(admin) as raw:
+        said = face(raw, token)
+        page = raw.get("/basic", headers={"X-Panel-Token": token}).text
+    assert said["air"] == "Tree pollen high today"
+    assert told and told[0].startswith("en")
+    assert 'id="air"' in page

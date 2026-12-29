@@ -16,12 +16,14 @@ from homeframe.integrations.connections import (
     Todoist,
 )
 from homeframe.integrations.services import (
+    Emby,
     Frigate,
     Hdhomerun,
     HomeAssistant,
     Homedocs,
     Immich,
     Integration,
+    Jellyfin,
     Mealie,
     Mqtt,
     MusicAssistant,
@@ -43,6 +45,8 @@ ALL: tuple[Integration, ...] = (
     Immich(),
     MusicAssistant(),
     Plex(),
+    Jellyfin(),
+    Emby(),
     Frigate(),
     Seerr(),
     Mealie(),

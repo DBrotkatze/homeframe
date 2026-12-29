@@ -48,6 +48,14 @@ class ModelTest {
         assertEquals(null, InfoPanel.energy(json.decodeFromString<Bundle>("{}").energy, listOf("energy")))
     }
 
+    @Test fun airLineShowsOnlyWhereTheInfoCardTicksIt() {
+        val b = json.decodeFromString<Bundle>("""{"air":{"text":"Tree pollen high today","kind":"pollen"}}""")
+        assertEquals("Tree pollen high today", InfoPanel.air(b.air, listOf("air"))?.text)
+        assertEquals("🌼", InfoPanel.air(b.air, listOf("air"))?.icon)
+        assertEquals(null, InfoPanel.air(b.air, listOf("energy")))
+        assertEquals(null, InfoPanel.air(json.decodeFromString<Bundle>("{}").air, listOf("air")))
+    }
+
     @Test fun emptyBundleHasSafeDefaults() {
         val b = json.decodeFromString<Bundle>("{}")
         assertEquals("frame", b.config.layout)

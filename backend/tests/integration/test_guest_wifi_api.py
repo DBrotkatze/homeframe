@@ -4,11 +4,16 @@ the screens it is for, the password in words only where the profile allows."""
 
 from __future__ import annotations
 
+import asyncio
+import json
+import time
+
 import pytest
 
 from homeframe.models.panel import Room
 from homeframe.moments import wifi as guest_wifi
-from homeframe.tv import pubsub
+from homeframe.tv import ha_proxy, pubsub, tv_api
+from homeframe.tv import store as tv_store
 from tests.conftest import AdminClient, without_session
 from tests.doubles.boards import window_board
 
@@ -169,3 +174,60 @@ def test_only_an_admin_sets_it(house) -> None:
     with without_session(admin) as anonymous:
         assert anonymous.put("/api/moments/wifi", json={"ssid": "x"}).status_code in (401, 403)
         assert anonymous.get("/api/moments/wifi").status_code in (401, 403, 404)
+
+
+def _ask_tv(app, tv_id: str) -> dict:
+    ha_proxy.bind(app.state.ctx)
+    sent: list[dict] = []
+
+    async def send(message: dict) -> None:
+        sent.append(message)
+
+    asyncio.run(ha_proxy.TvHaSession(tv_id, send).handle_tv({"id": 3, "type": "tv_wifi"}))
+    [answer] = sent
+    assert answer["type"] == "tv_answer" and answer["id"] == 3
+    return answer
+
+
+def test_a_tv_shows_it_only_where_it_is_ticked_or_a_guest(house, app, monkeypatch) -> None:
+    """#370: Homeframe for TV's Wi-Fi screen, as the walls' card."""
+    admin, ctx, _ = house
+    for tv_id, name in (("den", "Den TV"), ("office", "Office TV"), ("lobby", "Lobby TV")):
+        tv_store.x(
+            "insert into tvs (id, room, name, token_hash, config, created) values (?,?,?,?,?,?)",
+            tv_id, "kitchen", name, f"hash-{tv_id}", json.dumps({}), time.time(),
+        )
+    for part in ("permissions", "appearance", "screensavers"):
+        monkeypatch.setattr(tv_api, part, getattr(ctx, part))
+    _assign(admin, screens={"panel:guest-tab": {"profile": "guest"},
+                            "panel:kids-tab": {"profile": "kid"},
+                            "tv:lobby": {"profile": "guest"}})
+    listed = admin.get("/api/moments").json()["tvs"]
+    assert [t["id"] for t in listed] == ["den", "lobby", "office"]
+    saved = admin.put("/api/moments/wifi", json={
+        "ssid": "CAFE", "password": PASSWORD, "guest_network": True, "tvs": ["den"],
+        "hidden": True,
+    })
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["wifi"]["tvs"] == ["den"] and saved.json()["wifi"]["hidden"] is True
+
+    def bundle(tv_id: str) -> dict:
+        [row] = tv_store.q("select * from tvs where id = ?", tv_id)
+        return asyncio.run(tv_api.bundle_for(row))
+
+    # The config says only that it has the screen: never the password.
+    den = bundle("den")
+    assert den["wifi"] is True and PASSWORD not in json.dumps(den)
+    assert bundle("lobby")["wifi"] is True
+    assert "wifi" not in bundle("office")
+    qr = f'WIFI:T:WPA;S:"CAFE";P:{PASSWORD};H:true;;'
+    assert _ask_tv(app, "den") == {"type": "tv_answer", "id": 3, "ok": True, "wifi": {
+        "ssid": "CAFE", "security": "WPA", "qr": qr, "words": True, "hidden": True,
+        "password": PASSWORD}}
+    # A Guest TV: the code and the name, not the password in words.
+    lobby = _ask_tv(app, "lobby")["wifi"]
+    assert lobby["words"] is False and "password" not in lobby and lobby["qr"] == qr
+    assert _ask_tv(app, "office")["ok"] is False
+    # Unticked again: the den's button goes.
+    admin.put("/api/moments/wifi", json={"ssid": "CAFE", "tvs": []})
+    assert "wifi" not in bundle("den") and _ask_tv(app, "den")["ok"] is False

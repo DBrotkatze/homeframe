@@ -70,6 +70,7 @@
   "admin.featureName.packages": "Pakete",
   "admin.featureName.kids": "Kinderprofile",
   "admin.featureName.allowance_money": "Taschengeld",
+  "admin.featureName.internet_time": "Internetzeit",
   "admin.featureName.ok_to_wake": "Wecken-erlaubt-Uhr",
   "admin.featureName.inbox_wall": "Posteingangs-Genehmigungen auf Wandbildschirmen",
   "admin.featureName.meal_plan": "Essensplan",
@@ -88,5 +89,6 @@
   "admin.featureName.air_quality": "Luftqualität, Pollen und UV",
   "admin.featureName.sensor_chores": "Aufgaben von Sensoren",
   "admin.featureName.energy_screens": "Energie auf den Bildschirmen",
-  "admin.featureName.game_mode": "Spielmodus und „Spielt gerade“"
+  "admin.featureName.game_mode": "Spielmodus und „Spielt gerade“",
+  "admin.featureName.library_rows": "Jellyfin- und Emby-Reihen auf TVs"
 }

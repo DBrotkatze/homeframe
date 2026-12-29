@@ -77,6 +77,7 @@ NAMES: tuple[str, ...] = (
     "mealie",
     "mealplan",
     "media",
+    "media_servers",
     "messages",
     "moments",
     "music",
