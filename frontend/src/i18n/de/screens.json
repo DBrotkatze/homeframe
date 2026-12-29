@@ -243,6 +243,8 @@
   "messages.for": "Für {name}",
   "messages.forFrom": "Für {name}, von {from}",
   "messages.forRoom": "Für alle in {room}",
+  "messages.forEveryone": "Für alle",
+  "messages.forEveryoneFrom": "Für alle, von {from}",
   "messages.privateFor": "Nachricht für {name}",
   "messages.privateHint": "Privat: Tippe auf Zeigen, um sie zu lesen",
   "messages.show": "Zeigen",

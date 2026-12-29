@@ -352,7 +352,7 @@ screen id is `tv:<id>` (see `screens`).
 | `alert` | screens | `key`, `title`, `message`, `severity` (`info`, `warn`, `alert`, `critical`), `kind`, `rooms`, `camera`, `seconds` (0: until cleared), `clear` |
 | `clear_alert` | screens | `key` |
 | `announce` | screens | `message`, `title`, `seconds` (10–600), `rooms`, `chime` |
-| `notify_person` | screens | `person` (a name or `person.*`) or `room`, `message`, `urgent`, `hours`: a message for a person, routed to the screen nearest them ([MESSAGES.md](MESSAGES.md)); the key's name is who it is from |
+| `notify_person` | screens | `person` (a name or `person.*`), `room` or `everyone: true` (every screen, TV and phone), `message`, `urgent`, `hours`: a message for a person, routed to the screen nearest them ([MESSAGES.md](MESSAGES.md)); the key's name is who it is from |
 | `frame` | screens | `screen` (a Frame's id), `action` (`next`, `previous`, `pause`, `resume` or `album`), `album` (with `album`: an album id, empty for its screensaver's photos): a Frame's controls ([help/frames.md](help/frames.md)) |
 | `add_list_item` | lists | `list` (id or name), `item` |
 | `complete_list_item` | lists | `list`, `item` (its words or uid), `done` (true) |

@@ -328,6 +328,8 @@
   "messages.for": "إلى {name}",
   "messages.forFrom": "إلى {name}، من {from}",
   "messages.forRoom": "إلى كل من في {room}",
+  "messages.forEveryone": "إلى الجميع",
+  "messages.forEveryoneFrom": "إلى الجميع، من {from}",
   "messages.privateFor": "رسالة إلى {name}",
   "messages.privateHint": "خاصة: اضغط «إظهار» لقراءتها",
   "messages.show": "إظهار",
