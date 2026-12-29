@@ -114,7 +114,8 @@ def test_an_open_network_needs_no_password(house) -> None:
     moment_settings.set_wifi(ctx, "Cafe", "", "nopass")
     card = asyncio.run(wifi.card_for_screen(ctx, "kitchen"))
     assert card == {"ssid": "Cafe", "security": "nopass", "words": True,
-                    "qr": "WIFI:T:nopass;S:Cafe;;"}
+                    # "Cafe" is all hex digits: quoted, so it is read as the name (#370)
+                    "qr": 'WIFI:T:nopass;S:"Cafe";;'}
 
 
 def test_the_settings_refuse_what_cannot_be_a_password_or_a_screen() -> None:
@@ -146,8 +147,8 @@ def test_a_hidden_network_says_so_in_its_code(house) -> None:
     card = asyncio.run(wifi.card_for_screen(ctx, "kitchen"))
     assert card["qr"] == "WIFI:T:WPA;S:Visitors;P:typed-in-42;H:true;;"
     assert card["hidden"] is True
-    details = {"ssid": "Cafe", "password": "", "security": "nopass", "hidden": True}
-    assert moment_settings.wifi_qr_text(details) == "WIFI:T:nopass;S:Cafe;H:true;;"
+    details = {"ssid": "Corner shop", "password": "", "security": "nopass", "hidden": True}
+    assert moment_settings.wifi_qr_text(details) == "WIFI:T:nopass;S:Corner shop;H:true;;"
 
 
 def test_only_the_tvs_it_is_for_show_it(house) -> None:

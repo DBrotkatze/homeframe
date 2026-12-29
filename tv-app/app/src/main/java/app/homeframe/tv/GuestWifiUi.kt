@@ -74,7 +74,7 @@ private fun QrCode(text: String, says: String, modifier: Modifier) {
         val cell = size.minDimension / box
         for (y in 0 until modules.size) for (x in 0 until modules.size) {
             if (!modules.dark(x, y)) continue
-            // a hair over a cell, so no seam shows between neighbours
+            // a hair over a cell, so no seam shows between neighbors
             drawRect(Color.Black, Offset((x + GuestWifi.QUIET) * cell, (y + GuestWifi.QUIET) * cell), Size(cell + .5f, cell + .5f))
         }
     }
