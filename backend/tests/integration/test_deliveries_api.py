@@ -122,7 +122,7 @@ def test_a_guest_screen_is_told_of_the_package_never_its_camera(
     assert saved.status_code == 200, saved.text
     with without_session(admin_client) as anonymous:
         guest = anonymous.get("/api/deliveries", headers=headers).json()["packages"]["porch"]
-        assert guest["camera"] is None and guest["snapshot"] is None and guest["since"]
+        assert guest["camera"] is None and guest["snapshot"] is None and "place" in guest
         alerts = anonymous.get("/api/alerts/live", headers=headers).json()["alerts"]
         alert = next(a for a in alerts if a.get("key") == "packages-porch")
         assert alert["camera"] is None and alert["name"] == "A package is at the door"
