@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from homeframe.core.logging import get_logger
+from homeframe.mediaserver.client import MediaServerError
 from homeframe.seasons import calendar, matching
 from homeframe.seasons.model import builtin, check_seasons
 from homeframe.seasons.plex import PlexError, PlexLibrary
@@ -135,6 +136,24 @@ def _poster(rating_key: str) -> str:
     return f"/plex/poster/{rating_key}"
 
 
+def _row_item(item: dict[str, Any]) -> dict[str, Any]:
+    """One title of a season's row. A Jellyfin or Emby title says which server
+    (the TV opens it in that app) and has its poster from that server's artwork."""
+    server = str(item.get("server") or "")
+    key = item["rating_key"]
+    out = {"rating_key": key, "title": item.get("title") or "", "year": item.get("year"),
+           "type": item.get("type") or "movie"}
+    if not item.get("thumb"):
+        out["poster"] = ""
+    elif server:
+        out["poster"] = f"/media/{server}/image/{key}/poster"
+    else:
+        out["poster"] = _poster(key)
+    if server:
+        out["server"] = server
+    return out
+
+
 class SeasonalRows:
     def __init__(self, store: SeasonStore, cache_dir: Path, library: PlexLibrary | None = None,
                  clock: Callable[[], date] = today, requests: SeasonRequests | None = None) -> None:
@@ -151,8 +170,12 @@ class SeasonalRows:
         self.scanned_at = 0.0
         self.error = ""
         self._scan_active: list[str] = []
+        self._scanned_from = ""
         self._memo: tuple[Any, list[dict[str, Any]]] | None = None
         self._sent: Any = None
+        # The house's Jellyfin and Emby servers (mediaserver/service.py), bound at
+        # startup: the library is read from the first of them when Plex is not set up.
+        self.media: Callable[[], Any] | None = None
         self._load()
 
     def day(self) -> date:
@@ -168,13 +191,24 @@ class SeasonalRows:
         self._set_items(body.get("items") or [])
         self.scanned_at = float(body.get("scanned_at") or 0)
         self._scan_active = list(body.get("active") or [])
+        self._scanned_from = str(body.get("source") or "plex")
 
     def _set_items(self, items: list[dict[str, Any]]) -> None:
         self._items = [i for i in items if isinstance(i, dict) and i.get("rating_key")]
         self._by_key = {str(i["rating_key"]): i for i in self._items}
 
+    def source(self) -> str:
+        """Where the library is read from: "plex" while Plex is set up, else the first
+        Jellyfin or Emby server set up ("jellyfin" / "emby"), else ""."""
+        if self.store.plex_public()["configured"]:
+            return "plex"
+        servers = self.media() if self.media is not None else None
+        kinds = servers.config.kinds() if servers is not None else []
+        return kinds[0] if kinds else ""
+
     def library_public(self) -> dict[str, Any]:
         return {
+            "source": self.source(),
             "scanned_at": self.scanned_at,
             "items": len(self._items),
             "movies": sum(1 for i in self._items if i.get("type") == "movie"),
@@ -193,12 +227,19 @@ class SeasonalRows:
         """Read the library again. A failed scan keeps the last good one."""
         async with self._lock:
             seasons = [s for s in self.store.seasons() if s["enabled"]]
+            collections = sorted({w for s in seasons for w in s["collections"]})
+            source = self.source()
             try:
-                items = await self.library.scan(
-                    collections=sorted({w for s in seasons for w in s["collections"]}),
-                    labels=sorted({w for s in seasons for w in s["labels"]}),
-                )
-            except PlexError as exc:
+                if source in ("", "plex"):
+                    items = await self.library.scan(
+                        collections=collections,
+                        labels=sorted({w for s in seasons for w in s["labels"]}),
+                    )
+                else:
+                    # Jellyfin and Emby: their tags are the labels (mediaserver/rows.py).
+                    assert self.media is not None
+                    items = await self.media().scan(source, collections=collections)
+            except (PlexError, MediaServerError) as exc:
                 self.error = str(exc)
                 log.warning("seasons_library_scan_failed", error=self.error, code=exc.code)
                 return {**self.library_public(), "ok": False}
@@ -206,6 +247,7 @@ class SeasonalRows:
             self.scanned_at = time.time()
             self.error = ""
             self._scan_active = self.active_ids()
+            self._scanned_from = source or "plex"
             self._memo = None
             self._cache.parent.mkdir(parents=True, exist_ok=True)
             partial = self._cache.with_suffix(".part")
@@ -214,6 +256,7 @@ class SeasonalRows:
                     {
                         "scanned_at": self.scanned_at,
                         "active": self._scan_active,
+                        "source": self._scanned_from,
                         "items": self._items,
                     }
                 )
@@ -285,10 +328,7 @@ class SeasonalRows:
                 tiles = []
             if picked or tiles:
                 out.append({"id": season["id"], "title": season["title"], "items": [
-                    {"rating_key": m.item["rating_key"], "title": m.item.get("title") or "",
-                     "year": m.item.get("year"), "type": m.item.get("type") or "movie",
-                     "poster": _poster(m.item["rating_key"]) if m.item.get("thumb") else ""}
-                    for m in picked
+                    _row_item(m.item) for m in picked
                 ] + tiles})
         self._memo = (key, out)
         return out
@@ -389,9 +429,11 @@ class SeasonalRows:
     # --- the daily round ------------------------------------------------------
 
     def _stale(self) -> bool:
-        if not self.store.plex_public()["configured"]:
+        source = self.source()
+        if not source:
             return False
         return (time.time() - self.scanned_at > RESCAN_AFTER
+                or source != self._scanned_from
                 or sorted(self.active_ids()) != sorted(self._scan_active))
 
     def _signature(self) -> str:

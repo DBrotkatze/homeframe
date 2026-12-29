@@ -1,0 +1,21 @@
+{
+  "admin.mediaServer.hint": "اختياري. صفوف {name} على أجهزة التلفاز (الجديد، ومتابعة المشاهدة، والتالي، والمفضلة)، و{name} في بحث التلفاز، و«شاهد على التلفاز»، والصفوف الموسمية حين لا يكون Plex مُعدًّا. عند الحفظ يُسأل {name} عن اسمه.",
+  "admin.mediaServer.addressHint": "حيث تُفتح صفحة {name} على الويب. لا تصل إليه أجهزة التلفاز أبدًا: ملصقاتها تأتي عبر Homeframe.",
+  "admin.mediaServer.keyHint.jellyfin": "في إعدادات الإدارة في Jellyfin: مفاتيح API → أضف مفتاحًا. يُحفظ مشفّرًا على هذا الخادم؛ ولا تراه أجهزة التلفاز أبدًا.",
+  "admin.mediaServer.keyHint.emby": "في Emby: الإعدادات → متقدم → مفاتيح API → مفتاح API جديد. يُحفظ مشفّرًا على هذا الخادم؛ ولا تراه أجهزة التلفاز أبدًا.",
+  "admin.mediaServer.user": "المستخدم (اختياري)",
+  "admin.mediaServer.userHint": "مَن تعرض أجهزة التلفاز متابعة مشاهدته والتالي والمفضلة لديه، بالاسم الذي يسجّل الدخول به. فارغ: أول مسؤول فيه.",
+  "admin.mediaServer.save": "اتصال",
+  "admin.mediaServer.saving": "جارٍ سؤال {name}…",
+  "admin.mediaServer.saved": "تم الاتصال بـ {server}. تصل صفوفه إلى أجهزة التلفاز خلال دقيقة.",
+  "admin.mediaServer.version": "{name} {version}",
+  "admin.mediaServer.readNow": "اقرأ الآن",
+  "admin.mediaServer.reading": "جارٍ القراءة…",
+  "admin.mediaServer.read": "تمت القراءة. تصل الصفوف الجديدة إلى أجهزة التلفاز خلال دقيقة.",
+  "admin.mediaServer.couldNotRead": "تعذّرت قراءة {name}.",
+  "admin.mediaServer.lastRead": "قُرئت الصفوف {ago}.",
+  "admin.mediaServer.notRead": "لم تُقرأ بعد.",
+  "admin.mediaServer.lastTry": "آخر محاولة: {error}",
+  "admin.mediaServer.turnOn": "يعرضها التلفاز بعد تشغيل «صفوف Jellyfin وEmby» في الإضافات.",
+  "admin.mediaServer.forgetConsequence": "تختفي صفوفه من أجهزة التلفاز، ويُحذف مفتاحه من هذا الخادم."
+}

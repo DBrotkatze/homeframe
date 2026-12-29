@@ -188,6 +188,10 @@ def _record_configured(ctx: Any, record: str) -> Answer:
         from homeframe.house_guide.service import guide_of
 
         return guide_of(ctx).config.is_configured
+    if record in ("jellyfin", "emby"):
+        from homeframe.mediaserver.service import media_servers_of
+
+        return media_servers_of(ctx).config.configured(record)
     if record == "hdhomerun":
         from homeframe.hdhomerun.service import hdhomerun_of
 
@@ -606,6 +610,8 @@ _SERVER_CHECKS: dict[str, Callable[[Probe], Answer]] = {
     "local_accounts_answering": lambda probe: _local_accounts_answering(probe),
     "tunarr_guide_read": lambda probe: _tunarr_guide_read(probe),
     "homedocs_read": lambda probe: _homedocs_read(probe),
+    "jellyfin_rows_read": lambda probe: _media_server_read(probe, "jellyfin"),
+    "emby_rows_read": lambda probe: _media_server_read(probe, "emby"),
     "hdhomerun_lineup_read": lambda probe: _hdhomerun_lineup_read(probe),
     "kroger_signed_in": lambda probe: _kroger_signed_in(probe),
     "watch_targets_set": lambda probe: bool(probe.ctx.watch_targets.list()),
@@ -641,6 +647,16 @@ def _homedocs_read(probe: Probe) -> Answer:
     if service.error:
         return False
     return True if service.has_read else None
+
+
+def _media_server_read(probe: Probe, kind: str) -> Answer:
+    """Jellyfin's or Emby's rows were read, and the last read did not fail."""
+    from homeframe.mediaserver.service import media_servers_of
+
+    service = media_servers_of(probe.ctx)
+    if kind in service.errors:
+        return False
+    return True if service.read_at.get(kind) else None
 
 
 def _hdhomerun_lineup_read(probe: Probe) -> Answer:

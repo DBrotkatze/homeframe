@@ -3,7 +3,7 @@
  *
  * In place of the whole Features catalog on a first run: what Home Assistant
  * already has (lights, thermostats, people…), then a short checklist of the
- * things a home may or may not have (cameras, Plex, Music Assistant, calendars,
+ * things a home may or may not have (cameras, Plex, Jellyfin or Emby, Music Assistant, calendars,
  * photos, TVs, tablets, wall screens, recipes), with what Home Assistant shows
  * ticked already. Saving turns on the starter set that goes with the answers;
  * nothing is ever turned off, and everything else stays under Features.
@@ -22,7 +22,7 @@ import { Button, Check, Chip, Note, Status } from '../ui/ad';
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
 /** Every item the server knows, so a checklist that failed to load still has its lines. */
-export const HAVE_IDS = ['cameras', 'plex', 'music', 'calendars', 'photos', 'tvs', 'tablets', 'walls', 'recipes'];
+export const HAVE_IDS = ['cameras', 'plex', 'media_server', 'music', 'calendars', 'photos', 'tvs', 'tablets', 'walls', 'recipes'];
 
 /** `saver`: the guide's Next saves the answers through it (null when it could not). */
 export type HaveSaver = MutableRefObject<(() => Promise<string[] | null>) | null>;

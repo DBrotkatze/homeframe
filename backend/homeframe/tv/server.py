@@ -163,6 +163,10 @@ def bind(ctx: Any) -> None:
 
     tv_api.antenna = hdhomerun_of(ctx)
     tv_api.plex_rows = getattr(ctx, "plex_rows", None)
+    # Jellyfin and Emby (#354, mediaserver/): the TVs' library rows, search and artwork.
+    from homeframe.mediaserver.service import media_servers_of
+
+    tv_api.media_servers = media_servers_of(ctx)
     tv_api.panel_display = ctx.house.display
     # Notes reach the walls too (tv/notes.py), from the voice bridge as well.
     tv_api.notes_changed = lambda: notes.changed(ctx)
@@ -321,6 +325,10 @@ class TvRuntime:
             self._tasks.append(
                 asyncio.get_running_loop().create_task(ctx.plex_rows.loop(tvs.push_all))
             )
+        # Jellyfin's and Emby's rows, read every few minutes while one is set up.
+        if tv_api.media_servers is not None:
+            self._tasks.append(asyncio.get_running_loop().create_task(
+                tv_api.media_servers.loop(tvs.push_all)))
         self._ctx = ctx
         # Whether each TV set is really on (HA's webOS entity, the set's port, or HDMI
         # hot-plug over ADB), for HA's power logic.

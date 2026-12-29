@@ -17,6 +17,8 @@ what works, then what is not set up yet.
 | Immich | Settings → Connections → Immich |
 | Music Assistant | Settings → Connections → Music Assistant |
 | Plex | Settings → Connections → Plex |
+| Jellyfin | Settings → Connections → Jellyfin |
+| Emby | Settings → Connections → Emby |
 | Frigate | Settings → Connections → Frigate |
 | Seerr (or Overseerr) | Settings → Connections → Seerr |
 | Mealie | Settings → Connections → Mealie |
@@ -150,7 +152,6 @@ raise its `newest`. When a release is found to break something, add it under
 
 ## Not on the page yet
 
-- **Jellyfin**: Homeframe does not connect to Jellyfin.
 - The community gallery and the update check reach GitHub, but they are
   Homeframe's own, not a service you set up.
 

@@ -103,8 +103,8 @@ describe('Settings → Connections', () => {
     const summary = await screen.findByText(/^More connections \(\d+\)$/);
     const fold = summary.closest('details')!;
     expect(fold.open).toBe(false);
-    // 13 folded forms (all but Immich) and the one optional row with no form.
-    expect(summary.textContent).toBe('More connections (14)');
+    // 15 folded forms (all but Immich) and the one optional row with no form.
+    expect(summary.textContent).toBe('More connections (16)');
     expect(summary.tagName).toBe('SUMMARY');
     expect(within(fold).getByRole('region', { name: 'Kroger' })).toBeTruthy();
     expect(within(fold).getByText('Optional for Lists.')).toBeTruthy();

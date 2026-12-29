@@ -357,5 +357,6 @@
   "admin.tv.page.tabs": "Seiten von {name}",
   "admin.tv.page.preview": "Vorschau",
   "admin.tv.page.previewHint": "Der Startbildschirm mit deinen Änderungen. Der Fernseher bekommt sie, wenn du speicherst.",
-  "admin.tv.notSaved": "Nicht gespeichert"
+  "admin.tv.notSaved": "Nicht gespeichert",
+  "admin.tv.extras.library_rows": "Jellyfin- und Emby-Reihen: Neu, Weiterschauen, Als Nächstes, Favoriten (öffnet in deren TV-App)"
 }

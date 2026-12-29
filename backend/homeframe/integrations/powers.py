@@ -118,6 +118,10 @@ def _plex(f: Facts) -> tuple[list[Line], int]:
     return [_line("plex_rows", f.tvs)] if f.tvs else [_line("plex_none")], f.tvs
 
 
+def _media_server(f: Facts) -> tuple[list[Line], int]:
+    return [_line("library_rows", f.tvs)] if f.tvs else [_line("library_none")], f.tvs
+
+
 def _immich(f: Facts) -> tuple[list[Line], int]:
     count = f.immich_screens()
     return [_line("photos", count)] if count else [_line("photos_none")], count
@@ -200,6 +204,8 @@ READERS: dict[str, Callable[[Facts], tuple[list[Line], int]]] = {
     "frigate": _frigate,
     "overseerr": _seerr,
     "plex": _plex,
+    "jellyfin": _media_server,
+    "emby": _media_server,
     "immich": _immich,
     "music_assistant": _music,
     "mealie": _mealie,

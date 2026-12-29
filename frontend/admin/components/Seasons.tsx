@@ -87,9 +87,15 @@ function newSeason(taken: string[]): Season {
 
 // --- where the titles and requests come from ---------------------------------
 
-/** Plex and Overseerr are set up once, in Settings → Connections; Seasons says how they are. */
+/** The library's server by its own name (not translated). */
+const LIBRARY_NAMES: Record<string, string> = { plex: 'Plex', jellyfin: 'Jellyfin', emby: 'Emby' };
+
+/** Plex (or Jellyfin or Emby) and Overseerr are set up once, in Settings → Connections; Seasons says how they are. */
 function Sources({ view }: { view: SeasonsView }) {
   const lib = view.library;
+  // Plex while it is set up, else Jellyfin or Emby (#354); an older server says no source.
+  const source = lib.source ?? (view.plex.configured ? 'plex' : '');
+  const connected = source !== '';
   const requests = view.requests;
   return (
     <Section
@@ -99,15 +105,15 @@ function Sources({ view }: { view: SeasonsView }) {
     >
       <ul className="m-0 grid list-none gap-xs p-0">
         <li className="flex flex-wrap items-center gap-sm">
-          <StatusWord tone={!view.plex.configured ? 'idle' : lib.error ? 'warn' : 'ok'}>
-            {t('admin.seasons.plex', { state: !view.plex.configured ? 'off' : lib.error ? 'problem' : 'on' })}
+          <StatusWord tone={!connected ? 'idle' : lib.error ? 'warn' : 'ok'}>
+            {t('admin.seasons.plex', { name: LIBRARY_NAMES[source] ?? 'Plex', state: !connected ? 'off' : lib.error ? 'problem' : 'on' })}
           </StatusWord>
           <span className="text-sm text-ink-2">
-            {view.plex.configured
+            {connected
               ? lib.scanned_at ? `${t('admin.seasons.sources.read', { count: lib.items, ago: formatRelativeSeconds(lib.scanned_at) })}${lib.error ? t('admin.seasons.sources.lastTry', { error: lib.error }) : ''}` : t('admin.seasons.sources.notRead')
               : t('admin.seasons.sources.needsPlex')}
           </span>
-          <a className="hda-link inline-flex min-h-11 items-center" href="#/settings">{view.plex.configured ? t('admin.seasons.sources.changeConnections') : t('admin.seasons.sources.setUpPlex')}</a>
+          <a className="hda-link inline-flex min-h-11 items-center" href="#/settings">{connected ? t('admin.seasons.sources.changeConnections') : t('admin.seasons.sources.setUpPlex')}</a>
         </li>
         <li className="flex flex-wrap items-center gap-sm">
           <StatusWord tone={!requests?.configured ? 'idle' : requests.error ? 'warn' : 'ok'}>

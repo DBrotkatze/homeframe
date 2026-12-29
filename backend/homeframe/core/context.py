@@ -612,6 +612,12 @@ class AppContext:
         # Where is everyone (where/): which room each person is in, for Home
         # Assistant, the rules (`person_in_room`) and the admin.
         context.plex_feeds = PlexFeeds(settings.data_dir / "cache" / "plex-feed", seasons.library)
+        # Jellyfin and Emby (#354, mediaserver/): the seasons read the first of them
+        # when Plex is not set up, and Watch on TV finds a title in them too.
+        from homeframe.mediaserver.service import media_servers_of
+
+        seasons.media = lambda: media_servers_of(context)
+        context.watch.media = lambda: media_servers_of(context)
 
         # Video on a capable wall screen itself (#234): its tier decides
         # whether it may, the same answer its page is given (panels/tiering.py).

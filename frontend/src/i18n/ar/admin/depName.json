@@ -71,5 +71,8 @@
   "admin.depName.eink_device": "شاشة حبر إلكتروني (TRMNL أو ESPHome)",
   "admin.depName.esp_touch_panel": "شاشة لمس ESP32 صغيرة",
   "admin.depName.waze_route_lookup": "البحث عن المسار في Waze",
-  "admin.depName.air_sensors": "مستشعرات جودة الهواء أو حبوب اللقاح أو الأشعة فوق البنفسجية"
+  "admin.depName.air_sensors": "مستشعرات جودة الهواء أو حبوب اللقاح أو الأشعة فوق البنفسجية",
+  "admin.depName.jellyfin": "Jellyfin",
+  "admin.depName.emby": "Emby",
+  "admin.depName.ha_jellyfin": "Jellyfin أو Emby في Home Assistant"
 }

@@ -606,3 +606,57 @@ class Homedocs(Integration):
         except HomedocsError as exc:
             return IntegrationStatus("problem", problem_of(str(exc)))
         return IntegrationStatus("ok")
+
+
+class _MediaServer(Integration):
+    """Jellyfin or Emby (#354). Its reader (mediaserver/service.py) reads the rows
+    every few minutes, so its last read is the answer; Test asks for its name."""
+
+    credential, help = "token", "jellyfin-emby"
+
+    def _service(self, ctx: Any) -> Any:
+        from homeframe.mediaserver.service import media_servers_of
+
+        return media_servers_of(ctx)
+
+    def set_up(self, ctx: Any) -> bool:
+        return self._service(ctx).config.configured(self.id)
+
+    def address(self, ctx: Any) -> str:
+        return self._service(ctx).config.base_url(self.id)
+
+    def secrets(self, ctx: Any) -> tuple[str, ...]:
+        return (self._service(ctx).config.api_key(self.id) or "",)
+
+    def kept(self, ctx: Any, memory: Memory) -> IntegrationStatus:
+        from homeframe.mediaserver.client import said
+
+        service = self._service(ctx)
+        version = service.config.server(self.id).get("version", "")
+        if self.id in service.errors:
+            words = said(service.errors[self.id], self.name)
+            return IntegrationStatus("problem", problem_of(words, service.errors[self.id],
+                                                           self.secrets(ctx)), version=version)
+        if service.read_at.get(self.id):
+            return IntegrationStatus("ok", version=version)
+        return _last_check(memory, self.id) or IntegrationStatus("unknown", version=version)
+
+    async def probe(self, ctx: Any) -> IntegrationStatus | None:
+        from homeframe.mediaserver.client import MediaServerError, said
+
+        try:
+            server = await self._service(ctx).clients[self.id].identity()
+        except MediaServerError as exc:
+            return IntegrationStatus(
+                "problem", problem_of(said(exc.code, self.name), exc.code, self.secrets(ctx)))
+        return IntegrationStatus("ok", version=server.get("version", ""))
+
+
+class Jellyfin(_MediaServer):
+    id, name = "jellyfin", "Jellyfin"
+    fix = "#/settings/connection-jellyfin"
+
+
+class Emby(_MediaServer):
+    id, name = "emby", "Emby"
+    fix = "#/settings/connection-emby"

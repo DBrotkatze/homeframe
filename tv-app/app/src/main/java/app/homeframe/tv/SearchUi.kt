@@ -88,6 +88,10 @@ fun SearchScreen(look: Look, activity: HomeActivity) {
     val machine = states[cfg.entities.plex_new]?.attrs?.get("machine_id") as? String
     var query by remember { mutableStateOf("") }
     var plex by remember { mutableStateOf<List<Map<String, Any?>>?>(null) }
+    // Jellyfin's and Emby's titles (#354, LibraryRows.search), with the TV's library rows on
+    val servers = Repo.bundle.collectAsState().value.media_servers
+    val libraryOn = cfg.library_rows && servers.isNotEmpty()
+    var library by remember { mutableStateOf<List<Map<String, Any?>>?>(null) }
     var music by remember { mutableStateOf<List<Pair<String, List<MusicItem>>>?>(null) }
     // Seerr's results ("Not in your library · Request it"); only with Seerr set up on the hub
     val seerrInfo = Repo.bundle.collectAsState().value.seerr
@@ -120,14 +124,15 @@ fun SearchScreen(look: Look, activity: HomeActivity) {
     // the speech-to-text's "We'll be right back" on a silent room) stayed there for good (2026-11-27).
     fun go(q: String, voice: Boolean = false) {
         val t = q.trim(); if (t.isEmpty()) return
-        query = t; searched = t; plex = null; music = null; seerr = null; typing = false; grid = false
+        query = t; searched = t; plex = null; library = null; music = null; seerr = null; typing = false; grid = false
         if (!voice) { Search.remember(t); recent = Search.recent() }
         val p = scope.launch { plex = Search.plex(t) }
+        val l = scope.launch { if (libraryOn) library = LibraryRows.search(t) }
         val m = scope.launch { music = MusicApi.search(t) }
         val r = scope.launch { if (seerrInfo.search) seerr = SeerrSearch.search(t) ?: SeerrFound() }
         if (voice) scope.launch {
-            p.join(); m.join(); r.join()
-            if (searched == t && (!plex.isNullOrEmpty() || music.orEmpty().any { it.second.isNotEmpty() } ||
+            p.join(); l.join(); m.join(); r.join()
+            if (searched == t && (!plex.isNullOrEmpty() || !library.isNullOrEmpty() || music.orEmpty().any { it.second.isNotEmpty() } ||
                     !seerr?.results.isNullOrEmpty())) { Search.remember(t); recent = Search.recent() }
         }
     }
@@ -238,6 +243,19 @@ fun SearchScreen(look: Look, activity: HomeActivity) {
                             items(p.distinctBy { it["rating_key"] }) { it ->
                                 PosterTile(it, look) { if (machine != null) Apps.openPlex(ctx, machine, plexKey(it["rating_key"]), expectTitle(it)) }
                             }
+                        }
+                    }
+                }
+            }
+            if (libraryOn) item(key = "library") {
+                val name = servers.map { it.name.ifBlank { LibraryLinks.name(it.kind) } }.distinct().joinToString(" · ")
+                Section(stringResource(R.string.search_in_library, name), look, Modifier.hiddenWhenCut(results, "library")) {
+                    val found = library
+                    when {
+                        found == null -> PosterSkeletons()
+                        found.isEmpty() -> T(stringResource(R.string.search_nothing_in_library, searched, name), 18, look.sub)
+                        else -> LazyRow(Modifier.rowEdges(), horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(6.dp)) {
+                            items(found.distinctBy { "${it["server"]}:${it["rating_key"]}" }) { it -> PosterTile(it, look) { LibraryLinks.open(ctx, it) } }
                         }
                     }
                 }

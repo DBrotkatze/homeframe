@@ -2,7 +2,7 @@
 
 A newcomer met the whole Features catalog (sixty features) to find out what to
 turn on. The guide asks instead what the home has, a handful of plain things
-(cameras, Plex, Music Assistant, calendars, photos, TVs, tablets, wall
+(cameras, Plex, Jellyfin or Emby, Music Assistant, calendars, photos, TVs, tablets, wall
 screens, recipes), with what Home Assistant already shows ticked, and turns on
 a starter set from the answers. Everything else stays where it was, opt in
 under Features: an answer only ever turns features on, never off, so running
@@ -41,6 +41,8 @@ class Item:
 ITEMS: tuple[Item, ...] = (
     Item("cameras", ("cameras",), ("frigate",)),
     Item("plex", ("watch_on_tv", "plex_rows"), ("media",)),
+    # Jellyfin or Emby (#354): the same, from the other media servers.
+    Item("media_server", ("watch_on_tv", "library_rows"), ("media_server",)),
     Item("music", ("music", "music_mode", "tv_music"), ("music",)),
     Item("calendars", ("calendar", "trips")),
     Item("photos", (), ("immich",)),
@@ -106,6 +108,9 @@ def detected(probe: detect.Probe) -> dict[str, bool]:
         or _check(probe, "ha_entity_domain", domain="camera"),
         "plex": _check(probe, "ha_integration", domain="plex")
         or _check(probe, "setting_set", any_keys=["seasons.plex_url", "plex.token"]),
+        "media_server": _check(probe, "ha_integration", domains=["jellyfin", "emby"])
+        or _check(probe, "service_record", record="jellyfin")
+        or _check(probe, "service_record", record="emby"),
         "music": _check(probe, "ha_integration", domain="music_assistant")
         or _check(probe, "service_record", record="music"),
         "calendars": _check(probe, "ha_entity_domain", domain="calendar"),

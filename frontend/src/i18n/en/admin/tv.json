@@ -357,5 +357,6 @@
   "admin.tv.page.tabs": "{name} pages",
   "admin.tv.page.preview": "Preview",
   "admin.tv.page.previewHint": "The home screen with your changes. The TV gets them when you save.",
-  "admin.tv.notSaved": "Not saved"
+  "admin.tv.notSaved": "Not saved",
+  "admin.tv.extras.library_rows": "Jellyfin and Emby rows: New, Continue, Next up, Favorites (opens in their TV app)"
 }

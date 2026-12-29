@@ -95,5 +95,7 @@
   "admin.integrations.powers.live_none": "Live-TV-Kanäle, sobald Tunarr welche hat",
   "admin.integrations.powers.antenna_channels": "{count, plural, one {# Antennenkanal} other {# Antennenkanäle}}",
   "admin.integrations.powers.antenna_none": "Antennenkanäle, sobald der Tuner welche gefunden hat",
-  "admin.integrations.powers.house_guide": "Die Hausanleitung auf den TVs"
+  "admin.integrations.powers.house_guide": "Die Hausanleitung auf den TVs",
+  "admin.integrations.powers.library_rows": "{count, plural, one {Bibliotheksreihen auf # TV} other {Bibliotheksreihen auf # TVs}}",
+  "admin.integrations.powers.library_none": "Bibliotheksreihen auf TVs"
 }

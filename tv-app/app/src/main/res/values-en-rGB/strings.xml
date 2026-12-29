@@ -563,6 +563,15 @@
     </string-array>
     <!-- Live TV (Tunarr, #310) -->
     <string name="settings_live_tv">Live TV row</string>
+    <string name="library_tab_favorites">Favourites</string>
+    <string name="library_tab_next_up">Next up</string>
+    <string name="library_tab_on">%1$s · %2$s</string>
+    <string name="library_install_app">Install the %1$s app on this TV to open it</string>
+    <string name="library_mark_failed">Couldn\'t reach %1$s</string>
+    <string name="library_open_app">Open %1$s</string>
+    <string name="search_in_library">In %1$s</string>
+    <string name="search_nothing_in_library">Nothing in %2$s for “%1$s”</string>
+    <string name="settings_library_rows">Jellyfin and Emby rows</string>
     <string name="settings_sports">Sports on the home screen</string>
     <string name="live_row">Live TV</string>
     <string name="live_next">Next %1$s · %2$s</string>

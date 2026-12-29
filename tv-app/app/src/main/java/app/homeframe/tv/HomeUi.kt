@@ -476,9 +476,11 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                 }
                 // in the TV's own order (#310, HomeRows): Plex, Live TV and the apps unless it chose another
                 val rows = HomeRows.order(cfg.home_rows)
-                SideEffect { HomeFocus.rowAbovePlex = HomeRows.rowAbovePlex(rows, cfg.new_in_plex && !guest, cfg.live_tv && !guest) }
+                // the Plex row's place also holds Jellyfin's and Emby's tabs (#354)
+                val mediaRow = (cfg.new_in_plex || cfg.library_rows) && !guest
+                SideEffect { HomeFocus.rowAbovePlex = HomeRows.rowAbovePlex(rows, mediaRow, cfg.live_tv && !guest) }
                 for (row in rows) key(row) { when (row) {
-                    HomeRows.PLEX -> if (cfg.new_in_plex && !guest) Enter(4) { Box(Modifier.onFocusChanged { rowFocus = it.hasFocus }) { NewInPlex(look, states) } }
+                    HomeRows.PLEX -> if (mediaRow) Enter(4) { Box(Modifier.onFocusChanged { rowFocus = it.hasFocus }) { NewInPlex(look, states) } }
                     // Tunarr's live channels (#310, LiveTvUi.kt): nothing shows until it has some
                     HomeRows.LIVE -> if (cfg.live_tv && !guest) Enter(4) { Box(Modifier.onFocusChanged { if (it.hasFocus) PlexDetails.clear() }) { LiveTvRow(look) } }
                     HomeRows.APPS -> Enter(5) {
@@ -793,26 +795,42 @@ fun Notes(look: Look) {
     }
 }
 
+/**
+ * The Plex row, with Jellyfin's and Emby's tabs beside Plex's when the TV has them on (#354,
+ * LibraryRows.kt): one row of tabs, so the Home screen's stops (HomeFocus) stay as they were.
+ */
 @Suppress("UNCHECKED_CAST")
 @Composable
 fun NewInPlex(look: Look, states: Map<String, EntityState>) {
     val ha by Repo.haConnected.collectAsState()
-    val plexNew = Repo.bundle.collectAsState().value.config.entities.plex_new
-    val s = states[plexNew]
-    if (s == null || s.state in listOf("unavailable", "unknown")) {
+    val bundle = Repo.bundle.collectAsState().value
+    val cfg = bundle.config
+    val plexNew = cfg.entities.plex_new
+    val found = states[plexNew]
+    val s = found?.takeIf { cfg.new_in_plex && it.state !in listOf("unavailable", "unknown") && it.attrs["machine_id"] is String }
+    val servers by LibraryRows.servers.collectAsState()
+    // the hub reads the servers every 10 minutes; a look every 5 keeps the row within one read
+    LaunchedEffect(cfg.library_rows, bundle.media_servers) {
+        while (cfg.library_rows && bundle.media_servers.isNotEmpty()) { LibraryRows.load(); delay(5 * 60_000L) }
+    }
+    val libraryTabs = remember(servers, cfg.library_rows, bundle.media_servers) {
+        if (cfg.library_rows && bundle.media_servers.isNotEmpty()) LibraryRows.tabs(servers) else emptyList()
+    }
+    if (s == null && libraryTabs.isEmpty()) {
         // say so rather than leave a hole where the posters were
-        if (ha && plexNew.isNotBlank()) T(stringResource(R.string.home_plex_silent), 16, look.sub, modifier = Modifier.padding(start = SAFE_X, bottom = 8.dp))
+        if (cfg.new_in_plex && ha && plexNew.isNotBlank() && (found == null || found.state in listOf("unavailable", "unknown")))
+            T(stringResource(R.string.home_plex_silent), 16, look.sub, modifier = Modifier.padding(start = SAFE_X, bottom = 8.dp))
         return
     }
-    val newItems = (s.attrs["items"] as? List<Map<String, Any?>>).orEmpty()
-    val machine = s.attrs["machine_id"] as? String ?: return
-    val rows by PlexRows.rows.collectAsState()
-    LaunchedEffect(s.attrs["updated"]) { PlexRows.load() }
-    val bundle = Repo.bundle.collectAsState().value
+    val newItems = (s?.attrs?.get("items") as? List<Map<String, Any?>>).orEmpty()
+    val machine = s?.attrs?.get("machine_id") as? String ?: ""
+    val plexRows by PlexRows.rows.collectAsState()
+    val rows = if (s != null) plexRows else PlexRows.Rows()
+    LaunchedEffect(s?.attrs?.get("updated")) { if (s != null) PlexRows.load() }
     // Remembered: rebuilt on every recomposition (a focus change above recomposes this), the seasonal
     // and Coming soon items were new map instances each time, and every poster of every kept row
     // recomposed in the frame that should have moved the highlight (~55 ms, 2026-11-26).
-    val tabs = remember(newItems, rows, bundle.seasonal, bundle.coming_soon, bundle.config.coming_soon) { buildList {
+    val tabs = remember(newItems, rows, libraryTabs, bundle.seasonal, bundle.coming_soon, bundle.config.coming_soon) { buildList {
         if (newItems.isNotEmpty()) add("New" to newItems)
         // a season's Plex titles, then its classics to request (Requests.kt)
         bundle.seasonal.forEach { r -> if (r.items.isNotEmpty()) add(r.title to r.asPlexItems()) }
@@ -821,6 +839,8 @@ fun NewInPlex(look: Look, states: Map<String, EntityState>) {
         if (rows.watchlist.isNotEmpty()) add("Watchlist" to rows.watchlist)
         if (rows.leaving.isNotEmpty()) add("Leaving soon" to rows.leaving)
         if (rows.downloads.isNotEmpty()) add("Downloading" to rows.downloads)
+        // Jellyfin's and Emby's: "jellyfin/New", "emby/Next up"... (LibraryRows.tabs)
+        addAll(libraryTabs)
         // requested in Overseerr and on its way; the hub sends it only to a TV that has it on
         if (bundle.config.coming_soon && bundle.coming_soon.isNotEmpty()) add("Coming soon" to bundle.coming_soon.map { it.asPlexItem() })
     } }
@@ -828,20 +848,22 @@ fun NewInPlex(look: Look, states: Map<String, EntityState>) {
     var tab by remember { mutableStateOf(tabs.first().first) }
     val current = tabs.firstOrNull { it.first == tab } ?: tabs.first()
     // every tab's posters, so switching tabs draws a row that is already decoded
-    LaunchedEffect(newItems, rows, bundle.seasonal, bundle.coming_soon) { PlexRows.preload(tabs.flatMap { it.second }) }
+    LaunchedEffect(newItems, rows, libraryTabs, bundle.seasonal, bundle.coming_soon) { PlexRows.preload(tabs.flatMap { it.second }) }
     val tabItems = remember(tabs) { tabs.toMap() }
     val names = remember(tabs) { tabs.map { it.first } }
-    Column { NewInPlexRow(look, s, tabItems, machine, names, current.first) { tab = it } }
+    // the tabs say whose they are once there is more than one library in the row
+    val sources = (if (s != null) 1 else 0) + libraryTabs.map { LibraryRows.tabOf(it.first)?.first }.distinct().size
+    Column { NewInPlexRow(look, s, tabItems, machine, names, current.first, sources > 1) { tab = it } }
 }
 
 @Suppress("UNCHECKED_CAST")
 @Composable
-private fun NewInPlexRow(look: Look, s: EntityState, tabItems: Map<String, List<Map<String, Any?>>>, machine: String,
-                         tabs: List<String>, tab: String, onTab: (String) -> Unit) {
+private fun NewInPlexRow(look: Look, s: EntityState?, tabItems: Map<String, List<Map<String, Any?>>>, machine: String,
+                         tabs: List<String>, tab: String, named: Boolean, onTab: (String) -> Unit) {
     val items = tabItems[tab].orEmpty()
     val ctx = LocalContext.current
-    val detailsPath = s.attrs["details"] as? String
-    LaunchedEffect(detailsPath, s.attrs["updated"]) { detailsPath?.let { PlexDetails.load(it) } }
+    val detailsPath = s?.attrs?.get("details") as? String
+    LaunchedEffect(detailsPath, s?.attrs?.get("updated")) { detailsPath?.let { PlexDetails.load(it) } }
     val dayAgo = System.currentTimeMillis() / 1000.0 - 86400
     val fresh = items.count { ((it["added"] as? Number)?.toDouble() ?: 0.0) > dayAgo }
     var menuFor by remember { mutableStateOf<Map<String, Any?>?>(null) }
@@ -865,7 +887,8 @@ private fun NewInPlexRow(look: Look, s: EntityState, tabItems: Map<String, List<
                 "New" -> stringResource(R.string.plex_tab_new); "Continue" -> stringResource(R.string.plex_tab_continue)
                 "This week" -> stringResource(R.string.plex_tab_this_week); "Watchlist" -> stringResource(R.string.plex_tab_watchlist)
                 "Leaving soon" -> stringResource(R.string.plex_tab_leaving); "Downloading" -> stringResource(R.string.plex_tab_downloading)
-                "Coming soon" -> stringResource(R.string.plex_tab_coming_soon); else -> name
+                "Coming soon" -> stringResource(R.string.plex_tab_coming_soon)
+                else -> LibraryRows.tabOf(name)?.let { (kind, list) -> libraryTabLabel(kind, list, named) } ?: name
             }
             Surface(onClick = { onTab(name) }, modifier = Modifier.homeFocus("tab:$name").spokenTab(name == tab).onFocusChanged { if (it.isFocused) onTab(name) },
                 shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
@@ -901,6 +924,8 @@ private fun NewInPlexRow(look: Look, s: EntityState, tabItems: Map<String, List<
             val askLabel = Requests.label(ask)
             val progress = (it["progress"] as? Number)?.toFloat()
             val playable = rk.isNotEmpty()
+            // a Jellyfin or Emby title (#354): it opens in that server's TV app
+            val server = it["server"] as? String
             val isNew = ((it["added"] as? Number)?.toDouble() ?: 0.0) > dayAgo - 2 * 86400   // added in the last 3 days
             val poster = (it["poster"] as? String)?.takeIf { p -> p.isNotEmpty() }
             var lit by remember { mutableStateOf(false) }
@@ -911,7 +936,8 @@ private fun NewInPlexRow(look: Look, s: EntityState, tabItems: Map<String, List<
             // (the card's own ring and lift say which is highlighted; with the device's animations off the art stays put)
             val zoom by animateFloatAsState(if (lit && !ReduceMotion.on) 1.05f else 1f, tween(if (lit) 400 else 250, easing = LinearOutSlowInEasing), label = "zoom")
             Card(onClick = {
-                    if (playable) Apps.openPlex(ctx, machine, rk, expectTitle(it))
+                    if (playable && server != null) LibraryLinks.open(ctx, it)
+                    else if (playable) Apps.openPlex(ctx, machine, rk, expectTitle(it))
                     else if (ask == Requests.REQUESTABLE) askFor = it
                     else android.widget.Toast.makeText(ctx, askLabel ?: if (it.containsKey("eta")) stillDownloading else notYet, android.widget.Toast.LENGTH_SHORT).show()
                 },
@@ -921,7 +947,7 @@ private fun NewInPlexRow(look: Look, s: EntityState, tabItems: Map<String, List<
                         lit = f.isFocused
                         if (f.isFocused) mem.saw(Requests.tileKey(it), "poster:$t:${Requests.tileKey(it)}")
                         if (f.isFocused) washFrom = poster else if (washFrom == poster) washFrom = null
-                        if (playable) { if (f.isFocused) PlexDetails.hover(rk) else PlexDetails.unhover(rk) }
+                        if (playable && server == null) { if (f.isFocused) PlexDetails.hover(rk) else PlexDetails.unhover(rk) }
                     }
                     .onKeyEvent { e -> if (e.key == Key.Menu) { if (e.type == KeyEventType.KeyUp) menuFor = it; true } else false },
                 shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
@@ -965,7 +991,7 @@ private fun NewInPlexRow(look: Look, s: EntityState, tabItems: Map<String, List<
         }
     }
     }
-    menuFor?.let { m -> PlexMenu(m, machine, look) { menuFor = null } }
+    menuFor?.let { m -> if (m["server"] is String) LibraryMenu(m, look) { menuFor = null } else PlexMenu(m, machine, look) { menuFor = null } }
     askFor?.let { m ->
         val title = listOfNotNull(m["title"] as? String, (m["year"] as? Number)?.let { "(${it.toInt()})" }).joinToString(" ")
         val id = Requests.tmdbId(m)
@@ -1100,6 +1126,44 @@ fun BedtimeDim(cfg: TvConfig) {
         // wind-down: a warm amber wash, like a lamp instead of a screen
         if (cfg.bedtime.warm) Box(Modifier.fillMaxSize().background(Color(0xFFFF8A2A).copy(alpha = .10f * a)))
     }
+}
+
+/** A Jellyfin or Emby tab's name: "New", or "New · Jellyfin" when the row has more than one library. */
+@Composable
+private fun libraryTabLabel(kind: String, list: String, named: Boolean): String {
+    val base = when (list) {
+        "New" -> stringResource(R.string.plex_tab_new); "Continue" -> stringResource(R.string.plex_tab_continue)
+        "Next up" -> stringResource(R.string.library_tab_next_up); else -> stringResource(R.string.library_tab_favorites)
+    }
+    return if (named) stringResource(R.string.library_tab_on, base, LibraryLinks.name(kind)) else base
+}
+
+/** Long-press / Menu on a Jellyfin or Emby poster (#354): open it, mark it watched or not, open the app. */
+@Composable
+fun LibraryMenu(it: Map<String, Any?>, look: Look, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val kind = it["server"] as? String ?: return
+    val rk = plexKey(it["rating_key"])
+    val left = (it["left_min"] as? Number)?.toInt()
+    val title = listOfNotNull(it["title"] as? String, it["episode"] as? String).joinToString("  ·  ")
+    val markedWatched = stringResource(R.string.plex_marked_watched)
+    val markedUnwatched = stringResource(R.string.plex_marked_unwatched)
+    val failed = stringResource(R.string.library_mark_failed, LibraryLinks.name(kind))
+    fun mark(watched: Boolean) = scope.launch {
+        val ok = LibraryRows.mark(kind, rk, watched)
+        android.widget.Toast.makeText(ctx, if (!ok) failed else if (watched) markedWatched else markedUnwatched,
+            android.widget.Toast.LENGTH_SHORT).show()
+    }
+    val items = buildList {
+        add(MenuItem(if (left != null) stringResource(R.string.plex_resume_left, left.toString()) else stringResource(R.string.plex_play)) { LibraryLinks.open(ctx, it) })
+        add(MenuItem(stringResource(R.string.plex_mark_watched)) { mark(true) })
+        if (left != null) add(MenuItem(stringResource(R.string.plex_mark_unwatched)) { mark(false) })
+        LibraryLinks.appFor(kind)?.let { app ->
+            add(MenuItem(stringResource(R.string.library_open_app, if (kind == LibraryRows.EMBY) "Emby" else "Jellyfin")) { Apps.launch(ctx, app) })
+        }
+    }
+    TileMenu(title, look, items, onDismiss = onDismiss)
 }
 
 /** A Plex row's poster: a path the publisher named (on the hub, or Home Assistant's old files),
