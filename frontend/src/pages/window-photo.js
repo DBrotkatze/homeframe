@@ -16,13 +16,19 @@
 
 import { el, NAME, setText } from '../core/dom.js';
 import { isolate } from '../core/format.js';
-import { t } from '../core/i18n.js';
+import { loadCatalogs, registerCatalog, registerCatalogLoaders, t } from '../core/i18n.js';
+import words from '../i18n/en/photo.json';
 import { chip, chips, label, row, rowName, switchButton } from './window-parts.js';
 import sheetUrl from './window-photo.css?url';
 import { lazySheet } from '../core/lazy.js';
 
-/** The sheet's stylesheet (window-photo.css), linked once: the part waits for it (#327). */
-export const styles = () => lazySheet(sheetUrl);
+/* The sheet's words (i18n/<tag>/photo.json), with its code (NFR-2, #327). */
+registerCatalog('en', words);
+registerCatalogLoaders(import.meta.glob(['../i18n/*/photo.json', '!../i18n/en/**'], { import: 'default' }));
+
+/** The sheet's stylesheet (window-photo.css), linked once, and its words in
+ *  the screen's language: the part waits for both (#327). */
+export const styles = () => Promise.all([lazySheet(sheetUrl), loadCatalogs().catch(() => {})]);
 
 /** "On 4 screens", "On 1 screen", or that none could show it. */
 export function resultLine(result) {

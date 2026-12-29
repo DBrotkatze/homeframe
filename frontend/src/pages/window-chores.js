@@ -84,7 +84,8 @@ import { formatTime, firstChars, isolate } from '../core/format.js';
 import { formatMoney } from '../core/money.js';
 import { avatarStyle } from '../core/people.js';
 import { chip, chips, faceCircle, label, rowLevel, rowName } from './window-parts.js';
-import { t } from '../core/i18n.js';
+import { loadCatalogs, registerCatalog, registerCatalogLoaders, t } from '../core/i18n.js';
+import words from '../i18n/en/chores.json';
 import { petMeal } from '../core/pets.js';
 import sheetUrl from './window-chores.css?url';
 import { lazySheet } from '../core/lazy.js';
@@ -93,8 +94,15 @@ import { SCREEN_KINDS, choreLine, choresIo, clock, countingLines, earnedWords, s
 // screenWords and countingLines live in the start-up module: a phone face shows them too.
 export { choresIo, choreLine, countingLines, earnedWords, savingWords, screenWords, turnWords, walletWords, windowWords } from './window-chores-io.js';
 
-/** The chart's stylesheet (window-chores.css), linked once: the chart and the inbox's rows wait for it. */
-export const styles = () => lazySheet(sheetUrl);
+/* The chart's words (i18n/<tag>/chores.json): with its code, not in the
+ * screens.json every screen loads at start (NFR-2, #327). The line a phone or
+ * the menu says (window-chores-io.js) keeps its words there. */
+registerCatalog('en', words);
+registerCatalogLoaders(import.meta.glob(['../i18n/*/chores.json', '!../i18n/en/**'], { import: 'default' }));
+
+/** The chart's stylesheet (window-chores.css), linked once, and its words in
+ *  the screen's language: the chart and the inbox's rows wait for both. */
+export const styles = () => Promise.all([lazySheet(sheetUrl), loadCatalogs().catch(() => {})]);
 
 const REFRESH_MS = 60_000;
 

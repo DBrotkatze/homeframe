@@ -26,12 +26,15 @@ import { createRemote } from './window-media.js';
 import { HVAC_WORDS, chip, chips, hasNumber, label, optimistic, roomReadingOf, row, rowLevel, rowName, rows, section, sheetNote, stateWords, switchButton } from './window-parts.js';
 import { refusalWords } from '../core/access.js';
 import { formatLocale, t } from '../core/i18n.js';
+import { sheetsWords } from './window-sheets-words.js';
 import { bigValue, clockText, contactName, isDoorCover, remainingSeconds, setPointText } from './window-sheet-values.js';
 
 // The start-up pieces, where they always were for whoever reads them from here.
 export { bigValue, clockText, contactName, isDoorCover, remainingSeconds, setPointText };
 export { cameraSheet, posterWhenDecoded } from './window-camera-sheet.js';
 export { roomSheets } from './window-room-sheets.js';
+/** This chunk's words in the screen's language (window-sheets-words.js): `sheetsPart` waits for them. */
+export const words = sheetsWords;
 
 const call = (live, domain, service, entityId, serviceData = {}) =>
   live.callService?.(domain, service, { target: { entity_id: entityId }, serviceData });

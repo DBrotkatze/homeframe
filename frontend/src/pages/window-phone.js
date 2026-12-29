@@ -58,14 +58,11 @@ import { setPointText } from './window-sheet-values.js';
 import { paintTileFaces, tileButton, tileValue } from './window-tiles.js';
 import { decide, tileKeys } from '../core/arrange.js';
 import { tileNames } from './window-names.js';
-import { isPhoneFace } from './window-phone-lazy.js';
-import sheetUrl from './window-phone.css?url';
-import { lazySheet } from '../core/lazy.js';
+import { isPhoneFace, phoneStyles as styles } from './window-phone-lazy.js';
 
-export { isPhoneFace };
-
-/** The face's stylesheet (window-phone.css), linked once: the face waits for it (window-phone-lazy.js). */
-export const styles = () => lazySheet(sheetUrl);
+/** The face's stylesheet (window-phone.css), linked once: the face waits for it.
+ *  Named by window-phone-lazy.js, which asks for it beside this code (#327). */
+export { isPhoneFace, styles };
 import { namedPagesOf, sortOntoPages } from '../core/named-pages.js';
 
 export const PHONE_SECTIONS = {

@@ -16,13 +16,19 @@
 
 import { el, NAME, setText } from '../../core/dom.js';
 import { formatTime } from '../../core/format.js';
-import { formatDate, t } from '../../core/i18n.js';
+import { formatDate, loadCatalogs, registerCatalog, registerCatalogLoaders, t } from '../../core/i18n.js';
+import words from '../../i18n/en/todo-details.json';
 import { PRIORITIES } from './todo-fields.js';
 import sheetUrl from './todo-details.css?url';
 import { lazySheet } from '../../core/lazy.js';
 
-/** The editor's stylesheet (todo-details.css), linked once: the part waits for it (#327). */
-export const styles = () => lazySheet(sheetUrl);
+/* The editor's words (i18n/<tag>/todo-details.json), with its code (NFR-2, #327). */
+registerCatalog('en', words);
+registerCatalogLoaders(import.meta.glob(['../../i18n/*/todo-details.json', '!../../i18n/en/**'], { import: 'default' }));
+
+/** The editor's stylesheet (todo-details.css), linked once, and its words in
+ *  the screen's language: the part waits for both (#327). */
+export const styles = () => Promise.all([lazySheet(sheetUrl), loadCatalogs().catch(() => {})]);
 
 export { detailsButton, hasDetails, taskFields } from './todo-fields.js';
 

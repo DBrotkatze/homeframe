@@ -23,6 +23,7 @@ import { el, icon as iconEl, NAME, setText } from '../core/dom.js';
 import { formatTime, isolate } from '../core/format.js';
 import { ICONS } from '../core/icons.js';
 import { formatDate, formatList, formatLocale, t } from '../core/i18n.js';
+import './window-bedside-words.js';
 import { chip, chips, confirmChip, label } from './window-parts.js';
 
 /** Monday (0) to Sunday (6), short, in the house's language: 1 Jan 2024 was a Monday. */

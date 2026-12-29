@@ -15,11 +15,17 @@
  * then the face is built and painted with the latest states.
  */
 
-import { lazyPart } from '../core/lazy.js';
+import { lazyPart, lazySheet } from '../core/lazy.js';
+import phoneSheet from './window-phone.css?url';
 
-export const phonePart = lazyPart('phone face', () => import('./window-phone.js')
-  // Its stylesheet with it (window-phone.css): in before the face is built.
-  .then(async (module) => { await module.styles(); return module; }));
+/** The face's stylesheet (window-phone.css), linked once. */
+export const phoneStyles = () => lazySheet(phoneSheet);
+
+/* Its stylesheet with it, in before the face is built, and asked for beside
+ * the code rather than after it: a phone's first boot waits for both, hidden,
+ * and one round trip after the other made that wait longer (#327). */
+export const phonePart = lazyPart('phone face', () => Promise.all([import('./window-phone.js'), phoneStyles()])
+  .then(([module]) => module));
 
 /** Is this window on a phone: the board's `phone` key, else the device class the canvas carries. */
 export function isPhoneFace(config = {}, doc = globalThis.document) {

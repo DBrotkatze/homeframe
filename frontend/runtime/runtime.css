@@ -169,6 +169,8 @@
 /* Alarms: the bedside face and its sheet restyle the window, and the ringing
    view sits over everything; after the window and its sheets. */
 @import './css/pages/alarms.css';
+/* The Alarms sheet and its editor, linked with the bedside sheets' code (#327). */
+/* on demand: @import './css/pages/alarms-sheet.css'; */
 /* The window on a phone: a page that scrolls, and its mini player; after the
    window and the alarms it restyles, before music mode that opens over it.
    Linked by the phone face's code when a phone mounts one (#321); the page

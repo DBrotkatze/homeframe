@@ -1,0 +1,20 @@
+{
+  "tiles.energy.title": "Energie",
+  "tiles.energy.today": "Heute",
+  "tiles.energy.week": "Diese Woche",
+  "tiles.energy.notSetUp": "Richte das Energie-Dashboard in Home Assistant ein, um das zu sehen.",
+  "tiles.vacuum.start": "Start",
+  "tiles.vacuum.pause": "Pause",
+  "tiles.vacuum.dock": "Zur Station",
+  "tiles.vacuum.battery": "Akku {level} %",
+  "tiles.alarm.armHome": "Scharf (zu Hause)",
+  "tiles.alarm.armAway": "Scharf (abwesend)",
+  "tiles.alarm.armNight": "Scharf (Nacht)",
+  "tiles.alarm.armVacation": "Scharf (Urlaub)",
+  "tiles.alarm.disarm": "Unscharf",
+  "tiles.alarm.tapAgain": "Zum Unscharfschalten erneut tippen",
+  "tiles.alarm.enterCode": "Code eingeben",
+  "tiles.alarm.erase": "Ziffer löschen",
+  "tiles.alarm.clear": "Leeren",
+  "tiles.alarm.codeFirst": "Gib zuerst den Code ein."
+}

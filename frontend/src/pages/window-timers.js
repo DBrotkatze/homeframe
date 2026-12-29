@@ -10,6 +10,7 @@
 
 import { el } from '../core/dom.js';
 import { t } from '../core/i18n.js';
+import './window-menu-sheets-words.js';
 import { getCook, onCook, setCook, timerLeft } from '../core/cook.js';
 import { countdownText, formatDuration } from './cook-time.js';
 import { chip, chips, label, row, rowLevel, rowName, rows } from './window-parts.js';

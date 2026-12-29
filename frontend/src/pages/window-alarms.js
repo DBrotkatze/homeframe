@@ -17,6 +17,7 @@ import { alarmById, getAlarms, onAlarms, setAlarms } from '../core/alarms.js';
 import { el } from '../core/dom.js';
 import { isolate } from '../core/format.js';
 import { t } from '../core/i18n.js';
+import './window-bedside-words.js';
 import { alarmForm, daysSummary, draftOf, newDraft, timeText } from './window-alarm-form.js';
 import { chip, chips, switchButton } from './window-parts.js';
 
