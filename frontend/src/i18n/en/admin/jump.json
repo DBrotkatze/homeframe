@@ -111,5 +111,7 @@
   "admin.jump.uses.where.alert.kind": "by its kind",
   "admin.jump.uses.where.screen.night": "sets its night",
   "admin.jump.uses.where.screen.brightness": "sets its brightness",
-  "admin.jump.uses.where.screen.wake": "wakes it"
+  "admin.jump.uses.where.screen.wake": "wakes it",
+  "admin.jump.keys.ctrl": "Ctrl",
+  "admin.jump.keys.shift": "Shift"
 }

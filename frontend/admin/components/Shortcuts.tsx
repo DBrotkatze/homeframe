@@ -21,7 +21,8 @@ export function openShortcuts(): void {
 
 /** A key held with another, as this computer writes it: "⌘ S", "Ctrl S". */
 export function withMod(key: string, apple = onApple()): string {
-  return `${apple ? '⌘' : 'Ctrl'} ${key}`;
+  // A German keyboard says Strg: the key's name is a word to translate.
+  return `${apple ? '⌘' : t('admin.jump.keys.ctrl')} ${key}`;
 }
 
 /** The shortcuts, in the order they are listed. */
@@ -30,7 +31,7 @@ export function shortcutRows(apple = onApple()): Array<{ keys: string; what: str
     { keys: withMod('K', apple), what: t('admin.jump.keys.jump') },
     { keys: withMod('S', apple), what: t('admin.jump.keys.save') },
     { keys: withMod('Z', apple), what: t('admin.jump.keys.undo') },
-    { keys: apple ? '⌘ ⇧ Z' : 'Ctrl Shift Z', what: t('admin.jump.keys.redo') },
+    { keys: apple ? '⌘ ⇧ Z' : withMod(`${t('admin.jump.keys.shift')} Z`, apple), what: t('admin.jump.keys.redo') },
     { keys: '?', what: t('admin.jump.keys.list') },
     { keys: 'Esc', what: t('admin.jump.keys.close') },
   ];

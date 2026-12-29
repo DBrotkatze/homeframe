@@ -4,7 +4,7 @@
  * outside the picker's domains is shown but cannot be chosen.
  */
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EntityInfo } from '../types';
@@ -20,6 +20,7 @@ vi.mock('../api', () => ({
 
 import { api } from '../api';
 import { EntityListPicker, EntityPicker, _resetEntityCache } from './EntityPicker';
+import { setShowIds } from '../lib/showIds';
 import { registerCatalog } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
 
@@ -183,7 +184,11 @@ describe('EntityPicker rows (#313)', () => {
     const dryer = await screen.findByRole('button', { name: /Dryer/ });
     expect(dryer.querySelector('.hda-picker__name')?.textContent).toBe('Dryer');
     expect(dryer.querySelector('.hda-picker__sub .hda-picker__where')?.textContent).toBe('Laundry');
+    // Names by default; its id with Show ids on (#359).
+    expect(dryer.querySelector('.hda-picker__id')).toBeNull();
+    act(() => setShowIds(true));
     expect(dryer.querySelector('.hda-picker__sub .hda-picker__id')?.textContent).toBe('sensor.dryer_status');
+    act(() => setShowIds(false));
     const names = [...document.querySelectorAll('.hda-picker__option .hda-picker__name')].map((n) => n.textContent);
     expect(names).toContain('Washer');
     expect(names).toContain('Porch light 2');

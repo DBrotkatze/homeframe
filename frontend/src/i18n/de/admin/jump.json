@@ -111,5 +111,7 @@
   "admin.jump.uses.where.alert.kind": "über seine Art",
   "admin.jump.uses.where.screen.night": "bestimmt seine Nacht",
   "admin.jump.uses.where.screen.brightness": "bestimmt seine Helligkeit",
-  "admin.jump.uses.where.screen.wake": "weckt ihn"
+  "admin.jump.uses.where.screen.wake": "weckt ihn",
+  "admin.jump.keys.ctrl": "Strg",
+  "admin.jump.keys.shift": "Umschalt"
 }

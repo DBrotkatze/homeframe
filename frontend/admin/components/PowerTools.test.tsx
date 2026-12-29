@@ -12,6 +12,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   deviceUses: vi.fn(),
   searchEntities: vi.fn(),
+  listAreas: vi.fn(async () => ({ areas: [] })),
+  listHaGroups: vi.fn(async () => ({ groups: {} })),
   getVersion: vi.fn(),
   duplicateDashboard: vi.fn(),
   backupSchedule: vi.fn(),

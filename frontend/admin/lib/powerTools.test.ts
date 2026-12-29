@@ -10,8 +10,8 @@ vi.mock('../api', () => ({ api: {} }));
 
 import { registerCatalog } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
-import type { DeviceUse } from '../api';
-import type { Dashboard, EntityInfo, PanelInfo } from '../types';
+import type { DeviceUse, PanelInfo } from '../api';
+import type { Dashboard, EntityInfo } from '../types';
 import { applyToScreens } from './bulkScreens';
 import { usesLine, whereSaid } from './deviceUses';
 import { deviceMatches, MAX_DEVICES } from './jumpDevices';
@@ -82,7 +82,7 @@ describe('one change for the ticked screens (#359)', () => {
   ] as PanelInfo[];
 
   it('puts the same night hours on each, with its own revision, and names any that failed', async () => {
-    const updatePanel = vi.fn(async (id: string) => {
+    const updatePanel = vi.fn(async (id: string, _patch?: unknown, _revision?: number) => {
       if (id === 'b') throw new Error('It changed meanwhile');
       return {};
     });
@@ -154,8 +154,8 @@ describe('a tile’s device swapped by its exact id (#359)', () => {
   const board = (arrange?: unknown) => ({
     id: 'k', name: 'Kitchen',
     pages: [{ id: 'home', widgets: [{ id: 'w', type: 'window', config: { tiles: [
-      { kind: 'light', entity: 'light.old_lamp', label: 'Lamp' },
-      { kind: 'light', entity: 'light.ceiling', label: 'Ceiling' },
+      { kind: 'switch', entity: 'switch.old_lamp', label: 'Lamp' },
+      { kind: 'switch', entity: 'switch.fan', label: 'Fan' },
       { kind: 'camera', entity: 'camera.door', label: 'Door' },
     ] } }] }],
     arrange,
@@ -164,20 +164,20 @@ describe('a tile’s device swapped by its exact id (#359)', () => {
 
   it('keeps the tile’s place, size and copies under its new key, on every shape', () => {
     const arrange = {
-      order: ['light:light.ceiling', 'light:light.old_lamp'],
-      tiles: { 'light:light.old_lamp': { size: 'l', pinned: true } },
-      copies: { 'light:light.old_lamp~2': 'light:light.old_lamp' },
-      shapes: { phone: { order: ['light:light.old_lamp'], tiles: {} } },
+      order: ['switch:switch.fan', 'switch:switch.old_lamp'],
+      tiles: { 'switch:switch.old_lamp': { size: 'l', pinned: true } },
+      copies: { 'switch:switch.old_lamp~2': 'switch:switch.old_lamp' },
+      shapes: { phone: { order: ['switch:switch.old_lamp'], tiles: {} } },
     };
-    const swapped = swapTileDevice(board(arrange), 'light:light.old_lamp', 'light.new_lamp', { known: new Set(['light.new_lamp']), label: 'Reading lamp' });
+    const swapped = swapTileDevice(board(arrange), 'switch:switch.old_lamp', 'switch.new_lamp', { known: new Set(['switch.new_lamp']), label: 'Reading lamp' });
     if ('refused' in swapped) throw new Error(swapped.refused);
-    expect(swapped.key).toBe('light:light.new_lamp');
-    expect(tiles(swapped)[0]).toEqual({ kind: 'light', entity: 'light.new_lamp', label: 'Reading lamp' });
+    expect(swapped.key).toBe('switch:switch.new_lamp');
+    expect(tiles(swapped)[0]).toEqual({ kind: 'switch', entity: 'switch.new_lamp', label: 'Reading lamp' });
     expect(swapped.arrange).toEqual({
-      order: ['light:light.ceiling', 'light:light.new_lamp'],
-      tiles: { 'light:light.new_lamp': { size: 'l', pinned: true } },
-      copies: { 'light:light.old_lamp~2': 'light:light.new_lamp' },
-      shapes: { phone: { order: ['light:light.new_lamp'], tiles: {} } },
+      order: ['switch:switch.fan', 'switch:switch.new_lamp'],
+      tiles: { 'switch:switch.new_lamp': { size: 'l', pinned: true } },
+      copies: { 'switch:switch.old_lamp~2': 'switch:switch.new_lamp' },
+      shapes: { phone: { order: ['switch:switch.new_lamp'], tiles: {} } },
     });
   });
 
@@ -186,11 +186,11 @@ describe('a tile’s device swapped by its exact id (#359)', () => {
       const swapped = swapTileDevice(board(), key, id, { known });
       return 'refused' in swapped ? swapped.refused : 'swapped';
     };
-    expect(refused('light:light.old_lamp', 'switch.lamp')).toBe('otherKind');
-    expect(refused('light:light.old_lamp', 'light.ceiling')).toBe('onBoard');
-    expect(refused('light:light.old_lamp', 'light.old_lamp')).toBe('same');
-    expect(refused('light:light.old_lamp', 'Reading lamp')).toBe('notAnId');
-    expect(refused('light:light.old_lamp', 'light.gone', new Set(['light.new_lamp']))).toBe('unknown');
+    expect(refused('switch:switch.old_lamp', 'light.lamp')).toBe('otherKind');
+    expect(refused('switch:switch.old_lamp', 'switch.fan')).toBe('onBoard');
+    expect(refused('switch:switch.old_lamp', 'switch.old_lamp')).toBe('same');
+    expect(refused('switch:switch.old_lamp', 'Reading lamp')).toBe('notAnId');
+    expect(refused('switch:switch.old_lamp', 'switch.gone', new Set(['switch.new_lamp']))).toBe('unknown');
     expect(refused('camera:camera.door', 'camera.yard')).toBe('noTile');
   });
 });

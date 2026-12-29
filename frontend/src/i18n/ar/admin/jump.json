@@ -111,5 +111,7 @@
   "admin.jump.uses.where.alert.kind": "حسب نوعه",
   "admin.jump.uses.where.screen.night": "يحدد ليلها",
   "admin.jump.uses.where.screen.brightness": "يحدد سطوعها",
-  "admin.jump.uses.where.screen.wake": "يوقظها"
+  "admin.jump.uses.where.screen.wake": "يوقظها",
+  "admin.jump.keys.ctrl": "Ctrl",
+  "admin.jump.keys.shift": "Shift"
 }
