@@ -285,7 +285,7 @@ def _keep_unmatched(
         entity = tile.get("entity")
         key = f"{DEVICE_PREFIX}{entity}"
         if (
-            tile.get("kind") in DEVICE_KINDS
+            (tile.get("kind") in DEVICE_KINDS or tile.get("picked"))
             and isinstance(entity, str)
             and not any(c["key"] == key for c in plan["candidates"])
         ):
@@ -317,6 +317,7 @@ def _keep_unmatched(
             entities=list(tile.get("entities") or []),
             camera=tile.get("camera"),
             tv_room=tile.get("tv_room"),
+            picked=bool(tile.get("picked")),
         )
         plan["_objects"].append(kept)
         plan["candidates"].append(kept.to_dict())

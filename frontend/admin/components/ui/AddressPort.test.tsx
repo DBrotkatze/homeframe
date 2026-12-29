@@ -8,6 +8,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
+// The admin's English words, as the admin has them.
+import '../../lib/adminEnglishWords';
 import { AddressPort, joinAddress, splitAddress } from './AddressPort';
 
 let latest = '';
