@@ -52,22 +52,33 @@ describe("an on-demand part's words", () => {
 });
 
 describe('the stylesheets', () => {
-  const linked = () => [...document.head.querySelectorAll('link[data-hd-lazy-sheet]')].map((link) => link.getAttribute('href'));
+  /** Every lazySheet call, in order, beside the real one (a test page links no files). */
+  let sheets;
+  beforeEach(() => {
+    sheets = [];
+    vi.doMock('../core/lazy.js', async (original) => {
+      const real = await original();
+      return { ...real, lazySheet: (href, options) => { sheets.push(href); return real.lazySheet(href, options); } };
+    });
+  });
+  afterEach(() => vi.doUnmock('../core/lazy.js'));
 
   it("asks for the phone face's stylesheet with its code, not after it", async () => {
     const { phonePart } = await import('./window-phone-lazy.js');
+    expect(sheets).toEqual([]);
     const loading = phonePart.load();
-    // Linked in the same turn as the code is asked for: one round trip, not two.
-    expect(linked().some((href) => /window-phone/.test(href))).toBe(true);
+    // In the same turn as the code is asked for: one round trip, not two.
+    const asked = sheets.length;
     const module = await loading;
+    expect(asked).toBe(1);
     expect(typeof module.installPhone).toBe('function');
   });
 
   it("links the Alarms sheet's styles with the bedside sheets", async () => {
     const { bedsideSheets } = await import('./window-bedside.js');
-    expect(linked().some((href) => /window-bedside-sheets/.test(href))).toBe(false);
+    const before = sheets.length;
     const module = await bedsideSheets.load();
-    expect(linked().some((href) => /window-bedside-sheets/.test(href))).toBe(true);
+    expect(sheets.length).toBe(before + 1);
     expect(typeof module.alarmsSheet).toBe('function');
   });
 });

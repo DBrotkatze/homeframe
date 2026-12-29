@@ -365,7 +365,7 @@ describe('the sheet and the form in the house\'s language (#332)', () => {
 
 describe('the form\'s clock right to left', () => {
   it('keeps the hour left of the minutes and the quarter hours in order, the AM/PM pair before the digits', () => {
-    const css = readFileSync(runtimeCssFiles().find((file) => file.endsWith('/pages/alarms.css')), 'utf8');
+    const css = readFileSync(runtimeCssFiles().find((file) => file.endsWith('/pages/alarms-sheet.css')), 'utf8');
     expect(css).toMatch(/:root\[dir='rtl'\] \.hd-alarm-form__clock \{ flex-direction: row-reverse; \}/);
     expect(css).toMatch(/:root\[dir='rtl'\] \.hd-alarm-form__quarters \{ direction: ltr; \}/);
     expect(css).toMatch(/:root\[dir='rtl'\] \.hd-alarm-form__half \{ order: -1; \}/);
