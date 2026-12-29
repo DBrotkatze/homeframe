@@ -512,7 +512,8 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
       className={[
         'grid gap-xs rounded-md border border-rule bg-paper-2 px-sm py-xs',
         own.hidden ? 'opacity-60' : '',
-        grabbed || dragging ? 'relative z-10 shadow-lg ring-2 ring-accent' : 'transition-transform duration-150 motion-reduce:transition-none',
+        // Lifted while it is carried (styles/primitives.css `.hda-lifted`, #373): the same lift a moved row gets on every page.
+        grabbed || dragging ? 'hda-lifted ring-2 ring-accent' : 'transition-transform duration-(--dur-micro) motion-reduce:transition-none',
       ].join(' ')}
       style={offset ? { transform: `translateY(${offset}px)` } : undefined}
       data-key={row.key}

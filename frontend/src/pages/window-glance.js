@@ -4,6 +4,7 @@
  * the quiet row of the lock pill, the faces and the house menu's button.
  */
 
+import { replaceKeyed } from '../core/list-motion.js';
 import { alertLine, alertsOf } from '../core/weather-alerts.js';
 import { airLines } from './window-air.js';
 import { energyLines } from './window-energy.js';
@@ -284,7 +285,7 @@ export function installGlance(w) {
       return el('button', {
         class: ['hd-win__face', s?.state === 'home' ? 'is-home' : 'is-away', leave ? 'is-leaving' : ''].filter(Boolean),
         attrs: {
-          type: 'button', 'data-control': '',
+          type: 'button', 'data-control': '', 'data-key': `face:${id}`,
           title: `${isolate(name)} · ${s?.state === 'home' ? 'home' : 'away'}${leave ? ` · ${leave.label}` : ''}`,
           ...(leave ? { 'aria-description': leave.label } : {}),
         },
@@ -295,12 +296,17 @@ export function installGlance(w) {
     if (more > 0) {
       faces.push(el('button', {
         class: ['hd-win__face', 'is-more'],
-        attrs: { type: 'button', 'data-control': '', 'aria-label': `${more} more people` },
+        attrs: { type: 'button', 'data-control': '', 'aria-label': `${more} more people`, 'data-key': 'face:more' },
         children: [faceCircle([el('span', { text: `+${more}` })])],
         on: { click: () => w.openPeople() },
       }));
     }
-    quietNode.replaceChildren(...[pill, ...faces, w.moreButton].filter(Boolean));
+    // Who's home, as a fan: somebody coming home fans out from beside the
+    // face before them and the rest make room, rather than the row redrawing
+    // round them (#373). The same faces in the same order move nothing.
+    if (pill) pill.dataset.key = 'pill';
+    if (w.moreButton) w.moreButton.dataset.key = 'menu';
+    replaceKeyed(quietNode, [pill, ...faces, w.moreButton], { enter: 'fan' });
   }
 
   async function refreshForecast() {

@@ -99,12 +99,18 @@
   --radius-pill: 999px;
 
   /* --- motion ----------------------------------------------------------------- */
+  /* Every one an alias of the panel's (tokens/root.css, #373): the admin and
+     the screens it configures move with the same timing and the same curve,
+     and a theme that retimes the house retimes the admin with it. */
   --ease-out: var(--hd-ease);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in: var(--hd-ease-exit);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --dur-long: 420ms;
+  --dur-micro: var(--hd-motion-fast);
+  --dur-short: var(--hd-motion-base);
+  --dur-long: var(--hd-motion-slow);
+  --dur-exit: var(--hd-motion-exit);
+  --dur-draw: var(--hd-motion-draw);
+  --dur-flash: var(--hd-motion-flash);
 
   /* --- control metrics ---------------------------------------------------------- */
   --control-h: 40px;

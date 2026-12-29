@@ -67,6 +67,7 @@
 import { el, icon as iconEl, NAME } from '../core/dom.js';
 import { routineIcon } from '../core/routine-icons.js';
 import { revealWhenDecoded } from '../core/picture-bg.js';
+import { replaceKeyed } from '../core/list-motion.js';
 import { formatTime, firstChars, isolate } from '../core/format.js';
 import { formatMoney } from '../core/money.js';
 import { avatarStyle } from '../core/people.js';
@@ -254,6 +255,15 @@ export function nextStep(routine) {
 /** The tick a row carries: a ring, filled when done (drawn in CSS). */
 const tick = () => el('span', { class: 'hd-chores__tick', attrs: { 'aria-hidden': 'true' } });
 
+/** A tick a finger just made draws itself (chores.css `[data-just]`, #373); a
+ *  tick taken off, or one a repaint draws, simply is. */
+export function drawTick(row, done) {
+  const ring = row.querySelector('.hd-chores__tick');
+  if (!ring) return;
+  if (done) ring.dataset.just = '';
+  else delete ring.dataset.just;
+}
+
 /**
  * The sheet. `io` is the server (choresIo, or a test's stand-in); `say` puts
  * a short line on the glass (the window's note).
@@ -350,6 +360,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
     node.addEventListener('click', () => {
       if (!fresh(`chore:${chore.id}`)) return;
       node.classList.toggle('is-done', !done);
+      drawTick(node, !done);
       void act(node, () => io.done(chore.id, !done), t('chores.notSaved'));
     });
     return node;
@@ -365,6 +376,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       node.addEventListener('click', () => {
         if (!fresh(`step:${routine.id}:${index}`)) return;
         node.classList.toggle('is-done', !step.done);
+        drawTick(node, !step.done);
         void act(node, () => io.step(routine.id, index, !step.done), t('chores.notSaved'));
       });
       return node;
@@ -812,9 +824,11 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
 
   function draw() {
     if (!view) return;
-    strip.replaceChildren(...view.people.map((person) => el('button', {
+    // Whose chart, as faces: one who joins the chart fans out from beside
+    // the face before it, rather than the row redrawing round them (#373).
+    replaceKeyed(strip, view.people.map((person) => el('button', {
       class: ['hd-chores__person', person.id === chosen ? 'is-chosen' : null],
-      attrs: { type: 'button', role: 'tab', 'data-control': '', 'aria-selected': String(person.id === chosen) },
+      attrs: { type: 'button', role: 'tab', 'data-control': '', 'aria-selected': String(person.id === chosen), 'data-key': String(person.id) },
       children: [face(person), el('span', { class: 'hd-chores__who', children: [
         el('b', { text: person.name, attrs: { ...NAME } }),
         el('span', { text: person.due ? t('chores.due', { count: person.due }) : t('chores.allDone') }),
@@ -822,7 +836,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
         ...screenWords(person.allowances).map((text) => el('span', { class: 'hd-chores__screen', text })),
       ].filter(Boolean) })],
       on: { click: () => { chosen = person.id; asking = null; trading = null; picking = false; stepping = null; swapping = null; draw(); } },
-    })));
+    })), { enter: 'fan' });
     const person = view.people.find((p) => p.id === chosen);
     if (!person) {
       body.replaceChildren(el('p', { class: 'hd-chores__empty', text: t('chores.none') }), ...petsBlock(null));

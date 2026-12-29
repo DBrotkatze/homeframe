@@ -6,6 +6,7 @@
 
 import { refreshGlass } from '../core/glass.js';
 import { el } from '../core/dom.js';
+import { flipChange } from '../core/list-motion.js';
 import { scopeOf } from '../core/playing.js';
 import { openMediaDetail } from '../detail/media.js';
 import { openMoreInfo } from '../detail/more-info.js';
@@ -106,24 +107,38 @@ export function createSurface(rt) {
   });
   mountPoint.replaceChildren(backdrop, surface, dock.root, status, toastHost);
 
+  /* A stack, newest on top (#373): the one that just came is the one nearest
+   * the eye, and the ones under it step down to make room rather than jump
+   * (core/list-motion.js). One that times out fades where it is while the
+   * rest close up. */
+  let toastCount = 0;
+  const notices = () => [...toastHost.children].filter((node) => node.dataset.motionGhost === undefined);
+  const dropToast = (toast) => {
+    flipChange(toastHost, () => toast.remove());
+    refreshGlass();
+  };
   const notify = (message, tone = 'info') => {
     /* A burst collapses rather than stacks. Ten failed service calls while
      * the server is down are one fact, not ten toasts marching up the screen
      * — a repeat of the newest toast just restarts its clock, and anything
      * beyond the three most recent gives up its slot to the newcomer. */
-    const newest = toastHost.lastElementChild;
+    const newest = notices()[0];
     if (newest?.textContent === message) {
       clearTimeout(newest._timer);
-      newest._timer = setTimeout(() => { newest.remove(); refreshGlass(); }, 4000);
+      newest._timer = setTimeout(() => dropToast(newest), 4000);
       return;
     }
-    if (toastHost.childElementCount >= 3) {
-      while (toastHost.childElementCount >= 3) toastHost.firstElementChild.remove();
-      refreshGlass();
-    }
-    const toast = el('div', { class: ['hd-toast', `hd-toast--${tone}`], text: message });
-    toastHost.appendChild(toast);
-    toast._timer = setTimeout(() => { toast.remove(); refreshGlass(); }, 4000);
+    toastCount += 1;
+    const toast = el('div', { class: ['hd-toast', `hd-toast--${tone}`], text: message, attrs: { 'data-key': `toast:${toastCount}` } });
+    flipChange(toastHost, () => {
+      for (const old of notices().slice(2)) {
+        clearTimeout(old._timer);
+        old.remove();
+      }
+      toastHost.prepend(toast);
+    }, { enter: 'rise', first: true });
+    refreshGlass();
+    toast._timer = setTimeout(() => dropToast(toast), 4000);
   };
 
   const isUrlAllowed = (url) => {

@@ -16,7 +16,7 @@ import { filterScreens, sortScreens, summaryLine, type HealthFilter, type Health
 import { t } from '../../../src/core/i18n.js';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
-import { Empty, EmptyState, Field, Segmented, Select, Status } from '../ui/ad';
+import { Empty, EmptyState, Field, Segmented, Select, Status, Skeleton } from '../ui/ad';
 import { HealthCard } from './HealthCard';
 
 const POLL_MS = 15_000;
@@ -52,7 +52,7 @@ export function DeviceHealthPage() {
     >
       {error ? <Status status={{ tone: 'error', message: error }} /> : null}
       {!fleet ? (
-        error ? null : <Empty nothingToDo>{t('admin.health.loading')}</Empty>
+        error ? null : <Skeleton label={t('admin.health.loading')} />
       ) : fleet.screens.length === 0 ? (
         <EmptyState
           title={t('admin.health.empty.title')}

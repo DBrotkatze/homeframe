@@ -27,7 +27,7 @@ import { api, ApiError, type DashboardSummary, type RoomInfo } from '../api';
 import { isWindowBoard } from '../lib/boards';
 import { slugify } from '../lib/ids';
 import { rowId } from '../lib/spotlight';
-import { Button, Chip, Empty, EmptyState, Field, Input, SavedTick, Select, Status, Table, useSavedTick } from './ui/ad';
+import { Button, Chip, Empty, EmptyState, Field, Input, SavedTick, Select, Status, Table, useSavedTick, Skeleton } from './ui/ad';
 import { AddRow, NamedList, NamedRow, RowDrawer } from './NamedRow';
 import { Section } from './Shell';
 import { RoomPhotosEditor } from './RoomPhotos';
@@ -510,7 +510,7 @@ export function Rooms({ focus, drawer }: {
       title={t('admin.nav.rooms.label')}
       hint={t('admin.nav.rooms.hint')}
     >
-      {rooms === null && <p className="hda-empty" data-nothing-to-do="">{t('admin.rooms.loading')}</p>}
+      {rooms === null && <Skeleton label={t('admin.rooms.loading')} />}
       {rooms !== null && rooms.length === 0 && (
         <EmptyState
           title={t('admin.rooms.empty.title')}

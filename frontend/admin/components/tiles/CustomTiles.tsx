@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { api, ApiError, type CustomTilesListing, type InspectedTile, type TileVersion } from '../../api';
-import { Button, Chip, EmptyState, FileButton, Id, Note, Status, type StatusProps } from '../ui/ad';
+import { Button, Chip, EmptyState, FileButton, Id, Note, Status, type StatusProps, Skeleton } from '../ui/ad';
 import { confirmDialog } from '../ui/confirm';
 import { isolate } from '../../../src/core/format.js';
 import { sentence } from '../../lib/sentence';
@@ -98,7 +98,7 @@ export function CustomTiles() {
         />
       )}
 
-      {listing === null && !status ? <p className="hda-empty" data-nothing-to-do="">{t('admin.customTiles.loading')}</p> : null}
+      {listing === null && !status ? <Skeleton label={t('admin.customTiles.loading')} /> : null}
 
       {listing && listing.problems.length > 0 && (
         <section className="grid min-w-0 gap-xs" aria-labelledby="tile-problems">

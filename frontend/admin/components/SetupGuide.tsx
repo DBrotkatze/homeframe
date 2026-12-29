@@ -48,7 +48,7 @@ import { HomeAssistant, Frigate, Immich, Mealie, Mqtt, MusicAssistant, Overseerr
 import { Pictures } from './Pictures';
 import { Section } from './Shell';
 import { InviteDialog, throwawayPassword } from './Users';
-import { Button, Check, Chip, ChipButton, Empty, EmptyState, Note, Status } from './ui/ad';
+import { Button, Check, Chip, ChipButton, Empty, EmptyState, Note, Status, Skeleton } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
 import { isolate } from '../../src/core/format.js';
 import { inline } from '../lib/inline';
@@ -160,7 +160,7 @@ function RoomsStep() {
   return (
     <div className="grid gap-sm">
       <p className="m-0">{t('admin.guide.rooms.intro')}</p>
-      {areas === null && <Empty nothingToDo>{t('admin.guide.rooms.loading')}</Empty>}
+      {areas === null && <Skeleton label={t('admin.guide.rooms.loading')} />}
       {areas !== null && areas.length === 0 && !status && (
         <EmptyState
           title={t('admin.guide.rooms.none.title')}
@@ -253,7 +253,7 @@ function PeopleStep() {
   return (
     <div className="grid gap-sm">
       <p className="m-0">{t('admin.guide.people.intro')}</p>
-      {people === null && <Empty nothingToDo>{t('admin.guide.people.loading')}</Empty>}
+      {people === null && <Skeleton label={t('admin.guide.people.loading')} />}
       {people !== null && people.length === 0 && (
         <EmptyState
           title={t('admin.guide.people.none.title')}
@@ -581,7 +581,7 @@ export function SetupGuide() {
     }
   };
 
-  if (progress === null) return <Empty nothingToDo>{t('admin.guide.loading')}</Empty>;
+  if (progress === null) return <Skeleton label={t('admin.guide.loading')} />;
 
   const index = SETUP_STEPS.findIndex((entry) => entry.id === step);
   const current = setupStep(step);

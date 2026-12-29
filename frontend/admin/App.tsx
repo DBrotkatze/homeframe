@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary, type HouseStatus, type PanelInfo } from './api';
 import { ConfirmHost } from './components/ui/confirm';
 import { RESTORED_EVENT, UndoHost } from './components/ui/UndoToast';
+import { installListMotion } from './lib/motion';
 import { useAdminEvents } from './hooks/useAdminEvents';
 import { useAdminWords } from './hooks/useAdminWords';
 import { HelpHost, openHelp } from './components/help/HelpSheet';
@@ -83,6 +84,8 @@ function safeDecode(segment: string): string {
 export function App() {
   // The admin's words in its language, a page's at a time (hooks/useAdminWords.ts).
   useAdminWords();
+  // Every page's lists show their changes (a row deleted, put back, moved), once, here (#373).
+  useEffect(() => installListMotion(document.body), []);
   const [ready, setReady] = useState(false);
   /** Signed in, signed out, or a fresh install with nobody to sign in as. */
   const [authed, setAuthed] = useState<boolean | 'first-run' | null>(null);

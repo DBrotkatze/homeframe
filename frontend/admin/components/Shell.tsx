@@ -26,11 +26,12 @@
  * full-screen camera.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Blocks, CircleHelp, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
 import { isOn, useFeatures } from './features/useFeatures';
 import { openHelp } from './help/HelpSheet';
 import { JUMP_PLACES } from '../lib/jumpIndex';
+import { highlightArrival, slideIn } from '../lib/motion';
 import { registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
 // The admin's words (docs/TRANSLATING.md); the screens' are bundled with
 // core/i18n.js. English bundles the rail's, signing in's and a few more; the
@@ -414,6 +415,8 @@ export function Shell({
     event.preventDefault();
     setMore(false);
     onSection(id);
+    // The page it opened shows where you landed (#373).
+    if (more) highlightArrival();
   };
   const areas = SECTIONS.filter((entry) => entry.rail !== false && (!entry.feature || isOn(catalog, entry.feature) || entry.id === section));
   const inMore = !BOTTOM_BAR.includes(section);
@@ -611,7 +614,8 @@ export function Shell({
  *
  * Grouped, filtered as you type, walked with the arrow keys, picked with Enter.
  * It is a dialog and it says so; focus goes to the input on open and back to the
- * pill on close. Nothing in it animates except its own arrival.
+ * pill on close. It arrives, and its results slide in as the query changes
+ * them; the row it lands on is highlighted on arrival (#373).
  */
 export function JumpPalette({
   targets,
@@ -637,7 +641,14 @@ export function JumpPalette({
     if (!target) return;
     onClose();
     target.onPick();
+    // What it landed on is highlighted once it is drawn (#373).
+    highlightArrival();
   };
+
+  // The results slide in as the query changes them (#373): a short rise and
+  // fade, the first few a breath apart, so a new set reads as new.
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => { slideIn(list.current?.querySelectorAll('.hda-palette__item')); }, [query]);
 
   const onKey = (event: React.KeyboardEvent) => {
     if (event.key === 'Escape') { event.preventDefault(); onClose(); }
@@ -676,7 +687,7 @@ export function JumpPalette({
           aria-activedescendant={matches[selected] ? `hda-palette-item-${selected}` : undefined}
           aria-autocomplete="list"
         />
-        <ul className="hda-palette__list" id="hda-palette-list" role="listbox">
+        <ul ref={list} className="hda-palette__list" id="hda-palette-list" role="listbox">
           {rows.length === 0 ? (
             <li className="hda-palette__empty" role="presentation">{t('admin.nav.paletteNone', { query })}</li>
           ) : null}

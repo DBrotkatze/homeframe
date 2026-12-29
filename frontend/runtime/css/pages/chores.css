@@ -54,6 +54,24 @@
 }
 .hd-chores__item.is-done .hd-chores__tick { background: var(--hd-win-ok); border-color: var(--hd-win-ok); }
 .hd-chores__item.is-done .hd-chores__tick::after { opacity: 1; }
+/* The tick draws itself when a finger ticks it (#373): a cover in the ring's
+   own fill slides off the check toward the end the stroke finishes, so the
+   short stroke shows first and the long one follows. A transform, clipped by
+   the ring: nothing lays out, nothing repaints but the ring. `data-just` is
+   written by the tap (window-chores.js), never by a repaint, so a chart that
+   opens with chores done shows them done, still. */
+.hd-chores__item.is-done .hd-chores__tick[data-just] { overflow: hidden; }
+.hd-chores__item.is-done .hd-chores__tick[data-just]::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; background: var(--hd-win-ok);
+  animation: hd-tick-uncover var(--hd-motion-draw) var(--hd-ease) both;
+}
+/* Not at night (the ring's night fill is see-through, so the cover would be
+   too) and not where the panel has no motion to spend. */
+.hd-win.is-night .hd-chores__tick[data-just]::before,
+[data-tier='low'] .hd-chores__tick[data-just]::before { content: none; }
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  .hd-chores__tick[data-just]::before { content: none; }
+}
 .hd-chores__item.is-done .hd-win__row-name { color: var(--hd-win-fg-a55); }
 .hd-chores__routine { display: grid; gap: .4em; }
 .hd-chores__routine.is-done > .hd-win__label { color: var(--hd-win-ok); }

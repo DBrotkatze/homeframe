@@ -3,6 +3,8 @@
  */
 
 import { NAME, el, setText } from '../../core/dom.js';
+import { replaceKeyed } from '../../core/list-motion.js';
+import { swipeRow } from '../../core/swipe.js';
 import { formatTime, friendlyName, isUnavailable } from '../../core/format.js';
 import { formatDate, t } from '../../core/i18n.js';
 import { openKeyboardFor } from '../../core/keyboard.js';
@@ -161,19 +163,20 @@ export function todoListFace(ctx) {
       ? groupByAisle(visible, state.aisles).flatMap((group) => [
         el('li', {
           class: 'hd-todo__aisle',
-          attrs: { 'data-aisle': group.aisle },
+          attrs: { 'data-aisle': group.aisle, 'data-key': `aisle:${group.aisle}` },
           children: [el('h3', { text: t(`aisle.${group.aisle}`) })],
         }),
         ...group.items.map((item) => buildItem(item, ctx, load, state.aisles, false, openDetails)),
       ])
       : withSubtasks(visible).map(({ item, sub }) => buildItem(item, ctx, load, null, sub, openDetails));
-    list.replaceChildren(
-      ...(state.loading
-        ? [el('li', { class: 'hd-todo__empty', text: t('todo.loading') })]
-        : visible.length
-          ? rows
-          : [el('li', { class: 'hd-todo__empty', text: t('todo.empty') })]),
-    );
+    // A ticked item that leaves the list (hide_completed), or one added, is
+    // shown going and coming while the rest close up (#373); a repaint with
+    // the same items moves nothing.
+    replaceKeyed(list, state.loading
+      ? [el('li', { class: 'hd-todo__empty', text: t('todo.loading') })]
+      : visible.length
+        ? rows
+        : [el('li', { class: 'hd-todo__empty', text: t('todo.empty') })]);
   };
   const load = async () => {
     try {
@@ -382,6 +385,9 @@ function buildItem(item, ctx, reload, aisles = null, sub = false, openDetails = 
   checkbox.addEventListener('pointerdown', (event) => event.stopPropagation());
   checkbox.addEventListener('change', async (event) => {
     event.stopPropagation();
+    // The tick a finger made draws itself (todo.css `[data-just]`, #373).
+    if (checkbox.checked) checkbox.dataset.just = '';
+    else delete checkbox.dataset.just;
     try {
       await ctx.api.updateTodoItem(ctx.config.entity_id, item.summary, {
         status: checkbox.checked ? 'completed' : 'needs_action',
@@ -395,9 +401,9 @@ function buildItem(item, ctx, reload, aisles = null, sub = false, openDetails = 
 
   const summary = el('span', { class: 'hd-todo__summary', text: item.summary ?? '', attrs: { ...NAME } });
   const meta = taskMeta(item, completed);
-  return el('li', {
+  const row = el('li', {
     class: ['hd-todo__item', completed ? 'is-done' : null, sub ? 'is-sub' : null],
-    attrs: sub ? { 'data-subtask': '' } : {},
+    attrs: { 'data-key': `item:${item.summary ?? ''}`, ...(sub ? { 'data-subtask': '' } : {}) },
     children: [
       checkbox,
       meta ? el('span', { class: 'hd-todo__body', children: [summary, meta] }) : summary,
@@ -405,6 +411,10 @@ function buildItem(item, ctx, reload, aisles = null, sub = false, openDetails = 
       openDetails && !completed ? detailsButton(item, openDetails) : null,
     ].filter(Boolean),
   });
+  // On a phone a sideways swipe ticks it too (#373): the box stays, and the
+  // swipe is only another way to press it.
+  swipeRow(row, { forward: () => checkbox.click() });
+  return row;
 }
 
 /** A grouped list's item, moved to the aisle this house's store keeps it in:

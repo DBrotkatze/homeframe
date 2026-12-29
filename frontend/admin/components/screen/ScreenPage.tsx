@@ -37,7 +37,7 @@ import { ScreenSoftwareLine } from '../ScreenSoftware';
 import { TabletSetup } from '../TabletSetup';
 import { TokenReveal, type Issued } from '../TokenReveal';
 import { ApplyStatus, useApply } from '../ui/ApplyStatus';
-import { Button, Id, Input, Segmented, Select, Status, StatusWord } from '../ui/ad';
+import { Button, Id, Input, Segmented, Select, Status, StatusWord, Skeleton } from '../ui/ad';
 import { confirmDialog } from '../ui/confirm';
 import { DevicePreview, StageStrip, type DeviceKind, type Stage } from '../ui/DevicePreview';
 import { t } from '../../../src/core/i18n.js';
@@ -129,7 +129,7 @@ export function ScreenPage({ id, tab = '', dashboards, go }: {
       </div>
     );
   }
-  if (!panel) return <p className="hda-empty" data-nothing-to-do="">{t('admin.screen.page.loading')}</p>;
+  if (!panel) return <Skeleton label={t('admin.screen.page.loading')} />;
 
   const roomOf = (roomId: string | null | undefined) => rooms.find((room) => room.id === roomId);
   const boardName = (boardId: string | null | undefined) => dashboards.find((board) => board.id === boardId)?.name ?? null;

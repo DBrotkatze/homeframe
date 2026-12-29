@@ -187,6 +187,18 @@
      ease-out it replaces was internally consistent but eased differently
      from the approved design, which reads as different software. */
   --hd-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* What leaves accelerates away rather than easing in to rest (#373): a row
+     ticked off a list, a toast timing out. Paired with --hd-motion-exit. */
+  --hd-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* A tick drawing itself (#373): long enough to see the stroke travel left
+     to right, short enough to be over before the finger has lifted. */
+  --hd-motion-draw: 260ms;
+  /* A changed thing flashing once so you see what moved (#373): one soft
+     wash that fades, never a blink. */
+  --hd-motion-flash: 900ms;
+  /* These are the one set of motion tokens: the admin (admin/tokens.css)
+     aliases every one of them, and core/list-motion.js reads them from the
+     document, so a theme that retimes the house retimes all three. */
 
   /* The v2 artifact's light palette, verbatim: --paper / --card / --ink /
      --dim / --line. Cards are opaque paper on a flat ground — the artifact's

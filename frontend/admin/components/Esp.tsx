@@ -16,7 +16,7 @@ import { espConfigUrl, type EspKeyed, type EspListing, type EspScreen, type EspS
 import { Section } from './Shell';
 import { ScreenLanguage, useHouseLanguage } from './ScreenLanguage';
 import { ScreenStatusCell } from './ScreenStatus';
-import { Button, Empty, EmptyState, Field, Input, Note, Select, Status } from './ui/ad';
+import { Button, Empty, EmptyState, Field, Input, Note, Select, Status, Skeleton } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
 import { Copyable } from './ui/Copyable';
 import { isolate } from '../../src/core/format.js';
@@ -274,7 +274,7 @@ export function Esp({ focus }: { focus?: string }) {
             <Status status={{ tone: 'error', message: t('admin.esp.loadError', { error }) }} className="hda-grow" />
             <Button onClick={load}>{t('admin.esp.tryAgain')}</Button>
           </div>
-        ) : <Empty nothingToDo>{t('admin.esp.loading')}</Empty>}
+        ) : <Skeleton label={t('admin.esp.loading')} />}
       </Section>
     );
   }

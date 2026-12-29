@@ -38,6 +38,8 @@
  */
 
 import { lockPageScroll, trackPageScroll } from '../core/scroll-lock.js';
+import { replaceKeyed } from '../core/list-motion.js';
+import { swipeRow } from '../core/swipe.js';
 import { el, NAME, setText } from '../core/dom.js';
 import { onHaAway } from '../core/health.js';
 import { awayReason, houseGate } from './window-away.js';
@@ -362,13 +364,15 @@ export function installPhone(w, doc = globalThis.document) {
       const screen = screenFor(view, whose?.id);
       node.hidden = !due.length && !screen.length;
       if (!w.changed('phone-chores', JSON.stringify([due.map((c) => [c.id, c.state]), screen]))) return;
-      const time = screen.map((text) => {
+      const time = screen.map((text, i) => {
         const open = rowOpen([el('span', { class: 'hd-ph__climate-text', children: [rowName(text)] })],
           () => w.openPath?.('chores'));
         open.classList.add('hd-ph__climate', 'hd-ph__screen');
+        open.dataset.key = `screen:${i}`;
         return open;
       });
-      list.replaceChildren(...time, ...due.map((c) => {
+      // A chore marked done leaves the card and the rest close up (#373).
+      replaceKeyed(list, [...time, ...due.map((c) => {
         const level = rowLevel();
         setText(level, choreLine(c));
         const open = rowOpen([el('span', { class: 'hd-ph__climate-text', children: [rowName(c.name ?? ''), level] })],
@@ -384,8 +388,11 @@ export function installPhone(w, doc = globalThis.document) {
           }
           await paint();
         });
-        return row([open, done], ['hd-ph__lightsrow']);
-      }));
+        const line = row([open, done], ['hd-ph__lightsrow']);
+        line.dataset.key = `chore:${c.id}`;
+        // A swipe toward the row's end presses its Done (#373); Done stays.
+        return swipeRow(line, { forward: () => done.click() });
+      })]);
     };
     dayCards.push(paint);
     return node;
