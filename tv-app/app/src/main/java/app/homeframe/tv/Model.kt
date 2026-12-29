@@ -293,6 +293,9 @@ data class Bundle(
     /** Energy's line as the server says it (its energy/service.py, #347), for a TV whose info card
      *  shows it: the car done charging, a good time to run the dishwasher. Absent: nothing to say. */
     val energy: EnergyLine? = null,
+    /** The air, pollen and UV as the server says it (its air/service.py, #371), for a TV whose info card
+     *  shows it: bad air outside or in a room, high pollen, strong sun. Absent: nothing to say. */
+    val air: AirLine? = null,
     /** Official weather alerts in effect (the server's tv/weather_alerts.py, #240), most severe first;
      *  only for a TV whose editor turned them on. Absent: none, and no line. */
     val weather_alerts: List<WeatherAlert> = emptyList(),
@@ -339,6 +342,10 @@ data class Bundle(
 
 /** Energy's line (#347): [text] the whole line in this TV's language; the server sends a new config when it changes. */
 @Serializable data class EnergyLine(val text: String = "")
+
+/** The air's line (#371): [text] the whole line in this TV's language, [kind] what it is about
+ *  (outdoor, indoor, stuffy, damp, dry, pollen, uv); the server sends a new config when it changes. */
+@Serializable data class AirLine(val text: String = "", val kind: String = "")
 
 /**
  * One official weather alert as the server sends it: what ([event], the service's own word for it),

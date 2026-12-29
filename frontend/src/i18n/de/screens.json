@@ -1107,5 +1107,12 @@
   "mediaCenter.status.availableOn": "Auf {server}",
   "mediaCenter.chain.findIn": "Wird in {server} gesucht",
   "mediaCenter.newOn": "Neu auf {server}",
-  "mediaCenter.on": "Auf {server}"
+  "mediaCenter.on": "Auf {server}",
+  "air.damp": "Feucht drinnen ({humidity, number} %), mach ein Fenster auf",
+  "air.damp.room": "{room}: feucht ({humidity, number} %), mach ein Fenster auf",
+  "air.dry": "Trockene Luft drinnen ({humidity, number} %), Luftbefeuchter an",
+  "air.dry.room": "{room}: trockene Luft ({humidity, number} %), Luftbefeuchter an",
+  "air.outside.inside": "Heute drinnen spielen",
+  "air.outside.sun": "Mit Hut und Sonnencreme nach draußen",
+  "air.outside.pollen": "Heute viele Pollen draußen"
 }

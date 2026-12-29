@@ -296,3 +296,26 @@ def test_packages_on_a_face_are_the_tvs_line(monkeypatch) -> None:
     assert data.packages_for(SimpleNamespace(), "de-DE") == "Ein Paket liegt vor der Tür"
     said["line"] = None
     assert data.packages_for(SimpleNamespace(), "de-DE") is None
+
+
+def test_the_air_on_a_face_is_the_tvs_line(monkeypatch) -> None:
+    from homeframe.air import service as air
+    from homeframe.eink import data
+
+    said = {"line": {"text": "Baumpollen heute stark", "kind": "pollen"}}
+
+    class Service:
+        def line(self, tag):
+            assert tag == "de-DE"
+            return said["line"]
+
+    monkeypatch.setattr(air, "air_of", lambda ctx: Service())
+    assert data.air_for(SimpleNamespace(), "de-DE") == "Baumpollen heute stark"
+    said["line"] = None
+    assert data.air_for(SimpleNamespace(), "de-DE") is None
+
+    def broken(ctx):
+        raise RuntimeError("no air")
+
+    monkeypatch.setattr(air, "air_of", broken)
+    assert data.air_for(SimpleNamespace(), "de-DE") is None

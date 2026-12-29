@@ -1107,5 +1107,12 @@
   "mediaCenter.status.availableOn": "على {server}",
   "mediaCenter.chain.findIn": "جارٍ البحث عنه في {server}",
   "mediaCenter.newOn": "جديد على {server}",
-  "mediaCenter.on": "على {server}"
+  "mediaCenter.on": "على {server}",
+  "air.damp": "رطوبة عالية في الداخل ({humidity, number}%)، افتح نافذة",
+  "air.damp.room": "{room}: رطوبة عالية ({humidity, number}%)، افتح نافذة",
+  "air.dry": "الهواء جاف في الداخل ({humidity, number}%)، شغّل جهاز الترطيب",
+  "air.dry.room": "{room}: الهواء جاف ({humidity, number}%)، شغّل جهاز الترطيب",
+  "air.outside.inside": "العب في الداخل اليوم",
+  "air.outside.sun": "قبعة وواقي شمس للعب في الخارج",
+  "air.outside.pollen": "حبوب لقاح كثيرة في الخارج اليوم"
 }

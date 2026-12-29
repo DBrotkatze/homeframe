@@ -1,6 +1,8 @@
 """What a room screen asks for once a minute: the date, the weather line, the
-alert of the moment, whether it is night, and the household's game of the
-moment where the room's board has a Sports tile (#316, eink/sports.py).
+alert of the moment, whether it is night, and the line of the moment: the
+household's game where the room's board has a Sports tile (#316,
+eink/sports.py), else the air's most pressing line with the air feature on
+(#371, air/words.py), on the same line of the screen.
 
 All of it comes from where the e-ink displays get theirs (eink/data.py
 `gather`): the room's board for the weather, the alert watcher for the room's
@@ -142,6 +144,8 @@ async def state_for(ctx, screen: EspScreen, now: datetime | None = None) -> dict
     if gathered.sports:
         game = gathered.sports[0]
         out["sports"] = sent(f"{game.label} {game.value}".strip(), MAX_SPORTS, locale)
+    elif gathered.face.air:
+        out["sports"] = sent(gathered.face.air, MAX_SPORTS, locale)
     if gathered.presence.asleep is not None:
         out["night"] = bool(gathered.presence.asleep)
     return out

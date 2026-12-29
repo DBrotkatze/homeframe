@@ -453,3 +453,24 @@ def test_large_text_keeps_the_header_where_it_is() -> None:
     # The day heading (top-left) is not part of the lists: it does not move.
     header = (20, 10, 360, 80)
     assert _differing(plain.crop(header), large.crop(header)) == 0
+
+
+def test_the_air_goes_under_the_date_after_packages_and_on_a_strip_alone() -> None:
+    """#371: the air's line is the last line under the date, with its own wind
+    mark, and a strip's line when nothing comes before it."""
+    plain = Face(**{**face().__dict__, "trip": None})
+    full = Face(**{**plain.__dict__, "trash": "Trash goes out tomorrow",
+                   "packages": "A package is at the door", "air": "Tree pollen high today"})
+    for spec in (Spec(800, 480, 2), Spec(800, 480, 4), Spec(480, 800, 2), Spec(296, 128, 2)):
+        assert render(full, spec).size == (spec.width, spec.height)
+    drawn = render(full, Spec(800, 480, 2))
+    for line in ((20, 151, 420, 174), (20, 179, 420, 202), (20, 207, 420, 230)):
+        assert _ink_in(drawn, line) > 200
+    # The mark: ink in its square, left of the words.
+    assert _ink_in(drawn, (20, 207, 38, 230)) > 20
+    only = render(Face(**{**plain.__dict__, "air": "Tree pollen high today"}), Spec(800, 480, 2))
+    assert _ink_in(only, (20, 151, 420, 174)) > 200
+    assert _ink_in(only, (20, 179, 420, 202)) == _ink_in(render(plain, Spec(800, 480, 2)),
+                                                         (20, 179, 420, 202))
+    bare = Face(title="Home", drawn_at=DRAWN_AT, air="Tree pollen high today")
+    assert _ink_in(render(bare, Spec(296, 128, 2)), (8, 60, 288, 120)) > 100

@@ -326,6 +326,24 @@ def energy_for(cfg: dict[str, Any], tag: str | None) -> dict[str, Any] | None:
         return None
 
 
+# Air quality, pollen and UV (air/service.py `line(tag)`, #371): the most
+# pressing line in a language, bound at startup; None in a bare app.
+air_now: Any = None
+
+
+def air_for(cfg: dict[str, Any], tag: str | None) -> dict[str, Any] | None:
+    """The air's line for a TV that shows it on its info card: `air` in
+    `info_panel`; None for every other TV, with the feature off, or with the
+    air, pollen and UV all fine."""
+    if air_now is None or "air" not in (cfg.get("info_panel") or []):
+        return None
+    try:
+        return air_now(tag)
+    except Exception:  # noqa: BLE001 - a config without the air is still a config
+        log.info("tv_air_failed")
+        return None
+
+
 async def trip_for() -> dict[str, Any] | None:
     """The house's next trip, as every screen says it, or None."""
     if trip_countdown is None:
@@ -537,6 +555,7 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
     trash = trash_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
     packages = packages_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
     energy = energy_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
+    air = air_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
     saver = await library.album_items(cfg.get("screensaver", {}).get("albums", ["bundled"]))
     # What each captioned picture's line says (pictures/captions.py): the TV app
     # words it in its own language; `screensaver_captions` is the English line
@@ -618,6 +637,8 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         **({"packages": packages} if packages else {}),
         # Energy (#347), for a TV whose info card shows it: "The car is done charging".
         **({"energy": energy} if energy else {}),
+        # The air, pollen and UV (#371), for a TV whose info card shows it.
+        **({"air": air} if air else {}),
         # Official weather alerts in effect (tv/weather_alerts.py, #240), for a TV
         # that shows them; absent for every other TV and when there is none.
         **({"weather_alerts": official} if official else {}),

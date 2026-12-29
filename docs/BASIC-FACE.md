@@ -12,7 +12,8 @@ room's lights. It was a page that said "this browser is too old" before.
 - the weather now, with today's high and low;
 - the room's OK-to-wake clock while it has its say, under the date, with a moon,
   a rising sun or a sun ([ok-to-wake](help/ok-to-wake.md)), kept at night when
-  the rest dims, and trash day from the evening before and on the day;
+  the rest dims, trash day from the evening before and on the day, and the
+  air, pollen and UV line when it matters ([air quality](help/air-quality.md));
 - the next three events on the board's calendars;
 - the tiles of the screen's board that have a plain version: lights, fans and
   switches (tap to switch, where the screen may), blinds, garage doors and the

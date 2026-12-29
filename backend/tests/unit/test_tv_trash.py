@@ -60,3 +60,19 @@ def test_only_a_tv_that_shows_it_gets_the_line(monkeypatch) -> None:
     assert tv_api.trash_for({"info_panel": ["trash"]}, "en-US")["text"] == "Trash day today"
     monkeypatch.setattr(tv_api, "trash_now", None)
     assert tv_api.trash_for({"info_panel": ["trash"]}, "en-US") is None
+
+
+def test_only_a_tv_that_shows_the_air_gets_its_line(monkeypatch) -> None:
+    """#371: the air's line, like trash day's, only where the info card ticks it."""
+    said = {"text": "Tree pollen high today", "kind": "pollen"}
+    monkeypatch.setattr(tv_api, "air_now", lambda tag: said if tag == "en-US" else None)
+    assert tv_api.air_for({"info_panel": ["trash"]}, "en-US") is None
+    assert tv_api.air_for({"info_panel": ["air"]}, "en-US") == said
+
+    def broken(tag):
+        raise RuntimeError("no air")
+
+    monkeypatch.setattr(tv_api, "air_now", broken)
+    assert tv_api.air_for({"info_panel": ["air"]}, "en-US") is None
+    monkeypatch.setattr(tv_api, "air_now", None)
+    assert tv_api.air_for({"info_panel": ["air"]}, "en-US") is None
