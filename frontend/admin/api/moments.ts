@@ -60,6 +60,8 @@ export interface MomentsOverview {
   rooms: { id: string; name: string }[];
   /** Every screen, for ringing just one ("Try it"). */
   screens: { id: string; name: string }[];
+  /** Every TV, for the Wi-Fi's "Where it shows" (a server from before #370 sends none). */
+  tvs?: { id: string; name: string }[];
   /** The kitchen in use: the room chosen, else the one called Kitchen. */
   kitchen: string | null;
   cameras: string[];
@@ -97,6 +99,10 @@ export interface GuestWifiView {
   words: WifiWords;
   /** A Home Assistant entity holding the password; '' for the typed one. */
   source_entity: string;
+  /** The TVs (ids) whose Wi-Fi screen shows it (a server from before #370 sends none). */
+  tvs?: string[];
+  /** The network does not announce its name. */
+  hidden?: boolean;
   /** Its feature (`guest_wifi`) is switched on. */
   on: boolean;
 }
@@ -109,6 +115,8 @@ export interface GuestWifiBody {
   screens?: string[];
   words?: WifiWords;
   source_entity?: string;
+  tvs?: string[];
+  hidden?: boolean;
 }
 
 export const momentsApi = {

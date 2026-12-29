@@ -41,6 +41,8 @@ export function readingWords(sensor: AirSensor): string {
       return t('admin.air.sensor.aqi', { aqi: number(sensor.aqi), band: t(`admin.air.band.${sensor.band ?? 'good'}`) });
     case 'co2':
       return t('admin.air.sensor.co2', { ppm: number(sensor.value) });
+    case 'humidity':
+      return t('admin.air.sensor.humidity', { humidity: number(sensor.value) });
     case 'pollen':
       return t(`admin.air.pollen.${sensor.band ?? 'none'}`);
     default:
@@ -58,6 +60,10 @@ export function noticeWords(notice: AirNotice): string {
       return room ? t('admin.air.now.indoorRoom', { room, aqi: number(notice.aqi) }) : t('admin.air.now.indoor', { aqi: number(notice.aqi) });
     case 'stuffy':
       return room ? t('admin.air.now.stuffyRoom', { room, ppm: number(notice.ppm) }) : t('admin.air.now.stuffy', { ppm: number(notice.ppm) });
+    case 'damp':
+      return room ? t('admin.air.now.dampRoom', { room, humidity: number(notice.humidity) }) : t('admin.air.now.damp', { humidity: number(notice.humidity) });
+    case 'dry':
+      return room ? t('admin.air.now.dryRoom', { room, humidity: number(notice.humidity) }) : t('admin.air.now.dry', { humidity: number(notice.humidity) });
     case 'pollen':
       return t('admin.air.now.pollen', { level: t(`admin.air.pollen.${notice.band}`), pollen: notice.pollen || 'any' });
     default:
@@ -134,6 +140,8 @@ export function AirQuality() {
           <ul className="m-0 grid list-none gap-sm p-0" aria-label={t('admin.air.sensors.title')}>
             {overview.sensors.map((sensor) => {
               const air = sensor.measure === 'aqi' || sensor.measure === 'pm25';
+              // A room's humidity (#371): placed in its room, or left out.
+              const inRoom = air || sensor.measure === 'humidity';
               const where = sensor.outdoor ? t('admin.air.sensor.outside') : sensor.room ? isolate(sensor.room) : t('admin.air.sensor.inside');
               return (
                 <li key={sensor.entity_id} className="flex flex-wrap items-end gap-sm">
@@ -148,7 +156,7 @@ export function AirQuality() {
                       onChange={(event) => place(sensor.entity_id, event.target.value as AirRole | '')}>
                       <option value="">{t('admin.air.role.found')}</option>
                       {air && <option value="outdoor">{t('admin.air.role.outdoor')}</option>}
-                      {air && <option value="indoor">{t('admin.air.role.indoor')}</option>}
+                      {inRoom && <option value="indoor">{t(air ? 'admin.air.role.indoor' : 'admin.air.role.inRoom')}</option>}
                       <option value="off">{t('admin.air.role.off')}</option>
                     </Select>
                   </Field>
@@ -205,6 +213,19 @@ export function AirQuality() {
               onChange={(event) => set('co2_from', Math.min(5000, Math.max(600, Number(event.target.value) || 1000)))} />
           </Field>
         </div>
+        <Check label={t('admin.air.humidity.on')} checked={form.humidity} onChange={(event) => set('humidity', event.target.checked)} />
+        {form.humidity && (
+          <div className="hda-fields hda-fields--pair">
+            <Field label={t('admin.air.limit.dry')} htmlFor="air-dry" hint={t('admin.air.limit.dryHint')}>
+              <Input id="air-dry" type="number" min={15} max={45} step={1} value={form.dry_from}
+                onChange={(event) => set('dry_from', Math.min(45, Math.max(15, Number(event.target.value) || 30)))} />
+            </Field>
+            <Field label={t('admin.air.limit.damp')} htmlFor="air-damp" hint={t('admin.air.limit.dampHint')}>
+              <Input id="air-damp" type="number" min={50} max={85} step={1} value={form.damp_from}
+                onChange={(event) => set('damp_from', Math.min(85, Math.max(50, Number(event.target.value) || 60)))} />
+            </Field>
+          </div>
+        )}
         <Check label={t('admin.air.brief')} checked={form.brief} onChange={(event) => set('brief', event.target.checked)} />
       </FieldGroup>
       <FieldGroup legend={t('admin.air.alert.title')} hint={t('admin.air.alert.hint')}>

@@ -9,7 +9,8 @@
  *
  * The minutes are the shared allowance ledger's (backend allowance/): TV, and
  * console time (#341, ./Consoles.tsx: the consoles and each kid's minutes on
- * them); internet (#345) joins it later.
+ * them), and internet time (#345, ./Internet.tsx: each kid's devices,
+ * paused at the router).
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -19,6 +20,7 @@ import { allowanceApi, type Allowance, type AllowanceSetup, type KidApps, type T
 import { tvHub, type TvInfo } from '../../tvhub';
 import { RowMenu } from '../RowMenu';
 import { Consoles } from './Consoles';
+import { Internet } from './Internet';
 import { Section } from '../Shell';
 import { Button, Check, EmptyState, Field, FIELD_FLOW, Input, RowForm, Select, Status, Table } from '../ui/ad';
 import { formatTime, isolate } from '../../../src/core/format.js';
@@ -57,11 +59,16 @@ function minutesFrom(value: string): number | null {
 export type PinChange = { pin: string } | { remove: true } | null;
 
 /** 4 to 12 digits, as the server takes a PIN; '' is no change. */
-/** " · Bedtime 8:00 PM" after a rule's minutes (#367), or nothing. */
-export function bedtimeWords(bedtime?: string | null): string {
+/** " · Bedtime 8:00 PM" after a rule's minutes (#367), or nothing; with a morning
+ *  (#345), " · Bedtime 8:00 PM to 7:00 AM". */
+export function bedtimeWords(bedtime?: string | null, morning?: string | null): string {
   if (!bedtime) return '';
-  const [h, m] = bedtime.split(':').map(Number);
-  return ` · ${t('admin.chores.screen.bedtime.short', { time: formatTime(new Date(2000, 0, 1, h, m)) })}`;
+  const clock = (hhmm: string) => {
+    const [h, m] = hhmm.split(':').map(Number);
+    return formatTime(new Date(2000, 0, 1, h, m));
+  };
+  if (morning) return ` · ${t('admin.chores.screen.bedtime.until', { time: clock(bedtime), morning: clock(morning) })}`;
+  return ` · ${t('admin.chores.screen.bedtime.short', { time: clock(bedtime) })}`;
 }
 
 export const pinOk = (pin: string) => pin === '' || /^[0-9]{4,12}$/.test(pin);
@@ -72,7 +79,7 @@ export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel
   onSave: (rule: Allowance, apps: KidApps, pin: PinChange) => void; onCancel: () => void; kind?: string; hasPin?: boolean;
 }) {
   const tvKind = kind === KIND;
-  const words = (key: string) => (tvKind ? `admin.chores.screen.${key}` : `admin.chores.screen.console.${key}`);
+  const words = (key: string) => (tvKind ? `admin.chores.screen.${key}` : `admin.chores.screen.${kind === 'internet' ? 'internet' : 'console'}.${key}`);
   const [draft, setDraft] = useState(initial);
   const [daily, setDaily] = useState(String(initial.daily_minutes));
   const [weekend, setWeekend] = useState(initial.weekend_minutes === null ? '' : String(initial.weekend_minutes));
@@ -109,6 +116,11 @@ export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel
         <Field label={t('admin.chores.screen.bedtime')} hint={t(words('bedtime.hint'))}>
           <Input type="time" value={draft.bedtime ?? ''} onChange={(event) => setDraft({ ...draft, bedtime: event.target.value || null })} />
         </Field>
+        {kind === 'internet' && draft.bedtime && (
+          <Field label={t('admin.chores.screen.internet.morning')} hint={t('admin.chores.screen.internet.morning.hint')}>
+            <Input type="time" value={draft.morning ?? ''} onChange={(event) => setDraft({ ...draft, morning: event.target.value || null })} />
+          </Field>
+        )}
       </div>
       <Field as="div" label={t('admin.chores.screen.choresFirst')} hint={t(words('choresFirst.hint'))}>
         <Check label={t(words('choresFirst.on'))} checked={draft.chores_first}
@@ -278,6 +290,7 @@ export function ScreenTime({ version }: { version: number }) {
         </Button>
       </div>
       {kids.length > 0 && <Consoles setup={setup} kids={kids} nameOf={nameOf} run={run} />}
+      {kids.length > 0 && <Internet setup={setup} kids={kids} nameOf={nameOf} run={run} />}
       <Status status={status} />
     </Section>
   );

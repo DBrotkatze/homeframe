@@ -794,10 +794,18 @@ def _package_box(c: Canvas, x: float, cy: float, size: float) -> None:
     c.rect((x + 8.5 * u, cy - 7 * u, x + 11.5 * u, cy + 8 * u), fill=BLACK)
 
 
+def _air_wind(c: Canvas, x: float, cy: float, size: float) -> None:
+    """The air (#371): three strokes of wind, the middle one longest."""
+    u = size / 20
+    width = max(1, round(2.2 * u))
+    for dy, left, right in ((-6, 3, 14), (0, 1, 19), (6, 5, 16)):
+        c.line([(x + left * u, cy + dy * u), (x + right * u, cy + dy * u)], width=width)
+
+
 def _day_lines(face: Face) -> list[tuple[str, str]]:
     """What goes under the date, by kind: the room's ok-to-wake clock first
     (in a child's room it is the line that matters), the trip, trash day,
-    packages."""
+    packages, the air."""
     out: list[tuple[str, str]] = []
     if face.okwake:
         out.append((f"okwake_{face.okwake.stage}", face.okwake.text))
@@ -807,6 +815,8 @@ def _day_lines(face: Face) -> list[tuple[str, str]]:
         out.append(("trash", face.trash))
     if face.packages:
         out.append(("packages", face.packages))
+    if face.air:
+        out.append(("air", face.air))
     return out
 
 
@@ -824,6 +834,8 @@ def _day_line(c: Canvas, kind: str, text: str, x: int, top: int, room: int, s: f
         _wake_sun(c, x, mid, size, rising=kind == "okwake_almost")
     elif kind == "packages":
         _package_box(c, x, mid, size)
+    elif kind == "air":
+        _air_wind(c, x, mid, size)
     else:
         _trash_bin(c, x, mid, size)
     indent = size + round(8 * s)
@@ -923,6 +935,8 @@ def _strip(c: Canvas, face: Face) -> None:
         line = face.trash
     elif face.packages:
         line = face.packages
+    elif face.air:
+        line = face.air
     elif face.trip:
         line = face.trip
     elif face.note:

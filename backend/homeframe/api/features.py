@@ -191,8 +191,8 @@ _SCREEN_DEPENDENCIES = frozenset({"raspberry_pi", "android_tablet", "android_tv"
 # Home Assistant", "calendar links", "a smart plug". A first word with capitals
 # inside it ("MQTT", "ESPHome", "HDHomeRun", "Open-Meteo") is a name by its shape.
 _PROPER_NAMES = (
-    "Bermuda", "Bluetooth", "Frigate", "Fully Kiosk", "Home Assistant", "Homedocs",
-    "Homeframe", "Immich", "Kroger", "Mealie", "Music Assistant", "Plex", "Seerr",
+    "Bermuda", "Bluetooth", "Emby", "Frigate", "Fully Kiosk", "Home Assistant", "Homedocs",
+    "Homeframe", "Immich", "Jellyfin", "Kroger", "Mealie", "Music Assistant", "Plex", "Seerr",
     "Sonos", "Tunarr", "Waze",
 )
 _PLAIN_WORD = re.compile(r"[A-Z][a-z]*(?:-[a-z]+)*,?")

@@ -22,7 +22,7 @@ Slower at night and when nobody is home, faster when someone is in the room, and
 The house list (the board's tiles, the doors and locks) shows as many lines as fit. A longer list is shown a page at a time, and **2/3** next to the heading says which page you're on. The first page is the home page: it starts with anything that wants a look, like an open door.
 
 - **With a button** (TRMNL, reTerminal E1001): press it for the next page. After the last page it goes back to the first. At its next wake that isn't a press, it goes back to the first page. A reTerminal needs its configuration from this version: copy it again from Screens → E-ink → **Config** and flash it.
-- **On its own**: the page turns at the display's first wake after the time set in its **Settings** → **Turn the page** (every 30 minutes unless you change it). The display only changes when it wakes, so the page waits for a wake. Turning pages never wakes it early.
+- **On its own**: the page turns at the display's first wake after the time set in its **Settings** → **Turn the page** (every 30 minutes unless you change it). The display only changes when it wakes, so the page waits for a wake. Turning pages never wakes it early. Each turn is a full refresh of the panel (the black-and-white flash), so the page never turns on its own more often than every 15 minutes, or every 30 minutes on a display set to grays, which take longer to draw.
 
 A small display (2.9-inch) shows one line, so it has no pages.
 
@@ -31,6 +31,8 @@ A small display (2.9-inch) shows one line, so it has no pages.
 If the display's board has named pages (like **Home**, **Kids** and **Outside**), the display shows them one at a time, each under its own name, and turns between them the same two ways: a press of its button, or on its own at the time you set in **Turn the page**. Set it to **Never on its own** to keep the first page up and only change it with the button.
 
 The first page also shows anything on the other pages that wants a look, so an open garage door on **Outside** is never hidden. A page with nothing an e-ink display can show (only cameras, say) is skipped.
+
+To keep a display on one page, open its **Settings** and pick the page under **Show**: a display in the kids' room can show only **Kids**. It then shows that page under its name, with anything on the other pages that wants a look, like an open door. Its button and **Turn the page** only turn a long page's own pages. **Every page, in turn** goes back to showing them all. If the page is removed from the board, or the display is moved to a board without it, the display shows every page in turn again. **Show** is only there when the display's board has named pages.
 
 ### Sports
 

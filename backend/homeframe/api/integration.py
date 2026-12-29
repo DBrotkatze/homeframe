@@ -406,7 +406,8 @@ class VoiceAction(BaseModel):
     person by name, holds a Kid or Guest screen's voice to its profile, and
     answers `speech`."""
 
-    action: Literal["show_camera", "show", "add_to_list", "whats_on", "clear", "grant"]
+    action: Literal["show_camera", "show", "add_to_list", "whats_on", "clear", "grant",
+                    "internet"]
     #: show_camera: the camera's name (Frigate's, Home Assistant's object id,
     #: or what the household calls it).
     camera: str = Field(default="", max_length=128)
@@ -426,6 +427,9 @@ class VoiceAction(BaseModel):
     #: grant: what, and for how long, as said ("the TV", "an hour").
     access: str = Field(default="", max_length=128)
     duration: str = Field(default="", max_length=64)
+    #: internet (#345): "pause" or "resume" a kid's internet (`who`), a pause
+    #: for `duration` when said.
+    state: Literal["pause", "resume"] = "pause"
     #: The words as said, for the audit trail's line of a refusal.
     text: str = Field(default="", max_length=1000)
     panel: str | None = Field(default=None, max_length=64)
@@ -460,7 +464,8 @@ async def voice_action(
     from homeframe.voice.actions import voice_actions_of
 
     # A camera and a list item are automation actions, counted when they run.
-    if body.action in ("show", "clear", "grant") and not integration_write_allowed(token.id):
+    writes = ("show", "clear", "grant", "internet")
+    if body.action in writes and not integration_write_allowed(token.id):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                             "Too many changes from this key; wait a minute.")
     return await voice_actions_of(ctx).run(

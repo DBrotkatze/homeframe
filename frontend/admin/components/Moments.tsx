@@ -361,7 +361,9 @@ export function Moments() {
           {save.status ? <Status status={save.status} className="hda-grow" /> : null}
         </div>
       </Section>
-      <GuestWifi overview={overview} onSaved={took} />
+      {/* The Wi-Fi saves on its own: the overview it sends back must not reset
+          what is still unsaved in the form above (#370). */}
+      <GuestWifi overview={overview} onSaved={setOverview} />
     </>
   );
 }

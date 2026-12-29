@@ -72,6 +72,7 @@
   "admin.featureName.packages": "Packages",
   "admin.featureName.kids": "Kids' profiles",
   "admin.featureName.allowance_money": "Allowance money",
+  "admin.featureName.internet_time": "Internet time",
   "admin.featureName.ok_to_wake": "OK-to-wake clock",
   "admin.featureName.inbox_wall": "Inbox approvals on wall screens",
   "admin.featureName.meal_plan": "Meal plan",
@@ -87,5 +88,6 @@
   "admin.featureName.event_leave_by": "Leave-by for events",
   "admin.featureName.air_quality": "Air quality, pollen and UV",
   "admin.featureName.sensor_chores": "Chores made by sensors",
-  "admin.featureName.energy_screens": "Energy on the screens"
+  "admin.featureName.energy_screens": "Energy on the screens",
+  "admin.featureName.library_rows": "Jellyfin and Emby rows on TVs"
 }

@@ -58,7 +58,7 @@
   "admin.featureWhere.screen_sound": "الشاشات → الشاشة → نظرة عامة → الصوت في الغرف الأخرى (أي السماعات تعمل في غرفة الشاشة نفسها)",
   "admin.featureWhere.tv_music": "الشاشات → التلفاز → الأزرار → أزرار الضغطة الواحدة والنوافذ المنبثقة → السماعات في بطاقة الموسيقى",
   "admin.featureWhere.youtube_wall": "الميزات → YouTube على الشاشات الجدارية، ثم السماح بفيديوهات YouTube في صفحة جهاز كل شاشة",
-  "admin.featureWhere.seasons": "الأسرة → المواسم (Plex نفسه: الإعدادات → الاتصالات → Plex)",
+  "admin.featureWhere.seasons": "الأسرة → المواسم (الخادم نفسه: الإعدادات → الاتصالات → Plex أو Jellyfin أو Emby)",
   "admin.featureWhere.plex_rows": "الشاشات → التلفاز → الشاشة الرئيسية → الإضافات → صف Plex (Plex نفسه: الإعدادات → الاتصالات → Plex)",
   "admin.featureWhere.house_guide": "الإعدادات → الاتصالات → Homedocs",
   "admin.featureWhere.live_tv": "الإعدادات → الاتصالات → HDHomeRun أو Tunarr (الصف: الشاشات → التلفاز → الشاشة الرئيسية → الإضافات؛ المربع: الغرف → غرفة → المربعات والمشاهد)",
@@ -71,6 +71,7 @@
   "admin.featureWhere.packages": "الأسرة ← الطرود",
   "admin.featureWhere.kids": "الأسرة → المهام المنزلية → إضافة ملف طفل",
   "admin.featureWhere.allowance_money": "الأسرة → المهام المنزلية → محافظ المصروف → المصروف",
+  "admin.featureWhere.internet_time": "الأسرة → المهام المنزلية → وقت الشاشة → وقت الإنترنت",
   "admin.featureWhere.ok_to_wake": "صفحة الشاشة → الليل والاستراحة → ساعة «حان وقت الاستيقاظ»؛ أو الأشخاص → طفل → ساعة «حان وقت الاستيقاظ»",
   "admin.featureWhere.inbox_wall": "الأسرة → الوارد → إعدادات الصندوق → الموافقة من شاشات الحائط",
   "admin.featureWhere.meal_plan": "الإعدادات → الاتصالات → Mealie",
@@ -87,5 +88,6 @@
   "admin.featureWhere.guest_wifi": "الإعدادات → من تلقاء نفسه → واي فاي الضيوف",
   "admin.featureWhere.air_quality": "الإعدادات → التقويمات والطقس → الهواء وحبوب اللقاح والأشعة فوق البنفسجية",
   "admin.featureWhere.sensor_chores": "الأسرة → المهام المنزلية → مهام تنشئها المستشعرات",
-  "admin.featureWhere.energy_screens": "الأسرة → الطاقة"
+  "admin.featureWhere.energy_screens": "الأسرة → الطاقة",
+  "admin.featureWhere.library_rows": "الشاشات → التلفاز → الإضافات → صفوف Jellyfin وEmby (الخادم نفسه: الإعدادات → الاتصالات → Jellyfin أو Emby)"
 }

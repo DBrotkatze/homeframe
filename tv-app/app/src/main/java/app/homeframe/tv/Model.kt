@@ -71,6 +71,8 @@ data class TvConfig(
     val coming_soon: Boolean = false,
     /** The Live TV row: Tunarr's channels, now and next (LiveTvUi.kt); shown only once Tunarr has some. */
     val live_tv: Boolean = true,
+    /** Jellyfin's and Emby's tabs in the Plex row's place (#354, LibraryRows.kt): off until turned on. */
+    val library_rows: Boolean = false,
     /** A followed team's game in the home screen's info card (Sports.kt); this TV can hide it. */
     val show_sports: Boolean = true,
     /** Its own screensaver (#312): "" its screensaver's, "photos", or a clock face (ClockFaces). */
@@ -291,6 +293,9 @@ data class Bundle(
     /** Energy's line as the server says it (its energy/service.py, #347), for a TV whose info card
      *  shows it: the car done charging, a good time to run the dishwasher. Absent: nothing to say. */
     val energy: EnergyLine? = null,
+    /** The air, pollen and UV as the server says it (its air/service.py, #371), for a TV whose info card
+     *  shows it: bad air outside or in a room, high pollen, strong sun. Absent: nothing to say. */
+    val air: AirLine? = null,
     /** Official weather alerts in effect (the server's tv/weather_alerts.py, #240), most severe first;
      *  only for a TV whose editor turned them on. Absent: none, and no line. */
     val weather_alerts: List<WeatherAlert> = emptyList(),
@@ -298,16 +303,23 @@ data class Bundle(
     val world: World? = null,
     /** Search's "Not in your library · Request it" (SeerrSearch.kt); absent (an older hub): hidden. */
     val seerr: SeerrInfo = SeerrInfo(),
+    /** The house's Jellyfin and Emby servers (#354): their kind, name and TV app; empty: none. */
+    val media_servers: List<MediaServerApp> = emptyList(),
     /** The music this TV may use (#106, the walls' hello `access`, #67); absent (an older hub): full. */
     val access: MusicAccess = MusicAccess(),
     /** The language this TV says its words in and the units it gives (Language.kt); absent (an older hub): the device's. */
     val language: ScreenLanguage = ScreenLanguage(),
     /** Who's watching and each kid's TV time today (#344, KidTimeLogic.kt); absent: a TV that doesn't ask. */
     val kid_time: KidTimeInfo? = null,
+    /** This TV shows the guests' Wi-Fi (#370, GuestWifi.kt): Home has a Wi-Fi button; absent: none. */
+    val wifi: Boolean = false,
 )
 
 /** Whether Search shows Seerr's results ([search]: Seerr is set up on the hub) and whether this TV
  *  may request ([request]); a Kid or Guest TV may not, and [why] is what it says instead. */
+/** A Jellyfin or Emby server the house has (#354): "jellyfin" or "emby", its name, its TV app's package. */
+@Serializable data class MediaServerApp(val kind: String = "", val name: String = "", val app: String = "")
+
 @Serializable data class SeerrInfo(val search: Boolean = false, val request: Boolean = false, val why: String = "")
 
 /**
@@ -332,6 +344,10 @@ data class Bundle(
 
 /** Energy's line (#347): [text] the whole line in this TV's language; the server sends a new config when it changes. */
 @Serializable data class EnergyLine(val text: String = "")
+
+/** The air's line (#371): [text] the whole line in this TV's language, [kind] what it is about
+ *  (outdoor, indoor, stuffy, damp, dry, pollen, uv); the server sends a new config when it changes. */
+@Serializable data class AirLine(val text: String = "", val kind: String = "")
 
 /**
  * One official weather alert as the server sends it: what ([event], the service's own word for it),
@@ -442,12 +458,15 @@ object BriefText {
  *  has no [rating_key] but a [tmdb_id] and its [request] state. */
 @Serializable data class SeasonalItem(val rating_key: String = "", val title: String = "", val year: Int? = null,
                                       val type: String = "movie", val poster: String = "",
-                                      val tmdb_id: Int? = null, val request: String = "") {
+                                      val tmdb_id: Int? = null, val request: String = "",
+                                      /** "jellyfin" or "emby" when the seasons read one of them (#354); empty: Plex. */
+                                      val server: String = "") {
     /** In the shape of the other Plex rows (a map), the poster as a full hub URL. */
     fun asPlexItem(hub: String = Prefs.hubUrl): Map<String, Any?> = buildMap {
         put("rating_key", rating_key); put("title", title); put("year", year); put("type", type)
         put("poster", poster.takeIf { p -> p.isNotEmpty() }?.let { p -> hub + p })
         if (request.isNotEmpty()) { put("tmdb_id", tmdb_id); put("request", request) }
+        if (server.isNotEmpty()) put("server", server)
     }
 }
 @Serializable data class SeasonalRow(val id: String = "", val title: String = "", val items: List<SeasonalItem> = emptyList()) {

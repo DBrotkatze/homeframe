@@ -312,6 +312,9 @@
     }
     show(el('trash'), !!model.trash);
     if (model.trash) say(el('trash'), model.trash);
+    // The air, pollen and UV (#371), when they matter.
+    show(el('air'), !!model.air);
+    if (model.air) say(el('air'), model.air);
     drawEvents(model.events || []);
     drawPages(model.pages || []);
     drawTiles(tiles);

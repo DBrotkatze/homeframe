@@ -8,7 +8,9 @@ on (features/gates.py `switch_on_use`).
 **Where it shows.** Only where the admin put it, so a screen by the front
 door never offers the house's Wi-Fi to whoever stands outside: every Guest
 screen (the `guest_wifi` moment switch, on unless turned off), and the
-screens the admin ticks (`screens`). Nowhere else: a board's Guest Wi-Fi
+screens the admin ticks (`screens`), and the TVs the admin ticks (`tvs`,
+Homeframe for TV's Wi-Fi screen, asked over the TV's socket: tv/ha_proxy.py
+`tv_wifi`). Nowhere else: a board's Guest Wi-Fi
 tile on any other screen is not drawn, and its card is a 404.
 
 **The password in words.** The code carries the password, so anyone whose
@@ -64,8 +66,12 @@ class WifiSettings(BaseModel):
     words: Literal["household", "everyone"] = "household"
     #: A Home Assistant entity whose state is the password; empty: the typed one.
     source_entity: str = Field(default="", max_length=255)
+    #: The TVs (their ids) that show it: Homeframe for TV's Wi-Fi screen.
+    tvs: list[str] = Field(default_factory=list, max_length=MAX_SCREENS)
+    #: The network does not announce its name (the code's `H:true`).
+    hidden: bool = False
 
-    @field_validator("screens")
+    @field_validator("screens", "tvs")
     @classmethod
     def _screens(cls, values: list[str]) -> list[str]:
         out = list(dict.fromkeys(v.strip() for v in values if v.strip()))
@@ -108,7 +114,8 @@ def load(ctx: Any) -> WifiSettings:
 
 def save(ctx: Any, settings: WifiSettings) -> WifiSettings:
     _collection(ctx).put(RECORD_ID, {"id": RECORD_ID, **settings.model_dump(mode="json")})
-    log.info("guest_wifi_settings_saved", screens=len(settings.screens), words=settings.words,
+    log.info("guest_wifi_settings_saved", screens=len(settings.screens), tvs=len(settings.tvs),
+             words=settings.words, hidden=settings.hidden,
              from_entity=bool(settings.source_entity))
     return settings
 
@@ -151,6 +158,21 @@ class View:
     words: bool
 
 
+def _view(ctx: Any, policies: list[Any], chosen: bool) -> View | None:
+    """A screen's or a TV's card from its profiles: every Guest one (unless
+    the moment switch is off) and the ones the admin ticked."""
+    guest = any(p.profile == "guest" and not p.ended for p in policies)
+    if not chosen and not (guest and moment_settings.load(ctx).guest_wifi):
+        return None
+    code_only = any(p.profile in CODE_ONLY_PROFILES for p in policies)
+    return View(words=not code_only or load(ctx).words == "everyone")
+
+
+def _policies(ctx: Any, key: str) -> list[Any]:
+    permissions = getattr(ctx, "permissions", None)
+    return permissions.screen_policies(key) if permissions is not None else []
+
+
 def view_for_screen(ctx: Any, panel_id: str | None) -> View | None:
     """What this wall or tablet shows: None for no card at all."""
     if not panel_id or not feature_on(ctx):
@@ -158,14 +180,18 @@ def view_for_screen(ctx: Any, panel_id: str | None) -> View | None:
     settings = load(ctx)
     if not configured(ctx, settings):
         return None
-    permissions = getattr(ctx, "permissions", None)
-    policies = permissions.screen_policies(f"panel:{panel_id}") if permissions is not None else []
-    guest = any(p.profile == "guest" and not p.ended for p in policies)
-    chosen = panel_id in settings.screens
-    if not chosen and not (guest and moment_settings.load(ctx).guest_wifi):
+    return _view(ctx, _policies(ctx, f"panel:{panel_id}"), panel_id in settings.screens)
+
+
+def view_for_tv(ctx: Any, tv_id: str | None) -> View | None:
+    """What this TV's Wi-Fi screen shows: None for no Wi-Fi screen. A Kid or
+    Guest TV shows the code and not the password, as a wall does."""
+    if not tv_id or not feature_on(ctx):
         return None
-    code_only = any(p.profile in CODE_ONLY_PROFILES for p in policies)
-    return View(words=not code_only or settings.words == "everyone")
+    settings = load(ctx)
+    if not configured(ctx, settings):
+        return None
+    return _view(ctx, _policies(ctx, f"tv:{tv_id}"), tv_id in settings.tvs)
 
 
 def _entity_password(ctx: Any, entity_id: str) -> str:
@@ -198,24 +224,35 @@ async def current_password(ctx: Any, settings: WifiSettings, typed: str) -> str:
     return value or typed
 
 
-async def card_for_screen(ctx: Any, panel_id: str | None) -> dict[str, Any] | None:
-    """The card this screen opens: name, security, the code's text, whether
-    it shows the password in words, and the password only where it does."""
-    view = view_for_screen(ctx, panel_id)
+async def _card(ctx: Any, view: View | None) -> dict[str, Any] | None:
     details = moment_settings.wifi(ctx) if view is not None else None
     if view is None or details is None:
         return None
+    settings = load(ctx)
     password = ""
     if details["security"] != "nopass":
-        password = await current_password(ctx, load(ctx), details["password"])
+        password = await current_password(ctx, settings, details["password"])
         if not password:
             return None
-    joined = {**details, "password": password}
+    joined = {**details, "password": password, "hidden": settings.hidden}
     card: dict[str, Any] = {"ssid": details["ssid"], "security": details["security"],
                             "qr": moment_settings.wifi_qr_text(joined), "words": view.words}
+    if settings.hidden:
+        card["hidden"] = True
     if view.words and password:
         card["password"] = password
     return card
+
+
+async def card_for_screen(ctx: Any, panel_id: str | None) -> dict[str, Any] | None:
+    """The card this screen opens: name, security, the code's text, whether
+    it shows the password in words, and the password only where it does."""
+    return await _card(ctx, view_for_screen(ctx, panel_id))
+
+
+async def card_for_tv(ctx: Any, tv_id: str | None) -> dict[str, Any] | None:
+    """The card a TV's Wi-Fi screen draws, as a wall's (`card_for_screen`)."""
+    return await _card(ctx, view_for_tv(ctx, tv_id))
 
 
 def admin_view(ctx: Any) -> dict[str, Any] | None:

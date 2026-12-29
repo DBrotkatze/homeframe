@@ -2,7 +2,10 @@
 
 GET /api/air/now   any screen: `{"air": [notice, ...]}`, the lines worth
                    saying now (air/levels.py `notices`); [] with the feature
-                   off or the air, pollen and UV all fine
+                   off or the air, pollen and UV all fine. A kid's screen or
+                   phone (the Kid profile) gets `{"kind": "outside", "hint"}`
+                   first, in place of the outside, pollen and UV lines (#371):
+                   "inside", "sun", "pollen", or "" with nothing to say
 GET /api/air       the admin: the settings, every sensor found with its
                    reading, and the lines now
 PUT /api/air       the admin: the settings (a whole `AirSettings`), and `on`
@@ -21,6 +24,12 @@ from homeframe.air.service import FEATURE, air_of
 from homeframe.auth.deps import get_context, require_admin, require_viewer
 from homeframe.auth.users import User
 from homeframe.core.context import AppContext
+from homeframe.core.logging import get_logger
+
+log = get_logger(__name__)
+
+#: A kid's screen says these in one "outside today" hint instead (#371).
+OUTSIDE_KINDS = frozenset({"outdoor", "pollen", "uv"})
 
 router = APIRouter(prefix="/api/air", tags=["air"])
 
@@ -30,12 +39,35 @@ class AirBody(air_settings.AirSettings):
     on: bool | None = None
 
 
+def is_kid(ctx: AppContext, viewer: Any) -> bool:
+    """Whether the caller is a kid's screen or a kid's own phone or account."""
+    permissions = getattr(ctx, "permissions", None)
+    if permissions is None:
+        return False
+    caller = (
+        f"user:{viewer.id}"
+        if isinstance(viewer, User)
+        else f"panel:{getattr(viewer, 'id', '')}"
+    )
+    try:
+        policies = permissions.policies_for(caller)
+    except Exception:  # noqa: BLE001 - unreadable: the grown-ups' lines, never none
+        log.info("air_profile_unread", caller=caller)
+        return False
+    return any(getattr(p, "profile", "") == "kid" for p in policies or [])
+
+
 @router.get("/now")
 async def air_now(
     ctx: AppContext = Depends(get_context),
-    _viewer: Any = Depends(require_viewer),
+    viewer: Any = Depends(require_viewer),
 ) -> dict[str, Any]:
-    return {"air": await air_of(ctx).now()}
+    service = air_of(ctx)
+    said = await service.now()
+    if service.on() and is_kid(ctx, viewer):
+        rest = [notice for notice in said if notice.get("kind") not in OUTSIDE_KINDS]
+        said = [{"kind": "outside", "hint": service.outside_today()}, *rest]
+    return {"air": said}
 
 
 @router.get("")

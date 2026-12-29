@@ -807,7 +807,26 @@ class ChoreService:
         if consoles:
             # Who is playing each console (#341): the chart switches it.
             view["consoles"] = consoles
+        internet = self._internet()
+        for person in people:
+            row = internet.get(person["id"])
+            if row is None:
+                continue
+            # Their internet now (#345): paused, blocked, what is counting.
+            person["internet"] = row
+            if row["paused"] and "internet" in person.get("allowances", {}):
+                person["allowances"]["internet"]["paused"] = True
         return view
+
+    def _internet(self) -> dict[str, dict[str, Any]]:
+        """Each kid's internet (internet/), as the chart shows it; nothing while it is off."""
+        try:
+            from homeframe.internet.service import internet_time_of
+
+            return internet_time_of(self._ctx).chart()
+        except Exception as exc:  # noqa: BLE001 - the chart shows without it
+            log.warning("chores_internet_unread", error=str(exc))
+            return {}
 
     def _consoles(self) -> list[dict[str, Any]]:
         """The consoles counted against console time (consoles/), as the chart shows them."""
@@ -835,7 +854,9 @@ class ChoreService:
         keep = ("allowed", "used", "left", "open", "gate_open", "chores_first",
                 # Bedtime (#367), when they have one: "HH:MM", when today's time
                 # ends (later when a grown-up added some after it), and whether it has.
-                "bedtime", "ends_at", "bedtime_up")
+                "bedtime", "ends_at", "bedtime_up",
+                # Until when bedtime lasts in the morning (#345).
+                "morning")
         return {kind: {k: state[k] for k in keep if k in state} for kind, state in states.items()
                 if state.get("limited")}
 

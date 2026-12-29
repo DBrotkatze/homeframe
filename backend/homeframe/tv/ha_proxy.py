@@ -28,6 +28,11 @@ And the house guide (house_guide/), in either mode too:
   tv_guide_page {id, page}             -> tv_answer {id, ok, error?, page: {id, title,
                                            blocks, links: [{page, label}]}}
 
+And the guests' Wi-Fi screen (moments/wifi.py, #370), on a TV that shows it:
+
+  tv_wifi {id}                         -> tv_answer {id, ok, error?, wifi: {ssid,
+                                           security, qr, words, password?, hidden?}}
+
 A list the TV may change also says which details its tasks can be given
 (`fields`: due, due_time, priorities, parent; #239, the same reading as the
 screens' todo-details.js), and an item changed here that its task manager has
@@ -399,11 +404,21 @@ class TvHaSession:
         page = str(msg.get("page") or "")[:512]
         return {"ok": True, "page": await guide_of(_ctx).page(page)}
 
+    async def wifi(self, _msg: dict[str, Any]) -> dict[str, Any]:
+        """The guests' Wi-Fi card for this TV, as a wall's; not here, a no."""
+        from homeframe.moments import wifi as guest_wifi
+
+        card = await guest_wifi.card_for_tv(_ctx, self.tv_id) if _ctx is not None else None
+        if card is None:
+            return {"ok": False, "error": "no Wi-Fi card here", "code": "not_here"}
+        return {"ok": True, "wifi": card}
+
     async def handle_tv(self, msg: dict[str, Any]) -> None:
         """The lists page's and the guide page's questions: answered as `tv_answer`."""
         handlers = {"tv_lists": self.lists, "tv_list_check": self.list_check,
                     "tv_list_update": self.list_update,
-                    "tv_guide": self.guide, "tv_guide_page": self.guide_page}
+                    "tv_guide": self.guide, "tv_guide_page": self.guide_page,
+                    "tv_wifi": self.wifi}
         handler = handlers.get(str(msg.get("type")))
         if handler is None:
             return

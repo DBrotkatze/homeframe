@@ -48,6 +48,9 @@ INTENT_CLEAR_SCREEN: Final = "HomeframeClearScreen"
 # "Let Sam use the TV for an hour": a grown-up's voice gives a kid or a guest
 # something non-sensitive for a while (#239).
 INTENT_GRANT_ACCESS: Final = "HomeframeGrantAccess"
+# "Pause Sam's internet", "turn Sam's internet back on": a grown-up's voice
+# pauses or resumes a kid's internet time at the router (#345).
+INTENT_PAUSE_INTERNET: Final = "HomeframePauseInternet"
 # What `HomeframeShowOnScreen` can put on a screen (the camera wall on a TV
 # only, the shopping list on a wall screen or tablet only, #241).
 SCREEN_VIEWS: Final = ["calendar", "photos", "brief", "weather", "cameras", "shopping"]

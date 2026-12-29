@@ -110,7 +110,8 @@ export interface SeasonsView {
   seasons: Season[];
   plex: { base_url: string; has_token: boolean; configured: boolean };
   plex_rows?: PlexRowsView | null;
-  library: { scanned_at: number; items: number; movies: number; error: string };
+  /** `source`: where the library is read from (#354): Plex while it is set up, else Jellyfin or Emby. */
+  library: { source?: '' | 'plex' | 'jellyfin' | 'emby'; scanned_at: number; items: number; movies: number; error: string };
   /** The request tiles' Overseerr/Seerr: the media center's connection (Connections → Overseerr). */
   requests: { configured: boolean; error: string; checked_at: number };
   date: string;
@@ -251,6 +252,8 @@ export interface TvConfig {
     memories?: boolean;
   };
   new_in_plex?: boolean;
+  /** The Jellyfin and Emby rows (#354), off unless turned on. */
+  library_rows?: boolean;
   /** Titles requested in Overseerr/Seerr and not in Plex yet, as a tab in the Plex row. */
   coming_soon?: boolean;
   /** The Live TV row: Tunarr's channels, now and next (#310). On unless turned off. */

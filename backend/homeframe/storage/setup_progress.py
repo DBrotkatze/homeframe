@@ -42,6 +42,8 @@ STEP_IDS: tuple[str, ...] = (
     "frigate",
     "immich",
     "media",
+    # Jellyfin or Emby (#354): asked of a house that said it has one.
+    "media_server",
     "music",
     "mqtt",
     "mealie",

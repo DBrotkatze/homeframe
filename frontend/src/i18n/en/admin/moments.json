@@ -106,5 +106,8 @@
   "admin.moments.wifi.wordsHint": "The code holds the password, so a phone that scans it can join. The words are for a laptop with no camera.",
   "admin.moments.wifi.words.household": "Not on Kid or Guest screens (they show the code)",
   "admin.moments.wifi.words.everyone": "On every screen that shows the card",
-  "admin.moments.wifi.guestNetwork": "This is my guest network, not the one my own devices use"
+  "admin.moments.wifi.guestNetwork": "This is my guest network, not the one my own devices use",
+  "admin.moments.wifi.hidden": "This is a hidden network (it does not show its name)",
+  "admin.moments.wifi.tvs": "TVs that show it",
+  "admin.moments.wifi.tvsHint": "A ticked TV has a Wi-Fi button on its home screen that opens the code. A Guest TV has it too."
 }

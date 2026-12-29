@@ -64,6 +64,8 @@ INTENTS: dict[str, str] = {
     "clear": "HomeframeClearScreen",
     # A grown-up giving a kid or a guest something for a while (#239, voice/grant.py).
     "grant": "HomeframeGrantAccess",
+    # A grown-up pausing or resuming a kid's internet (#345, voice/internet.py).
+    "internet": "HomeframePauseInternet",
 }
 #: What `show` can put on a screen, as it is said back.
 VIEWS: dict[str, str] = {
@@ -417,6 +419,7 @@ class VoiceActions:
             "whats_on": self._whats_on,
             "clear": self._clear,
             "grant": self._grant,
+            "internet": self._internet,
         }[action]
         who, policy = self._policy(body)
         answer = await handler(body, caller, who, policy)
@@ -445,6 +448,16 @@ class VoiceActions:
             return target.tvs, None
 
         return await grant_by_voice(self._ctx, body, caller, policy, refuse, find_tv)
+
+    async def _internet(self, body: dict[str, Any], caller: Caller, who: str | None,
+                        policy: Any) -> dict[str, Any]:
+        """"Pause Sam's internet" (#345): voice/internet.py."""
+        from homeframe.voice.internet import internet_by_voice
+
+        def refuse(asked: dict[str, Any], intent: str) -> dict[str, Any] | None:
+            return self._refused(asked, who, policy, intent)
+
+        return await internet_by_voice(self._ctx, body, caller, policy, refuse)
 
     def _camera(self, said: str) -> tuple[str | None, str]:
         """(Frigate's name, what to call it) for a camera as said: its name

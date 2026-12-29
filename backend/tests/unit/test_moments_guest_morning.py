@@ -54,7 +54,8 @@ def test_the_wifi_lives_in_the_secret_store_and_reads_as_a_code() -> None:
     moment_settings.set_wifi(ctx, "Guests", None, "WPA")
     assert moment_settings.wifi(ctx)["password"] == "pa:ss\\word"
     moment_settings.set_wifi(ctx, "Cafe", "", "nopass")
-    assert moment_settings.wifi_qr_text(moment_settings.wifi(ctx)) == "WIFI:T:nopass;S:Cafe;;"
+    # "Cafe" is all hex digits: quoted, so a phone reads the name, not bytes (#370).
+    assert moment_settings.wifi_qr_text(moment_settings.wifi(ctx)) == 'WIFI:T:nopass;S:"Cafe";;'
     moment_settings.set_wifi(ctx, "", None, "WPA")
     assert moment_settings.wifi(ctx) is None and dict(ctx.secrets) == {}
 

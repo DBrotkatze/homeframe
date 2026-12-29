@@ -482,6 +482,16 @@
     <string name="guide_title">Hausanleitung</string>
     <string name="guide_loading">Anleitung wird geöffnet…</string>
     <string name="guide_unavailable">Die Anleitung kann gerade nicht gelesen werden.</string>
+    <!-- the guests' Wi-Fi (#370, GuestWifiUi.kt) -->
+    <string name="wifi_title">Gäste-WLAN</string>
+    <string name="wifi_loading">Einen Moment</string>
+    <string name="wifi_none">Das WLAN ist noch nicht eingerichtet: Frag deinen Gastgeber.</string>
+    <string name="wifi_network">Netzwerk</string>
+    <string name="wifi_password">Passwort</string>
+    <string name="wifi_scan">Richte die Handykamera auf den Code, um beizutreten.</string>
+    <string name="wifi_ask">Keine Kamera? Frag nach dem Passwort.</string>
+    <string name="wifi_code">Code für das WLAN</string>
+    <string name="wifi_hidden">Das Netz ist versteckt: Am Laptop fügst du es über seinen Namen hinzu.</string>
     <string name="guide_none">Die Anleitung hat noch keine Seiten.</string>
     <string name="guide_page_unavailable">Diese Seite kann gerade nicht gelesen werden.</string>
     <string name="lists_details">Details</string>
@@ -652,6 +662,15 @@
         <item>Süße Träume.</item>
     </string-array>
     <string name="settings_live_tv">Live-TV-Reihe</string>
+    <string name="library_tab_next_up">Als Nächstes</string>
+    <string name="library_tab_favorites">Favoriten</string>
+    <string name="library_tab_on">%1$s · %2$s</string>
+    <string name="library_install_app">Installiere die %1$s-App auf diesem TV, um es zu öffnen</string>
+    <string name="library_mark_failed">%1$s war nicht erreichbar</string>
+    <string name="library_open_app">%1$s öffnen</string>
+    <string name="search_in_library">In %1$s</string>
+    <string name="search_nothing_in_library">Nichts in %2$s für „%1$s“</string>
+    <string name="settings_library_rows">Jellyfin- und Emby-Reihen</string>
     <string name="live_row">Live-TV</string>
     <string name="live_next">Danach %1$s · %2$s</string>
     <string name="live_season_episode">S%1$s · F%2$s</string>

@@ -154,6 +154,8 @@ the profile ends on its own and the screen can do nothing until you change it
   screen's menu then starts with **Guest Wi-Fi**: the network's name and a
   code a phone's camera joins with, and on the other screens you tick, the
   password in words too ([help/guest-wifi.md](help/guest-wifi.md), #351). The
+  TVs you tick, and Guest TVs, get a Wi-Fi button on Homeframe for TV's home
+  screen that opens the same code (#370). The
   name and password are kept in Homeframe's encrypted secret store; the admin
   never shows the password again, and a screen is sent it only when it opens
   the card.

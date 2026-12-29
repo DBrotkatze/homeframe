@@ -240,9 +240,18 @@ export function clamp(value: number, low: number, high: number, fallback: number
 /** How often a long list's page turns on its own (EinkDisplay.page_minutes): 0 never. */
 export const PAGE_MINUTES = [0, 15, 30, 60, 120, 240];
 
-/** The choices, with a display's own value kept when it is not one of them. */
-export function pageChoices(current: number): number[] {
-  return PAGE_MINUTES.includes(current) ? PAGE_MINUTES : [...PAGE_MINUTES, current].sort((a, b) => a - b);
+/** The shortest a page stays before it turns on its own, when an old server doesn't say (eink/models.py page_floor). */
+export const PAGE_FLOOR = 15;
+
+/** A display's Turn the page as it can be set: never, or at least `floor` minutes (a turn is a full refresh). */
+export function pageStart(current: number, floor: number = PAGE_FLOOR): number {
+  return current > 0 && current < floor ? floor : current;
+}
+
+/** The choices at or above the panel's floor, with a display's own value kept when it is not one of them. */
+export function pageChoices(current: number, floor: number = PAGE_FLOOR): number[] {
+  const offered = PAGE_MINUTES.filter((minutes) => minutes === 0 || minutes >= floor);
+  return offered.includes(current) ? offered : [...offered, current].sort((a, b) => a - b);
 }
 
 export function pageWords(minutes: number): string {
@@ -258,7 +267,13 @@ function DisplaySettings({ display, onSaved }: { display: EinkDisplay; onSaved: 
   const [notes, setNotes] = useState(display.notes.join('\n'));
   const [override, setOverride] = useState(display.note_override ?? '');
   const [largeText, setLargeText] = useState(Boolean(display.large_text));
-  const [pageMinutes, setPageMinutes] = useState(display.page_minutes ?? 30);
+  const floor = display.page_floor ?? PAGE_FLOOR;
+  const [pageMinutes, setPageMinutes] = useState(pageStart(display.page_minutes ?? 30, floor));
+  // Its board's named pages (#353): all of them in turn, or one alone.
+  const boardPages = display.board_pages ?? [];
+  // A page the board no longer has is shown as the display draws it: every page in turn.
+  const [namedPage, setNamedPage] = useState(
+    boardPages.some((page) => page.id === display.named_page) ? display.named_page ?? '' : '');
   const [locale, setLocale] = useState<string | null>(display.locale ?? null);
   const house = useHouseLanguage();
   const [urgent, setUrgent] = useState<Urgent>({
@@ -285,6 +300,7 @@ function DisplaySettings({ display, onSaved }: { display: EinkDisplay; onSaved: 
         locale: locale ?? '',
         large_text: largeText,
         page_minutes: pageMinutes,
+        ...(boardPages.length > 1 ? { named_page: namedPage } : {}),
         refresh: {
           ...display.refresh,
           urgent_severity: urgent.urgent_severity,
@@ -319,9 +335,20 @@ function DisplaySettings({ display, onSaved }: { display: EinkDisplay; onSaved: 
           onChange={(event) => setLargeText(event.target.checked)} />
         <span className="hda-field__hint">{t('admin.eink.largeText.hint')}</span>
       </div>
-      <Field label={t('admin.eink.pages.label')} hint={t('admin.eink.pages.hint')}>
+      {boardPages.length > 1 ? (
+        <Field label={t('admin.eink.namedPage.label')} hint={t('admin.eink.namedPage.hint')}>
+          <Select value={namedPage} onChange={(event) => setNamedPage(event.target.value)}>
+            <option value="">{t('admin.eink.namedPage.all')}</option>
+            {boardPages.map((page) => (
+              <option key={page.id} value={page.id}>{t('admin.eink.namedPage.one', { name: isolate(page.name) })}</option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
+      <Field label={t('admin.eink.pages.label')}
+        hint={`${t('admin.eink.pages.hint')} ${t('admin.eink.pages.floor', { minutes: floor })}`}>
         <Select value={String(pageMinutes)} onChange={(event) => setPageMinutes(Number(event.target.value))}>
-          {pageChoices(pageMinutes).map((minutes) => (
+          {pageChoices(pageMinutes, floor).map((minutes) => (
             <option key={minutes} value={String(minutes)}>{pageWords(minutes)}</option>
           ))}
         </Select>

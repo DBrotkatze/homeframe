@@ -20,13 +20,13 @@ A feature marked **Beta** is built and covered by tests, but has not yet run on 
 
 When only part of a feature is new, the whole feature carries the badge and the note names the part. The Homeframe tablet app, for example, runs every day, but its face wake, burn-in shift, auto brightness and motion sensor have not yet run on a real tablet.
 
-Beta now: the tablet app's face wake, burn-in shift, auto brightness and motion sensor (`tablet_app`), people and pets seen by a tablet (`tablet_presence`), e-ink displays, both TRMNL and ESPHome (`eink_displays`), small ESP32 touchscreens (`esp_touchscreens`), which have not yet run on a real board, countdowns (`countdowns`), leave-by for calendar events (`event_leave_by`), which has not yet run on a real screen or TV, trash day (`trash_day`), which has not yet run for weeks on a real screen, air quality, pollen and UV (`air_quality`), which has not yet run in a real house, energy on the screens (`energy_screens`), which has not yet run in a real house, pets under People and the Pets fed tile (`pets_fed`), which has not yet run on a real wall screen, chores made by sensors (`sensor_chores`), which have not yet run in a real house, a tablet as a speaker (`tablet_speaker`), which has played in sync on one real tablet but not yet for weeks, a wall screen's camera as a security camera (`wall_camera`), which has streamed from one real mini PC but not yet for weeks, the OK-to-wake clock for a child's room (`ok_to_wake`), which has not yet run night after night on a real screen, the household report (`household_report`), which has not yet run for weeks in a real house, YouTube on wall screens (`youtube_wall`), which has been tested with a stand-in for YouTube's player and not yet watched on a real wall screen, music that follows you (`music_follow`), which has not yet followed a real person around a real house, a screen's sound in other rooms (`screen_sound`), which has been measured in a lab but has not yet played on a real speaker, kids' drawings among the photos (`kids_drawings`), which no real wall, Frame or TV has shown for weeks yet, inbox approvals on wall screens (`inbox_wall`), which have not yet been used on a real wall screen, live TV channels from an antenna or Tunarr (`live_tv`), which have not yet run for weeks on a real TV, the house guide on the TV (`house_guide`), which has not yet been used on a real TV, allowance money from chores (`allowance_money`), which has not yet been used for weeks on a real wall screen or phone, and custom tiles (`custom_tiles`), whose sandbox is tested in a browser but which have not yet run for weeks on real wall screens. The Home Assistant add-on and the Homeframe integration from HACS are no longer beta: both have real installs (see [HARDWARE.md](HARDWARE.md)).
+Beta now: the tablet app's face wake, burn-in shift, auto brightness and motion sensor (`tablet_app`), people and pets seen by a tablet (`tablet_presence`), e-ink displays, both TRMNL and ESPHome (`eink_displays`), small ESP32 touchscreens (`esp_touchscreens`), which have not yet run on a real board, countdowns (`countdowns`), leave-by for calendar events (`event_leave_by`), which has not yet run on a real screen or TV, trash day (`trash_day`), which has not yet run for weeks on a real screen, air quality, pollen and UV (`air_quality`), which has not yet run in a real house, energy on the screens (`energy_screens`), which has not yet run in a real house, pets under People and the Pets fed tile (`pets_fed`), which has not yet run on a real wall screen, chores made by sensors (`sensor_chores`), which have not yet run in a real house, a tablet as a speaker (`tablet_speaker`), which has played in sync on one real tablet but not yet for weeks, a wall screen's camera as a security camera (`wall_camera`), which has streamed from one real mini PC but not yet for weeks, the OK-to-wake clock for a child's room (`ok_to_wake`), which has not yet run night after night on a real screen, the household report (`household_report`), which has not yet run for weeks in a real house, YouTube on wall screens (`youtube_wall`), which has been tested with a stand-in for YouTube's player and not yet watched on a real wall screen, music that follows you (`music_follow`), which has not yet followed a real person around a real house, a screen's sound in other rooms (`screen_sound`), which has been measured in a lab but has not yet played on a real speaker, kids' drawings among the photos (`kids_drawings`), which no real wall, Frame or TV has shown for weeks yet, inbox approvals on wall screens (`inbox_wall`), which have not yet been used on a real wall screen, live TV channels from an antenna or Tunarr (`live_tv`), which have not yet run for weeks on a real TV, the house guide on the TV (`house_guide`), which has not yet been used on a real TV, allowance money from chores (`allowance_money`), which has not yet been used for weeks on a real wall screen or phone, the Jellyfin and Emby rows (`library_rows`), which have not yet run with a real server on a real TV, internet time per kid through the router (`internet_time`), which has not yet run against a real router, and custom tiles (`custom_tiles`), whose sandbox is tested in a browser but which have not yet run for weeks on real wall screens. The Home Assistant add-on and the Homeframe integration from HACS are no longer beta: both have real installs (see [HARDWARE.md](HARDWARE.md)).
 
 ## Features by tier
 
 - **Core** (10): `boards` Boards on screens · `rooms` Rooms · `phone_view` Homeframe on phones · `alerts` Alerts · `photos` Photos and resting screens · `send_photo` Send a photo to a screen · `notes` Family notes and messages · `night_mode` Screens at night · `security_pin` PIN for locks, garage and alarm · `backup` Backup and restore
 - **Recommended** (13): `wall_screens` Raspberry Pi wall screens · `tablet_app` Homeframe tablet app (beta) · `tv_app` Homeframe on TVs · `screens_in_home_assistant` Screens in Home Assistant · `weather` Weather · `calendar` Calendar · `todo_lists` Shopping and to-do lists · `morning_brief` Morning brief · `countdowns` Countdowns (beta) · `event_leave_by` Leave-by for events (beta) · `rules` Rules · `alarms` Wake-up alarms and sleep sounds · `network_discovery` Found on the network
-- **Optional** (65): `battery_care` Tablet battery care · `fully_kiosk_tablets` Fully Kiosk tablets (older) · `tv_buttons` TV one-press buttons · `tv_remote` TV remote on tablets and phones · `eink_displays` E-ink displays (beta) · `esp_touchscreens` Small ESP32 touchscreens (beta) · `frames` Frames (photo-only screens) (beta) · `kids_drawings` Kids' drawings among the photos (beta) · `calendar_editing` Add and edit events on a screen · `calendar_feed` Calendar on your phone · `trips` Trip countdown · `trash_day` Trash day (beta) · `commute` Commute and leave-by · `car` Car on the screens · `blinds` Blinds and garage · `thermostat` Heating and cooling · `vacuum` Robot vacuum · `energy` Energy use · `guest_board` Guest board · `room_presence` Where is everyone · `sleep_detection` Sleep and occupancy · `tablet_presence` People and pets seen by a tablet (beta) · `cameras` Cameras on screens · `camera_popups` Camera popups · `doorbell_from_automations` Show a camera from an automation · `greeting_by_name` Greeting by name · `tablet_camera` Tablet as a security camera · `wall_camera` Wall screen as a security camera (beta) · `intercom` Intercom · `announcements` Announcements from automations · `music` Music on screens · `music_mode` Whole-home music · `music_follow` Music that follows you (beta) · `screen_sound` A screen's sound in other rooms (beta) · `tv_music` Music on the TV and "move it here" · `seasons` Seasonal rows on TVs · `plex_rows` Plex rows on TVs · `requests` Requests and Coming soon · `watch_on_tv` Watch on TV · `media_center` Media center tile · `chores` Chores and rewards · `pets_fed` Pets and Pets fed (beta) · `sports` Sports scores (beta) · `kids` Kids' profiles · `allowance_money` Allowance money (beta) · `ok_to_wake` OK-to-wake clock (beta) · `inbox_wall` Inbox approvals on wall screens (beta) · `meal_plan` Meal plan · `recipes` Recipes and cook mode · `voice_search` Search by voice · `tablet_voice` Tablet as a voice assistant · `tablet_speaker` Tablet as a speaker (beta) · `your_own_scripts` Your own scripts · `ai_assistants` AI assistants (beta) · `household_report` Household report (beta) · `youtube_wall` YouTube on wall screens (beta) · `remote_access` Use Homeframe away from home · `community_gallery` Community gallery · `custom_tiles` Custom tiles (beta) · `live_tv` Live TV channels (beta) · `air_quality` Air quality, pollen and UV (beta) · `guest_wifi` Guest Wi-Fi (beta) · `packages` Packages (beta) · `sensor_chores` Chores made by sensors (beta) · `energy_screens` Energy on the screens (beta)
+- **Optional** (67): `battery_care` Tablet battery care · `fully_kiosk_tablets` Fully Kiosk tablets (older) · `tv_buttons` TV one-press buttons · `tv_remote` TV remote on tablets and phones · `eink_displays` E-ink displays (beta) · `esp_touchscreens` Small ESP32 touchscreens (beta) · `frames` Frames (photo-only screens) (beta) · `kids_drawings` Kids' drawings among the photos (beta) · `calendar_editing` Add and edit events on a screen · `calendar_feed` Calendar on your phone · `trips` Trip countdown · `trash_day` Trash day (beta) · `commute` Commute and leave-by · `car` Car on the screens · `blinds` Blinds and garage · `thermostat` Heating and cooling · `vacuum` Robot vacuum · `energy` Energy use · `guest_board` Guest board · `room_presence` Where is everyone · `sleep_detection` Sleep and occupancy · `tablet_presence` People and pets seen by a tablet (beta) · `cameras` Cameras on screens · `camera_popups` Camera popups · `doorbell_from_automations` Show a camera from an automation · `greeting_by_name` Greeting by name · `tablet_camera` Tablet as a security camera · `wall_camera` Wall screen as a security camera (beta) · `intercom` Intercom · `announcements` Announcements from automations · `music` Music on screens · `music_mode` Whole-home music · `music_follow` Music that follows you (beta) · `screen_sound` A screen's sound in other rooms (beta) · `tv_music` Music on the TV and "move it here" · `seasons` Seasonal rows on TVs · `plex_rows` Plex rows on TVs · `library_rows` Jellyfin and Emby rows on TVs (beta) · `requests` Requests and Coming soon · `watch_on_tv` Watch on TV · `media_center` Media center tile · `chores` Chores and rewards · `pets_fed` Pets and Pets fed (beta) · `sports` Sports scores (beta) · `kids` Kids' profiles · `allowance_money` Allowance money (beta) · `ok_to_wake` OK-to-wake clock (beta) · `inbox_wall` Inbox approvals on wall screens (beta) · `meal_plan` Meal plan · `recipes` Recipes and cook mode · `voice_search` Search by voice · `tablet_voice` Tablet as a voice assistant · `tablet_speaker` Tablet as a speaker (beta) · `your_own_scripts` Your own scripts · `ai_assistants` AI assistants (beta) · `household_report` Household report (beta) · `youtube_wall` YouTube on wall screens (beta) · `remote_access` Use Homeframe away from home · `community_gallery` Community gallery · `custom_tiles` Custom tiles (beta) · `live_tv` Live TV channels (beta) · `air_quality` Air quality, pollen and UV (beta) · `guest_wifi` Guest Wi-Fi (beta) · `packages` Packages (beta) · `sensor_chores` Chores made by sensors (beta) · `energy_screens` Energy on the screens (beta) · `internet_time` Internet time (beta)
 
 ## The external systems
 
@@ -50,6 +50,8 @@ Everything Homeframe can use, where it lives, and how Homeframe reaches it.
 | Other speakers (Cast, AirPlay) | Home Assistant `media_player` | Alarms on speakers, resume/pause | — |
 | Harmony, Sofabaton and other hubs | Home Assistant `remote.*` | TV power with an activity | — |
 | Plex | HTTP directly, with a token (Connections → Plex) | TV Plex rows, Seasons, artwork, Watch on TV | — |
+| Jellyfin, Emby | HTTP directly, with an API key (Connections → Jellyfin or Emby) | TV library rows, TV search, Seasons (without Plex), artwork, Watch on TV | Jellyfin 10.9, Emby 4.7 |
+| Jellyfin or Emby in Home Assistant | Home Assistant `media_player` and browse | Media center tile | — |
 | Plex in Home Assistant | Home Assistant `media_player` and browse | Media center tile, Watch on TV for other TVs | — |
 | A Plex rows publisher | Pushes to Homeframe with an integration token | TV Plex rows (optional: Homeframe builds them) | Not shipped, not needed |
 | Seerr / Overseerr / Jellyseerr | HTTP directly, with an API key | Requests, Coming soon | — |
@@ -532,9 +534,9 @@ Pick the weekday the trash goes out, with recycling every week or every other we
 
 ### Air quality, pollen and UV (`air_quality`)
 
-A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
+A calm line on the screens only when it matters (bad air, high pollen, strong sun, a stuffy, damp or dry room), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
 
-- **Tier:** Optional · **Shows on:** wall, tablet
+- **Tier:** Optional · **Shows on:** wall, tablet, phone, tv
 - **Without Home Assistant:** Needs Home Assistant
 - **Beta:** Built and unit-tested; not yet run in a real house. The screens say when the air outside or in a room is bad, the pollen is high or the UV is strong, from your Home Assistant sensors, and the morning brief says the day's. Sensors named in unusual ways may not be found; add them by hand. Report anything odd on GitHub.
 - **Turn it on:** Settings → Calendars & weather → Air, pollen and UV
@@ -641,9 +643,9 @@ Anyone on your home Wi-Fi can open a simple board without an account.
 
 ### Guest Wi-Fi (`guest_wifi`)
 
-A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.
+A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls, tablets and TVs you pick. Never on a screen you did not pick, and never your main network.
 
-- **Tier:** Optional · **Shows on:** wall, tablet
+- **Tier:** Optional · **Shows on:** wall, tablet, tv
 - **Without Home Assistant:** Works fully
 - **Beta:** The card, its code and who sees the password are tested in a browser and against recorded Home Assistant states; the code has not yet been scanned from a real wall by an iPhone and an Android phone. Tell us on GitHub if your phone does not offer to join.
 - **Turn it on:** Settings → On its own → The guests' Wi-Fi
@@ -888,14 +890,14 @@ The TV's music card shows what is playing, adds or removes this room's speaker, 
 
 ### Seasonal rows on TVs (`seasons`)
 
-"For Halloween" and "Christmas films" rows on the TVs, from your Plex library, while the season is on.
+"For Halloween" and "Christmas films" rows on the TVs, from your Plex, Jellyfin or Emby library, while the season is on.
 
 - **Tier:** Optional · **Shows on:** tv
 - **Without Home Assistant:** Works fully
-- **Turn it on:** Household → Seasons (Plex itself: Settings → Connections → Plex)
+- **Turn it on:** Household → Seasons (the server itself: Settings → Connections → Plex, Jellyfin or Emby)
 - **Builds on:** `tv_app`
 - **Needs:**
-  - Plex Media Server (`plex`). Missing: No seasonal rows. A failed scan keeps the last good list.
+  - Plex Media Server (`plex`), Jellyfin (`jellyfin`) or Emby (`emby`): any one; with Plex set up, the seasons read Plex. Missing: No seasonal rows. A failed scan keeps the last good list.
 - **Better with:**
   - Seerr / Overseerr / Jellyseerr (`overseerr`): Classics you do not have appear as tiles you can request. Missing: The row shows only what is in Plex.
 - **House-specific today:** Thanksgiving and Independence Day are offered only in the US (the seasons' region, else Home Assistant's country); the other built-ins' dates are defaults to move.
@@ -914,6 +916,20 @@ New, Continue watching, This week, Watchlist and Leaving soon from Plex on the T
   - Seerr / Overseerr / Jellyseerr (`overseerr`): A Downloading tab with what Overseerr is fetching. Missing: No Downloading tab.
   - A Plex rows publisher (`plex_publisher`): Your own publisher's lists instead of Homeframe's. Missing: Homeframe builds the rows.
   - Your own Home Assistant scripts (`ha_hook_scripts`): Your own Plex search and Plex action scripts instead of Homeframe's. Missing: Homeframe answers the TV's Plex search and Mark watched / Hide itself.
+
+### Jellyfin and Emby rows on TVs (`library_rows`)
+
+New, Continue watching, Next up and Favorites from Jellyfin or Emby on the TV home screen, opening straight into their TV app, and their titles in the TV's search.
+
+- **Tier:** Optional · **Shows on:** tv
+- **Without Home Assistant:** Works fully
+- **Beta:** Tested with a stand-in for Jellyfin and Emby; it has not yet been used with a real server on a real TV in a real home. Opening a title in the Jellyfin or Emby TV app opens its page, where OK plays it. Tell us how it went in an issue on GitHub.
+- **Turn it on:** Screens → the TV → Extras → Jellyfin and Emby rows (the server itself: Settings → Connections → Jellyfin or Emby)
+- **Builds on:** `tv_app`
+- **Needs:**
+  - Jellyfin (`jellyfin`) or Emby (`emby`): either one. Missing: The rows stay empty. Off by default.
+- **Better with:**
+  - Seerr / Overseerr / Jellyseerr (`overseerr`): A Coming soon tab with what was requested and is on its way. Missing: No Coming soon tab.
 
 ### House guide (`house_guide`)
 
@@ -951,13 +967,13 @@ Request a film from the TV or a screen, and see what is on its way.
 
 ### Watch on TV (`watch_on_tv`)
 
-Pick a film on a tablet and it starts on the room's TV, turning the TV on first.
+Pick a film on a tablet and it starts on the room's TV, turning the TV on first. From Plex, Jellyfin or Emby.
 
 - **Tier:** Optional · **Shows on:** tablet, wall, phone, tv
 - **Without Home Assistant:** Works fully
 - **Turn it on:** on for rooms with a Homeframe TV; other TVs under Settings → Connections → Watch targets
 - **Needs:**
-  - Plex Media Server (`plex`). Missing: The first step says "Plex is not set up on this server".
+  - Plex Media Server (`plex`), Jellyfin (`jellyfin`) or Emby (`emby`): any one. Missing: The first step says "Plex is not set up on this server".
 - **Better with:**
   - Developer mode (wireless debugging) (`adb_debugging`): Wakes a Homeframe TV. Missing: The TV must already be on.
   - A universal remote hub (Harmony or similar) (`universal_remote`): Turns the whole TV setup on. Missing: Only the box is woken.
@@ -973,7 +989,7 @@ Recently added films and shows, with search and requests, on a screen.
 - **Without Home Assistant:** Needs Home Assistant
 - **Turn it on:** Settings → Connections → Overseerr
 - **Needs:**
-  - Plex in Home Assistant (`ha_plex`). Missing: The tile has nothing to show.
+  - Plex in Home Assistant (`ha_plex`) or Jellyfin or Emby in Home Assistant (`ha_jellyfin`): either one. Missing: The tile has nothing to show.
 - **Better with:**
   - Seerr / Overseerr / Jellyseerr (`overseerr`): Search and request. Missing: Search is hidden.
 
@@ -1056,6 +1072,20 @@ Chore points turn into money in each child's allowance wallet, at a rate per poi
 - **Turn it on:** Household → Chores → Allowance wallets → Allowance money
 - **Builds on:** `chores`
 - **Needs:** nothing beyond Homeframe
+
+### Internet time (`internet_time`)
+
+Each kid's devices get daily internet minutes, a bedtime and "chores first", and are paused through your router's Home Assistant integration (UniFi Network, FRITZ Box Tools, OPNsense, or a script for AdGuard Home or Pi-hole) when the time is up. Rewards add minutes, and a grown-up can pause or resume a kid's internet from the chart or by voice. Off until you turn it on.
+
+- **Tier:** Optional · **Shows on:** wall, tablet, phone, admin
+- **Without Home Assistant:** Needs Home Assistant
+- **Beta:** Built and tested against stand-ins for UniFi Network, FRITZ Box Tools and a firewall rule's switch; not yet run against a real router. A kid's devices counted against their internet minutes and paused at the router when the time is up, at bedtime, while chores come first, or when a grown-up pauses them from the chart or by voice. Report anything odd on GitHub.
+- **Turn it on:** Household → Chores → Screen time → Internet time
+- **Builds on:** `chores`
+- **Needs:**
+  - Home Assistant (`home_assistant`). Missing: Nothing can be paused.
+- **Better with:**
+  - Home Assistant app on phones (`ha_companion_app`): The heads-up on the kid's phone before their internet goes off. Missing: The chore chart shows the time left, and no heads-up comes to a phone.
 
 ### OK-to-wake clock (`ok_to_wake`)
 
@@ -1254,6 +1284,9 @@ Home Assistant, screens and TVs find Homeframe by itself, and keep finding it af
 | Plex Media Server (`plex`) | service | A media server for your own films and TV shows. | `plex_rows`, `seasons`, `watch_on_tv` | [plex](help/plex.md) |
 | Plex in Home Assistant (`ha_plex`) | ha_integration | Home Assistant's Plex integration, which shows your Plex players and lets automations play titles. | `media_center`, `watch_on_tv` | [plex](help/plex.md) |
 | A Plex rows publisher (`plex_publisher`) | service | A small program of your own that sends Plex's New, Continue watching, Watchlist and Leaving soon lists to Homeframe. Optional - Homeframe builds the same rows from your Plex server. | `plex_rows` | [plex-rows-publisher](help/plex-rows-publisher.md) |
+| Jellyfin (`jellyfin`) | service | A free, open-source media server for your own films and TV shows. | `library_rows`, `seasons`, `watch_on_tv` | [jellyfin-emby](help/jellyfin-emby.md) |
+| Emby (`emby`) | service | A media server for your own films and TV shows. | `library_rows`, `seasons`, `watch_on_tv` | [jellyfin-emby](help/jellyfin-emby.md) |
+| Jellyfin or Emby in Home Assistant (`ha_jellyfin`) | ha_integration | Home Assistant's Jellyfin or Emby integration, which shows your server's players and lets you browse its library. | `media_center` | [jellyfin-emby](help/jellyfin-emby.md) |
 | Seerr / Overseerr / Jellyseerr (`overseerr`) | service | A request app for Plex or Jellyfin, where people ask for films and shows to be added. | `media_center`, `requests`, `seasons` | [overseerr](help/overseerr.md) |
 | Homedocs (`homedocs`) | service | A Home Assistant app that keeps pages about your home, written in plain Markdown, and can share a folder of them by a link. | `house_guide` | [homedocs](help/homedocs.md) |
 | HDHomeRun tuner (`hdhomerun`) | service | A network TV tuner from SiliconDust that plays free over-the-air channels from an antenna to any device on your home network. | `live_tv` | [hdhomerun](help/hdhomerun.md) |

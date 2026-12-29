@@ -98,6 +98,9 @@ class Face:
     # Packages (#348, #372), as the TVs say them (deliveries/words.py `line`):
     # "A package is at the door", "2 packages today". Under the date, after trash.
     packages: str | None = None
+    # The air, pollen and UV (#371), the TVs' line (air/words.py `line`):
+    # "Tree pollen high today". Under the date, after packages.
+    air: str | None = None
     # The room's ok-to-wake clock (#136): a moon or a sun and its words,
     # first under the date: in a child's room it is what matters.
     okwake: OkWake | None = None

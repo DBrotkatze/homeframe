@@ -115,7 +115,7 @@ class EinkService:
         """A display woke (its own wake, never a preview): the page it shows
         now, turned by its button or by time (eink/pages.py)."""
         state = turn(self._pages.get(display.id, PageState()), pressed=pressed,
-                     minutes=display.page_minutes, now=now or self.now())
+                     minutes=display.turn_minutes, now=now or self.now())
         self._pages[display.id] = state
         return state
 

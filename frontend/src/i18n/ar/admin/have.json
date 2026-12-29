@@ -15,7 +15,7 @@
   "admin.have.cameras.label": "كاميرات مع Frigate",
   "admin.have.cameras.hint": "كاميرات مباشرة على الشاشات، ومن عند الباب.",
   "admin.have.plex.label": "Plex",
-  "admin.have.plex.hint": "المشاهدة على التلفاز، وما الجديد في مكتبتك. لا يُدعم Jellyfin وEmby بعد.",
+  "admin.have.plex.hint": "المشاهدة على التلفاز، وما الجديد في مكتبتك.",
   "admin.have.music.label": "Music Assistant",
   "admin.have.music.hint": "ما يُشغَّل في كل غرفة، والموسيقى على أي مكبّر صوت.",
   "admin.have.calendars.label": "التقويمات",
@@ -37,5 +37,7 @@
   "admin.have.saved": "تم الحفظ. {count, plural, =0 {لا جديد للتفعيل.} one {فُعِّلت ميزة واحدة.} two {فُعِّلت ميزتان.} few {فُعِّلت # ميزات.} many {فُعِّلت # ميزة.} other {فُعِّلت # ميزة.}}",
   "admin.have.loading": "جارٍ النظر فيما لدى Home Assistant…",
   "admin.have.error": "تعذّرت قراءة ما لدى Home Assistant. لا يزال بإمكانك تحديد ما لديك.",
-  "admin.have.recommended.none": "لم يُعثر على شيء من هذا في Home Assistant. حدّد ما لديك، أو اضغط «التالي»: يمكنك تفعيل أي شيء لاحقًا من «الميزات»."
+  "admin.have.recommended.none": "لم يُعثر على شيء من هذا في Home Assistant. حدّد ما لديك، أو اضغط «التالي»: يمكنك تفعيل أي شيء لاحقًا من «الميزات».",
+  "admin.have.media_server.label": "Jellyfin أو Emby",
+  "admin.have.media_server.hint": "مثل Plex، من خادم Jellyfin أو Emby لديك: صفوفه على التلفاز، و«شاهد على التلفاز»، والصفوف الموسمية."
 }

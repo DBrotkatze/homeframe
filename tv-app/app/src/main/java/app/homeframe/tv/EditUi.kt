@@ -388,6 +388,11 @@ fun SettingsScreen(look: Look, activity: HomeActivity) {
                 ChoiceRow(stringResource(R.string.settings_new_in_plex), stringResource(if (c.new_in_plex) R.string.settings_on else R.string.settings_off), look,
                     onPrev = { patch { put("new_in_plex", !c.new_in_plex) } }, onNext = { patch { put("new_in_plex", !c.new_in_plex) } })
             }
+            // Jellyfin's and Emby's tabs (#354): offered once the house has one of them
+            if (Repo.bundle.value.media_servers.isNotEmpty()) item {
+                ChoiceRow(stringResource(R.string.settings_library_rows), stringResource(if (c.library_rows) R.string.settings_on else R.string.settings_off), look,
+                    onPrev = { patch { put("library_rows", !c.library_rows) } }, onNext = { patch { put("library_rows", !c.library_rows) } })
+            }
             item {
                 ChoiceRow(stringResource(R.string.settings_live_tv), stringResource(if (c.live_tv) R.string.settings_on else R.string.settings_off), look,
                     onPrev = { patch { put("live_tv", !c.live_tv) } }, onNext = { patch { put("live_tv", !c.live_tv) } })

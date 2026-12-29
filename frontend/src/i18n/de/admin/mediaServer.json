@@ -1,0 +1,21 @@
+{
+  "admin.mediaServer.hint": "Optional. Die Reihen von {name} auf den TVs (Neu, Weiterschauen, Als Nächstes, Favoriten), {name} in der Suche des TVs, Auf dem TV ansehen und die saisonalen Reihen, wenn Plex nicht eingerichtet ist. Beim Speichern wird {name} nach seinem Namen gefragt.",
+  "admin.mediaServer.addressHint": "Wo sich die Webseite von {name} öffnet. Die TVs greifen nie darauf zu: Ihre Poster kommen über Homeframe.",
+  "admin.mediaServer.keyHint.jellyfin": "In den Verwaltungseinstellungen von Jellyfin: API-Schlüssel → Schlüssel hinzufügen. Verschlüsselt auf diesem Server gespeichert; die TVs sehen ihn nie.",
+  "admin.mediaServer.keyHint.emby": "In Emby: Einstellungen → Erweitert → API-Schlüssel → Neuer API-Schlüssel. Verschlüsselt auf diesem Server gespeichert; die TVs sehen ihn nie.",
+  "admin.mediaServer.user": "Benutzer (optional)",
+  "admin.mediaServer.userHint": "Wessen Weiterschauen, Als Nächstes und Favoriten die TVs zeigen, mit dem Namen, mit dem du dich dort anmeldest. Leer: der erste Administrator.",
+  "admin.mediaServer.save": "Verbinden",
+  "admin.mediaServer.saving": "Frage {name}…",
+  "admin.mediaServer.saved": "Verbunden mit {server}. Die TVs haben seine Reihen innerhalb einer Minute.",
+  "admin.mediaServer.version": "{name} {version}",
+  "admin.mediaServer.readNow": "Jetzt lesen",
+  "admin.mediaServer.reading": "Wird gelesen…",
+  "admin.mediaServer.read": "Gelesen. Die TVs haben die neuen Reihen innerhalb einer Minute.",
+  "admin.mediaServer.couldNotRead": "{name} konnte nicht gelesen werden.",
+  "admin.mediaServer.lastRead": "Reihen gelesen {ago}.",
+  "admin.mediaServer.notRead": "Noch nicht gelesen.",
+  "admin.mediaServer.lastTry": "Letzter Versuch: {error}",
+  "admin.mediaServer.turnOn": "Ein TV zeigt sie, sobald unter Extras die Jellyfin- und Emby-Reihen an sind.",
+  "admin.mediaServer.forgetConsequence": "Seine Reihen verschwinden von den TVs, und sein Schlüssel wird von diesem Server gelöscht."
+}

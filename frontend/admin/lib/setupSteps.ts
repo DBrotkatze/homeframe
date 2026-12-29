@@ -56,6 +56,8 @@ export const SETUP_STEPS: SetupStep[] = [
     get adds() { return t('admin.guide.adds.immich'); } },
   { id: 'media', get label() { return t('admin.guide.stepName.media'); }, group: 'connections', optional: true, later: '#/settings', needs: 'plex',
     get adds() { return t('admin.guide.adds.media'); } },
+  { id: 'media_server', get label() { return t('admin.guide.stepName.media_server'); }, group: 'connections', optional: true, later: '#/settings', needs: 'media_server',
+    get adds() { return t('admin.guide.adds.media_server'); } },
   { id: 'music', get label() { return t('admin.guide.stepName.music'); }, group: 'connections', optional: true, later: '#/settings', needs: 'music',
     get adds() { return t('admin.guide.adds.music'); } },
   { id: 'mqtt', get label() { return t('admin.guide.stepName.mqtt'); }, group: 'connections', optional: true, later: '#/settings', needs: 'mqtt',

@@ -187,6 +187,8 @@ class AllowanceService:
             # added minutes after it.
             **({"bedtime": rule.bedtime, "ends_at": ends.isoformat(timespec="seconds"),
                 "bedtime_up": bedtime_up} if ends is not None else {}),
+            # Until when bedtime lasts in the morning (#345), when it does.
+            **({"morning": rule.morning} if rule.morning and ends is not None else {}),
         }
 
     @staticmethod
@@ -201,6 +203,12 @@ class AllowanceService:
         hours, mins = (int(part) for part in rule.bedtime.split(":"))
         ends = datetime.combine(now.date(), time(hours, mins), tzinfo=now.tzinfo)
         bedtime = ends
+        morning = AllowanceService._morning(rule, now)
+        if morning is not None:
+            # Still last night's bedtime (#345): over since midnight, unless a
+            # grown-up added minutes since then.
+            ends = bedtime = datetime.combine(now.date(), time(0, 0), tzinfo=now.tzinfo)
+            warn_minutes = 0
         for entry in sorted(added, key=lambda e: e.at):
             if entry.source == "reward" or entry.minutes <= 0:
                 continue
@@ -213,6 +221,16 @@ class AllowanceService:
             if at >= bedtime - timedelta(minutes=warn_minutes):
                 ends = max(ends, at) + timedelta(minutes=entry.minutes)
         return ends
+
+    @staticmethod
+    def _morning(rule: Allowance, now: datetime) -> datetime | None:
+        """When last night's bedtime ends this morning, while it still lasts
+        (`rule.morning`, #345); None any other time."""
+        if not rule.bedtime or not rule.morning:
+            return None
+        hours, mins = (int(part) for part in rule.morning.split(":"))
+        morning = datetime.combine(now.date(), time(hours, mins), tzinfo=now.tzinfo)
+        return morning if now < morning else None
 
     def summary(self, person: str, *, chores_left: int | None = None) -> dict[str, dict[str, Any]]:
         """Every limited kind of `person`'s, by kind: what the chores chart shows."""

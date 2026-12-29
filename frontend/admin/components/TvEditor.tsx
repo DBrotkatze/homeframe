@@ -58,7 +58,7 @@ const LAYOUTS = ['frame', 'panel', 'minimal'];
 const OPTION = 'flex cursor-pointer rounded-(--radius-chip) border border-rule bg-paper-2 px-sm py-xs text-start text-ink [font:inherit] focus-visible:[box-shadow:var(--ring-offset)] focus-visible:outline-none aria-pressed:border-accent aria-pressed:shadow-[inset_0_0_0_1px_var(--color-accent)]';
 
 /** The info card's lines, by id; each one's label is admin.tv.info.<id> (said when drawn, in the admin's language). */
-const INFO = ['people', 'doors', 'dogs', 'packages', 'laundry', 'timers', 'now_playing', 'alerts', 'leave_by', 'sun', 'alarms', 'tomorrow', 'trash', 'energy'];
+const INFO = ['people', 'doors', 'dogs', 'packages', 'laundry', 'timers', 'now_playing', 'alerts', 'leave_by', 'sun', 'alarms', 'tomorrow', 'trash', 'energy', 'air'];
 /**
  * One-press buttons the server runs from this TV's own entities (backend tv/actions.py): id
  * (its label is admin.tv.quick.<id>), default icon. "Your script's action" passes any name to the house's own one-press
@@ -84,7 +84,7 @@ const ICON_STYLES = ['glyph', 'banner', 'custom'];
 const KEY_ACTIONS = ['', 'show_cameras', 'next_wallpaper', 'start_screensaver', 'go_home'];
 const COLOR_KEYS = ['red', 'green', 'yellow', 'blue'];
 /** The Extras' ticks, by id; each one's label is admin.tv.extras.<id>. */
-const EXTRAS = ['new_in_plex', 'coming_soon', 'resume', 'bedtime', 'guest', 'notes', 'sounds'];
+const EXTRAS = ['new_in_plex', 'library_rows', 'coming_soon', 'resume', 'bedtime', 'guest', 'notes', 'sounds'];
 /** Ids and their words, for <Checks>. */
 const said = (ids: string[], group: string): [string, string][] => ids.map((id) => [id, t(`admin.tv.${group}.${id}`)]);
 
@@ -821,6 +821,7 @@ export function TvEditor({ id, onBack, tab }: {
   const quickActions = cfg.quick_actions ?? [];
   const extras = [
     cfg.new_in_plex && 'new_in_plex',
+    cfg.library_rows && 'library_rows',
     cfg.coming_soon && 'coming_soon',
     cfg.live_tv !== false && 'live_tv',
     cfg.show_sports !== false && 'sports',
@@ -1091,12 +1092,13 @@ export function TvEditor({ id, onBack, tab }: {
 
             <Section title={t('admin.tv.section.extras')}>
               <Checks
-                // The Live TV row (#310) after the Plex row's: Tunarr's channels, once Tunarr is connected.
-                options={[...said(EXTRAS.slice(0, 2), 'extras'), ['live_tv', t('admin.tv.liveTvRow')] as [string, string], ['sports', t('admin.tv.sportsLine')] as [string, string], ...said(EXTRAS.slice(2), 'extras')]}
+                // The Live TV row (#310) after the Plex, Jellyfin and Emby rows': Tunarr's channels, once Tunarr is connected.
+                options={[...said(EXTRAS.slice(0, 3), 'extras'), ['live_tv', t('admin.tv.liveTvRow')] as [string, string], ['sports', t('admin.tv.sportsLine')] as [string, string], ...said(EXTRAS.slice(3), 'extras')]}
                 value={extras}
                 onChange={(next) => setCfg((current) => (current ? {
                   ...current,
                   new_in_plex: next.includes('new_in_plex'),
+                  library_rows: next.includes('library_rows'),
                   coming_soon: next.includes('coming_soon'),
                   live_tv: next.includes('live_tv'),
                   show_sports: next.includes('sports'),
