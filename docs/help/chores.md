@@ -2,7 +2,7 @@
 
 Chores, routines and rewards are set up under **Household → Chores** and ticked off on any screen from the house menu. Because Homeframe knows your home, four things go further than a paper chart: a sensor can create a chore, finishing the day's chores can switch something on, an away person's chore is offered to whoever is home, and pets get a "fed" row. A chore can also be [for anyone](#a-chore-for-anyone).
 
-Rewards go further too: [a goal to save for](#a-goal-to-save-for), [streaks](#streaks), [chores that take turns](#whose-turn-it-is) on a schedule, optional [allowance wallets](#allowance-wallets), [TV time for kids](#tv-time-for-kids) and [console time](#console-time). Each is off or invisible until you set it up.
+Rewards go further too: [a goal to save for](#a-goal-to-save-for), [streaks](#streaks), [chores that take turns](#whose-turn-it-is) on a schedule, optional [allowance wallets](#allowance-wallets) with [allowance money](allowance-money.md) (chores that pay, a savings goal), [TV time for kids](#tv-time-for-kids) and [console time](#console-time). Each is off or invisible until you set it up.
 
 ![A child's chore chart on a wall screen: today's chores, a bedtime routine, and what they unlock](../images/chores-kid.png)
 
@@ -156,11 +156,11 @@ Wallets are optional and per child. There are none until you add one: Household 
 - **Allowance**: an amount added by itself every week (on the weekday you pick) or every month (on a day from 1 to 28).
 - **Only if this share of chores was done**: the allowance is added only if at least that percentage of the chores and routines due since the last allowance were done. At 0 it is always added, and a period with nothing due always counts. An allowance that wasn't earned is noted in the wallet's ledger for you, as an amount of nothing with the count. The child's chart says nothing about it.
 
-**Paid out** records that you handed over everything owed and sets the balance to zero. **Adjust** adds or takes away an amount and always needs a note ("Birthday money", "Lost library book"). The ledger under the table shows every line: earned, allowance, paid out and adjustments. Removing a wallet keeps its ledger, and anything still owed can still be paid out.
+**Paid out** records that you handed over everything owed and sets the balance to zero (with [Allowance money](allowance-money.md) on, it can be part of it, in cash or by a transfer). **Adjust** adds or takes away an amount and always needs a note ("Birthday money", "Lost library book"). The ledger under the table shows every line: earned, allowance, paid out and adjustments. Removing a wallet keeps its ledger, and anything still owed can still be paid out.
 
 **Currency** follows the house language (US dollars for US English, pounds for British English). To choose another, pick it from the **Currency** list (by name, such as "Euro (EUR)") and press **Save currency**. Every amount in the wallets is shown in that currency, in the admin and on screens. Amounts are not converted, so choose it before you start.
 
-**Who sees a balance**: a grown-up's phone shows every wallet, and a child signed in on their own phone sees only theirs, as "In the wallet: $4.50" on their chart. A wall can't tell who is looking at it, so walls show no balances unless you tick **Show wallet balances on wall screens**. Only an admin can change a wallet, adjust or mark a payout. Points are traded by an admin, or at the chart with a grown-up's approval (below). Each of those is recorded in Activity. Home Assistant is told nothing about wallets.
+**Who sees a balance**: a grown-up's phone shows every wallet, and a child signed in on their own phone sees only theirs, as "In the wallet: $4.50" on their chart. A wall can't tell who is looking at it, so walls show no balances unless you tick **Show wallet balances on wall screens**. Only an admin can change a wallet, adjust or mark a payout (with [Allowance money](allowance-money.md) on, a grown-up can mark a payout at the chart too, with their PIN on a wall). Points are traded by an admin, or at the chart with a grown-up's approval (below). Each of those is recorded in Activity. Home Assistant is told nothing about wallets.
 
 ### Trading points on a wall
 

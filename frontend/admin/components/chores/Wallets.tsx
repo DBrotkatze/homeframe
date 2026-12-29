@@ -4,12 +4,19 @@
  * money at the parent's rate, an allowance that lands by itself, adjustments
  * with a note) and of when it was handed over. It moves no money and talks to
  * no bank or payment service, and the section says so.
+ *
+ * Allowance money (#346, an opt-in beta feature switched here): a savings
+ * goal per wallet, a payout of part of what is owed in cash or by a
+ * transfer, and (on the chore form) chores that pay a set amount.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ApiError } from '../../api';
-import { choresApi, type ChoreMember, type ChoreOptions, type Wallet, type WalletLedger } from '../../api/chores';
+import { api } from '../../api';
+import { choresApi, type ChoreMember, type ChoreOptions, type PayoutMethod, type Wallet, type WalletLedger } from '../../api/chores';
+import { BetaNote } from '../features/BetaBadge';
+import { featureById, refreshFeatures, useFeatures } from '../features/useFeatures';
 import { RowMenu } from '../RowMenu';
 import { Section } from '../Shell';
 import { Button, Check, Chip, Empty, EmptyState, Field, FIELD_FLOW, Input, RowForm, Select, Status, Table } from '../ui/ad';
@@ -19,6 +26,16 @@ import { formatMoney, fromMinor, toMinor } from '../../../src/core/money.js';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 type Doing = { kind: 'edit' | 'payout' | 'adjust' | 'trade'; person: string | null } | null;
+
+/** The feature this section switches (features/registry.yaml). */
+export const MONEY_FEATURE = 'allowance_money';
+
+/** "Bike · $20.00", "$20.00", or a dash for no goal. */
+export function goalWords(wallet: Wallet, currency: string): string {
+  if (!wallet.goal_amount) return '—';
+  const name = wallet.goal_name?.trim() ?? '';
+  return t('admin.chores.wallet.goal.words', { has: name ? 'yes' : 'no', name: isolate(name), amount: formatMoney(wallet.goal_amount, currency) });
+}
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
 const MONTH_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
@@ -64,16 +81,19 @@ export function allowanceWords(wallet: Wallet, currency: string): string {
   });
 }
 
-function WalletForm({ initial, isNew, people, currency, onSave, onCancel }: {
-  initial: Wallet; isNew: boolean; people: ChoreMember[]; currency: string;
+function WalletForm({ initial, isNew, people, currency, money, onSave, onCancel }: {
+  initial: Wallet; isNew: boolean; people: ChoreMember[]; currency: string; money: boolean;
   onSave: (wallet: Wallet) => void; onCancel: () => void;
 }) {
   const [draft, setDraft] = useState(initial);
   const [rate, setRate] = useState(fromMinor(initial.point_value, currency));
   const [amount, setAmount] = useState(fromMinor(initial.allowance, currency));
+  const [goal, setGoal] = useState(fromMinor(initial.goal_amount ?? 0, currency));
   const pointValue = toMinor(rate || '0', currency);
   const allowance = toMinor(amount || '0', currency);
-  const ok = Boolean(draft.person) && pointValue !== null && pointValue >= 0 && allowance !== null && allowance >= 0;
+  const goalAmount = toMinor(goal || '0', currency);
+  const ok = Boolean(draft.person) && pointValue !== null && pointValue >= 0 && allowance !== null && allowance >= 0
+    && (!money || (goalAmount !== null && goalAmount >= 0));
   const bad = t('admin.chores.wallet.money.bad');
   return (
     <RowForm title={isNew ? t('admin.chores.wallet.form.new') : t('admin.chores.wallet.form', { name: isolate(people.find((p) => p.id === draft.person)?.name ?? draft.person) })}
@@ -115,8 +135,23 @@ function WalletForm({ initial, isNew, people, currency, onSave, onCancel }: {
             onChange={(event) => setDraft({ ...draft, needs_share: Math.min(100, Math.max(0, Math.round(Number(event.target.value) || 0))) })} />
         </Field>
       </div>
+      {money && (
+        <div className={FIELD_FLOW}>
+          <Field label={t('admin.chores.wallet.goal.name')}>
+            <Input value={draft.goal_name ?? ''} maxLength={40} placeholder={t('admin.chores.wallet.goal.name.placeholder')}
+              onChange={(event) => setDraft({ ...draft, goal_name: event.target.value })} />
+          </Field>
+          <Field label={t('admin.chores.wallet.goal.amount', { currency })} hint={t('admin.chores.wallet.goal.amount.hint')}
+            error={goalAmount === null || goalAmount < 0 ? bad : undefined}>
+            <Input inputMode="decimal" value={goal} onChange={(event) => setGoal(event.target.value)} />
+          </Field>
+        </div>
+      )}
       <div className="flex flex-wrap gap-xs">
-        <Button variant="primary" disabled={!ok} onClick={() => onSave({ ...draft, point_value: pointValue ?? 0, allowance: allowance ?? 0 })}>{t('admin.chores.house.action.save')}</Button>
+        <Button variant="primary" disabled={!ok} onClick={() => onSave({
+          ...draft, point_value: pointValue ?? 0, allowance: allowance ?? 0,
+          ...(money ? { goal_name: (draft.goal_name ?? '').trim(), goal_amount: goalAmount ?? 0 } : {}),
+        })}>{t('admin.chores.house.action.save')}</Button>
         <Button variant="quiet" onClick={onCancel}>{t('admin.chores.house.action.cancel')}</Button>
       </div>
     </RowForm>
@@ -124,15 +159,19 @@ function WalletForm({ initial, isNew, people, currency, onSave, onCancel }: {
 }
 
 /** Paid out, an adjustment, or points traded: one small form each, under the table. */
-function WalletAction({ kind, name, owed, points, wallet, currency, onDone, onCancel }: {
+function WalletAction({ kind, name, owed, points, wallet, currency, money, onDone, onCancel }: {
   kind: 'payout' | 'adjust' | 'trade'; name: string; owed: number; points: number; wallet: Wallet | undefined; currency: string;
-  onDone: (value: number, note: string) => void; onCancel: () => void;
+  /** Allowance money (#346): a payout may be part of what is owed, in cash or by a transfer. */
+  money: boolean;
+  onDone: (value: number, note: string, method: PayoutMethod) => void; onCancel: () => void;
 }) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(kind === 'payout' ? fromMinor(owed, currency) : '');
   const [note, setNote] = useState('');
-  const amount = kind === 'adjust' ? toMinor(value, currency) : null;
+  const [method, setMethod] = useState<PayoutMethod>('cash');
+  const amount = kind === 'adjust' || (kind === 'payout' && money) ? toMinor(value, currency) : null;
   const traded = kind === 'trade' ? Math.round(Number(value)) : 0;
-  const ok = kind === 'payout' ? owed > 0
+  const paidOk = !money || (amount !== null && amount >= 1 && amount <= owed);
+  const ok = kind === 'payout' ? owed > 0 && paidOk
     : kind === 'adjust' ? Boolean(amount) && note.trim().length > 0
       : traded >= 1 && traded <= points;
   const who = isolate(name);
@@ -145,6 +184,20 @@ function WalletAction({ kind, name, owed, points, wallet, currency, onDone, onCa
             <Input inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} />
           </Field>
         )}
+        {kind === 'payout' && money && (
+          <>
+            <Field label={t('admin.chores.wallet.payout.amount', { currency })} hint={t('admin.chores.wallet.payout.amount.hint')}
+              error={paidOk ? undefined : t('admin.chores.wallet.payout.bad', { amount: formatMoney(owed, currency) })}>
+              <Input inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} />
+            </Field>
+            <Field label={t('admin.chores.wallet.payout.method')}>
+              <Select value={method} onChange={(event) => setMethod(event.target.value as PayoutMethod)}>
+                <option value="cash">{t('admin.chores.wallet.method.cash')}</option>
+                <option value="transfer">{t('admin.chores.wallet.method.transfer')}</option>
+              </Select>
+            </Field>
+          </>
+        )}
         {kind === 'trade' && (
           <Field label={t('admin.chores.wallet.trade.points')}
             hint={t('admin.chores.wallet.trade.hint', { points, worth: formatMoney((traded > 0 ? traded : 0) * (wallet?.point_value ?? 0), currency) })}>
@@ -156,7 +209,7 @@ function WalletAction({ kind, name, owed, points, wallet, currency, onDone, onCa
             <Input value={note} maxLength={80} onChange={(event) => setNote(event.target.value)} />
           </Field>
         )}
-        <Button variant="primary" disabled={!ok} onClick={() => onDone(kind === 'adjust' ? amount ?? 0 : traded, note.trim())}>
+        <Button variant="primary" disabled={!ok} onClick={() => onDone(kind === 'trade' ? traded : amount ?? 0, note.trim(), method)}>
           {t('admin.chores.wallet.action.do', { kind })}
         </Button>
         <Button variant="quiet" onClick={onCancel}>{t('admin.chores.house.action.cancel')}</Button>
@@ -165,8 +218,10 @@ function WalletAction({ kind, name, owed, points, wallet, currency, onDone, onCa
   );
 }
 
-export function Wallets({ people, wallets, currencyChoice, onWalls, version, onChanged, setOption }: {
+export function Wallets({ people, wallets, currencyChoice, onWalls, version, onChanged, setOption, moneyOn = false }: {
   people: ChoreMember[]; wallets: Wallet[]; currencyChoice: string | null; onWalls: boolean;
+  /** Allowance money (#346) is switched on (the setup's `money.on`). */
+  moneyOn?: boolean;
   /** Changes when the page reloads its setup, so the ledger is read again with it. */
   version: number;
   onChanged: () => Promise<void>; setOption: (options: ChoreOptions) => Promise<boolean>;
@@ -176,6 +231,8 @@ export function Wallets({ people, wallets, currencyChoice, onWalls, version, onC
   const [status, setStatus] = useState(null as Feedback);
   const [code, setCode] = useState(currencyChoice ?? '');
   const choices = useMemo(() => currencyChoices(currencyChoice), [currencyChoice]);
+  // Its beta note, as the Features page says it.
+  const moneyInfo = featureById(useFeatures(), MONEY_FEATURE);
 
   const read = useCallback(async () => {
     try {
@@ -211,11 +268,27 @@ export function Wallets({ people, wallets, currencyChoice, onWalls, version, onC
     }
   }
 
-  const act = (kind: 'payout' | 'adjust' | 'trade', person: string, value: number, note: string) => {
+  const act = (kind: 'payout' | 'adjust' | 'trade', person: string, value: number, note: string, method: PayoutMethod) => {
     const name = isolate(nameOf(person));
+    if (kind === 'payout' && moneyOn) {
+      // All of it is sent as "all", so what lands since the form opened is not left behind by a rounding.
+      const part = value === owed(person) ? null : value;
+      return run(() => choresApi.walletPayout(person, note, part, method), t('admin.chores.wallet.saved.payout', { name, amount: formatMoney(value, currency) }));
+    }
     if (kind === 'payout') return run(() => choresApi.walletPayout(person, note), t('admin.chores.wallet.saved.payout', { name, amount: formatMoney(owed(person), currency) }));
     if (kind === 'adjust') return run(() => choresApi.walletAdjust(person, value, note), t('admin.chores.wallet.saved.adjust', { name, amount: formatMoney(value, currency) }));
     return run(() => choresApi.walletConvert(person, value), t('admin.chores.wallet.saved.trade', { name, points: value }));
+  };
+
+  const switchMoney = async (on: boolean) => {
+    try {
+      await api.switchFeature(MONEY_FEATURE, on);
+      void refreshFeatures();
+      setStatus({ tone: 'ok', message: t('admin.chores.money.saved', { on: on ? 'yes' : 'no' }) });
+      await onChanged();
+    } catch (error) {
+      setStatus({ tone: 'error', message: (error as ApiError).message });
+    }
   };
 
   const add = without.length > 0 ? <Button onClick={() => setDoing({ kind: 'edit', person: null })}>{t('admin.chores.wallet.add')}</Button> : undefined;
@@ -231,6 +304,7 @@ export function Wallets({ people, wallets, currencyChoice, onWalls, version, onC
           <thead><tr>
             <th scope="col">{t('admin.chores.wallet.col.person')}</th><th scope="col" className="hda-num">{t('admin.chores.wallet.col.owed')}</th>
             <th scope="col">{t('admin.chores.wallet.col.rate')}</th><th scope="col">{t('admin.chores.wallet.col.allowance')}</th>
+            {moneyOn && <th scope="col">{t('admin.chores.wallet.col.goal')}</th>}
             <th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th>
           </tr></thead>
           <tbody>
@@ -240,6 +314,7 @@ export function Wallets({ people, wallets, currencyChoice, onWalls, version, onC
                 <td className="hda-num">{formatMoney(owed(w.person), currency)}</td>
                 <td>{w.point_value ? t('admin.chores.wallet.rate.words', { amount: formatMoney(w.point_value, currency) }) : '—'}</td>
                 <td>{allowanceWords(w, currency)}</td>
+                {moneyOn && <td dir="auto">{goalWords(w, currency)}</td>}
                 <td><div className="hda-table__actions">
                   <Button size="tiny" disabled={owed(w.person) <= 0} onClick={() => setDoing({ kind: 'payout', person: w.person })}>{t('admin.chores.wallet.payout')}</Button>
                   <Button size="tiny" onClick={() => setDoing({ kind: 'edit', person: w.person })}>{t('admin.chores.house.action.edit')}</Button>
@@ -258,14 +333,14 @@ export function Wallets({ people, wallets, currencyChoice, onWalls, version, onC
         </Table>
       )}
       {editing && (
-        <WalletForm key={`${doing?.person ?? 'new'}:${currency}`} initial={editing} isNew={!doing?.person} people={doing?.person ? people : without} currency={currency}
+        <WalletForm key={`${doing?.person ?? 'new'}:${currency}`} initial={editing} isNew={!doing?.person} people={doing?.person ? people : without} currency={currency} money={moneyOn}
           onSave={(wallet) => void run(() => choresApi.saveWallet(wallet), t('admin.chores.wallet.saved', { name: isolate(nameOf(wallet.person)) }))}
           onCancel={() => setDoing(null)} />
       )}
       {acting && (
         <WalletAction key={`${acting.kind}:${acting.person}`} kind={acting.kind} name={nameOf(acting.person)} owed={owed(acting.person)}
-          points={people.find((p) => p.id === acting.person)?.points ?? 0} wallet={wallets.find((w) => w.person === acting.person)} currency={currency}
-          onDone={(value, note) => void act(acting.kind, acting.person, value, note)} onCancel={() => setDoing(null)} />
+          points={people.find((p) => p.id === acting.person)?.points ?? 0} wallet={wallets.find((w) => w.person === acting.person)} currency={currency} money={moneyOn}
+          onDone={(value, note, method) => void act(acting.kind, acting.person, value, note, method)} onCancel={() => setDoing(null)} />
       )}
       {wallets.length > 0 && (
         <div className="flex flex-wrap items-end gap-sm">
@@ -284,6 +359,12 @@ export function Wallets({ people, wallets, currencyChoice, onWalls, version, onC
           <Check label={t('admin.chores.wallet.walls.label')} checked={onWalls} onChange={(event) => void setOption({ wallets_on_walls: event.target.checked })} />
         </Field>
       )}
+      {wallets.length > 0 && (
+        <Field label={t('admin.chores.money.title')} as="div" hint={t('admin.chores.money.hint')}>
+          <Check label={t('admin.chores.money.label')} checked={moneyOn} onChange={(event) => void switchMoney(event.target.checked)} />
+          {moneyInfo && <BetaNote feature={moneyInfo} />}
+        </Field>
+      )}
       {(book?.entries.length ?? 0) > 0 && (
         <Table>
           <thead><tr>
@@ -295,7 +376,7 @@ export function Wallets({ people, wallets, currencyChoice, onWalls, version, onC
               <tr key={e.id}>
                 <td>{new Date(e.at).toLocaleDateString(formatLocale(), { weekday: 'short', day: 'numeric', month: 'short' })}</td>
                 <td dir="auto">{nameOf(e.person)}</td>
-                <td dir="auto">{t('admin.chores.wallet.ledger.kind', { kind: e.kind })}{e.note ? ` · ${isolate(e.note)}` : ''}</td>
+                <td dir="auto">{t('admin.chores.wallet.ledger.kind', { kind: e.kind })}{e.method ? ` · ${t(e.method === 'transfer' ? 'admin.chores.wallet.method.transfer' : 'admin.chores.wallet.method.cash')}` : ''}{e.note ? ` · ${isolate(e.note)}` : ''}</td>
                 <td className="hda-num">{formatMoney(e.amount, currency)}</td>
               </tr>
             ))}
