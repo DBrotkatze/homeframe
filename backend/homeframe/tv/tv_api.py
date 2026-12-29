@@ -632,6 +632,8 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         # The house's Jellyfin and Emby servers (#354): which app opens their titles. A
         # TV shows their rows when its `library_rows` is on (GET /api/tv/library).
         "media_servers": media_servers.servers() if media_servers is not None else [],
+        # Home Assistant has Twitch's sensors (#343): the TV's Settings offers the Live now row.
+        "twitch": twitch is not None and twitch.has_sensors(),
         # Requested in Overseerr and not in Plex yet, for a TV that shows it.
         "coming_soon": seasonal.coming_soon()
         if seasonal is not None and cfg.get("coming_soon") else [],
