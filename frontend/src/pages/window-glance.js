@@ -71,6 +71,9 @@ export function installGlance(w) {
   }
 
   let machine = null;
+  /* The weather line off this board (`weather.line: false`, or `weather: false`):
+     its weather entity still feeds alerts and forecasts. */
+  const hideWeather = config.weather === false || config.weather?.line === false;
   function paintLines(states) {
     const weatherId = idOf(config.weather) ?? w.live.dashboard?.chrome?.weather_entity ?? houseWeather(w.live.states);
     const out = [];
@@ -105,7 +108,7 @@ export function installGlance(w) {
       }
     } else {
       const weather = weatherLine(states?.[weatherId], w.hourly);
-      if (weather) out.push(['weather', weather]);
+      if (weather && !hideWeather) out.push(['weather', weather]);
       // A big screen (the kitchen's and bedroom's 15") has room for more of
       // the day; the desk's 7" keeps one line of each.
       for (const next of nextEventLines(w.events, new Date(), w.roomy() ? 2 : 1)) out.push(['calendar', next]);
@@ -124,6 +127,9 @@ export function installGlance(w) {
     });
     const afterWeather = out.findIndex(([icon]) => icon === 'weather') + 1;
     out.splice(afterWeather, 0, ...leaving.filter((l) => !l.lead).map((l) => l.entry));
+    if (hideWeather) {
+      for (let i = out.length - 1; i >= 0; i -= 1) if (out[i][0] === 'weather') out.splice(i, 1);
+    }
     // An official weather alert (core/weather-alerts.js), under the weather.
     const alerts = alertsOf(states?.[weatherId]);
     const alertEntry = alerts.length ? ['alert', alertLine(alerts)] : null;
