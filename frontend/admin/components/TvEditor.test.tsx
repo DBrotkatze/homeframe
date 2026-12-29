@@ -153,7 +153,7 @@ describe('the TV editor', () => {
       ok: true, pushed: true, config: { ...CONFIG, ...patch },
     }));
     render(<TvEditor id="office" tab="buttons" onBack={() => {}} />);
-    await waitFor(() => group('Layout'));
+    await screen.findByLabelText('Show official weather alerts on this TV');
     const box = (name: string) => screen.queryByLabelText(name) as HTMLInputElement | null;
     expect(box('Show official weather alerts on this TV')!.checked).toBe(false);
     expect(box('Wake this TV for a Severe or Extreme alert')!.checked).toBe(false);
