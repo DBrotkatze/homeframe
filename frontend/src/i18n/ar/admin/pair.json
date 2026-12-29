@@ -10,5 +10,7 @@
   "admin.pair.name.tv": "اسم التلفاز",
   "admin.pair.room": "الغرفة",
   "admin.pair.board": "اللوحة",
-  "admin.pair.byHand.name": "اسم الشاشة الجديدة"
+  "admin.pair.byHand.name": "اسم الشاشة الجديدة",
+  "admin.pair.address.host": "{field}: العنوان",
+  "admin.pair.address.port": "{field}: المنفذ"
 }

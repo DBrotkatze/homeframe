@@ -10,5 +10,7 @@
   "admin.pair.name.tv": "Name des TVs",
   "admin.pair.room": "Raum",
   "admin.pair.board": "Board",
-  "admin.pair.byHand.name": "Name für den neuen Bildschirm"
+  "admin.pair.byHand.name": "Name für den neuen Bildschirm",
+  "admin.pair.address.host": "{field}: Adresse",
+  "admin.pair.address.port": "{field}: Port"
 }

@@ -10,7 +10,7 @@ Yes, for the Homeframe TV and tablet apps.
 
 1. Settings → About (on TVs: Settings → System → About) → press **Build number** seven times. "You are now a developer."
 2. Settings → System → **Developer options**:
-   - **Google TV and tablets (Android 11 and later)**: turn on **Wireless debugging**. Homeframe shows where to find the pairing code; type it in Homeframe.
+   - **Google TV and tablets (Android 11 and later)**: turn on **Wireless debugging**. Homeframe shows where to find the pairing code; type it in Homeframe. Android shows each address as `192.0.2.40:37123`: type the part before the colon in the address box and the number after it in the port box beside it (on a phone, each opens a number pad). Pasting the whole address into the first box works too.
    - **NVIDIA Shield and older Android TV**: turn on **USB debugging** and **Network debugging**. Accept the prompt on the TV when Homeframe connects.
 
 [Android's guide](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi).

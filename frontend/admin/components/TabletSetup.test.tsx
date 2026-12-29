@@ -83,8 +83,8 @@ describe('the tablet app guide', () => {
     next();
     await heading('Pair with the tablet');
     expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByPlaceholderText('192.0.2.40:37123'), { target: { value: '192.0.2.40:37123' } });
-    fireEvent.change(screen.getByPlaceholderText('192.0.2.40:41234'), { target: { value: '192.0.2.40:41234' } });
+    fireEvent.change(screen.getByLabelText('IP address & Port: address'), { target: { value: '192.0.2.40:37123' } });
+    fireEvent.change(screen.getByLabelText('Pairing IP address & Port: address'), { target: { value: '192.0.2.40:41234' } });
     fireEvent.change(screen.getByPlaceholderText('123456'), { target: { value: '654321' } });
     fireEvent.click(screen.getByRole('button', { name: 'Pair' }));
     await screen.findByText(/Connected/);
@@ -148,8 +148,8 @@ describe('the tablet app guide', () => {
     await heading('Turn on Wireless debugging');
     next();
     await heading('Pair with the tablet');
-    fireEvent.change(screen.getByPlaceholderText('192.0.2.40:37123'), { target: { value: '192.0.2.40:5555' } });
-    fireEvent.change(screen.getByPlaceholderText('192.0.2.40:41234'), { target: { value: '192.0.2.40:41234' } });
+    fireEvent.change(screen.getByLabelText('IP address & Port: address'), { target: { value: '192.0.2.40:5555' } });
+    fireEvent.change(screen.getByLabelText('Pairing IP address & Port: address'), { target: { value: '192.0.2.40:41234' } });
     fireEvent.change(screen.getByPlaceholderText('123456'), { target: { value: '654321' } });
     fireEvent.click(screen.getByRole('button', { name: 'Pair' }));
     await screen.findByText(/Connected/);
