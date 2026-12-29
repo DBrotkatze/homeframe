@@ -73,6 +73,8 @@ def test_a_tv_with_the_row_on_reads_who_is_live_and_their_pictures(admin_client,
         ("PixelBaker", "pixelbaker", "Cozy Farm", 85)]
     assert "jtvnw" not in json.dumps(live)
     assert tv.get("/api/tv/twitch", headers=off).json() == {"live": []}
+    # Home Assistant has the sensors: the TV's own Settings offers the row.
+    assert tv.get("/api/tv/config", headers=off).json()["twitch"] is True
     assert tv.get("/api/tv/twitch", headers={"x-device-token": "nope"}).status_code == 401
 
     thumb = live[0]["thumbnail"]
@@ -96,6 +98,7 @@ def test_a_bare_tv_app_has_no_live_channels(admin_client, monkeypatch) -> None:
     tv = TestClient(server.create_tv_app())
     headers = _tv("den", "den-secret", {"twitch_live": True})
     assert tv.get("/api/tv/twitch", headers=headers).json() == {"live": []}
+    assert tv.get("/api/tv/config", headers=headers).json()["twitch"] is False
     assert tv.get(f"/media/twitch/image/{'0' * 16}/thumb", headers=headers).status_code == 404
 
 
