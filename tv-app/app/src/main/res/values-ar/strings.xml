@@ -413,6 +413,16 @@
     <string name="guide_title">الدليل</string>
     <string name="guide_loading">جارٍ فتح الدليل…</string>
     <string name="guide_unavailable">تعذّرت قراءة الدليل الآن.</string>
+    <!-- the guests' Wi-Fi (#370, GuestWifiUi.kt) -->
+    <string name="wifi_title">واي فاي الضيوف</string>
+    <string name="wifi_loading">لحظة</string>
+    <string name="wifi_none">لم يتم إعداد شبكة واي فاي بعد: اسأل مضيفك.</string>
+    <string name="wifi_network">الشبكة</string>
+    <string name="wifi_password">كلمة المرور</string>
+    <string name="wifi_scan">وجّه كاميرا هاتفك إلى الرمز للانضمام.</string>
+    <string name="wifi_ask">لا توجد كاميرا؟ اطلب كلمة المرور.</string>
+    <string name="wifi_code">رمز الانضمام إلى شبكة واي فاي</string>
+    <string name="wifi_hidden">الشبكة مخفية: على الحاسوب المحمول، أضِفها باسمها.</string>
     <string name="guide_none">لا توجد صفحات في الدليل بعد.</string>
     <string name="guide_page_unavailable">تعذّرت قراءة هذه الصفحة الآن.</string>
     <string name="lists_details">التفاصيل</string>

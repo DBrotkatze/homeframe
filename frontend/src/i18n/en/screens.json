@@ -1114,5 +1114,6 @@
   "air.dry.room": "{room}: dry air ({humidity, number}%), run a humidifier",
   "air.outside.inside": "Play inside today",
   "air.outside.sun": "Hat and sunscreen to play outside",
-  "air.outside.pollen": "Lots of pollen outside today"
+  "air.outside.pollen": "Lots of pollen outside today",
+  "wifi.hidden": "The network is hidden: on a laptop, add it by its name."
 }

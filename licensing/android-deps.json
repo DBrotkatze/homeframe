@@ -1221,7 +1221,7 @@
   "shipped": true,
   "url": "https://github.com/zxing/zxing",
   "version": "3.6.0",
-  "where": "tablet app (APK)"
+  "where": "TV app (APK), tablet app (APK)"
  },
  {
   "ecosystem": "gradle",

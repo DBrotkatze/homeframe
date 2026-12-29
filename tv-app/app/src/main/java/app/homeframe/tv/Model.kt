@@ -311,6 +311,8 @@ data class Bundle(
     val language: ScreenLanguage = ScreenLanguage(),
     /** Who's watching and each kid's TV time today (#344, KidTimeLogic.kt); absent: a TV that doesn't ask. */
     val kid_time: KidTimeInfo? = null,
+    /** This TV shows the guests' Wi-Fi (#370, GuestWifi.kt): Home has a Wi-Fi button; absent: none. */
+    val wifi: Boolean = false,
 )
 
 /** Whether Search shows Seerr's results ([search]: Seerr is set up on the hub) and whether this TV

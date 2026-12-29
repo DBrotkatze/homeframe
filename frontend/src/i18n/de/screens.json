@@ -1114,5 +1114,6 @@
   "air.dry.room": "{room}: trockene Luft ({humidity, number} %), Luftbefeuchter an",
   "air.outside.inside": "Heute drinnen spielen",
   "air.outside.sun": "Mit Hut und Sonnencreme nach draußen",
-  "air.outside.pollen": "Heute viele Pollen draußen"
+  "air.outside.pollen": "Heute viele Pollen draußen",
+  "wifi.hidden": "Das Netz ist versteckt: Am Laptop fügst du es über seinen Namen hinzu."
 }
