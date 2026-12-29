@@ -49,7 +49,7 @@ import { ScreenLanguage, useHouseLanguage } from './ScreenLanguage';
  */
 export const TV_TABS = ['', 'home', 'buttons', 'times', 'device'] as const;
 export type TvTab = (typeof TV_TABS)[number];
-const tvTab = (value: string | undefined): TvTab => (TV_TABS as readonly string[]).includes(value ?? '') ? (value as TvTab) : '';
+const tvTab = (value: string | undefined): TvTab => ((TV_TABS as readonly string[]).includes(value ?? '') ? ((value ?? '') as TvTab) : '');
 
 /** The layouts, by id; their names and hints are admin.tv.layout.<id>.name and .hint. */
 const LAYOUTS = ['frame', 'panel', 'minimal'];

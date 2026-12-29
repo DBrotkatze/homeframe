@@ -93,8 +93,9 @@ export function installUnsavedGuard(): () => void {
   // keep the page from following, then ask.
   const onHash = (event: HashChangeEvent) => {
     const to = window.location.hash;
-    if (passing !== null && to === passing) { passing = null; current = to; return; }
-    passing = null;
+    // By the address this event moved to: an older hash change still on its way does not count.
+    const arrived = event.newURL ? new URL(event.newURL).hash : to;
+    if (passing !== null && arrived === passing) { passing = null; current = to; return; }
     if (!dirty.size) { current = to; return; }
     event.stopImmediatePropagation();
     window.history.replaceState(null, '', current || '#/home');

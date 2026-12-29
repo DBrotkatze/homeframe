@@ -391,7 +391,7 @@ export function App() {
               }}
               onOpen={(id) => openBoard(id)}
             />
-          ) : <Skeleton label={t('admin.board.opening')} />
+          ) : <Skeleton />
         ) : section === 'design' && tab === '' ? (
           <DashboardList
             dashboards={dashboards}

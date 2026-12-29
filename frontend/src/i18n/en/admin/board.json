@@ -85,6 +85,5 @@
   "admin.board.versions.none": "Never published",
   "admin.board.version": "v{version} · {at}",
   "admin.board.rollback": "Roll back",
-  "admin.board.tilesLoading": "Reading the room’s tiles",
-  "admin.board.opening": "Opening the board"
+  "admin.board.tilesLoading": "Reading the room’s tiles"
 }
