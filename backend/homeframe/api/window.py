@@ -35,7 +35,7 @@ from homeframe.core.device_tiles import (
 from homeframe.core.logging import get_logger
 from homeframe.core.window_plan import Candidate, build_config, house_context, plan_room
 from homeframe.ha import vehicles
-from homeframe.ha.cameras import house_cameras
+from homeframe.ha.cameras import frigate_twin, house_cameras
 from homeframe.hdhomerun.service import hdhomerun_of
 from homeframe.models.dashboard import (
     ENTITY_ID_RE,
@@ -145,6 +145,10 @@ async def _inputs(ctx: AppContext, room_id: str) -> dict[str, Any]:
         "plan": plan,
         # For a device picked from the list (`device:<entity>`, device_candidate).
         "states": states,
+        # The cameras the boards offer: Frigate's names with Frigate in use (a
+        # picked Home Assistant camera becomes its Frigate twin), else Home
+        # Assistant's entity ids.
+        "cameras": cameras,
         "registry": registry,
         "context": house_context(
             states,
@@ -203,17 +207,22 @@ def device_candidate(
         "_", " "
     ).capitalize()
     camera = chosen == "camera"
+    # A camera tile names its camera, a Home Assistant one by its entity id
+    # (ha/cameras.py); every other tile its entity. With Frigate in use, Home
+    # Assistant's camera that is one of Frigate's is Frigate's (#366): its
+    # picture and video, as the room's own cameras are.
+    shown = (frigate_twin(entity_id, inputs.get("cameras") or []) or entity_id) if camera else None
     return Candidate(
         f"{DEVICE_PREFIX}{entity_id}",
         chosen,
         label or name,
-        # A camera tile names its camera, a Home Assistant one by its entity
-        # id (ha/cameras.py); every other tile its entity.
         entity=None if camera else entity_id,
-        camera=entity_id if camera else None,
+        camera=shown,
         entities=[entity_id] if chosen in ("light", "cover") else [],
         default=False,
         kinds=kinds,
+        # A light of its own, whichever room's lights also hold it (#366).
+        picked=chosen == "light",
         ends_entity=(
             appliance_ends(entity_id, inputs.get("registry") or {})
             if chosen == "appliance"
@@ -289,7 +298,9 @@ def _keep_unmatched(
             )
             device = Candidate(
                 key, str(tile["kind"]), str(tile.get("label") or entity), entity=entity,
+                entities=list(tile.get("entities") or []),
                 default=False, kinds=kinds or [str(tile["kind"])],
+                picked=bool(tile.get("picked")),
                 ends_entity=(
                     appliance_ends(entity, (inputs or {}).get("registry") or {})
                     if tile.get("kind") == "appliance" else None
@@ -321,8 +332,12 @@ def _matches(candidate: dict[str, Any], tile: dict[str, Any]) -> bool:
     if kind == "camera":
         return candidate.get("camera") == tile.get("camera")
     if candidate["key"] == "lights":
-        # One light the room's lights do not hold is a light picked from the
-        # list (another room's lamp, #357), kept as its own tile.
+        # A light picked from the list is its own tile, even one the room's
+        # lights hold too (#366: marked `picked`). One the room's lights do not
+        # hold is one too (another room's lamp, #357, or a board from before
+        # the mark).
+        if tile.get("picked"):
+            return False
         members = tile.get("entities") or [tile.get("entity")]
         return not (
             len(members) == 1

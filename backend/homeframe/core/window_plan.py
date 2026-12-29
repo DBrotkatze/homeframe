@@ -52,9 +52,13 @@ class Candidate:
     # An appliance's finish time or time left, on its own device (#307,
     # core/device_tiles.py `appliance_ends`): what the clock counts down from.
     ends_entity: str | None = None
+    # A light picked from the list that the room's own Lights tile also holds
+    # (#366): marked on its tile, so a re-read keeps it its own tile rather
+    # than folding it back into the room's lights.
+    picked: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        return {k: v for k, v in self.__dict__.items() if v not in (None, [])}
+        return {k: v for k, v in self.__dict__.items() if v not in (None, []) and not (k == "picked" and not v)}
 
     def tile(self, label: str | None = None) -> dict[str, Any]:
         tile: dict[str, Any] = {"kind": self.kind, "label": label or self.label}
@@ -68,6 +72,8 @@ class Candidate:
             tile["tv_room"] = self.tv_room
         if self.ends_entity:
             tile["ends_entity"] = self.ends_entity
+        if self.picked:
+            tile["picked"] = True
         return tile
 
 

@@ -43,7 +43,7 @@ import asyncio
 import contextlib
 import re
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -822,6 +822,32 @@ def cameras_of(ctx: Any) -> HACameras:
         with contextlib.suppress(AttributeError):
             ctx._ha_cameras = service  # noqa: SLF001
     return service
+
+
+def camera_named(base: str, names: Iterable[str]) -> str:
+    """The one of `names` that is the camera `base` names: the same name, any
+    case, else one that starts with the other and an underscore
+    (`front_door` and `front_door_cam`). The rule a doorbell's camera is found
+    by (moments/doorbell.py), and a Home Assistant camera's Frigate twin."""
+    names = list(names)
+    if not base:
+        return ""
+    for name in names:
+        if name.lower() == base:
+            return name
+    for name in names:
+        low = name.lower()
+        if low.startswith(base + "_") or base.startswith(low + "_"):
+            return name
+    return ""
+
+
+def frigate_twin(entity_id: str, frigate: Iterable[str]) -> str:
+    """Frigate's name for the camera Home Assistant calls `camera.front_door`
+    (Frigate's own integration names its cameras so), or "" when Frigate has
+    no such camera."""
+    base = str(entity_id or "").strip().lower().removeprefix("camera.")
+    return camera_named(base, [name for name in frigate if "." not in name])
 
 
 def house_cameras_from(frigate_on: bool, frigate: list[str], states: Any,
