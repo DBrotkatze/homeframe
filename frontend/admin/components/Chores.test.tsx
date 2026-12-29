@@ -675,6 +675,17 @@ describe('away days and turns in the history (#136)', () => {
     expect(swapped!.textContent).toMatch(/^Alex · .*, swapped with Robin$/);
     expect(away!.textContent).toMatch(/^Robin · .*, as Alex was away$/);
   });
+
+  it('marks a chore its sensor cleared, with no points (#352)', async () => {
+    mocks.history.mockResolvedValue({ entries: [
+      { id: 'h3', chore: 'dishes', name: 'Dishes', day: '2026-11-06', at: '2026-11-06T09:00:00', person: '', person_name: '', by: 'sensor', cleared: 'sensor' },
+    ] });
+    render(<Chores />);
+    choose((await screen.findByText('Dishes')).closest('tr')!, 'History');
+    const chore = await screen.findByRole('group', { name: 'Who did Dishes' });
+    await waitFor(() => expect(within(chore).getAllByRole('listitem')).toHaveLength(1));
+    expect(within(chore).getByRole('listitem').textContent).toMatch(/^Cleared by the sensor, no points · /);
+  });
 });
 
 describe('chore times follow the house clock (#332)', () => {
@@ -707,6 +718,17 @@ describe('in the admin\'s language (#332)', () => {
       expect(screen.getAllByRole('columnheader', { name: words['admin.chores.col.points']! }).length).toBeGreaterThan(0);
       expect(screen.queryByText('Add a kid profile')).toBeNull();
       expect(screen.queryByText('Points ledger')).toBeNull();
+      // The chore form (#145) in the same language: its labels, the kid mark and its buttons.
+      fireEvent.click(screen.getByRole('button', { name: words['admin.chores.chore.add']! }));
+      const form = await screen.findByText(words['admin.chores.form.chore.new']!);
+      expect(form).toBeTruthy();
+      expect(screen.getByLabelText(words['admin.chores.form.chore.name']!)).toBeTruthy();
+      expect(screen.getByLabelText(words['admin.chores.form.for']!)).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.chores.form.add']! })).toBeTruthy();
+      expect(screen.getByRole('button', { name: words['admin.chores.form.cancel']! })).toBeTruthy();
+      expect(screen.getByRole('option', { name: words['admin.chores.form.kid']!.replace('{name}', 'Robin') })).toBeTruthy();
+      expect(screen.queryByText(/\(kid\)/)).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
     });
   }
 });

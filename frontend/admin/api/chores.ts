@@ -152,6 +152,8 @@ export interface SensorPreset {
   entity_id: string;
   name: string;
   area: string;
+  /** The device it is on, by the house's own name ("Fern"); '' when none. */
+  device?: string;
   unit: string;
   rule: SensorRule;
   points: number;
@@ -318,6 +320,8 @@ export interface HistoryLine {
   for_name?: string;
   /** Why it was their turn and not `for`'s: they swapped, or `for` was away. Absent for a stand-in. */
   why?: 'swap' | 'away';
+  /** #352: a sensor rule's chore that cleared itself: nobody's, and no points. */
+  cleared?: 'sensor';
 }
 
 /** The chart's options; each is changed only when sent. */

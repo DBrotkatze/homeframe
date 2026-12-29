@@ -1,5 +1,5 @@
 {
- "total": 1595,
+ "total": 1563,
  "files": {
   "admin/api/http.ts": 3,
   "admin/App.tsx": 9,
@@ -14,7 +14,6 @@
   "admin/components/Boards.tsx": 23,
   "admin/components/brief/BriefSensors.tsx": 4,
   "admin/components/ChangePassword.tsx": 14,
-  "admin/components/chores/ChoreForms.tsx": 32,
   "admin/components/chores/HouseForms.tsx": 1,
   "admin/components/EntityPicker.tsx": 1,
   "admin/components/FoundOnNetwork.tsx": 15,

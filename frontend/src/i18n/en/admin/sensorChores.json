@@ -75,5 +75,6 @@
   "admin.sensorChores.col.who": "For",
   "admin.sensorChores.col.points": "Points",
   "admin.sensorChores.col.now": "Now",
-  "admin.sensorChores.col.actions": "Actions"
+  "admin.sensorChores.col.actions": "Actions",
+  "admin.sensorChores.preset.plant.choreIn": "Water the {area} plant"
 }

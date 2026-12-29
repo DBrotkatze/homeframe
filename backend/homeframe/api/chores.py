@@ -489,10 +489,11 @@ async def _ha_states(ctx: AppContext) -> dict[str, dict]:
 # --- chores made by sensors (#352) -----------------------------------------------
 
 
-def _sensors_view(ctx: AppContext, states: dict[str, dict] | None = None) -> dict:
+async def _sensors_view(ctx: AppContext, states: dict[str, dict] | None = None) -> dict:
     service = chores_of(ctx)
     setup = service.store.setup()
-    status_now = service.rule_status()
+    # A reading in "Now" even while it is off: read once, not held.
+    status_now = await service.rule_status_now()
     rules = []
     for chore in setup.chores:
         if chore.sensor_rule is None:
@@ -519,8 +520,7 @@ async def sensor_chores(ctx: AppContext = Depends(get_context),
                         _admin: User = Depends(require_admin)) -> dict:
     """The admin's page: the switch, each sensor rule's chore with its reading
     now, and the presets found among the house's own entities."""
-    chores_of(ctx).rules_on(fresh=True)
-    return _sensors_view(ctx, await _ha_states(ctx))
+    return await _sensors_view(ctx, await _ha_states(ctx))
 
 
 @router.put("/sensors")
@@ -537,7 +537,7 @@ async def switch_sensor_chores(body: SensorsBody, request: Request,
     service.refresh()
     ctx.audit.record(actor=admin.id, action="chores.sensors.switch", target=sensed.FEATURE,
                      detail={"on": body.on}, request=request)
-    return _sensors_view(ctx, await _ha_states(ctx))
+    return await _sensors_view(ctx, await _ha_states(ctx))
 
 
 @router.put("/sensors/{item_id}")

@@ -369,3 +369,83 @@ def test_presets_come_from_the_houses_own_entities(home) -> None:
         SensorRule(**preset["rule"])
     # One a rule already reads is not offered again.
     assert FERN not in {s["entity_id"] for s in sensed.suggest(home.ctx, states, taken={FERN})}
+
+
+# --- follow-ups (#352) ---------------------------------------------------------------
+
+
+def test_off_the_admin_still_reads_the_sensor_once_without_holding_it(home) -> None:
+    service, states = home.service, home.states
+    home.switch["on"] = False
+    service.save_setup(ChoreSetup(chores=[fern()]))
+    states.set(FERN, 14, unit_of_measurement="%")
+    taken: list[set[str]] = []
+    acquire = states.acquire
+
+    async def watched(ids) -> None:
+        taken.append(set(ids))
+        await acquire(ids)
+
+    states.acquire = watched
+    status = asyncio.run(service.rule_status_now())["water-fern"]
+    assert (status["value"], status["unit"], status["needs"]) == (14.0, "%", True)
+    # Held for that one read, then let go; and nothing was made.
+    assert taken == [{FERN}]
+    assert FERN not in states.held
+    assert service.store.days()["open"] == {}
+    # On, it is read from what is held, with no extra acquire.
+    home.switch["on"] = True
+    asyncio.run(service.follow())
+    taken.clear()
+    assert asyncio.run(service.rule_status_now())["water-fern"]["value"] == 14.0
+    assert taken == []
+
+
+def test_a_rule_chore_takes_turns_like_any_other(home) -> None:
+    service = home.service
+    chore = fern(hold_minutes=0).model_copy(update={
+        "rotation": ["person_sam", "local_robin"], "rotate": "done"})
+    service.save_setup(ChoreSetup(chores=[Chore.model_validate(chore.model_dump())]))
+    # Sam's turn first; ticked, so the next one is Robin's.
+    assert look(home, FERN, 10)["opened"] == ["water-fern"]
+    assert names(service.today(), "person_sam") == ["water-fern"]
+    assert names(service.today(), "local_robin") == []
+    service.set_done("water-fern", True, WALL)
+    look(home, FERN, 40)
+    later(home, 60)
+    assert look(home, FERN, 10)["opened"] == ["water-fern"]
+    assert names(service.today(), "local_robin") == ["water-fern"]
+    # Robin's clears itself (somebody watered it without a tick): Sam's next.
+    assert look(home, FERN, 40)["cleared"] == ["water-fern"]
+    later(home, 60)
+    assert look(home, FERN, 10)["opened"] == ["water-fern"]
+    view = service.today()
+    assert "water-fern" in names(view, "person_sam")
+    assert names(view, "local_robin") == []
+
+
+def test_a_chore_the_sensor_cleared_is_in_its_history_with_no_points(home) -> None:
+    service = home.service
+    service.save_setup(ChoreSetup(chores=[fern(hold_minutes=0)]))
+    look(home, FERN, 10)
+    assert look(home, FERN, 40)["cleared"] == ["water-fern"]
+    lines = service.history(chore="water-fern")
+    assert len(lines) == 1
+    line = lines[0]
+    assert (line["cleared"], line["person"], line["by"], line["name"]) == (
+        "sensor", "", "sensor", "Water the fern")
+    # Nobody's: not in a person's history, and nobody got points.
+    assert service.history(person="person_sam") == []
+    assert next(p for p in service.today()["people"] if p["id"] == "person_sam")["points"] == 0
+
+
+def test_a_preset_says_its_device_and_area_for_the_admin_to_name_it(home) -> None:
+    home.entities[FERN] = entity(FERN, "Fern Soil moisture", device_class="moisture",
+                                 unit_of_measurement="%", device_name="Fern",
+                                 area_name="Living room")
+    preset = next(s for s in sensed.suggest(home.ctx, {}) if s["entity_id"] == FERN)
+    assert (preset["device"], preset["area"], preset["name"]) == (
+        "Fern", "Living room", "Fern Soil moisture")
+    home.entities[FERN] = entity(FERN, "Fern moisture", device_class="moisture",
+                                 unit_of_measurement="%")
+    assert next(s for s in sensed.suggest(home.ctx, {}) if s["entity_id"] == FERN)["device"] == ""

@@ -75,5 +75,6 @@
   "admin.sensorChores.col.who": "لـ",
   "admin.sensorChores.col.points": "النقاط",
   "admin.sensorChores.col.now": "الآن",
-  "admin.sensorChores.col.actions": "الإجراءات"
+  "admin.sensorChores.col.actions": "الإجراءات",
+  "admin.sensorChores.preset.plant.choreIn": "سقي نبتة {area}"
 }

@@ -38,6 +38,8 @@ Under **Found in your house**, Homeframe lists the sensors it recognizes: plant 
 | Filter | its life is below 10% (or 7 days) | its life is above 15%, or above 7 days (the filter was changed) |
 | Dishwasher | its status is `clean` (or what it says when finished) | its status is anything else (the door was opened) |
 
+A preset's chore is named after the plant's own device in Home Assistant ("Water the Fern"), or its room when the sensor has no device ("Water the Kitchen plant"), in the admin's language.
+
 Choose **Use this** to fill in a rule. Change anything you like, such as the chore's name, who it's for and its points, and choose **Add**.
 
 ## Write a rule
@@ -50,17 +52,18 @@ Choose **Add a rule** for any other sensor:
 - **Back to normal past it by**: for below and above. A plant made dry below 20 with 5 here counts as watered only above 25. This keeps a reading that wobbles around the number from making the chore and clearing it over and over.
 - **It must say so for**: how long the sensor must say the chore is needed before it's made, and how long it must be back to normal before the chore clears. 10 minutes is the default. A sensor that dips for a moment does nothing.
 - **Chore**, **For**, **Points**: like any chore. **Up for grabs** puts it on everybody's chart, and whoever does it gets the points.
+- **Takes turns**: tick two or more people and the chore goes round them, as any chore can. Each chore the sensor makes is for whoever's turn it is. **Moves on** says when the turn passes: when it's done (ticked, or cleared by the sensor), each day or each week.
 - **Due after**: how long they have once it's made. A chore that would fall due after 9:00 PM is due at 8:00 the next morning.
 
 ## How the chores come and go
 
 - **Made once.** While the sensor says it's needed, there's one chore. Once it's made, no new one comes until the sensor has been back to normal for the hold time, even if somebody ticks it while the sensor still says otherwise (the soil takes a while to read wet).
-- **Cleared by the sensor.** When the sensor is back to normal for the hold time, an open chore leaves the chart. Nobody gets its points and nothing counts as missed.
+- **Cleared by the sensor.** When the sensor is back to normal for the hold time, an open chore leaves the chart. Nobody gets its points and nothing counts as missed. The chore's **History** shows it as **Cleared by the sensor, no points**. For a chore that takes turns and moves on when done, the next one is the next person's.
 - **Already true.** A sensor that already says so when you add the rule (the plant is dry now) makes its chore once the hold time has passed.
 - **No answer.** A sensor that is `unavailable` or `unknown` changes nothing. The chore stays as it was until the sensor answers again.
 - **Late, not missed.** Like other sensor chores, an open one is marked late after its due time and is never counted as missed, so it doesn't break a streak.
 
-The table under **Chores made by sensors** shows each rule with what its sensor says now: **Normal**, **Needs doing**, **Chore made**, or **No reading**.
+The table under **Chores made by sensors** shows each rule with what its sensor says now: **Normal**, **Needs doing**, **Chore made**, or **No reading**. While the feature is off it says **Off**, and still shows the sensor's reading: Homeframe reads it once when you open the page and doesn't keep following it.
 
 ## Not the same as "Made by a sensor"
 

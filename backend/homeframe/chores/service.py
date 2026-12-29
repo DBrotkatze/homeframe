@@ -53,7 +53,7 @@ import asyncio
 import secrets
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -563,6 +563,9 @@ class ChoreService:
         line = {"id": secrets.token_hex(6), "chore": chore_id, "name": name, "day": day,
                 "at": mark.get("at") or "", "person": mark.get("person") or "",
                 "by": mark.get("by") or ""}
+        if mark.get("cleared"):
+            # #352: a sensor rule's chore cleared itself, with no points.
+            line["cleared"] = mark["cleared"]
         if mark.get("from"):
             # A stand-in: whose turn or chore it was.
             line["for"] = mark["from"]
@@ -1683,10 +1686,17 @@ class ChoreService:
                 return False
             opened = days["open"].pop(chore.id)
             record = self._today(days, now)
+            at = now.isoformat(timespec="seconds")
             record.setdefault("cleared", []).append({
-                "id": chore.id, "at": now.isoformat(timespec="seconds"),
+                "id": chore.id, "at": at,
                 "opened": (opened or {}).get("at"), "person": (opened or {}).get("person"),
             })
+            if chore.rotation and chore.rotate == "done":
+                # Somebody did it, even if nobody ticked it: the next one is
+                # the next person's, as a ticked one would be.
+                self._advance(chore, days)
+            # In its history, as the sensor's: nobody's, and no points.
+            self._note_history(chore, {"at": at, "by": "sensor", "cleared": "sensor"}, now)
             self._store.save_days(days)
             view = self._view(setup, days, now)
         log.info("chore_cleared_by_sensor", chore=chore.id, entity=chore.sensor_entity)
@@ -1696,10 +1706,30 @@ class ChoreService:
         self.publish(view)
         return True
 
-    def rule_status(self) -> dict[str, dict[str, Any]]:
+    async def rule_status_now(self) -> dict[str, dict[str, Any]]:
+        """`rule_status` for the admin's page, with a reading even while the
+        feature is off: then the rules' entities are held only for this one
+        read (acquired, read, released), never kept."""
+        if self.rules_on(fresh=True):
+            return self.rule_status()
+        store = getattr(self._ctx, "states", None)
+        entities = sorted({c.sensor_rule.entity_id for c in self._store.setup().chores
+                           if c.sensor_rule is not None})
+        if store is None or not entities:
+            return self.rule_status(states={})
+        await store.acquire(entities)
+        try:
+            read = {entity_id: store.get(entity_id) for entity_id in entities}
+        finally:
+            await store.release(entities)
+        return self.rule_status(states=read)
+
+    def rule_status(self, states: Mapping[str, Any] | None = None) -> dict[str, dict[str, Any]]:
         """For the admin: each sensor rule's reading now, whether it needs
-        doing, since when, and whether its chore is open."""
-        states = getattr(self._ctx, "states", None)
+        doing, since when, and whether its chore is open. Read from the state
+        store (what is held), or from `states` when given."""
+        if states is None:
+            states = getattr(self._ctx, "states", None)
         setup = self._store.setup()
         days = self._store.days()
         out: dict[str, dict[str, Any]] = {}

@@ -75,5 +75,6 @@
   "admin.sensorChores.col.who": "Für",
   "admin.sensorChores.col.points": "Punkte",
   "admin.sensorChores.col.now": "Jetzt",
-  "admin.sensorChores.col.actions": "Aktionen"
+  "admin.sensorChores.col.actions": "Aktionen",
+  "admin.sensorChores.preset.plant.choreIn": "Pflanze gießen ({area})"
 }

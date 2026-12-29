@@ -25,7 +25,8 @@ vi.mock('../EntityPicker', () => ({
   ),
 }));
 
-import { plantOf, ruleWords, SensorChores } from './SensorChores';
+import { presetChore, ruleWords, SensorChores } from './SensorChores';
+import { isolate } from '../../../src/core/format.js';
 import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
 import { translatedAdmin } from '../../../src/i18n/translated-admin';
 
@@ -40,7 +41,7 @@ function view(over: Record<string, unknown> = {}) {
   return {
     on: true,
     presets: [
-      { kind: 'plant', entity_id: 'sensor.fern_moisture', name: 'Fern moisture', area: '', unit: '%', rule: fernRule, points: 1, state: '14' },
+      { kind: 'plant', entity_id: 'sensor.fern_moisture', name: 'Fern Soil moisture', area: 'Living room', device: 'Fern', unit: '%', rule: fernRule, points: 1, state: '14' },
       { kind: 'dishwasher', entity_id: 'sensor.dishwasher_status', name: 'Dishwasher', area: '', unit: '', rule: { entity_id: 'sensor.dishwasher_status', op: 'state', states: ['clean'], hold_minutes: 2, due_minutes: 120, preset: 'dishwasher' }, points: 1 },
     ],
     rules: [
@@ -125,10 +126,46 @@ describe('chores made by sensors', () => {
     expect(mocks.confirmDialog).toHaveBeenCalled();
   });
 
-  it('finds the plant in a moisture sensor\'s name', () => {
-    expect(plantOf('Fern Soil moisture')).toBe('Fern');
-    expect(plantOf('Moisture')).toBe('');
+  it('says a rule\'s words', () => {
     expect(ruleWords({ entity_id: 'sensor.x', op: 'above', value: 8, hold_minutes: 5, due_minutes: 60 }, 'Litter count')).toBe('When Litter count is above 8');
+  });
+
+  it('names a plant\'s chore after its device, else its room, never from the sensor\'s English name', () => {
+    const plant = { kind: 'plant' as const, entity_id: 'sensor.a', name: 'Soil moisture', area: '', unit: '%', rule: { ...fernRule, op: 'below' as const, preset: 'plant' as const }, points: 1 };
+    expect(presetChore({ ...plant, device: 'Basil', area: 'Kitchen' })).toBe('Water the Basil');
+    expect(presetChore({ ...plant, device: '', area: 'Kitchen' })).toBe('Water the Kitchen plant');
+    expect(presetChore(plant)).toBe('Water the plants');
+  });
+
+  it('shows what the sensor says now even while it is off', async () => {
+    mocks.sensorChores.mockResolvedValue(view({ on: false }));
+    render(<SensorChores people={people} />);
+    await screen.findByText('Change the filter');
+    const row = screen.getByText('Change the filter').closest('tr')!;
+    expect(within(row).getByText('Off')).toBeTruthy();
+    expect(within(row).getByText('Now 4 %')).toBeTruthy();
+  });
+
+  it('lets a rule\'s chore take turns, and says so in its row', async () => {
+    const rule = view().rules[0]!;
+    mocks.sensorChores.mockResolvedValue(view({
+      rules: [{ ...rule, chore: { ...rule.chore, assignee: 'local_robin', rotation: ['local_robin', 'person_alex'], rotate: 'done' } }],
+    }));
+    render(<SensorChores people={people} />);
+    await screen.findByText('Change the filter');
+    const row = screen.getByText('Change the filter').closest('tr')!;
+    expect(within(row).getByText('Robin, Alex, in turn')).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Use this' })[0]!);
+    const group = screen.getByRole('group', { name: 'Takes turns' });
+    fireEvent.click(within(group).getByRole('checkbox', { name: 'Robin' }));
+    fireEvent.click(within(group).getByRole('checkbox', { name: 'Alex' }));
+    expect(screen.getByLabelText('Moves on')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mocks.saveSensorChore).toHaveBeenCalled());
+    const saved = mocks.saveSensorChore.mock.calls[0]![0] as { assignee: string; rotation: string[] };
+    expect(saved.rotation).toEqual(['local_robin', 'person_alex']);
+    expect(saved.assignee).toBe('local_robin');
   });
 });
 
@@ -146,6 +183,8 @@ describe('in the admin\'s language', () => {
       expect(screen.getByText(words['admin.sensorChores.now.open']!)).toBeTruthy();
       expect(screen.queryByText('Found in your house')).toBeNull();
       expect(screen.queryByText('Chore made')).toBeNull();
+      // A preset's chore, from a template round the plant's own name.
+      expect(screen.getByText(words['admin.sensorChores.preset.plant.chore']!.replace('{plant}', isolate('Fern')))).toBeTruthy();
     });
   }
 });
