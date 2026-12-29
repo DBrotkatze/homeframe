@@ -84,7 +84,7 @@ export function Screens({ dashboards, tab, route, go, onProfilesChanged }: {
 }) {
   const [page, arg] = route;
   // A TV's page is a drill-down from the list; its own "← back" returns.
-  if (page === 'tv' && arg) return <TvEditor id={arg} onBack={() => go('')} />;
+  if (page === 'tv' && arg) return <TvEditor id={arg} tab={route[2]} onBack={() => go('')} />;
   if (page === 'panel' && arg) return <ScreenPage id={arg} tab={route[2]} dashboards={dashboards} go={go} />;
   // Small ESP32 touchscreens (#58): reached from Add a screen and from the list's rows.
   if (page === 'esp') return <Esp focus={arg} />;

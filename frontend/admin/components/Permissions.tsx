@@ -26,6 +26,7 @@ import { StatusLine, useAction } from './action';
 import { Section } from './Shell';
 import { Button, Check, Empty, EmptyState, Field, FieldGroup, Input, Note, Select, Status, Table } from './ui/ad';
 import { ViewAsPanel } from './ViewAs';
+import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { TemporaryAccess, WhoCanDoWhat } from './WhoCanDoWhat';
 
 const RESTRICTED: ProfileId[] = ['kid', 'guest', 'simple'];
@@ -735,6 +736,8 @@ export function Permissions({ dashboards = [] }: { dashboards?: DashboardSummary
     () => Boolean(view && draft && JSON.stringify(clean(draft)) !== JSON.stringify(clean(view.config))),
     [view, draft],
   );
+  // Who can do what is one draft with one Save: leaving it asks (#356).
+  useUnsaved(dirty, t('admin.permissions.unsavedWhat'));
   const boards = dashboards.filter((d) => d.published);
 
   if (error) {

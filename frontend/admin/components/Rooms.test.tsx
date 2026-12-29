@@ -157,6 +157,17 @@ describe('Rooms', () => {
     expect(screen.getByText('Saved')).toBeTruthy();
   });
 
+  it("opens a room's tiles in its board's editor, and picks a room's first board here (#356)", async () => {
+    mocked.listRooms?.mockResolvedValue({ rooms: [{ ...KITCHEN, board_id: 'kitchen-window' }, { ...KITCHEN, id: 'hall', name: 'Hall' }] });
+    render(<Rooms />);
+    await screen.findByLabelText('Board for Kitchen');
+    // A room with a board: one place for the board, at its tiles.
+    const links = screen.getAllByRole('link', { name: 'Tiles & scenes' });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#/design/board/kitchen-window/tiles']);
+    // A room with none picks its first tiles under its row, as before.
+    expect(screen.getByRole('button', { name: 'Tiles & scenes' }).getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('says nothing was saved when the save failed', async () => {
     const { ApiError } = await import('../api');
     mocked.listRooms?.mockResolvedValue({ rooms: [KITCHEN] });

@@ -52,7 +52,7 @@
   "admin.board.back": "Boards",
   "admin.board.name": "Board name",
   "admin.board.theme": "Theme",
-  "admin.board.unsavedMark": "Unsaved",
+  "admin.board.unsavedMark": "Not saved",
   "admin.board.undo": "Undo",
   "admin.board.undo.title": "Undo (Ctrl+Z)",
   "admin.board.redo": "Redo",
@@ -84,5 +84,7 @@
   "admin.board.versions": "Published versions",
   "admin.board.versions.none": "Never published",
   "admin.board.version": "v{version} · {at}",
-  "admin.board.rollback": "Roll back"
+  "admin.board.rollback": "Roll back",
+  "admin.board.tilesLoading": "Reading the room’s tiles",
+  "admin.board.opening": "Opening the board"
 }

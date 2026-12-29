@@ -6,6 +6,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { unsavedWhat } from '../hooks/useUnsavedGuard';
 
 const mocks = vi.hoisted(() => ({
   musicModeSettings: vi.fn(),
@@ -96,6 +97,8 @@ describe('music mode settings', () => {
     expect(save.disabled).toBe(true);
 
     fireEvent.change(within(study).getByLabelText("Study's normal volume"), { target: { value: '50' } });
+    // Not saved yet: leaving asks (#356).
+    expect(unsavedWhat()).toContain('music mode');
     fireEvent.click(within(study).getByLabelText('Keep its volume'));
     fireEvent.change(within(study).getByLabelText("Study's start volume"), { target: { value: '25' } });
     fireEvent.click(screen.getByRole('button', { name: 'Move Den up' }));

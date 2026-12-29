@@ -7,6 +7,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { unsavedWhat } from '../hooks/useUnsavedGuard';
 
 vi.mock('../api', () => {
   class MockApiError extends Error {
@@ -74,6 +75,8 @@ describe('Permissions', () => {
     const select = await screen.findByRole('combobox', { name: 'Profile for Kitchen' });
     fireEvent.change(select, { target: { value: 'kid' } });
     fireEvent.change(screen.getByRole('combobox', { name: 'Profile for Alex' }), { target: { value: 'simple' } });
+    // Leaving now asks (#356).
+    expect(unsavedWhat()).toContain('who can do what');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocked.savePermissions).toHaveBeenCalledOnce());
     expect(mocked.savePermissions.mock.lastCall?.[0]).toMatchObject({

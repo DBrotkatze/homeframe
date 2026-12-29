@@ -9,6 +9,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { unsavedWhat } from '../hooks/useUnsavedGuard';
 
 vi.mock('../api', () => ({
   ApiError: class extends Error {},
@@ -86,6 +87,8 @@ describe('HouseAppearance', () => {
     expect([...select.options].find((option) => option.value === 'ar-u-nu-arab')!.textContent).toMatch(/١٢٣/);
 
     fireEvent.change(select, { target: { value: 'ar' } });
+    // A tab, the menu or Back would ask now, naming this part (#356).
+    expect(unsavedWhat()).toContain('the house’s language and units');
     expect(screen.getByText(/Written right to left/)).toBeTruthy();
     expect(screen.getByText(/Partly translated/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save appearance' }));

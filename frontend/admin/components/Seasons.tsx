@@ -20,6 +20,7 @@ import {
   type SeasonWindow, type SuggestionState,
 } from '../tvhub';
 import { useAction } from './action';
+import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { confirmDialog } from './ui/confirm';
 import { Button, Check, Chip, ChipButton, Empty, Field, Input, Note, RowForm, Select, Status, StatusWord, Skeleton } from './ui/ad';
 import { Section } from './Shell';
@@ -381,6 +382,8 @@ export function Seasons() {
   const [day, setDay] = useState('');
   const [loadError, setLoadError] = useState('');
   const { status, run, busy } = useAction();
+  // The seasons are one draft with one Save: leaving it asks (#356).
+  useUnsaved(dirty, t('admin.seasons.unsavedWhat'));
 
   const show = useCallback((v: SeasonsView) => {
     setView(v);

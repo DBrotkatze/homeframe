@@ -100,5 +100,8 @@
   "admin.appearance.summary.noNight": "Sein Nachtbildschirm ist aus.",
   "admin.appearance.summary.pinned": "Dieses Board nutzt immer seine {look, select, day {Tagesansicht} evening {Abendansicht} other {Nachtansicht}}, egal zu welcher Stunde.",
   "admin.appearance.textSize.title": "Textgröße auf allen Bildschirmen",
-  "admin.appearance.textSize.hint": "Mindestens so groß zeichnet jeder Bildschirm. Auf seiner eigenen Seite kann ein Bildschirm größer eingestellt werden, und auf dem eigenen Handy gilt weiter die Größe der Person."
+  "admin.appearance.textSize.hint": "Mindestens so groß zeichnet jeder Bildschirm. Auf seiner eigenen Seite kann ein Bildschirm größer eingestellt werden, und auf dem eigenen Handy gilt weiter die Größe der Person.",
+  "admin.appearance.unsaved.look": "das Aussehen des Hauses",
+  "admin.appearance.unsaved.language": "Sprache und Einheiten des Hauses",
+  "admin.appearance.unsaved.night": "die Nacht des Hauses"
 }

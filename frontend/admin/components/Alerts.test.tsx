@@ -195,6 +195,17 @@ describe('the editor', () => {
     expect(await screen.findByText('Saved')).toBeTruthy();
   });
 
+  it('opens Add where you are looking, with the name focused (#356)', async () => {
+    seed([doorUnlocked]);
+    const into = vi.spyOn(Element.prototype, 'scrollIntoView');
+    render(<Alerts />);
+    await screen.findByText('Door unlocked');
+    fireEvent.click(screen.getByRole('button', { name: 'Add an alert' }));
+    const form = document.querySelector<HTMLElement>('[data-alert-editor]')!;
+    expect(into.mock.contexts).toContain(form);
+    expect(document.activeElement).toBe(within(form).getByLabelText('Name'));
+  });
+
   it('round-trips notify and where it goes', async () => {
     // Two panels sat dark for a week with the chip on every wall; the same
     // rule can now reach a phone, and the box that says so must save.

@@ -16,5 +16,6 @@
   "admin.coverLimits.openAtFor": "{name} – offen bei",
   "admin.coverLimits.useDefault": "Standard verwenden",
   "admin.coverLimits.addOne": "Einer Jalousie eine eigene Grenze geben",
-  "admin.coverLimits.invalid": "Die geschlossene Position muss unter der offenen liegen."
+  "admin.coverLimits.invalid": "Die geschlossene Position muss unter der offenen liegen.",
+  "admin.coverLimits.unsavedWhat": "die Grenzen der Rollos"
 }

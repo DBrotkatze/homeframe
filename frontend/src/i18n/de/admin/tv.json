@@ -343,5 +343,16 @@
   "admin.tv.otherInput.tryAction": "Test senden",
   "admin.tv.otherInput.tried": "An {reached} von {total} gesendet.",
   "admin.tv.otherInput.triedFailed": "Diese haben ihn nicht angenommen: {targets}",
-  "admin.tv.otherInput.tryWait": "Warte eine Minute, bevor du es noch mal versuchst."
+  "admin.tv.otherInput.tryWait": "Warte eine Minute, bevor du es noch mal versuchst.",
+  "admin.tv.tab.look": "Aussehen",
+  "admin.tv.tab.home": "Startbildschirm",
+  "admin.tv.tab.buttons": "Tasten",
+  "admin.tv.tab.times": "Morgen und Nacht",
+  "admin.tv.tab.device": "Gerät",
+  "admin.tv.page.kind": "Fernseher · Homeframe {version}",
+  "admin.tv.page.kindNotYet": "Fernseher · Homeframe ist noch nicht installiert",
+  "admin.tv.page.tabs": "Seiten von {name}",
+  "admin.tv.page.preview": "Vorschau",
+  "admin.tv.page.previewHint": "Der Startbildschirm mit deinen Änderungen. Der Fernseher bekommt sie, wenn du speicherst.",
+  "admin.tv.notSaved": "Nicht gespeichert"
 }

@@ -24,7 +24,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { confirmDialog } from './ui/confirm';
 import { api, ApiError, type DashboardSummary, type RoomInfo } from '../api';
-import { isWindowBoard } from '../lib/boards';
+import { boardModeHash, isWindowBoard } from '../lib/boards';
 import { slugify } from '../lib/ids';
 import { Button, Chip, Empty, EmptyState, Field, Input, SavedTick, Select, Status, Table, useSavedTick, Skeleton } from './ui/ad';
 import { AddRow, NamedList, NamedRow, RowDrawer } from './NamedRow';
@@ -154,7 +154,13 @@ function RoomRow({
               {starterOpen ? t('admin.starter.close') : t('admin.starter.open')}
             </Button>
           ) : null}
-          <Button
+          {/* A room with a board picks its tiles in that board's editor, with its look
+              and Arrange, in one place (#356); one without picks its first ones here. */}
+          {room.board_id && !windowOpen ? (
+            <a className="hda-btn hda-btn--tiny" href={boardModeHash(room.board_id, 'tiles')} data-room-tiles="">
+              {t('admin.rooms.tiles')}
+            </a>
+          ) : <Button
             size="tiny"
             aria-expanded={windowOpen}
             aria-pressed={windowOpen}
@@ -169,7 +175,7 @@ function RoomRow({
             }}
           >
             {windowOpen ? t('admin.rooms.closeTiles') : t('admin.rooms.tiles')}
-          </Button>
+          </Button>}
           <Button
             size="tiny"
             aria-expanded={themeOpen}

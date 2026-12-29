@@ -27,6 +27,7 @@ import {
   type MusicRoomSetting,
 } from '../api';
 import { freeId } from '../lib/ids';
+import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { FollowFields } from './music/FollowFields';
 import { Section } from './Shell';
 import { Button, Check, Chip, Empty, EmptyState, Field, FIELD_FLOW, FieldGroup, Input, Note, Segmented, Select, Status, Skeleton } from './ui/ad';
@@ -422,6 +423,8 @@ export function MusicMode() {
   const players = found?.players ?? [];
   const tvs = found?.tvs ?? [];
   const dirty = form !== null && JSON.stringify(settingsFrom(form)) !== saved;
+  // One Save for the whole page: leaving with a change asks (#356).
+  useUnsaved(dirty, t('admin.music.unsavedWhat'));
 
   const suggestions = useMemo(() => {
     if (!form || !found) return [];

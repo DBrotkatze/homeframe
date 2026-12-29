@@ -58,6 +58,18 @@ export async function okToLeave(): Promise<boolean> {
 }
 
 let installed = false;
+/** An address inside the same page (a tab of the TV's page, the board editor's
+ *  modes): the draft goes along, so moving there does not ask (#356). */
+let passing: string | null = null;
+
+/**
+ * Move to `hash` without asking: a tab of the page that holds the draft, which
+ * keeps it. Its link wears `data-keeps-draft` so a click does not ask either.
+ */
+export function passDraft(hash: string): void {
+  passing = hash;
+  window.location.hash = hash;
+}
 
 /** Once, at the app's root: links, Back and closing the tab all ask. */
 export function installUnsavedGuard(): () => void {
@@ -70,6 +82,8 @@ export function installUnsavedGuard(): () => void {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element | null)?.closest?.('a[href^="#/"]') as HTMLAnchorElement | null;
     if (!link || link.getAttribute('href') === window.location.hash) return;
+    // A tab of the page holding the draft: its own handler moves (passDraft).
+    if (link.hasAttribute('data-keeps-draft')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const to = link.getAttribute('href')!;
@@ -79,6 +93,8 @@ export function installUnsavedGuard(): () => void {
   // keep the page from following, then ask.
   const onHash = (event: HashChangeEvent) => {
     const to = window.location.hash;
+    if (passing !== null && to === passing) { passing = null; current = to; return; }
+    passing = null;
     if (!dirty.size) { current = to; return; }
     event.stopImmediatePropagation();
     window.history.replaceState(null, '', current || '#/home');

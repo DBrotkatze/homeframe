@@ -16,5 +16,6 @@
   "admin.coverLimits.openAtFor": "{name} — مفتوحة عند",
   "admin.coverLimits.useDefault": "استخدام الافتراضي",
   "admin.coverLimits.addOne": "حدّد لستارة واحدة حدًا خاصًا بها",
-  "admin.coverLimits.invalid": "يجب أن يكون موضع الإغلاق أدنى من موضع الفتح."
+  "admin.coverLimits.invalid": "يجب أن يكون موضع الإغلاق أدنى من موضع الفتح.",
+  "admin.coverLimits.unsavedWhat": "حدود الستائر"
 }

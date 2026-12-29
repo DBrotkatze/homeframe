@@ -90,5 +90,6 @@
   "admin.music.fine.normal": "مستوى الصوت العادي للغرف المكتشفة",
   "admin.music.fine.normalLabel": "مستوى الصوت العادي للغرف المكتشفة",
   "admin.music.save": "حفظ وضع الموسيقى",
-  "admin.music.unsaved": "تغييرات غير محفوظة"
+  "admin.music.unsaved": "تغييرات غير محفوظة",
+  "admin.music.unsavedWhat": "وضع الموسيقى"
 }

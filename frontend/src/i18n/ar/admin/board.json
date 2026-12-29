@@ -84,5 +84,7 @@
   "admin.board.versions": "الإصدارات المنشورة",
   "admin.board.versions.none": "لم يُنشر قط",
   "admin.board.version": "الإصدار {version} · {at}",
-  "admin.board.rollback": "تراجع"
+  "admin.board.rollback": "تراجع",
+  "admin.board.tilesLoading": "جارٍ قراءة مربعات الغرفة",
+  "admin.board.opening": "جارٍ فتح اللوحة"
 }

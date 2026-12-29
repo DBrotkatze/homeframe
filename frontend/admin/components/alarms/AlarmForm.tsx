@@ -98,7 +98,7 @@ export function AlarmForm({ initial, isNew, panels, people, sounds, saving, onSa
   const panelChoices = [...panels, ...draft.panels.filter((id) => !panels.some((p) => p.id === id)).map((id) => ({ id, name: id }))];
 
   return (
-    <RowForm title={isNew ? 'A new alarm' : `Alarm · ${timeWords(initial.time)}${initial.label ? ` ${initial.label}` : ''}`}
+    <RowForm reveal title={isNew ? 'A new alarm' : `Alarm · ${timeWords(initial.time)}${initial.label ? ` ${initial.label}` : ''}`}
       hint="When it rings, on which screens, what it sounds like and what the room does to wake you.">
       <div className={FIELD_FLOW}>
         <Field label="Time" error={timeOk ? undefined : 'A time of day, like 06:30'}>

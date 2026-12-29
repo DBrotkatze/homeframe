@@ -293,5 +293,6 @@
   "admin.screen.textSize.house": "ترسم كل شاشة بحجم البيت على الأقل.",
   "admin.screen.textSize.houseLink": "حجم نص البيت",
   "admin.screen.diagnostics.health": "كيف حالها وما تبلّغ به عن نفسها، بجانب كل شاشة أخرى:",
-  "admin.screen.diagnostics.healthLink": "صحة الأجهزة"
+  "admin.screen.diagnostics.healthLink": "صحة الأجهزة",
+  "admin.screen.board.edit": "تعديل ما تعرضه"
 }

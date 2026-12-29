@@ -100,5 +100,8 @@
   "admin.appearance.summary.noNight": "شاشة الليل الخاصة بها مطفأة.",
   "admin.appearance.summary.pinned": "تستخدم هذه اللوحة دائمًا {look, select, day {مظهر النهار} evening {مظهر المساء} other {مظهر الليل}}، أيًّا كانت الساعة.",
   "admin.appearance.textSize.title": "حجم النص على كل الشاشات",
-  "admin.appearance.textSize.hint": "أقل حجم ترسم به كل شاشة. يمكن ضبط شاشة على حجم أكبر من صفحتها، ويبقى حجم الشخص نفسه هو الغالب على هاتفه."
+  "admin.appearance.textSize.hint": "أقل حجم ترسم به كل شاشة. يمكن ضبط شاشة على حجم أكبر من صفحتها، ويبقى حجم الشخص نفسه هو الغالب على هاتفه.",
+  "admin.appearance.unsaved.look": "مظهر المنزل",
+  "admin.appearance.unsaved.language": "لغة المنزل ووحداته",
+  "admin.appearance.unsaved.night": "ليل المنزل"
 }

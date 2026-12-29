@@ -295,5 +295,6 @@
   "admin.screen.textSize.house": "Every screen draws at least the house’s size.",
   "admin.screen.textSize.houseLink": "The house’s text size",
   "admin.screen.diagnostics.health": "How it is doing and what it reports about itself, beside every other screen:",
-  "admin.screen.diagnostics.healthLink": "Device health"
+  "admin.screen.diagnostics.healthLink": "Device health",
+  "admin.screen.board.edit": "Edit what this shows"
 }

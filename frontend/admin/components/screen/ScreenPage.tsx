@@ -25,7 +25,7 @@ import { ArrowLeft, Locate, Pencil } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { api, ApiError, type AccountInfo, type DashboardSummary, type PanelInfo, type RoomInfo, type TextSize } from '../../api';
-import { isWindowBoard } from '../../lib/boards';
+import { boardModeHash, isWindowBoard } from '../../lib/boards';
 import { KIND_WORDS, screenOf, statusLine, useHouseStatus, useRefreshHouseStatus } from '../../lib/houseStatus';
 import { capitalise } from '../../lib/utils';
 import { useAction } from '../action';
@@ -494,6 +494,9 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
   onFrameChanged: (next: PanelInfo, said?: string) => void;
 }) {
   const windowBoards = dashboards.filter(isWindowBoard);
+  /** The board it shows, and where its editor opens: the room's tiles when it follows the room (#356). */
+  const shows = panel.dashboard_id ?? roomBoard;
+  const editShows = shows ? boardModeHash(shows, panel.dashboard_id && panel.dashboard_id !== roomBoard ? 'settings' : 'tiles') : null;
   const house = useHouseLanguage();
   const retired = panel.dashboard_id && !windowBoards.some((board) => board.id === panel.dashboard_id) ? panel.dashboard_id : null;
   const roomName = (id: string | null | undefined) => rooms.find((room) => room.id === id)?.name ?? null;
@@ -581,6 +584,15 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
                     : t('admin.screen.board.from.none')}
                 {panel.board?.reason ? ` ${capitalise(panel.board.reason)}.` : ''}
               </p>
+              {/* The board this screen shows, edited in one place (#356): its room's
+                  tiles and scenes first when it follows the room. */}
+              {editShows ? (
+                <div>
+                  <a className="hda-btn hda-btn--sm" data-edit-shows="" href={editShows}>
+                    <Pencil aria-hidden="true" />{t('admin.screen.board.edit')}
+                  </a>
+                </div>
+              ) : null}
             </div>
           </div>
         )}

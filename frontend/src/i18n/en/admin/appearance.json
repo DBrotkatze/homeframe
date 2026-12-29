@@ -100,5 +100,8 @@
   "admin.appearance.summary.nightHours": "In each screen's night hours it shows the night screen.",
   "admin.appearance.summary.noNight": "Its night screen is off.",
   "admin.appearance.textSize.title": "Text size on every screen",
-  "admin.appearance.textSize.hint": "The least every screen draws at. A screen can be set larger on its own page, and a person’s own size still wins on their phone."
+  "admin.appearance.textSize.hint": "The least every screen draws at. A screen can be set larger on its own page, and a person’s own size still wins on their phone.",
+  "admin.appearance.unsaved.look": "the house’s look",
+  "admin.appearance.unsaved.language": "the house’s language and units",
+  "admin.appearance.unsaved.night": "the house’s night"
 }
