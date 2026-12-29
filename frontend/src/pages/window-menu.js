@@ -31,6 +31,7 @@ import { calendarPart, houseSheetsPart } from './window-house.js';
 import { lazyPart } from '../core/lazy.js';
 import { awayReason, awayWords, houseGate } from './window-away.js';
 import { chip } from './window-parts.js';
+import { featureOn } from '../core/features.js';
 
 /* The Intercom sheet (window-intercom.js: rooms, people, missed calls) is code
  * loaded on demand: opened by a person, fetched ahead in idle time (core/lazy.js). */
@@ -54,6 +55,10 @@ export const menuSheetsPart = lazyPart('menu sheets', () => import('./window-men
 /* The chore chart (window-chores.js) and its stylesheet: opened by a person
  * from the menu, in a house that keeps chores; fetched ahead in idle time. */
 export const choresPart = lazyPart('chores', () => import('./window-chores.js')
+  .then(async (module) => { await module.styles(); return module; }));
+/* Games with phones as controllers (pages/games/, #355): opened by a person, in a
+ * house that turned Games on; its code and stylesheet only then. */
+export const gamesPart = lazyPart('games', () => import('./games/sheet.js')
   .then(async (module) => { await module.styles(); return module; }));
 /* Push to talk to speakers (window-speaker-talk.js, #313): opened by a grown-up, seldom. */
 const speakerTalkPart = lazyPart('speaker talk', () => import('./window-speaker-talk.js'));
@@ -417,6 +422,9 @@ export function installMenu(w) {
   };
   const openChores = () => withPart(choresPart, ({ choresSheet }) => w.openBuilt(
     choresSheet(choresIo, { say: (text) => w.showNote?.(text, 'info') }), { back: openHouse, route: 'chores' }));
+  // Games (pages/games/sheet.js, #355): a wall or tablet hosts; phones join it. Never a phone's own menu.
+  const gamesHere = () => !w.phone && shown('games') && featureOn('party_games');
+  const openGames = () => withPart(gamesPart, ({ gamesSheet }) => w.openBuilt(gamesSheet(), { back: openHouse, route: 'games' }));
 
   // Kitchen timers with no recipe (window-timers.js): on every screen that has the menu.
   // Its code is on demand (`menuSheetsPart`), and in memory by now unless the
@@ -536,6 +544,7 @@ export function installMenu(w) {
       houseWeather() && entry(t('window.menu.weather'), 'weather', openWeather, 'weather'),
       housePeople().length && entry(t('window.menu.people'), 'person', () => openPeople(openHouse), 'people'),
       shown('chores') && choresHere() && entry(t('window.menu.chores'), 'checkboxMarked', openChores, 'chores'),
+      gamesHere() && entry(t('window.menu.games'), 'gamepad', openGames, 'games'),
       // What the inbox's reader proposed, for a grown-up's PIN: only where the house turned it on.
       inboxWaiting !== null && entry(inboxWaiting ? t('inboxWall.menu', { count: inboxWaiting }) : t('inboxWall.title'), 'list', openInbox, 'inbox'),
       shown('timers') && w.live.api?.cookTimerStart && entry(t('timers.title'), 'timer', openTimers, 'timers'),
@@ -643,6 +652,7 @@ export function installMenu(w) {
     weather: () => houseWeather() && openWeather(),
     people: () => openPeople(openHouse),
     chores: () => openChores(),
+    games: () => gamesHere() && openGames(),
     timers: () => openTimers(),
     inbox: () => inboxWaiting !== null && openInbox(),
     climate: () => w.openClimate(),
