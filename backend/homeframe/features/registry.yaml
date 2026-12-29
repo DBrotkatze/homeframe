@@ -1953,8 +1953,8 @@ features:
     maturity: beta
     maturity_note: "The card, its code and who sees the password are tested in a browser and against recorded Home Assistant states; the code has not yet been scanned from a real wall by an iPhone and an Android phone. Tell us on GitHub if your phone does not offer to join."
     standalone: full
-    summary: A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.
-    devices: [wall, tablet]
+    summary: A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls, tablets and TVs you pick. Never on a screen you did not pick, and never your main network.
+    devices: [wall, tablet, tv]
     enable:
       admin: "Settings → On its own → The guests' Wi-Fi"
     help_article: guest-wifi

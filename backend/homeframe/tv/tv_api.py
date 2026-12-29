@@ -634,7 +634,25 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         # Who's watching and each kid's TV time today (#344, kid_time.py); only for a
         # TV the admin set to ask.
         **({"kid_time": kids} if (kids := _kid_time(tv)) else {}),
+        # The guests' Wi-Fi screen (#370): only on a TV that shows it.
+        **({"wifi": True} if _wifi_here(tv) else {}),
     }
+
+
+def _wifi_here(tv: dict[str, Any]) -> bool:
+    """Whether this TV has the guests' Wi-Fi screen (moments/wifi.py
+    `view_for_tv`): the card itself is asked for when it opens (`tv_wifi`), so
+    the password is never in the config."""
+    ctx = getattr(permissions, "ctx", None)
+    if ctx is None:
+        return False
+    from homeframe.moments import wifi as guest_wifi
+
+    try:
+        return guest_wifi.view_for_tv(ctx, tv["id"]) is not None
+    except Exception:  # noqa: BLE001 - a TV without its Wi-Fi screen still gets its config
+        log.exception("tv_wifi_view_failed", tv=tv["id"])
+        return False
 
 
 def _kid_time(tv: dict[str, Any]) -> dict[str, Any] | None:
@@ -882,8 +900,9 @@ async def tv_socket(ws: WebSocket) -> None:
             elif isinstance(kind, str) and kind.startswith("ha_"):
                 await ha.handle(msg)
             elif kind in ("tv_lists", "tv_list_check", "tv_list_update",
-                          "tv_guide", "tv_guide_page"):
-                # The lists page (#241) and the guide page, in either mode (ha_proxy.py).
+                          "tv_guide", "tv_guide_page", "tv_wifi"):
+                # The lists page (#241), the guide page and the guests' Wi-Fi
+                # screen (#370), in either mode (ha_proxy.py).
                 await ha.handle_tv(msg)
     except WebSocketDisconnect:
         pass

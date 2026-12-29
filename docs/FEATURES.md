@@ -641,9 +641,9 @@ Anyone on your home Wi-Fi can open a simple board without an account.
 
 ### Guest Wi-Fi (`guest_wifi`)
 
-A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.
+A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls, tablets and TVs you pick. Never on a screen you did not pick, and never your main network.
 
-- **Tier:** Optional · **Shows on:** wall, tablet
+- **Tier:** Optional · **Shows on:** wall, tablet, tv
 - **Without Home Assistant:** Works fully
 - **Beta:** The card, its code and who sees the password are tested in a browser and against recorded Home Assistant states; the code has not yet been scanned from a real wall by an iPhone and an Android phone. Tell us on GitHub if your phone does not offer to join.
 - **Turn it on:** Settings → On its own → The guests' Wi-Fi

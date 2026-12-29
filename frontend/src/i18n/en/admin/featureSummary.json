@@ -83,7 +83,7 @@
   "admin.featureSummary.remote_access": "Open your boards and the admin from anywhere, over HTTPS.",
   "admin.featureSummary.network_discovery": "Home Assistant, screens and TVs find Homeframe by itself, and keep finding it after its address changes.",
   "admin.featureSummary.event_leave_by": "\"Leave in 10 min\" on the walls, the person's face and the TV before a calendar event with a place, from the drive with traffic now; only for the people going.",
-  "admin.featureSummary.guest_wifi": "A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.",
+  "admin.featureSummary.guest_wifi": "A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls, tablets and TVs you pick. Never on a screen you did not pick, and never your main network.",
   "admin.featureSummary.air_quality": "A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.",
   "admin.featureSummary.sensor_chores": "Your sensors make chores when something needs doing, such as a dry plant, a full litter box, a worn-out filter or a clean dishwasher, for a person or up for grabs, with points. The chore clears itself when the sensor is back to normal. Off until you turn it on.",
   "admin.featureSummary.energy_screens": "What the house uses now and today against a normal day, solar and the home battery where you have them, a good time to run the dishwasher or laundry, and when the car is done charging, on the Energy tile, the TVs and the morning brief. Off until you turn it on."

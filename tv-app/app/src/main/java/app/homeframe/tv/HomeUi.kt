@@ -219,6 +219,7 @@ fun HomeRoot(activity: HomeActivity) {
                         "morning" -> MorningScreen(look.media, activity)
                         "night" -> NightScreen(activity, nightLook)
                         KidTime.SCREEN -> KidTimeScreen(look, activity)
+                        GuestWifi.SCREEN -> GuestWifiScreen(look)
                     }
                 }
             }
@@ -342,6 +343,8 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
     val guest = states[cfg.entities.guest_mode]?.state == "on" && cfg.guest_hide_personal
     // what this TV's profile may use (#66): the Lists button only where it may read them (#241)
     val access = Repo.bundle.collectAsState().value.access
+    // the guests' Wi-Fi button (#370): the server says which TVs have it
+    val wifiHere = Repo.bundle.collectAsState().value.wifi
     var appsOpen by remember(cfg.layout) { mutableStateOf(cfg.layout != "minimal") }
     val firstApp = remember { FocusRequester() }
 
@@ -439,6 +442,11 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                             if (access.guide && !guest) {
                                 Spacer(Modifier.width(12.dp))
                                 MarkButton("guide", stringResource(R.string.guide_title), look, Modifier.homeFocus("guide")) { Guide.ask(null); activity.screen.value = "guide" }
+                            }
+                            // the guests' Wi-Fi code (#370): on a TV the house picked, and on a Guest TV
+                            if (wifiHere) {
+                                Spacer(Modifier.width(12.dp))
+                                MarkButton("wifi", stringResource(R.string.wifi_title), look, Modifier.homeFocus("wifi")) { activity.screen.value = GuestWifi.SCREEN }
                             }
                             Spacer(Modifier.width(12.dp))
                             GearButton(look, Modifier.homeFocus("gear")) { activity.screen.value = "settings" }

@@ -252,8 +252,39 @@ describe('What Homeframe does on its own', () => {
     fireEvent.click(save);
     // No password typed: the kept one stays (none is sent).
     await waitFor(() => expect(mocked.saveWifi).toHaveBeenCalledWith({
-      ssid: 'Guests', security: 'WPA', screens: ['kitchen-wall'], words: 'household',
-      guest_network: true, source_entity: '',
+      ssid: 'Guests', security: 'WPA', screens: ['kitchen-wall'], tvs: [], words: 'household',
+      hidden: false, guest_network: true, source_entity: '',
     }));
+  });
+
+  it('shows the Wi-Fi on the TVs ticked, for a hidden network too', async () => {
+    const kept = { ssid: 'Guest', security: 'WPA' as const, has_password: true, screens: [], words: 'household' as const,
+      source_entity: '', on: true, tvs: ['den-tv'], hidden: false };
+    const tvs = [{ id: 'den-tv', name: 'Den TV' }, { id: 'office-tv', name: 'Office TV' }];
+    mocked.moments!.mockResolvedValue(overview({ wifi: kept, tvs }));
+    mocked.saveWifi!.mockResolvedValue(overview({ wifi: kept, tvs }));
+    render(<Moments />);
+    const den = await screen.findByRole('checkbox', { name: 'Den TV' }) as HTMLInputElement;
+    expect(den.checked).toBe(true);
+    fireEvent.click(den);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Office TV' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /hidden network/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save the Wi-Fi' }));
+    await waitFor(() => expect(mocked.saveWifi).toHaveBeenCalledWith(expect.objectContaining({
+      tvs: ['office-tv'], hidden: true,
+    })));
+  });
+
+  it('keeps what is still unsaved above when the Wi-Fi is saved', async () => {
+    const kept = { ssid: 'Guest', security: 'WPA' as const, has_password: true, screens: [], words: 'household' as const, source_entity: '', on: true };
+    mocked.moments!.mockResolvedValue(overview({ wifi: kept }));
+    mocked.saveWifi!.mockResolvedValue(overview({ wifi: kept }));
+    render(<Moments />);
+    const words = await screen.findByLabelText('What it says') as HTMLInputElement;
+    fireEvent.change(words, { target: { value: 'Come and eat!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save the Wi-Fi' }));
+    expect(await screen.findByText(/^Saved. The screens that show it/)).toBeTruthy();
+    expect((screen.getByLabelText('What it says') as HTMLInputElement).value).toBe('Come and eat!');
+    expect(mocked.saveMoments).not.toHaveBeenCalled();
   });
 });

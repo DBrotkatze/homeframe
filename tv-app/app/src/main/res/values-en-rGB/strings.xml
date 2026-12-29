@@ -388,6 +388,15 @@
     <string name="guide_title">Guide</string>
     <string name="guide_loading">Opening the guide…</string>
     <string name="guide_unavailable">The guide can\'t be read right now.</string>
+    <string name="wifi_title">Guest Wi-Fi</string>
+    <string name="wifi_loading">One moment</string>
+    <string name="wifi_none">The Wi-Fi is not set up yet: ask your host.</string>
+    <string name="wifi_network">Network</string>
+    <string name="wifi_password">Password</string>
+    <string name="wifi_scan">Point your phone\'s camera at the code to join.</string>
+    <string name="wifi_ask">No camera? Ask for the password.</string>
+    <string name="wifi_code">Code to join the Wi-Fi</string>
+    <string name="wifi_hidden">The network is hidden: on a laptop, add it by its name.</string>
     <string name="guide_none">The guide has no pages yet.</string>
     <string name="guide_page_unavailable">This page can\'t be read right now.</string>
     <string name="lists_details">Details</string>
