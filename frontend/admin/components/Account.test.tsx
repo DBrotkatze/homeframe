@@ -163,7 +163,7 @@ describe('PIN', () => {
   });
 
   it("says a taken PIN in the admin's words, never whose (#364)", async () => {
-    mocked.setPin.mockRejectedValue(new ApiError('Someone in the house already uses that PIN. Choose a different one', 422));
+    mocked.setPin.mockRejectedValue(new ApiError('Someone in the house already uses that PIN. Choose a different one', 422, { code: 'pin_taken' }));
     render(<Account />);
     fireEvent.change(await screen.findByLabelText(/^PIN(?! for)/), { target: { value: '7391' } });
     fireEvent.click(screen.getByRole('button', { name: 'Set PIN' }));

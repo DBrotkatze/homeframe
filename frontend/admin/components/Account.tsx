@@ -29,7 +29,7 @@ import { confirmDialog } from './ui/confirm';
 
 /** The server's "that PIN is taken" (auth/router.py `set_pin`): another account's PIN, or a kid's
  *  TV picker PIN (#364). Said in the admin's language; it never says whose. */
-const pinTaken = (cause: ApiError) => cause.status === 422 && cause.message.startsWith('Someone in the house already uses that PIN');
+const pinTaken = (cause: ApiError) => (cause.detail as { code?: string } | undefined)?.code === 'pin_taken';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
