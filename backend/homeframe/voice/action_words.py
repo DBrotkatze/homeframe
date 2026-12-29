@@ -232,6 +232,12 @@ WORDS: dict[str, dict[str, str]] = {
         "realtime.notFound": "I can't find that.",
         "realtime.cantDoIt": "That can't be done to it.",
         "realtime.failed": "That didn't work.",
+        # A TV's alerts while another input is on (tv/other_input.py, #363): a ring of
+        # Homeframe's own, and the admin's Try it.
+        "tv_alert.door": "Someone is at {place}",
+        "tv_alert.test": "Test: {words}",
+        "tv_alert.try.title": "Homeframe test",
+        "tv_alert.try.line": "This is how alerts reach you while {tv} shows another input.",
     },
     # Needs a native speaker's review (docs/TRANSLATING.md).
     "ar": {
@@ -409,6 +415,10 @@ WORDS: dict[str, dict[str, str]] = {
         "realtime.notFound": "لا أجد ذلك.",
         "realtime.cantDoIt": "لا يمكن فعل ذلك به.",
         "realtime.failed": "لم ينجح ذلك.",
+        "tv_alert.door": "شخص ما عند {place}",
+        "tv_alert.test": "تجربة: {words}",
+        "tv_alert.try.title": "اختبار Homeframe",
+        "tv_alert.try.line": "هكذا تصلك التنبيهات بينما يعرض {tv} مدخلًا آخر.",
     },
     # German, machine-drafted (informal "du"); native review welcome (docs/TRANSLATING.md).
     # A target is said as the subject ("der Fernseher") and a view as the object
@@ -606,6 +616,11 @@ WORDS: dict[str, dict[str, str]] = {
         "realtime.notFound": "Das finde ich nicht.",
         "realtime.cantDoIt": "Das lässt sich damit nicht machen.",
         "realtime.failed": "Das hat nicht geklappt.",
+        "tv_alert.door": "{place}: Jemand ist da",
+        "tv_alert.test": "Test: {words}",
+        "tv_alert.try.title": "Homeframe-Test",
+        "tv_alert.try.line": (
+            "So erreichen dich Hinweise, während {tv} einen anderen Eingang zeigt."),
     },
 }
 

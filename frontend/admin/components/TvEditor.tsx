@@ -21,7 +21,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 
 import { api, ApiError } from '../api';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
-import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type TvOtherInput, type TvVehicle } from '../tvhub';
+import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type NotifyTarget, type OtherInputTry, type TvOtherInput, type TvVehicle } from '../tvhub';
 import { confirmDialog } from './ui/confirm';
 import { EntityPicker } from './EntityPicker';
 import { Button, Check, Chip, ChipAction, Empty, Field, Input, Note, Select, Status, Textarea } from './ui/ad';
@@ -300,6 +300,88 @@ function ListInput({ value, onChange, ...rest }: { value: string[]; onChange: (n
   );
 }
 
+/** "lg_den" typed is the notify action `notify.lg_den`: a notify target is always in that domain. */
+const asNotify = (typed: string) => {
+  const id = typed.trim().replace(/\s+/g, '_');
+  if (!id) return '';
+  return id.startsWith('notify.') ? id : `notify.${id}`;
+};
+
+/**
+ * Notify targets (#363): Home Assistant's notify entities and its notify actions (the legacy
+ * services, an LG webOS TV's pop-up among them, which are not entities), picked from what it
+ * has or typed, for one it doesn't list yet.
+ */
+function NotifyList({ targets, value, onChange, label }: { targets: NotifyTarget[]; value: string[]; onChange: (next: string[]) => void; label: string }) {
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const matches = needle.length < 1 ? [] : targets
+    .filter((target) => !value.includes(target.id) && `${target.id} ${target.name}`.toLowerCase().includes(needle))
+    .slice(0, 8);
+  const typed = asNotify(query);
+  const offerTyped = typed !== '' && typed !== 'notify.' && !value.includes(typed) && !targets.some((target) => target.id === typed);
+  const names = useMemo(() => new Map(targets.map((target) => [target.id, target.name])), [targets]);
+  const add = (id: string) => {
+    if (id && !value.includes(id)) onChange([...value, id]);
+    setQuery('');
+  };
+  return (
+    <div className="hda-stack hda-stack--tight">
+      {value.length > 0 && (
+        <div className="hda-chips">
+          {value.map((id) => (
+            <Chip tone="plain" className="gap-1 pe-1" key={id}>
+              <bdi>{names.get(id) ?? id}</bdi>
+              <ChipAction label={t('admin.tv.removeNamed', { name: names.get(id) ?? id })} onClick={() => onChange(value.filter((entry) => entry !== id))}>×</ChipAction>
+            </Chip>
+          ))}
+        </div>
+      )}
+      <Input
+        mono
+        value={query}
+        placeholder={t('admin.tv.otherInput.notifyPlaceholder')}
+        aria-label={label}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          const exact = targets.find((target) => target.id === typed || target.name.toLowerCase() === needle);
+          if (exact) add(exact.id);
+          else if (offerTyped) add(typed);
+        }}
+      />
+      {(matches.length > 0 || offerTyped) && (
+        <div className="grid overflow-hidden rounded-(--radius-chip) border border-rule bg-paper-2 [&>button]:flex [&>button]:cursor-pointer [&>button]:flex-wrap [&>button]:items-baseline [&>button]:gap-xs [&>button]:border-0 [&>button]:bg-transparent [&>button]:px-sm [&>button]:py-xs [&>button]:text-start [&>button]:text-ink [&>button]:[font:inherit] [&>button:focus-visible]:bg-paper-3 [&>button:focus-visible]:outline-none [&>button:hover]:bg-paper-3" role="listbox" aria-label={t('admin.tv.matches', { label })}>
+          {matches.map((target) => (
+            <button type="button" role="option" aria-selected={false} key={target.id} onClick={() => add(target.id)}>
+              <bdi>{target.name}</bdi> <code className="hda-id">{target.id}</code>
+              <span className="text-ink-2">{t(target.kind === 'action' ? 'admin.tv.otherInput.notifyAction' : 'admin.tv.otherInput.notifyEntity')}</span>
+            </button>
+          ))}
+          {offerTyped ? (
+            <button type="button" role="option" aria-selected={false} onClick={() => add(typed)}>
+              {t('admin.tv.otherInput.notifyTyped', { id: typed })}
+            </button>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type StatusValue = { tone: 'busy' | 'ok' | 'error'; message: string };
+
+/** A Try it's outcome in words: how many targets took it, and which didn't. */
+function triedWords(tried: OtherInputTry): StatusValue {
+  const reached = tried.results.filter((result) => result.ok).length;
+  const failed = tried.results.filter((result) => !result.ok).map((result) => result.target);
+  const said = t('admin.tv.otherInput.tried', { reached, total: tried.results.length });
+  return failed.length
+    ? { tone: 'error', message: `${said} ${t('admin.tv.otherInput.triedFailed', { targets: failed.join(', ') })}` }
+    : { tone: 'ok', message: said };
+}
+
 const OTHER_INPUT_OFF: TvOtherInput = {
   enabled: false, entity: '', attribute: '', values: [], match: 'other',
   notify: [], speaker: '', tts: '', flash: [], phones: [], non_urgent: 'hold',
@@ -309,8 +391,32 @@ const OTHER_INPUT_OFF: TvOtherInput = {
  * Alerts while another input is on (#340): a console, a cable box. How this TV knows
  * Homeframe isn't the picture, and where its alerts go then (tv/other_input.py).
  */
-export function OtherInputSection({ value, entities, onChange }: { value: TvOtherInput | null | undefined; entities: HaEntityLite[]; onChange: (next: TvOtherInput) => void }) {
+export function OtherInputSection({ tvId, value, entities, onChange }: { tvId: string; value: TvOtherInput | null | undefined; entities: HaEntityLite[]; onChange: (next: TvOtherInput) => void }) {
   const current: TvOtherInput = { ...OTHER_INPUT_OFF, ...(value ?? {}) };
+  const [notifyTargets, setNotifyTargets] = useState<NotifyTarget[]>([]);
+  const [trying, setTrying] = useState(false);
+  const [tried, setTried] = useState<StatusValue | null>(null);
+  useEffect(() => {
+    if (!current.enabled) return undefined;
+    let live = true;
+    // Without Home Assistant the list is empty: a target can still be typed.
+    tvHub.haNotifyTargets().then((found) => live && setNotifyTargets(found)).catch(() => live && setNotifyTargets([]));
+    return () => { live = false; };
+  }, [current.enabled]);
+  const ttsEngines = entities.filter((entity) => domainOf(entity.entity_id) === 'tts');
+  const hasTargets = current.notify.length + current.flash.length + current.phones.length > 0 || current.speaker !== '';
+  const tryIt = async () => {
+    setTrying(true);
+    setTried(null);
+    try {
+      setTried(triedWords(await tvHub.tryOtherInput(tvId, current)));
+    } catch (cause) {
+      const message = cause instanceof ApiError && cause.status === 429 ? t('admin.tv.otherInput.tryWait') : cause instanceof ApiError ? cause.message : String(cause);
+      setTried({ tone: 'error', message });
+    } finally {
+      setTrying(false);
+    }
+  };
   const set = <K extends keyof TvOtherInput>(key: K, next: TvOtherInput[K]) => onChange({ ...current, [key]: next });
   const ofDomain = (...domains: string[]) => entities.filter((entity) => domains.includes(domainOf(entity.entity_id)));
   const sources = ofDomain('media_player', 'select', 'input_select', 'sensor');
@@ -345,8 +451,8 @@ export function OtherInputSection({ value, entities, onChange }: { value: TvOthe
           ) : (
             <Note>{t('admin.tv.otherInput.noEntity')}</Note>
           )}
-          <Field label={t('admin.tv.otherInput.notify')} hint={t('admin.tv.otherInput.notifyHint')}>
-            <ListInput mono value={current.notify} placeholder="notify.living_room_tv" onChange={(next) => set('notify', next)} />
+          <Field as="div" label={t('admin.tv.otherInput.notify')} hint={t('admin.tv.otherInput.notifyHint')}>
+            <NotifyList label={t('admin.tv.otherInput.notifyAdd')} targets={notifyTargets} value={current.notify} onChange={(next) => set('notify', next)} />
           </Field>
           <Field label={t('admin.tv.otherInput.speaker')} hint={t('admin.tv.otherInput.speakerHint')}>
             <Select value={current.speaker} onChange={(event) => set('speaker', event.target.value)}>
@@ -354,6 +460,15 @@ export function OtherInputSection({ value, entities, onChange }: { value: TvOthe
               {ofDomain('media_player', 'assist_satellite').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
             </Select>
           </Field>
+          {domainOf(current.speaker) === 'media_player' ? (
+            <Field label={t('admin.tv.otherInput.tts')} hint={t('admin.tv.otherInput.ttsHint')}>
+              <Select value={current.tts} onChange={(event) => set('tts', event.target.value)}>
+                <option value="">{t('admin.tv.otherInput.ttsFirst')}</option>
+                {current.tts && !ttsEngines.some((entity) => entity.entity_id === current.tts) ? <option value={current.tts}>{current.tts}</option> : null}
+                {ttsEngines.map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
+              </Select>
+            </Field>
+          ) : null}
           <Field as="div" label={t('admin.tv.otherInput.flash')} hint={t('admin.tv.otherInput.flashHint')}>
             <EntityList label={t('admin.tv.otherInput.flashAdd')} entities={ofDomain('light')} value={current.flash} onChange={(next) => set('flash', next)} />
           </Field>
@@ -366,6 +481,12 @@ export function OtherInputSection({ value, entities, onChange }: { value: TvOthe
               <option value="phones">{t('admin.tv.otherInput.toPhones')}</option>
               <option value="popup">{t('admin.tv.otherInput.popup')}</option>
             </Select>
+          </Field>
+          <Field as="div" label={t('admin.tv.otherInput.try')} hint={t('admin.tv.otherInput.tryHint')}>
+            <div className="flex flex-wrap items-center gap-sm">
+              <Button size="sm" disabled={!hasTargets || trying} state={trying ? 'loading' : 'idle'} onClick={() => void tryIt()}>{t('admin.tv.otherInput.tryAction')}</Button>
+              <Status status={tried} />
+            </div>
           </Field>
         </>
       ) : null}
@@ -1047,7 +1168,7 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
             </Field>
           </Section>
 
-          <OtherInputSection value={cfg.other_input} entities={entities} onChange={(next) => set('other_input', next)} />
+          <OtherInputSection tvId={id} value={cfg.other_input} entities={entities} onChange={(next) => set('other_input', next)} />
 
           <Section title={t('admin.tv.section.background')} hint={t('admin.tv.background.hint')}>
             <Checks options={albumOptions} value={cfg.wallpaper?.albums ?? []} onChange={(next) => setIn('wallpaper', 'albums', next)} />
