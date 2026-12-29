@@ -165,3 +165,14 @@ def test_a_dry_fern_makes_its_chore_and_watering_it_clears_it(
     assert sams() == ["water-fern"]
     ha.call(ha.mock.set_state(FERN, "45"))
     until(lambda: sams() == [], "the chore to clear itself")
+
+    # In its history, as the sensor's, with no points.
+    lines = admin_client.get("/api/chores/history", params={"chore": "water-fern"}).json()
+    assert [(e["cleared"], e["person"]) for e in lines["entries"]] == [("sensor", "")]
+
+    # Off: "Now" still reads it, once, and the sensor is not held after.
+    off = admin_client.put("/api/chores/sensors", json={"on": False}).json()
+    assert (off["on"], off["rules"][0]["value"]) == (False, 45.0)
+    again = admin_client.get("/api/chores/sensors").json()["rules"][0]
+    assert again["value"] == 45.0
+    until(lambda: FERN not in ctx.states._subscribed, "the fern to be let go")  # noqa: SLF001

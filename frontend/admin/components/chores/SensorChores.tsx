@@ -23,6 +23,7 @@ import {
 import type { ApiError } from '../../api';
 import { useAction } from '../action';
 import { EntityPicker } from '../EntityPicker';
+import { HouseFields } from './HouseForms';
 import { featureById, hiddenStandalone, refreshFeatures, useFeatures } from '../features/useFeatures';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
@@ -47,16 +48,18 @@ function statesFrom(text: string): string[] {
   return [...new Set(text.split(',').map((state) => state.trim().toLowerCase()).filter(Boolean))].slice(0, 6);
 }
 
-/** "Fern moisture" → "Fern": the plant a moisture sensor is in. */
-export function plantOf(name: string): string {
-  return name.replace(/\b(soil|moisture|sensor|level|humidity)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-}
-
-/** The chore a preset suggests, in the admin's language. */
+/**
+ * The chore a preset suggests, in the admin's language: said by a template
+ * round the house's own names (the plant's device, else its room), never by
+ * cutting English words out of a sensor's name, so it reads right in any language.
+ */
 export function presetChore(preset: SensorPreset): string {
   if (preset.kind === 'plant') {
-    const plant = plantOf(preset.name);
-    return plant ? t('admin.sensorChores.preset.plant.chore', { plant }) : t('admin.sensorChores.preset.plant.choreAny');
+    const plant = preset.device?.trim();
+    if (plant) return t('admin.sensorChores.preset.plant.chore', { plant: isolate(plant) });
+    const area = preset.area?.trim();
+    if (area) return t('admin.sensorChores.preset.plant.choreIn', { area: isolate(area) });
+    return t('admin.sensorChores.preset.plant.choreAny');
   }
   return t(`admin.sensorChores.preset.${preset.kind}.chore`);
 }
@@ -184,6 +187,10 @@ export function SensorRuleForm({ initial, isNew, people, saving, onSave, onCance
           </Select>
         </Field>
       </div>
+      <div className={FIELD_FLOW}>
+        {/* Takes turns, as any other chore can: the chore it makes is whoever's turn it is. */}
+        <HouseFields value={draft} people={people} pets={[]} onChange={setDraft} />
+      </div>
       <div className="flex flex-wrap gap-xs">
         <Button variant="primary" disabled={!ok || saving} state={saving ? 'loading' : 'idle'}
           onClick={() => onSave({ ...draft, name: draft.name.trim() })}>
@@ -222,6 +229,9 @@ export function SensorChores({ people, onChanged }: { people: ChoreMember[]; onC
   if (!view) return null;
 
   const nameOf = (id: string) => (id === ANYONE ? t('admin.sensorChores.form.anyone') : people.find((p) => p.id === id)?.name ?? id);
+  const whoWords = (chore: Chore) => ((chore.rotation?.length ?? 0) > 1
+    ? t('admin.chores.house.rotation.words', { names: chore.rotation!.map((id) => isolate(nameOf(id))).join(', ') })
+    : nameOf(chore.rotation?.[0] ?? chore.assignee));
   const switchTo = (on: boolean) => {
     void action.run(t('admin.sensorChores.saving'), async () => {
       setView(await choresApi.switchSensorChores(on));
@@ -305,7 +315,7 @@ export function SensorChores({ people, onChanged }: { people: ChoreMember[]; onC
                 <tr key={row.chore.id}>
                   <td><span className="hda-table__name" dir="auto">{row.chore.name}</span>{!row.chore.active && <> <Chip>{t('admin.sensorChores.paused')}</Chip></>}</td>
                   <td dir="auto">{ruleWords(rule, row.entity_name, row.unit)}</td>
-                  <td dir="auto">{nameOf(row.chore.assignee)}</td>
+                  <td dir="auto">{whoWords(row.chore)}</td>
                   <td className="hda-num">{row.chore.points}</td>
                   <td><NowChip row={row} on={view.on} />{reading && <p className="hda-hint" dir="auto">{reading}</p>}</td>
                   <td>

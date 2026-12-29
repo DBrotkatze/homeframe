@@ -199,11 +199,19 @@ def _number_rule(kind: str, entity_id: str, unit: str, attributes: dict[str, Any
     return rule
 
 
+def _device(info: Any) -> str:
+    """The device an entity is on, by the house's own name for it ("Fern"):
+    what the admin names a preset's chore after, in its own language (a
+    template such as "Water the {plant}"), rather than words cut out of the
+    entity's English name."""
+    return str(getattr(info, "device_name", None) or "").strip()
+
+
 def suggest(ctx: Any, states: dict[str, dict[str, Any]] | None = None,
             *, taken: set[str] | None = None) -> list[dict[str, Any]]:
     """Presets worth offering, from what the house has: `{kind, entity_id,
-    name, rule (a SensorRule's fields), points, state}`, best first. An
-    entity a rule already reads (`taken`) is not offered again."""
+    name, area, device, unit, rule (a SensorRule's fields), points, state}`,
+    best first. An entity a rule already reads (`taken`) is not offered again."""
     states = states or {}
     taken = taken or set()
     registry = getattr(ctx, "registry", None)
@@ -247,6 +255,7 @@ def suggest(ctx: Any, states: dict[str, dict[str, Any]] | None = None,
             "kind": kind, "entity_id": entity_id,
             "name": getattr(info, "name", None) or entity_name(ctx, entity_id),
             "area": str(getattr(info, "area_name", "") or ""),
+            "device": _device(info),
             "unit": unit, "rule": rule, "points": DEFAULTS[kind]["points"],
             "state": state.get("state"),
         })
@@ -261,7 +270,8 @@ def suggest(ctx: Any, states: dict[str, dict[str, Any]] | None = None,
             "dishwasher", domain, getattr(info, "device_class", None), found["options"])
         out.append({
             "kind": "dishwasher", "entity_id": found["entity_id"], "name": found["name"],
-            "area": str(getattr(info, "area_name", "") or ""), "unit": "",
+            "area": str(getattr(info, "area_name", "") or ""), "device": _device(info),
+            "unit": "",
             "rule": {"entity_id": found["entity_id"], "preset": "dishwasher", "op": "state",
                      "states": done[:6], "hold_minutes": DEFAULTS["dishwasher"]["hold_minutes"],
                      "due_minutes": DEFAULTS["dishwasher"]["due_minutes"]},
