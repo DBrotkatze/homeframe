@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api';
 import type { WatchTarget } from '../../api';
 import { Section } from '../Shell';
-import { Chip, Empty, Id, Table } from '../ui/ad';
+import { Chip, Empty, Id, Table, Skeleton } from '../ui/ad';
 import { t } from '../../../src/core/i18n.js';
 
 // --- watch targets (media center) ------------------------------------------
@@ -46,7 +46,7 @@ export function WatchTargets() {
         )
       }
     >
-      {targets === null && <Empty nothingToDo>{t('admin.watchTargets.loading')}</Empty>}
+      {targets === null && <Skeleton label={t('admin.watchTargets.loading')} />}
       {targets !== null && written === 0 && (
         <Empty nothingToDo>
           {t('admin.watchTargets.empty')} <Id><bdi dir="ltr">/api/media/watch/targets</bdi></Id>

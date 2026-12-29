@@ -26,6 +26,19 @@ function signedOutIf(status: number, path: string): void {
   if (status === 401 && !path.startsWith('/api/auth/')) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
 }
 
+/**
+ * How the admin's writes have ended, counted (#373): a button that was busy
+ * says "Saved" on itself only when a write it waited on came back 2xx and
+ * none failed meanwhile (ui/ad.tsx Button). Reads (GET) are not counted: a
+ * Test or a Refresh that only reads never claims to have saved.
+ */
+export const writes = { ok: 0, failed: 0 };
+function counted(method: string, ok: boolean): void {
+  if (method === 'GET') return;
+  if (ok) writes.ok += 1;
+  else writes.failed += 1;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -108,6 +121,7 @@ export async function request<T>(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
+  counted(method, response.ok);
   if (!response.ok) throw await failure(response, path);
 
   if (response.status === 204) return undefined as T;
@@ -126,6 +140,7 @@ export async function requestForm<T>(method: string, path: string, form: FormDat
     headers: { 'X-CSRF-Token': csrfToken() },
     body: form,
   });
+  counted(method, response.ok);
   if (!response.ok) throw await failure(response, path);
   return (await response.json()) as T;
 }
@@ -153,6 +168,7 @@ export async function requestBytes<T>(
     },
     body,
   });
+  counted('POST', response.ok);
   if (!response.ok) throw await failure(response, path);
   return (await response.json()) as T;
 }

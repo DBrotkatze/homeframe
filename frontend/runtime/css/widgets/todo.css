@@ -35,15 +35,54 @@
   text-decoration: line-through;
   color: var(--hd-text-dim);
 }
-/* A 13px UA checkbox is not a touch target. `accent-color` keeps the native
-   control — which is accessible and free — and just scales and tints it. */
+/* A 13px UA checkbox is not a touch target. Still the native control (its
+   role, its keyboard, its label), drawn by us (#373): a box, and a tick that
+   draws itself when a finger ticks it, the same way the chore chart's does
+   (chores.css) — a cover in the box's own fill slides off the tick. The UA
+   glyph cannot be drawn in; this one can, with a transform and nothing else. */
 .hd-todo__check {
   flex: none;
+  position: relative;
   width: calc(24px * var(--hd-scale));
   height: calc(24px * var(--hd-scale));
-  /* The sheet hosts this now, outside any tile — the hue needs its fallback. */
-  accent-color: var(--tile-hue, var(--hd-accent));
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  overflow: hidden;
+  border: 2px solid var(--hd-text-dim);
+  border-radius: calc(6px * var(--hd-scale));
+  background: transparent;
   cursor: pointer;
+  transition: background-color var(--hd-motion-fast) var(--hd-ease), border-color var(--hd-motion-fast) var(--hd-ease);
+}
+/* The sheet hosts this now, outside any tile — the hue needs its fallback. */
+.hd-todo__check:checked {
+  background: var(--tile-hue, var(--hd-accent));
+  border-color: var(--tile-hue, var(--hd-accent));
+}
+.hd-todo__check::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 30%;
+  top: 10%;
+  width: 30%;
+  height: 58%;
+  border: solid var(--hd-accent-ink);
+  border-width: 0 max(2px, 12%) max(2px, 12%) 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.hd-todo__check:checked::before { opacity: 1; }
+.hd-todo__check:checked[data-just]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tile-hue, var(--hd-accent));
+  animation: hd-tick-uncover var(--hd-motion-draw) var(--hd-ease) both;
+}
+[data-tier='low'] .hd-todo__check[data-just]::after { content: none; }
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  .hd-todo__check[data-just]::after { content: none; }
 }
 .hd-todo__summary { flex: 1; min-width: 0; }
 .hd-todo__empty { color: var(--hd-text-dim); font-size: var(--hd-font-sm); padding: 8px 6px; }

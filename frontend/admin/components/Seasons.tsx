@@ -21,7 +21,7 @@ import {
 } from '../tvhub';
 import { useAction } from './action';
 import { confirmDialog } from './ui/confirm';
-import { Button, Check, Chip, ChipButton, Empty, Field, Input, Note, RowForm, Select, Status, StatusWord } from './ui/ad';
+import { Button, Check, Chip, ChipButton, Empty, Field, Input, Note, RowForm, Select, Status, StatusWord, Skeleton } from './ui/ad';
 import { Section } from './Shell';
 import { formatRelativeSeconds, isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
@@ -418,7 +418,7 @@ export function Seasons() {
   });
 
   if (loadError) return <Section id="seasons" title={t('admin.seasons.title')}><Note tone="alert">{loadError}</Note></Section>;
-  if (!view) return <Section id="seasons" title={t('admin.seasons.title')}><Empty nothingToDo>{t('admin.seasons.loading')}</Empty></Section>;
+  if (!view) return <Section id="seasons" title={t('admin.seasons.title')}><Skeleton label={t('admin.seasons.loading')} /></Section>;
   const previews = new Map(view.preview.map((p) => [p.id, p]));
 
   return (

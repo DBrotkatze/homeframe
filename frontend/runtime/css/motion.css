@@ -313,3 +313,22 @@
  * (core/picture-bg.js revealWhenDecoded): whole or not at all, never drawn in
  * over a few frames (UI-STANDARDS MOT-9). Its box is laid out all along. */
 img.hd-decoding { opacity: 0; }
+
+/* --- motion that shows what happened (#373) -------------------------------
+ *
+ * A tick drawing itself, a row leaving a list, a toast joining the stack: one
+ * job each, which is to show what just changed. Transform and opacity only,
+ * on the house tokens (tokens/root.css), and off with reduced motion, on the
+ * low tier, under the saver and on a slow-updating (e-paper) screen. The
+ * lists' motion is played by core/list-motion.js; the tick is the keyframe
+ * below, which chores.css and todo.css put on their own ticks. */
+@keyframes hd-tick-uncover {
+  from { transform: translateX(0); }
+  to { transform: translateX(101%); }
+}
+
+/* A swiped row (core/swipe.js, phones only) follows the finger: the browser
+   keeps the vertical scroll and hands the sideways drag to the row. */
+:root.hd-phone [data-swipe] { touch-action: pan-y; }
+/* Past the mark the row says so before the finger lifts: letting go now presses it. */
+:root.hd-phone [data-swipe][data-swipe-armed] { opacity: 0.78; }

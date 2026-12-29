@@ -29,7 +29,7 @@ import {
 import { freeId } from '../lib/ids';
 import { FollowFields } from './music/FollowFields';
 import { Section } from './Shell';
-import { Button, Check, Chip, Empty, EmptyState, Field, FIELD_FLOW, FieldGroup, Input, Note, Segmented, Select, Status } from './ui/ad';
+import { Button, Check, Chip, Empty, EmptyState, Field, FIELD_FLOW, FieldGroup, Input, Note, Segmented, Select, Status, Skeleton } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
@@ -455,7 +455,7 @@ export function MusicMode() {
   if (!form) {
     return (
       <Section id="music" title={t('admin.music.title')}>
-        {status ? <Status status={status} /> : <p className="hda-empty" data-nothing-to-do="">{t('admin.music.loading')}</p>}
+        {status ? <Status status={status} /> : <Skeleton label={t('admin.music.loading')} />}
       </Section>
     );
   }

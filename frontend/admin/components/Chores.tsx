@@ -27,7 +27,7 @@ import { AwayForm, GoalForm, goalWords, StreakBonuses, StreakForm, streakWords, 
 import { AddRow } from './NamedRow';
 import { RowMenu } from './RowMenu';
 import { Section } from './Shell';
-import { Button, Check, Chip, Empty, EmptyState, Field, Input, Status, Table } from './ui/ad';
+import { Button, Check, Chip, Empty, EmptyState, Field, Input, Status, Table, Skeleton } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
 import { clockIsTwelveHour, isolate } from '../../src/core/format.js';
 import { formatLocale, t } from '../../src/core/i18n.js';
@@ -254,7 +254,7 @@ export function Chores() {
     }
   }
 
-  if (setup === null) return <Section id="chores" title={t('admin.chores.page.title')}><p className="hda-empty" data-nothing-to-do="">{t('admin.chores.history.loading')}</p></Section>;
+  if (setup === null) return <Section id="chores" title={t('admin.chores.page.title')}><Skeleton label={t('admin.chores.history.loading')} /></Section>;
 
   const people = setup.people;
   const unlocks = setup.unlocks ?? [];

@@ -33,7 +33,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { confirmDialog } from './ui/confirm';
-import { Button, Check, Chip, Empty, EmptyState, Field, Input, Segmented, Status, Table, type ChipTone } from './ui/ad';
+import { Button, Check, Chip, Empty, EmptyState, Field, Input, Segmented, Status, Table, type ChipTone, Skeleton } from './ui/ad';
 import { Section } from './Shell';
 import { RowMenu } from './RowMenu';
 import { EntityName, EntityPicker } from './EntityPicker';
@@ -571,7 +571,7 @@ export function Alerts() {
         }
       >
         {rules === null ? (
-          <Empty nothingToDo>{t('admin.automation.alerts.loading')}</Empty>
+          <Skeleton label={t('admin.automation.alerts.loading')} />
         ) : rules.length === 0 && !adding ? (
           <EmptyState
             title={t('admin.automation.alerts.empty')}
