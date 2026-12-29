@@ -27,6 +27,10 @@ The app can also come from Google Play: see [Google Play or your server?](androi
 
 The TV app connects to Homeframe and reports its address. Homeframe uses the debugging connection to install updates, turn the TV off and run the TV remote on tablets.
 
+## Alerts while a console is on
+
+Alerts show over other apps on the Homeframe box, but not over another HDMI input such as a console or a cable box. On the TV's page, **Alerts while another input is on** sends them to a pop-up (any Home Assistant notify entity or notify action, picked from a list or typed), a speaker, a light flash or phones while Homeframe isn't on screen. **Send a test** tries those targets. An alert that's still up when the TV switches to the console goes on too, and the words are in the TV's language. Details: [Alerts while another input is on](../ADD-A-TV.md#alerts-while-another-input-is-on).
+
 ## Accessibility
 
 - **Animations off.** With **Remove animations** turned on in the TV's accessibility settings (Android's animator duration scale at 0), nothing slides, lifts or grows: screens and alerts just appear, the weather icons hold still, the morning screen shows a still sky instead of its looping clip, and loading placeholders stop shimmering.

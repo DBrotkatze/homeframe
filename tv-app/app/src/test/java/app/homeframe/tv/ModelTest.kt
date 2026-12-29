@@ -30,6 +30,24 @@ class ModelTest {
         assertEquals(null, InfoPanel.trash(json.decodeFromString<Bundle>("{}").trash, listOf("trash")))
     }
 
+    @Test fun packagesAreTheServersLineOnlyWhenSentAndShown() {
+        val b = json.decodeFromString<Bundle>("""{"packages":{"text":"A package is at the door","porch":true}}""")
+        val line = InfoPanel.packages(b.packages, listOf("packages"))
+        assertEquals("A package is at the door", line?.text)
+        assertTrue(line!!.alert)
+        assertEquals(null, InfoPanel.packages(b.packages, listOf("alerts")))
+        assertEquals(null, InfoPanel.packages(json.decodeFromString<Bundle>("{}").packages, listOf("packages")))
+        val today = json.decodeFromString<Bundle>("""{"packages":{"text":"2 packages today"}}""")
+        assertEquals(false, InfoPanel.packages(today.packages, listOf("packages"))?.alert)
+    }
+
+    @Test fun energyLineShowsOnlyWhereTheInfoCardTicksIt() {
+        val b = json.decodeFromString<Bundle>("""{"energy":{"text":"The car is done charging"}}""")
+        assertEquals("The car is done charging", InfoPanel.energy(b.energy, listOf("energy"))?.text)
+        assertEquals(null, InfoPanel.energy(b.energy, listOf("trash")))
+        assertEquals(null, InfoPanel.energy(json.decodeFromString<Bundle>("{}").energy, listOf("energy")))
+    }
+
     @Test fun emptyBundleHasSafeDefaults() {
         val b = json.decodeFromString<Bundle>("{}")
         assertEquals("frame", b.config.layout)

@@ -5,7 +5,7 @@
  */
 
 import { formatTime, isolate, shortTime } from '../core/format.js';
-import { t } from '../core/i18n.js';
+import { formatLocale, t } from '../core/i18n.js';
 import { previewPins } from '../runtime/preview-pins.js';
 
 const WET = new Set(['rainy', 'pouring', 'lightning-rainy', 'snowy', 'snowy-rainy', 'hail']);
@@ -472,6 +472,35 @@ export function trashLine(trash) {
   const line = t(`trash.${trash.when}`, { recycling: trash.recycling ? 'yes' : 'no' });
   // A holiday moved it a day (#136): said, so nobody puts the bins out on the usual day.
   return trash.moved ? t('trash.moved', { line }) : line;
+}
+
+/** "UPS", "UPS and Amazon", in the screen's language; each name as written. */
+function nameList(names) {
+  const shown = names.map(isolate);
+  try {
+    return new Intl.ListFormat(formatLocale(), { type: 'conjunction' }).format(shown);
+  } catch {
+    return shown.join(', ');
+  }
+}
+
+/**
+ * Packages (#348, backend deliveries/service.py `view`) as the glance's line:
+ * a package at the door first ("A package is at the door"), else today's
+ * ("2 packages today · Delivered: UPS"). `{ text, porch }`, or null with
+ * nothing to say (none today, the feature off, no sensors in Home Assistant).
+ */
+export function packagesLine(view) {
+  if (!view?.on) return null;
+  if (view.porch) return { text: t('packages.porch'), porch: true };
+  const parts = [];
+  const today = Number(view.today);
+  if (Number.isFinite(today) && today > 0) parts.push(t('packages.today', { count: today }));
+  const names = (Array.isArray(view.delivered) ? view.delivered : []).map((n) => String(n ?? '').trim()).filter(Boolean);
+  const unique = [...new Set(names)];
+  if (unique.length) parts.push(t('packages.delivered', { names: nameList(unique) }));
+  else if (parts.length && Number(view.delivered_count) > 0) parts.push(t('packages.deliveredSome', { count: Number(view.delivered_count) }));
+  return parts.length ? { text: parts.join(' · '), porch: false } : null;
 }
 
 /**

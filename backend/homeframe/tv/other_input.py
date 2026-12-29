@@ -40,13 +40,27 @@ lights are never used for a non-urgent one.
 
 Each target hears an alert once (`REPEAT_S`), however many TVs in the room have it, and
 again only once it was cleared and raised again.
+
+**While it is still up** (#363): each TV's alerts are kept until cleared or their time
+runs out (`seconds`, else `KEEP_S`). One raised while Homeframe was the picture is looked
+at again every `RECHECK_S`, so a TV switched to a console a minute later still gets it
+through its fallbacks, once. A chip the hub could not deliver (the app offline) to a TV
+with the setting on is sent again when that app says hello, marked `resend` (on its home
+screen, no pop-up over what plays): a "hold" alert is on the TV when Homeframe is back.
+
+**Its words** are the TV's language (its own, else the house's): a ring of Homeframe's own
+says "Someone is at …" in that language (voice/action_words.py `tv_alert.*`), as the TV
+app's chip does; what the household or Home Assistant wrote is said as written.
 """
 
 from __future__ import annotations
 
 import asyncio
+import math
 import time
+import uuid
 from collections.abc import Awaitable, Callable, Iterable
+from dataclasses import dataclass
 from typing import Any
 
 from homeframe.core.errors import Invalid
@@ -70,6 +84,10 @@ CALLER = "tv:other-input"
 _OFF = {"off", "unavailable", "standby"}
 _MAX_LIST = 16
 _MAX_TEXT = 255
+#: An alert with no time of its own is kept this long for the checks below at most.
+KEEP_S = 3600.0
+#: How often a TV's alerts still up are looked at again (the picture may have changed).
+RECHECK_S = 10.0
 
 DEFAULT: dict[str, Any] = {
     "enabled": False,
@@ -233,8 +251,35 @@ def targets(setting: dict[str, Any], is_urgent: bool) -> list[tuple[str, str]]:
     return []
 
 
-def words_of(data: dict[str, Any]) -> tuple[str, str]:
-    """(title, the line said) for a chip: its title, and its message when it adds one."""
+def _right_to_left(text: str) -> bool:
+    import unicodedata
+
+    return any(unicodedata.bidirectional(ch) in ("R", "AL") for ch in text)
+
+
+def door_place(door: dict[str, Any], language: str) -> str:
+    """The door inside "Someone is at …", as the TV app says it (ChipLogic.doorPlace): the
+    door's own name in a language other than English when the household wrote it in that
+    language (or in its right-to-left script), else the hub's English place."""
+    name = str(door.get("name") or "").strip()
+    own_lang = str(door.get("lang") or "").split("-")[0].lower()
+    rtl = language == "ar"
+    if name and language != "en" and (own_lang == language or (rtl and _right_to_left(name))):
+        return name
+    return str(door.get("place") or "").strip()
+
+
+def words_of(data: dict[str, Any], language: str = "en") -> tuple[str, str]:
+    """(title, the line said) for a chip: its title, and its message when it adds one. A ring
+    of Homeframe's own (`door`) is said in `language` (a bare one, "de"); English else."""
+    from homeframe.voice.action_words import render
+
+    door = data.get("door") if isinstance(data.get("door"), dict) else None
+    if door is not None and door_place(door, language):
+        title = render("tv_alert.door", language, {"place": door_place(door, language)})
+        if door.get("test"):
+            title = render("tv_alert.test", language, {"words": title})
+        return title, title
     title = str(data.get("title") or data.get("key") or "Homeframe").strip()[:200]
     message = str(data.get("message") or "").strip()[:300]
     kind = str(data.get("kind") or "").lower()
@@ -254,6 +299,21 @@ def _alert_key(data: dict[str, Any]) -> str:
 # --- sending --------------------------------------------------------------------------
 
 EntityState = Callable[[str], Awaitable[dict[str, Any] | None]]
+TvSend = Callable[[str, dict[str, Any]], Awaitable[bool]]
+#: Alerts kept per TV, at most (as the hub's chips).
+_MAX_UP = 64
+
+
+@dataclass
+class _Up:
+    """An alert still up on one TV."""
+
+    data: dict[str, Any]
+    until: float
+    # The hub could not deliver its chip (the app offline): sent again on its hello.
+    undelivered: bool = False
+    # Sent on to the fallbacks (or there is nothing for this TV to do): not looked at again.
+    handed: bool = False
 
 
 class OtherInput:
@@ -268,6 +328,7 @@ class OtherInput:
         online: Callable[[str], bool] | None = None,
         set_on: Callable[[str], bool | None] | None = None,
         entity_state: EntityState | None = None,
+        send_tv: TvSend | None = None,
     ) -> None:
         self._ctx = ctx
         self._clock = clock
@@ -275,9 +336,14 @@ class OtherInput:
         self._online = online or _online
         self._set_on = set_on or _set_on
         self._entity_state = entity_state or _held_state(ctx)
+        self._send_tv = send_tv or _send_tv
         # (target kind, target, alert key) -> when it was told.
         self._told: dict[tuple[str, str, str], float] = {}
+        # Each TV's alerts still up (tv id -> alert key -> it), for RECHECK_S and hello.
+        self._up: dict[str, dict[str, _Up]] = {}
         self._tasks: set[asyncio.Task] = set()
+        self._watching: asyncio.Task | None = None
+        self.recheck_s = RECHECK_S
         #: What was sent, newest last: for the tests and the log.
         self.sent: list[dict[str, Any]] = []
 
@@ -288,37 +354,144 @@ class OtherInput:
         if action == "clear_alert":
             self.cleared(_alert_key(data))
         elif action == "show_alert":
-            self.consider(tv_id, data)
+            self.consider(tv_id, data, undelivered=not delivered)
 
     def cleared(self, key: str) -> None:
         for told in [k for k in self._told if k[2] == key]:
             del self._told[told]
+        for ups in self._up.values():
+            ups.pop(key, None)
 
-    def consider(self, tv_id: str, data: dict[str, Any]) -> None:
-        """An alert chip for this TV: sent on to its fallbacks if it needs them (a task)."""
+    def consider(self, tv_id: str, data: dict[str, Any], *, undelivered: bool = False) -> None:
+        """An alert chip for this TV: sent on to its fallbacks if it needs them (a task),
+        and kept while it is up (the TV may switch to another input later)."""
         try:
             loop = asyncio.get_running_loop()
         except RuntimeError:
             return
+        self._keep(tv_id, data, undelivered)
         task = loop.create_task(self.handle(tv_id, data))
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
 
+    def _watch_soon(self) -> None:
+        """Look again every RECHECK_S while an alert is left to look at (one task)."""
+        if self._watching is not None and not self._watching.done():
+            return
+        try:
+            self._watching = asyncio.get_running_loop().create_task(self._watch())
+        except RuntimeError:
+            return
+
+    def close(self) -> None:
+        """Stop looking again (the server stopping; a test's end)."""
+        for task in [*self._tasks, *([self._watching] if self._watching else [])]:
+            task.cancel()
+
+    def _keep(self, tv_id: str, data: dict[str, Any], undelivered: bool) -> None:
+        if data.get("resend"):
+            return  # a chip sent again on a hello: already kept, or nothing new
+        now = self._clock()
+        seconds = data.get("seconds")
+        life = float(seconds) if isinstance(seconds, int | float) and seconds > 0 else KEEP_S
+        ups = self._up.setdefault(tv_id, {})
+        key = _alert_key(data)
+        had = ups.pop(key, None)
+        ups[key] = _Up(data=dict(data), until=now + life, undelivered=undelivered,
+                       handed=bool(had and had.handed))
+        while len(ups) > _MAX_UP:
+            ups.pop(next(iter(ups)))
+
+    def _prune(self) -> None:
+        now = self._clock()
+        for tv_id in list(self._up):
+            ups = {k: up for k, up in self._up[tv_id].items() if up.until > now}
+            if ups:
+                self._up[tv_id] = ups
+            else:
+                del self._up[tv_id]
+
+    async def _watch(self) -> None:
+        while True:
+            await asyncio.sleep(self.recheck_s)
+            if not await self.recheck():
+                return
+
+    async def recheck(self) -> bool:
+        """Look again at each alert still up that no fallback has had yet: a TV switched to
+        a console since. True while any is left to look at."""
+        self._prune()
+        for tv_id, ups in list(self._up.items()):
+            for up in list(ups.values()):
+                if not up.handed:
+                    await self.handle(tv_id, up.data)
+        return any(not up.handed for ups in self._up.values() for up in ups.values())
+
+    async def hello(self, tv_id: str) -> list[str]:
+        """The TV's app said hello: the chips the hub could not give it while it was offline,
+        sent again (`resend`), when its setting is on. The keys sent. Never raises."""
+        try:
+            return await self._hello(tv_id)
+        except Exception:  # noqa: BLE001 - a hello never fails on this
+            log.exception("tv_other_input_hello_failed", tv=tv_id)
+            return []
+
+    async def _hello(self, tv_id: str) -> list[str]:
+        from homeframe.tv.pubsub import chip_key
+
+        self._prune()
+        missed = [up for up in (self._up.get(tv_id) or {}).values() if up.undelivered]
+        if not missed:
+            return []
+        row = self._tv_row(tv_id)
+        if not row or setting_of(row.get("config") or {}) is None:
+            return []
+        # The alert rules' chips go to every TV on its hello already (tv_api.py).
+        watcher = getattr(self._ctx, "alert_watcher", None)
+        ruled = {chip_key(c.get("data") or {}) for c in watcher.tv_chips()} \
+            if watcher is not None and hasattr(watcher, "tv_chips") else set()
+        now = self._clock()
+        sent: list[str] = []
+        for up in missed:
+            data = {**up.data, "resend": True}
+            key = chip_key(data)
+            if key in ruled:
+                up.undelivered = False
+                continue
+            if isinstance(data.get("seconds"), int | float) and data["seconds"] > 0:
+                data["seconds"] = max(1, math.ceil(up.until - now))
+            message = {"type": "command", "id": uuid.uuid4().hex[:12],
+                       "action": "show_alert", "data": data}
+            if await self._send_tv(tv_id, message):
+                up.undelivered = False
+                sent.append(key)
+        if sent:
+            log.info("tv_other_input_resent", tv=tv_id, keys=sent)
+        return sent
+
     async def handle(self, tv_id: str, data: dict[str, Any]) -> list[tuple[str, str]]:
         """Decide and send; the (kind, target) pairs told. Never raises."""
         try:
-            return await self._handle(tv_id, data)
+            seen, told = await self._handle(tv_id, data)
         except Exception:  # noqa: BLE001 - the chip went to the TV regardless
             log.exception("tv_other_input_failed", tv=tv_id)
             return []
+        up = (self._up.get(tv_id) or {}).get(_alert_key(data))
+        if up is not None:
+            if seen in ("other", "none"):
+                up.handed = True
+            else:
+                self._watch_soon()
+        return told
 
-    async def _handle(self, tv_id: str, data: dict[str, Any]) -> list[tuple[str, str]]:
+    async def _handle(self, tv_id: str,
+                      data: dict[str, Any]) -> tuple[str, list[tuple[str, str]]]:
         row = self._tv_row(tv_id)
         if not row:
-            return []
+            return "none", []
         setting = setting_of(row.get("config") or {})
         if setting is None:
-            return []
+            return "none", []
         entity = setting.get("entity") or ""
         entity_state = await self._entity_state(entity) if entity else None
         seen = picture(
@@ -330,23 +503,59 @@ class OtherInput:
         )
         if seen != "other":
             log.debug("tv_other_input_not_needed", tv=tv_id, picture=seen)
-            return []
+            return seen, []
         key = _alert_key(data)
         is_urgent = urgent(data, self._held_severity(str(data.get("key") or "")))
         now = self._clock()
         self._told = {k: t for k, t in self._told.items() if now - t < REPEAT_S}
         told: list[tuple[str, str]] = []
-        title, line = words_of(data)
+        language = self.language_of(row)
+        title, line = words_of(data, language)
         for kind, target in targets(setting, is_urgent):
             if (kind, target, key) in self._told:
                 continue
             self._told[(kind, target, key)] = now
-            if await self._send(kind, target, setting, title, line, is_urgent):
+            if await self._send(kind, target, setting, title, line, is_urgent, language):
                 told.append((kind, target))
                 self.sent.append({"tv": tv_id, "key": key, "kind": kind, "target": target})
         log.info("tv_other_input_alert", tv=tv_id, key=key, urgent=is_urgent,
                  told=[f"{k}:{t}" for k, t in told])
-        return told
+        return seen, told
+
+    def language_of(self, row: dict[str, Any]) -> str:
+        """The language a TV's alerts are said in, bare ("de"): its own, else the house's."""
+        from homeframe.voice.action_words import language_of
+
+        try:
+            from homeframe.core.locale import house_locale
+
+            appearance = getattr(self._ctx, "appearance", None)
+            if appearance is None:
+                return "en"
+            cfg = row.get("config") or {}
+            screen = cfg.get("locale") if isinstance(cfg.get("locale"), str) else None
+            return language_of(house_locale(appearance.get(), screen=screen)) or "en"
+        except Exception:  # noqa: BLE001 - English, as before
+            log.debug("tv_other_input_language_failed", tv=row.get("id"))
+            return "en"
+
+    async def try_it(self, tv_id: str, setting: dict[str, Any]) -> list[dict[str, Any]]:
+        """A short test through every target chosen (the admin's Try it): each one once,
+        as an urgent alert would reach it. What each did."""
+        row = self._tv_row(tv_id) or {"id": tv_id}
+        language = self.language_of(row)
+        from homeframe.voice.action_words import render
+
+        name = str(row.get("name") or row.get("room") or tv_id)
+        title = render("tv_alert.try.title", language, {})
+        line = render("tv_alert.try.line", language, {"tv": name})
+        out = []
+        for kind, target in targets({**DEFAULT, **setting}, True):
+            ok = await self._send(kind, target, setting, title, line, False, language)
+            out.append({"kind": kind, "target": target, "ok": ok})
+        log.info("tv_other_input_tried", tv=tv_id,
+                 told=[f"{o['kind']}:{o['target']}:{'ok' if o['ok'] else 'failed'}" for o in out])
+        return out
 
     def _held_severity(self, key: str) -> str:
         """The severity of the house alert this chip is for (a chip from Home Assistant
@@ -356,7 +565,7 @@ class OtherInput:
         return str(getattr(alert, "severity", "") or "")
 
     async def _send(self, kind: str, target: str, setting: dict[str, Any], title: str,
-                    line: str, is_urgent: bool) -> bool:
+                    line: str, is_urgent: bool, language: str = "en") -> bool:
         try:
             if kind == "notify":
                 return await self._notify(target, title, line)
@@ -364,7 +573,7 @@ class OtherInput:
                 from homeframe.moments.doorbell import speak
 
                 why = await speak(self._ctx, target, setting.get("tts") or "", line,
-                                  caller=CALLER, what="other-input")
+                                  caller=CALLER, what="other-input", language=language)
                 return why is None
             if kind == "flash":
                 return await self._call("light", "turn_on", {"flash": "short"},
@@ -425,6 +634,12 @@ def _set_on(tv_id: str) -> bool | None:
     from homeframe.tv import screen_watch
 
     return screen_watch.current.get(tv_id)
+
+
+async def _send_tv(tv_id: str, message: dict[str, Any]) -> bool:
+    from homeframe.tv.pubsub import hub
+
+    return await hub.send(tv_id, message)
 
 
 def _held_state(ctx: Any) -> EntityState:

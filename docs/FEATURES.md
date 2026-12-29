@@ -20,13 +20,13 @@ A feature marked **Beta** is built and covered by tests, but has not yet run on 
 
 When only part of a feature is new, the whole feature carries the badge and the note names the part. The Homeframe tablet app, for example, runs every day, but its face wake, burn-in shift, auto brightness and motion sensor have not yet run on a real tablet.
 
-Beta now: the tablet app's face wake, burn-in shift, auto brightness and motion sensor (`tablet_app`), people and pets seen by a tablet (`tablet_presence`), e-ink displays, both TRMNL and ESPHome (`eink_displays`), small ESP32 touchscreens (`esp_touchscreens`), which have not yet run on a real board, countdowns (`countdowns`), leave-by for calendar events (`event_leave_by`), which has not yet run on a real screen or TV, trash day (`trash_day`), which has not yet run for weeks on a real screen, pets under People and the Pets fed tile (`pets_fed`), which has not yet run on a real wall screen, a tablet as a speaker (`tablet_speaker`), which has played in sync on one real tablet but not yet for weeks, a wall screen's camera as a security camera (`wall_camera`), which has streamed from one real mini PC but not yet for weeks, the OK-to-wake clock for a child's room (`ok_to_wake`), which has not yet run night after night on a real screen, the household report (`household_report`), which has not yet run for weeks in a real house, YouTube on wall screens (`youtube_wall`), which has been tested with a stand-in for YouTube's player and not yet watched on a real wall screen, music that follows you (`music_follow`), which has not yet followed a real person around a real house, a screen's sound in other rooms (`screen_sound`), which has been measured in a lab but has not yet played on a real speaker, kids' drawings among the photos (`kids_drawings`), which no real wall, Frame or TV has shown for weeks yet, inbox approvals on wall screens (`inbox_wall`), which have not yet been used on a real wall screen, live TV channels from an antenna or Tunarr (`live_tv`), which have not yet run for weeks on a real TV, the house guide on the TV (`house_guide`), which has not yet been used on a real TV, and custom tiles (`custom_tiles`), whose sandbox is tested in a browser but which have not yet run for weeks on real wall screens. The Home Assistant add-on and the Homeframe integration from HACS are no longer beta: both have real installs (see [HARDWARE.md](HARDWARE.md)).
+Beta now: the tablet app's face wake, burn-in shift, auto brightness and motion sensor (`tablet_app`), people and pets seen by a tablet (`tablet_presence`), e-ink displays, both TRMNL and ESPHome (`eink_displays`), small ESP32 touchscreens (`esp_touchscreens`), which have not yet run on a real board, countdowns (`countdowns`), leave-by for calendar events (`event_leave_by`), which has not yet run on a real screen or TV, trash day (`trash_day`), which has not yet run for weeks on a real screen, air quality, pollen and UV (`air_quality`), which has not yet run in a real house, energy on the screens (`energy_screens`), which has not yet run in a real house, pets under People and the Pets fed tile (`pets_fed`), which has not yet run on a real wall screen, chores made by sensors (`sensor_chores`), which have not yet run in a real house, a tablet as a speaker (`tablet_speaker`), which has played in sync on one real tablet but not yet for weeks, a wall screen's camera as a security camera (`wall_camera`), which has streamed from one real mini PC but not yet for weeks, the OK-to-wake clock for a child's room (`ok_to_wake`), which has not yet run night after night on a real screen, the household report (`household_report`), which has not yet run for weeks in a real house, YouTube on wall screens (`youtube_wall`), which has been tested with a stand-in for YouTube's player and not yet watched on a real wall screen, music that follows you (`music_follow`), which has not yet followed a real person around a real house, a screen's sound in other rooms (`screen_sound`), which has been measured in a lab but has not yet played on a real speaker, kids' drawings among the photos (`kids_drawings`), which no real wall, Frame or TV has shown for weeks yet, inbox approvals on wall screens (`inbox_wall`), which have not yet been used on a real wall screen, live TV channels from an antenna or Tunarr (`live_tv`), which have not yet run for weeks on a real TV, the house guide on the TV (`house_guide`), which has not yet been used on a real TV, and custom tiles (`custom_tiles`), whose sandbox is tested in a browser but which have not yet run for weeks on real wall screens. The Home Assistant add-on and the Homeframe integration from HACS are no longer beta: both have real installs (see [HARDWARE.md](HARDWARE.md)).
 
 ## Features by tier
 
 - **Core** (10): `boards` Boards on screens · `rooms` Rooms · `phone_view` Homeframe on phones · `alerts` Alerts · `photos` Photos and resting screens · `send_photo` Send a photo to a screen · `notes` Family notes and messages · `night_mode` Screens at night · `security_pin` PIN for locks, garage and alarm · `backup` Backup and restore
 - **Recommended** (13): `wall_screens` Raspberry Pi wall screens · `tablet_app` Homeframe tablet app (beta) · `tv_app` Homeframe on TVs · `screens_in_home_assistant` Screens in Home Assistant · `weather` Weather · `calendar` Calendar · `todo_lists` Shopping and to-do lists · `morning_brief` Morning brief · `countdowns` Countdowns (beta) · `event_leave_by` Leave-by for events (beta) · `rules` Rules · `alarms` Wake-up alarms and sleep sounds · `network_discovery` Found on the network
-- **Optional** (59): `battery_care` Tablet battery care · `fully_kiosk_tablets` Fully Kiosk tablets (older) · `tv_buttons` TV one-press buttons · `tv_remote` TV remote on tablets and phones · `eink_displays` E-ink displays (beta) · `esp_touchscreens` Small ESP32 touchscreens (beta) · `frames` Frames (photo-only screens) (beta) · `kids_drawings` Kids' drawings among the photos (beta) · `calendar_editing` Add and edit events on a screen · `calendar_feed` Calendar on your phone · `trips` Trip countdown · `trash_day` Trash day (beta) · `commute` Commute and leave-by · `car` Car on the screens · `blinds` Blinds and garage · `thermostat` Heating and cooling · `vacuum` Robot vacuum · `energy` Energy use · `guest_board` Guest board · `room_presence` Where is everyone · `sleep_detection` Sleep and occupancy · `tablet_presence` People and pets seen by a tablet (beta) · `cameras` Cameras on screens · `camera_popups` Camera popups · `doorbell_from_automations` Show a camera from an automation · `greeting_by_name` Greeting by name · `tablet_camera` Tablet as a security camera · `wall_camera` Wall screen as a security camera (beta) · `intercom` Intercom · `announcements` Announcements from automations · `music` Music on screens · `music_mode` Whole-home music · `music_follow` Music that follows you (beta) · `screen_sound` A screen's sound in other rooms (beta) · `tv_music` Music on the TV and "move it here" · `seasons` Seasonal rows on TVs · `plex_rows` Plex rows on TVs · `requests` Requests and Coming soon · `watch_on_tv` Watch on TV · `media_center` Media center tile · `chores` Chores and rewards · `pets_fed` Pets and Pets fed (beta) · `sports` Sports scores (beta) · `kids` Kids' profiles · `ok_to_wake` OK-to-wake clock (beta) · `inbox_wall` Inbox approvals on wall screens (beta) · `meal_plan` Meal plan · `recipes` Recipes and cook mode · `voice_search` Search by voice · `tablet_voice` Tablet as a voice assistant · `tablet_speaker` Tablet as a speaker (beta) · `your_own_scripts` Your own scripts · `ai_assistants` AI assistants (beta) · `household_report` Household report (beta) · `youtube_wall` YouTube on wall screens (beta) · `remote_access` Use Homeframe away from home · `community_gallery` Community gallery · `custom_tiles` Custom tiles (beta) · `live_tv` Live TV channels (beta)
+- **Optional** (64): `battery_care` Tablet battery care · `fully_kiosk_tablets` Fully Kiosk tablets (older) · `tv_buttons` TV one-press buttons · `tv_remote` TV remote on tablets and phones · `eink_displays` E-ink displays (beta) · `esp_touchscreens` Small ESP32 touchscreens (beta) · `frames` Frames (photo-only screens) (beta) · `kids_drawings` Kids' drawings among the photos (beta) · `calendar_editing` Add and edit events on a screen · `calendar_feed` Calendar on your phone · `trips` Trip countdown · `trash_day` Trash day (beta) · `air_quality` Air quality, pollen and UV (beta) · `commute` Commute and leave-by · `car` Car on the screens · `blinds` Blinds and garage · `thermostat` Heating and cooling · `vacuum` Robot vacuum · `energy` Energy use · `guest_board` Guest board · `room_presence` Where is everyone · `sleep_detection` Sleep and occupancy · `tablet_presence` People and pets seen by a tablet (beta) · `cameras` Cameras on screens · `camera_popups` Camera popups · `doorbell_from_automations` Show a camera from an automation · `greeting_by_name` Greeting by name · `tablet_camera` Tablet as a security camera · `wall_camera` Wall screen as a security camera (beta) · `intercom` Intercom · `announcements` Announcements from automations · `music` Music on screens · `music_mode` Whole-home music · `music_follow` Music that follows you (beta) · `screen_sound` A screen's sound in other rooms (beta) · `tv_music` Music on the TV and "move it here" · `seasons` Seasonal rows on TVs · `plex_rows` Plex rows on TVs · `requests` Requests and Coming soon · `watch_on_tv` Watch on TV · `media_center` Media center tile · `chores` Chores and rewards · `pets_fed` Pets and Pets fed (beta) · `sports` Sports scores (beta) · `kids` Kids' profiles · `ok_to_wake` OK-to-wake clock (beta) · `inbox_wall` Inbox approvals on wall screens (beta) · `meal_plan` Meal plan · `recipes` Recipes and cook mode · `voice_search` Search by voice · `tablet_voice` Tablet as a voice assistant · `tablet_speaker` Tablet as a speaker (beta) · `your_own_scripts` Your own scripts · `ai_assistants` AI assistants (beta) · `household_report` Household report (beta) · `youtube_wall` YouTube on wall screens (beta) · `remote_access` Use Homeframe away from home · `community_gallery` Community gallery · `custom_tiles` Custom tiles (beta) · `live_tv` Live TV channels (beta) · `guest_wifi` Guest Wi-Fi (beta) · `packages` Packages (beta) · `sensor_chores` Chores made by sensors (beta) · `energy_screens` Energy on the screens (beta)
 
 ## The external systems
 
@@ -530,6 +530,17 @@ Pick the weekday the trash goes out, with recycling every week or every other we
 - **Turn it on:** Household → Trash day
 - **Needs:** nothing beyond Homeframe
 
+### Air quality, pollen and UV (`air_quality`)
+
+A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
+
+- **Tier:** Optional · **Shows on:** wall, tablet
+- **Without Home Assistant:** Needs Home Assistant
+- **Beta:** Built and unit-tested; not yet run in a real house. The screens say when the air outside or in a room is bad, the pollen is high or the UV is strong, from your Home Assistant sensors, and the morning brief says the day's. Sensors named in unusual ways may not be found; add them by hand. Report anything odd on GitHub.
+- **Turn it on:** Settings → Calendars & weather → Air, pollen and UV
+- **Needs:**
+  - Air quality, pollen or UV sensors (`air_sensors`). Missing: No air, pollen or UV lines. A sensor that stops answering is left out until it answers again.
+
 ### Commute and leave-by (`commute`)
 
 How long the drive takes now, on a tile and in the brief.
@@ -592,6 +603,20 @@ Today's electricity use and cost on a screen.
 - **Needs:**
   - Energy in Home Assistant (`ha_energy`). Missing: The tile says "Energy data unavailable".
 
+### Energy on the screens (`energy_screens`)
+
+What the house uses now and today against a normal day, solar and the home battery where you have them, a good time to run the dishwasher or laundry, and when the car is done charging, on the Energy tile, the TVs and the morning brief. Off until you turn it on.
+
+- **Tier:** Optional · **Shows on:** wall, tablet, phone, tv
+- **Without Home Assistant:** Needs Home Assistant
+- **Beta:** Built and unit-tested; not yet run in a real house. The Energy tile and its card say what the house uses now and today against a normal day, solar, what goes to the grid and the battery's charge where the house has them, a good time to run the dishwasher or laundry, and when the car is done charging; TVs and the morning brief get a line. Power sensors named only outside the energy dashboard may need picking by hand. Report anything odd on GitHub.
+- **Turn it on:** Household → Energy
+- **Builds on:** `energy`
+- **Needs:**
+  - Energy in Home Assistant (`ha_energy`). Missing: Nothing about energy is shown, except what you pick by hand under Household → Energy.
+- **Better with:**
+  - A car integration (`car_integration`): "The car is done charging" on the screens. Missing: No car line.
+
 ### Rules (`rules`)
 
 Make screens react, for example wake the screen when someone walks in or switch the board when someone is home.
@@ -613,6 +638,17 @@ Anyone on your home Wi-Fi can open a simple board without an account.
 - **Turn it on:** People → Accounts → Guest access on the LAN → Guest board (home network: Settings → Network & sign-in)
 - **Needs:**
   - Your home network (`trusted_network`). Missing: Nobody gets in without an account.
+
+### Guest Wi-Fi (`guest_wifi`)
+
+A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.
+
+- **Tier:** Optional · **Shows on:** wall, tablet
+- **Without Home Assistant:** Works fully
+- **Beta:** The card, its code and who sees the password are tested in a browser and against recorded Home Assistant states; the code has not yet been scanned from a real wall by an iPhone and an Android phone. Tell us on GitHub if your phone does not offer to join.
+- **Turn it on:** Settings → On its own → The guests' Wi-Fi
+- **Wants:**
+  - Home Assistant (`home_assistant`): A password your router changes, read from Home Assistant each time the card opens. Missing: The card uses the password typed in the admin.
 
 ### Where is everyone (`room_presence`)
 
@@ -953,6 +989,18 @@ Chores and routines for each person, with points that an adult approves, a goal 
   - People (Home Assistant persons) (`ha_people`): Grown-ups come from Home Assistant's people. Missing: Add people in Homeframe.
   - MQTT broker (`mqtt_broker`): Points and chores due as Home Assistant sensors. Missing: Chores work inside Homeframe only.
 
+### Chores made by sensors (`sensor_chores`)
+
+Your sensors make chores when something needs doing, such as a dry plant, a full litter box, a worn-out filter or a clean dishwasher, for a person or up for grabs, with points. The chore clears itself when the sensor is back to normal. Off until you turn it on.
+
+- **Tier:** Optional · **Shows on:** wall, tablet, phone
+- **Without Home Assistant:** Needs Home Assistant
+- **Beta:** Built and unit-tested; not yet run in a real house. A sensor makes a chore when something needs doing (a dry plant, a full litter box, a worn filter, a clean dishwasher), and the chore clears itself when the sensor is back to normal. Sensors named in unusual ways may not be suggested; add a rule by hand. Report anything odd on GitHub.
+- **Turn it on:** Household → Chores → Chores made by sensors
+- **Builds on:** `chores`
+- **Needs:**
+  - Home Assistant (`home_assistant`). Missing: No chores are made by sensors. A sensor that stops answering changes nothing until it answers again.
+
 ### Pets and Pets fed (`pets_fed`)
 
 Pets are kept with the household's people, with their meal times; a Pets fed tile on a board says whether they have eaten, when and by whom, and a tap marks them fed. Off until you add a pet.
@@ -973,6 +1021,20 @@ A Sports tile for the teams you follow, with the next game and where it's on, th
 - **Turn it on:** Household → Sports
 - **Wants:**
   - TeamTracker in Home Assistant (`ha_teamtracker`): Your teams' games from Home Assistant, with no requests to ESPN from Homeframe. Missing: Games come from ESPN's public scores, which are unofficial and could change.
+
+### Packages (`packages`)
+
+How many packages come today and which ones were delivered, from package tracking in Home Assistant, and a package left at the door, seen by a camera. Optional alerts, with a reminder if it's still there at dusk. Off until you turn it on.
+
+- **Tier:** Optional · **Shows on:** wall, tablet, phone, tv
+- **Without Home Assistant:** Needs Home Assistant
+- **Beta:** Built and tested against recorded Home Assistant sensors; not yet run in a real house. How many packages come today, the ones delivered, and a package left at the door, on the wall, a Packages tile, the TV and the morning brief. Report anything odd on GitHub.
+- **Turn it on:** Household → Packages
+- **Needs:**
+  - Home Assistant (`home_assistant`). Missing: Nothing is shown.
+- **Wants:**
+  - Package tracking in Home Assistant (`ha_package_tracking`): How many packages come today, and which ones were delivered. Missing: No count of today's packages. A package at the door still shows when a camera sees it.
+  - Frigate (`frigate`) or Cameras in Home Assistant (`ha_cameras`): A package left at the door, with a picture. Missing: No line for a package at the door.
 
 ### Kids' profiles (`kids`)
 
@@ -1140,26 +1202,28 @@ Home Assistant, screens and TVs find Homeframe by itself, and keep finding it af
 
 | Dependency | Kind | What it is | Used by | Help |
 |---|---|---|---|---|
-| Home Assistant (`home_assistant`) | homeassistant · core | The home automation system Homeframe shows and controls. Homeframe reads your rooms, devices and people from it. | `alerts`, `boards`, `morning_brief`, `rules` | [home-assistant](help/home-assistant.md) |
+| Home Assistant (`home_assistant`) | homeassistant · core | The home automation system Homeframe shows and controls. Homeframe reads your rooms, devices and people from it. | `alerts`, `boards`, `morning_brief`, `rules`, `sensor_chores` | [home-assistant](help/home-assistant.md) |
 | Rooms (Home Assistant areas) (`ha_areas`) | homeassistant · core | The areas you set up in Home Assistant. Each one becomes a room in Homeframe. | `boards`, `rooms` | [rooms-and-areas](help/rooms-and-areas.md) |
 | People (Home Assistant persons) (`ha_people`) | homeassistant · core | The people in Home Assistant, each tracked home or away, usually by the Home Assistant app on their phone. | `alarms`, `chores`, `phone_view`, `tablet_camera`, `wall_camera` | [people](help/people.md) |
 | A weather service in Home Assistant (`ha_weather`) | ha_integration · core | A weather entity in Home Assistant. New installs get one from Met.no, and others such as OpenWeatherMap work the same way. | `morning_brief`, `weather` | [weather](help/weather.md) |
-| Cameras in Home Assistant (`ha_cameras`) | ha_integration | Any camera Home Assistant has, such as Reolink, UniFi Protect, Ring, Nest, ONVIF or an RTSP camera. | `cameras` | [cameras-from-home-assistant](help/cameras-from-home-assistant.md) |
+| Air quality, pollen or UV sensors (`air_sensors`) | ha_integration | Sensors in Home Assistant for the air outside (AirNow, WAQI, Google Air Quality, PurpleAir), pollen (Google Pollen, Tomorrow.io, Pollen.com), the UV index (OpenUV, OpenWeatherMap), or the air in a room (a PM2.5 or CO2 sensor). | `air_quality` | [air-quality](help/air-quality.md) |
+| Cameras in Home Assistant (`ha_cameras`) | ha_integration | Any camera Home Assistant has, such as Reolink, UniFi Protect, Ring, Nest, ONVIF or an RTSP camera. | `cameras`, `packages` | [cameras-from-home-assistant](help/cameras-from-home-assistant.md) |
 | Calendars in Home Assistant (`ha_calendar`) | ha_integration · core | Any calendar Home Assistant can read, such as Google Calendar, CalDAV (iCloud, Nextcloud, Fastmail) or a local calendar. | `calendar`, `calendar_editing`, `calendar_feed`, `event_leave_by`, `morning_brief`, `trips` | [calendars](help/calendars.md) |
 | To-do and shopping lists in Home Assistant (`ha_todo`) | ha_integration · core | A to-do list in Home Assistant, such as its built-in Shopping list, Local To-do, or a synced list from Google Tasks or Todoist. | `meal_plan`, `todo_lists` | [todo-lists](help/todo-lists.md) |
 | TeamTracker in Home Assistant (`ha_teamtracker`) | ha_integration | TeamTracker, a community integration for Home Assistant (installed through HACS) that follows a team's games. | `sports` | [sports](help/sports.md) |
+| Package tracking in Home Assistant (`ha_package_tracking`) | ha_integration | An integration in Home Assistant that follows your deliveries, such as 17TRACK or Mail and Packages (from HACS). | `packages` | [packages](help/packages.md) |
 | Home Assistant app on phones (`ha_companion_app`) | ha_integration | The official Home Assistant app for iPhone and Android. It tracks whether you are home and receives notifications. | `alerts`, `camera_popups` | [phone-notifications](help/phone-notifications.md) |
 | Homeframe integration for Home Assistant (`homeframe_integration`) | ha_integration | Homeframe's own Home Assistant integration, installed from HACS. It gives your automations actions such as "show a camera on the screens". | `alerts`, `announcements`, `doorbell_from_automations`, `notes`, `screens_in_home_assistant`, `tv_app` | [homeframe-integration](help/homeframe-integration.md) |
 | Your own Home Assistant scripts (`ha_hook_scripts`) | hook | Scripts you have written in Home Assistant that Homeframe calls instead of its built-in behavior, for example what "Goodnight" does. | `camera_popups`, `plex_rows`, `recipes`, `tv_buttons`, `your_own_scripts` | [your-own-scripts](help/your-own-scripts.md) |
 | Timers and helpers in Home Assistant (`ha_helpers`) | homeassistant · core | Small building blocks you create in Home Assistant, such as a timer, a date or an on/off switch. | `tv_buttons` | [home-assistant-helpers](help/home-assistant-helpers.md) |
-| Energy in Home Assistant (`ha_energy`) | homeassistant | Home Assistant's energy set-up, with your electricity meter and, if you have them, solar and gas. | `energy` | [energy](help/energy.md) |
+| Energy in Home Assistant (`ha_energy`) | homeassistant | Home Assistant's energy set-up, with your electricity meter and, if you have them, solar and gas. | `energy`, `energy_screens` | [energy](help/energy.md) |
 | Blinds, shades and garage doors (`covers`) | ha_integration | Motorized blinds, shades, curtains or a garage door that Home Assistant controls. | `alarms`, `alerts`, `blinds` | [blinds-and-covers](help/blinds-and-covers.md) |
 | A thermostat (`climate`) | ha_integration | A thermostat or air conditioner in Home Assistant, such as Ecobee, Nest, Honeywell or a smart AC. | `thermostat` | [thermostat](help/thermostat.md) |
 | A robot vacuum (`vacuum_integration`) | ha_integration | A robot vacuum Home Assistant controls, such as Roomba, Roborock or Ecovacs. | `vacuum` | [vacuum](help/vacuum.md) |
 | Speakers in Home Assistant (`media_players`) | ha_integration | Speakers Home Assistant can play to, such as Sonos, Google Cast or Music Assistant players. | `alarms`, `tv_music` | [speakers](help/speakers.md) |
 | Sonos (`sonos`) | ha_integration | Sonos speakers, added to Home Assistant with its Sonos integration. | `music_mode` | [sonos](help/sonos.md) |
 | A universal remote hub (Harmony or similar) (`universal_remote`) | ha_integration | A hub such as Logitech Harmony or Sofabaton that turns the TV, receiver and box on together, seen in Home Assistant as a remote. | `music_mode`, `watch_on_tv` | [universal-remotes](help/universal-remotes.md) |
-| A car integration (`car_integration`) | ha_integration | Your car's Home Assistant integration, such as Tesla Fleet, Teslemetry, Kia/Hyundai, BMW or Volvo. | `car` | [car](help/car.md) |
+| A car integration (`car_integration`) | ha_integration | Your car's Home Assistant integration, such as Tesla Fleet, Teslemetry, Kia/Hyundai, BMW or Volvo. | `car`, `energy_screens` | [car](help/car.md) |
 | A travel-time sensor (`travel_time`) | ha_integration | A sensor in Home Assistant that knows how long a drive takes, from Waze Travel Time or Google Maps Travel Time. | `commute`, `event_leave_by`, `morning_brief` | [travel-time](help/travel-time.md) |
 | Waze route lookup (`waze_route_lookup`) | ha_integration | Home Assistant's Waze Travel Time integration, which Homeframe can ask how long the drive from home to any place is, with traffic now. Free, no API key. | `event_leave_by` | [travel-time](help/travel-time.md) |
 | Bermuda (Bluetooth room presence) (`bermuda`) | ha_integration | A Home Assistant integration that works out which room a phone or watch is in from its Bluetooth signal. | `event_leave_by`, `morning_brief`, `room_presence` | [bermuda](help/bermuda.md) |
@@ -1168,7 +1232,7 @@ Home Assistant, screens and TVs find Homeframe by itself, and keep finding it af
 | A bed or sleep sensor (`bed_sensor`) | sensor_role | A sensor that knows when someone is in bed, such as a bed pressure strip, a sleep tracker's in-bed sensor, or a radar above the bed. | `intercom`, `night_mode`, `room_presence`, `sleep_detection` | [sleep-sensors](help/sleep-sensors.md) |
 | A sleep-duration sensor (`sleep_duration_sensor`) | sensor_role | A sensor that reports how long someone slept, for example from a phone or watch app through Home Assistant. | `morning_brief` | [sleep-sensors](help/sleep-sensors.md) |
 | MQTT broker (`mqtt_broker`) | service | A small message server, usually the Mosquitto add-on, that Home Assistant and other systems such as Frigate use to talk to each other. | `alarms`, `camera_popups`, `chores`, `room_presence`, `screens_in_home_assistant`, `sleep_detection`, `tablet_app`, `tablet_presence`, `wall_screens` | [mqtt](help/mqtt.md) |
-| Frigate (`frigate`) | service | A self-hosted video recorder that watches your cameras and recognizes people, cars, animals and packages. | `camera_popups`, `cameras`, `doorbell_from_automations`, `sleep_detection`, `tablet_camera`, `wall_camera` | [frigate](help/frigate.md) |
+| Frigate (`frigate`) | service | A self-hosted video recorder that watches your cameras and recognizes people, cars, animals and packages. | `camera_popups`, `cameras`, `doorbell_from_automations`, `packages`, `sleep_detection`, `tablet_camera`, `wall_camera` | [frigate](help/frigate.md) |
 | Frigate events over MQTT (`frigate_events_mqtt`) | service | Frigate sending what it sees (a person at the door, a face it knows) to your MQTT broker, which Homeframe listens to. | `camera_popups`, `greeting_by_name` | [frigate](help/frigate.md) |
 | go2rtc (live camera streams) (`go2rtc`) | service | The streaming server built into Frigate (it can also run on its own) that turns camera feeds into smooth live video for browsers and TVs. | `cameras`, `greeting_by_name`, `tablet_camera`, `wall_camera` | [go2rtc](help/go2rtc.md) |
 | Frigate face recognition (`frigate_face_recognition`) | service | Frigate's face recognition, which learns the faces of people you add and labels them by name. | `camera_popups`, `greeting_by_name`, `morning_brief`, `room_presence` | [face-recognition](help/face-recognition.md) |

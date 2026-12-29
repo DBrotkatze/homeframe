@@ -78,6 +78,8 @@
   "admin.featureAdds.chores.ha_people": "Erwachsene kommen aus den Personen von Home Assistant.",
   "admin.featureAdds.chores.mqtt_broker": "Punkte und fällige Aufgaben als Home-Assistant-Sensoren.",
   "admin.featureAdds.sports.ha_teamtracker": "Die Spiele deiner Teams aus Home Assistant, ohne dass Homeframe bei ESPN anfragt.",
+  "admin.featureAdds.packages.ha_package_tracking": "Wie viele Pakete heute kommen und welche zugestellt wurden.",
+  "admin.featureAdds.packages.frigate": "Ein Paket vor der Tür, mit Bild.",
   "admin.featureAdds.ok_to_wake.home_assistant": "Ein Licht, das mit den Bildern die Farbe wechselt.",
   "admin.featureAdds.ok_to_wake.bed_sensor": "Der Mond, sobald der Raum schläft, noch vor der eingestellten Zeit.",
   "admin.featureAdds.meal_plan.ha_todo": "Schicke die Zutaten der Woche auf deine Einkaufsliste in Home Assistant.",
@@ -86,5 +88,7 @@
   "admin.featureAdds.voice_search.speaker_address": "Homeframes eigener Signalton, bevor es zuhört.",
   "admin.featureAdds.tablet_speaker.esphome": "Ein Mediaplayer in Home Assistant, für Durchsagen und Signaltöne auf dem Tablet.",
   "admin.featureAdds.remote_access.forward_auth": "Eine Anmeldung für alle deine Heim-Apps, mit Zwei-Faktor-Authentifizierung.",
-  "admin.featureAdds.event_leave_by.bermuda": "Der Fernseher und die Bildschirme in deinem Raum sagen es, nicht nur bei Personen, die ihr Briefing überall teilen."
+  "admin.featureAdds.event_leave_by.bermuda": "Der Fernseher und die Bildschirme in deinem Raum sagen es, nicht nur bei Personen, die ihr Briefing überall teilen.",
+  "admin.featureAdds.guest_wifi.home_assistant": "Ein Passwort, das dein Router ändert, bei jedem Öffnen der Karte aus Home Assistant gelesen.",
+  "admin.featureAdds.energy_screens.car_integration": "„Das Auto ist fertig geladen“ auf den Bildschirmen."
 }

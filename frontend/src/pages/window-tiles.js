@@ -14,7 +14,9 @@ import {
 } from '../core/snapshot.js';
 import { brightnessToPercent, formatTime, isolate } from '../core/format.js';
 import { t as tr } from '../core/i18n.js';
+import { weatherIcon } from '../core/weather.js';
 import { petMeal } from '../core/pets.js';
+import { getPackages, porchPicture } from '../core/packages.js';
 import { avatarStyle } from '../core/people.js';
 import { getJson, postJson } from '../runtime/api.js';
 import { groupOf, playerPhase } from '../core/playing.js';
@@ -26,6 +28,7 @@ import { onHaAway } from '../core/health.js';
 import { awayReason, awayWords, houseGate, tileNeedsHouse } from './window-away.js';
 import { customTile } from './window-custom.js';
 import { tileNames } from './window-names.js';
+import { energyTileValue } from './window-energy.js';
 import { deviceSheetsPart } from './window-open.js';
 import { installPages } from './window-pages.js';
 import { namedPagesOf, sortOntoPages } from '../core/named-pages.js';
@@ -35,7 +38,7 @@ const TILE_ICON = {
   light: 'light', cover: 'cover', media: 'music', climate: 'climate', fan: 'fan', scene: 'tune',
   camera: 'camera', page: 'list', timer: 'timer', entity: 'sensor', pets: 'food',
   sensor: 'sensor', switch: 'switch', lock: 'lock', appliance: 'autorenew', power: 'power', vacuum: 'vacuum',
-  alarm: 'shieldHome', energy: 'flash', live_tv: 'mediaPlayer',
+  alarm: 'shieldHome', energy: 'flash', live_tv: 'mediaPlayer', wifi: 'wifi', packages: 'package',
 };
 
 /** A binary sensor's two states in words, by its class (tiles for any device). */
@@ -80,6 +83,27 @@ function sensorValue(s, entityId = '') {
   return { value: isolate(stateWords(s)) };
 }
 
+/**
+ * A scene tile's live status (`status_entity`): a small icon and a few words
+ * from another entity, in place of the static value. A weather entity shows its
+ * condition icon and temperature; any other entity its value, with the tile's
+ * own icon. Compact: the tile still opens what its own entity opens.
+ */
+function statusValue(tile, s, entityId) {
+  const compact = true;
+  const own = tile.icon ?? TILE_ICON[tile.kind] ?? 'sensor';
+  if (!s || s.state === 'unavailable' || s.state === 'unknown') return { value: '—', compact, icon: own };
+  if (String(entityId).startsWith('weather.')) {
+    const temp = s.attributes?.temperature;
+    const value = temp !== undefined && temp !== null && Number.isFinite(Number(temp)) ? `${Math.round(temp)}°` : '';
+    return { value, weather: s.state, compact };
+  }
+  const said = sensorValue(s, entityId);
+  // A compact line keeps the level, not the long aside ("Låg (gräs, gråbo)" -> "Låg").
+  const value = String(said.value ?? '').replace(/\s*\([^)]*\)\s*$/, '');
+  return { value, unit: said.unit, compact, icon: own };
+}
+
 /** How long a speaker tile that was playing waits before it says the music stopped. */
 const MEDIA_GAP_MS = 12_000;
 
@@ -97,6 +121,9 @@ const PET_FACES = 3;
 
 /** How often a board with the energy tile reads today's use again (statistics gain a row an hour). */
 const ENERGY_REFRESH_MS = 5 * 60_000;
+/** Energy on the screens' power now (#347) is read this often; today's use every few of them. */
+const ENERGY_NOW_MS = 60_000;
+const ENERGY_SUMMARY_EVERY = ENERGY_REFRESH_MS / ENERGY_NOW_MS;
 
 /** How often a board with the Pets fed tile reads the feedings again. */
 const PETS_REFRESH_MS = 3 * 60_000;
@@ -184,6 +211,24 @@ export function tileValue(tile, states, ctx = {}) {
       // Refreshed every fifteen seconds (ctx.snapTick): a fixed URL is a
       // picture the browser keeps — the front door showed 9 AM at 9 PM.
       return { value: tr('window.tile.live'), image: frigate && tile.camera ? snapshotFor(frigate, tile.camera, ctx.snapTick) : null };
+    case 'packages': {
+      // Packages (#348, backend deliveries/): one at the door lights the tile
+      // (a tap opens its camera, window-open.js) with its picture (#372:
+      // Frigate's of the package, else the camera's latest, new each tick),
+      // else today's count, else what was delivered; "—" until the first read.
+      // A screen that may not see the cameras is sent neither (the server's
+      // `without_camera`).
+      const view = ctx.packages ?? getPackages();
+      if (!view?.on) return { value: '—' };
+      if (view.porch) return { value: tr('packages.tile.porch'), on: true, attention: true, image: porchPicture(view.porch, ctx.snapTick) };
+      const today = Number(view.today);
+      const delivered = Number(view.delivered_count) || 0;
+      if (Number.isFinite(today) && today > delivered) return { value: tr('packages.tile.coming', { count: today - delivered }), on: true };
+      if (delivered > 0) return { value: tr('packages.tile.delivered', { count: delivered }) };
+      const onTheWay = Number(view.on_the_way);
+      if (Number.isFinite(onTheWay) && onTheWay > 0) return { value: tr('packages.tile.onTheWay', { count: onTheWay }) };
+      return { value: tr('packages.tile.none') };
+    }
     case 'pets': {
       // Pets fed (#157): the house's pets and today's feedings (chores/), as
       // the face last read them (`ctx.pets`); null until the first read.
@@ -249,6 +294,9 @@ export function tileValue(tile, states, ctx = {}) {
       return { value: stateWords(s), on: String(s.state).startsWith('armed'), attention: ALARM_LOUD.has(s.state) };
     }
     case 'energy': {
+      // Energy on the screens (#347), when it is on: the house's power now.
+      const now = energyTileValue(ctx.energyNow);
+      if (now) return now;
       // Today's use (Home Assistant's energy dashboard), as the face last read it.
       const summary = ctx.energy;
       if (summary === undefined || summary === null) return { value: '—' };
@@ -260,10 +308,14 @@ export function tileValue(tile, states, ctx = {}) {
       const money = summary.cost && Number.isFinite(cost) ? moneyText(cost, summary.cost.currency) : null;
       return { value: String(used >= 100 ? Math.round(used) : Math.round(used * 10) / 10), unit: ` ${summary.consumption.unit ?? 'kWh'}${money ? ` · ${money}` : ''}` };
     }
+    case 'wifi':
+      // The guests' Wi-Fi (#351): a tap opens its card with the code.
+      return { value: tr('wifi.tile') };
     case 'live_tv':
       // Tunarr's channels (#310), as the face last read them (window-live-tv.js).
       return ctx.liveTv?.tile ?? { value: '—' };
     case 'scene':
+      if (tile.status_entity) return statusValue(tile, states?.[tile.status_entity], tile.status_entity);
       return { value: tile.value ?? tr('window.tile.set') };
     case 'page':
       return { value: tile.value ?? tr('window.tile.openPage') };
@@ -506,17 +558,26 @@ export function installTiles(w) {
       // An appliance's memory (it ran, it finished, somebody tapped "Done") outlives a reload.
       const appliance = t.tile.kind === 'appliance' ? t.tile.entity : null;
       t.memory ??= appliance ? keptMemory(appliance) : {};
-      const v = holdThroughGap(t, tileValue(t.tile, states, { frigate: w.live.frigate, speakers: w.speakers(), snapTick: w.snapTick, pets: w.pets, energy: w.energy, liveTv: w.liveTv, memory: t.memory }));
+      const v = holdThroughGap(t, tileValue(t.tile, states, { frigate: w.live.frigate, speakers: w.speakers(), snapTick: w.snapTick, pets: w.pets, energy: w.energy, energyNow: w.energyNow, liveTv: w.liveTv, memory: t.memory }));
       if (appliance) keepMemory(appliance, t.memory);
       // Quiet until it matters: a washer that finished, a door left unlocked, the alarm going off.
       t.node.classList.toggle('is-attention', Boolean(v.attention));
       t.done = Boolean(v.done);
       t.ticking = Boolean(v.ticking);
-      if (t.last !== `${v.value}|${v.unit ?? ''}`) {
-        t.last = `${v.value}|${v.unit ?? ''}`;
-        t.value.replaceChildren(el('span', { text: v.value }), ...(v.unit ? [el('small', { text: v.unit })] : []));
+      const lead = v.compact ? (v.weather !== undefined ? `wx:${v.weather}` : `ic:${v.icon ?? ''}`) : '';
+      if (t.last !== `${lead}|${v.value}|${v.unit ?? ''}`) {
+        t.last = `${lead}|${v.value}|${v.unit ?? ''}`;
+        t.value.classList.toggle('is-status', Boolean(v.compact));
+        if (v.compact) {
+          const iconNode = v.weather !== undefined ? weatherIcon(v.weather, { size: 16 }) : glyph(v.icon ?? 'sensor');
+          const text = `${v.value}${v.unit ?? ''}`;
+          t.value.replaceChildren(el('span', { class: 'hd-win__tile-status', children: [iconNode, ...(text ? [el('span', { text })] : [])] }));
+        } else {
+          t.value.replaceChildren(el('span', { text: v.value }), ...(v.unit ? [el('small', { text: v.unit })] : []));
+        }
       }
       t.node.classList.toggle('is-on', Boolean(v.on));
+      if (t.tile.kind === 'scene' && t.tile.status_entity) t.node.classList.toggle('hd-win__tile--status', Boolean(v.compact));
       if (t.tile.kind === 'pets') paintTileFaces(t.label, v.faces);
       // The Sports tile (#306) words itself, once its part is in (./window-sports.js).
       w.paintSports?.(t);
@@ -526,6 +587,22 @@ export function installTiles(w) {
         // The same level for a theme's ring or dial (window-viz.js).
         t.node.style.setProperty('--hd-win-level', String((v.bar || 0) / 100));
         t.node.classList.toggle('has-level', Boolean(v.bar));
+      }
+      if (t.tile.kind === 'packages') {
+        // The package's picture (#372) comes and goes with the package: gone,
+        // the tile is a plain tile again.
+        t.node.classList.toggle('has-picture', Boolean(v.image));
+        if (!v.image && t.image) {
+          t.image = null;
+          t.node.style.backgroundImage = '';
+          t.node.querySelectorAll(':scope > .hd-still-fade').forEach((layer) => layer.remove());
+          if (t.objectUrl) {
+            releaseStill(t.objectUrl);
+            URL.revokeObjectURL(t.objectUrl);
+            t.objectUrl = null;
+          }
+          markStale(t.node, null);
+        }
       }
       if (v.image && t.image !== v.image) {
         // Decoded off-screen first: swapping a background to a URL still
@@ -719,18 +796,33 @@ export function installTiles(w) {
    * dashboard on mount and every few minutes, as the energy card reads it. A
    * board without the tile asks nothing. */
   const hasEnergyTile = w.roomTiles.some((t) => t.tile.kind === 'energy');
-  const energyIo = w.energyIo ?? { summary: () => getJson('/api/ha/energy/summary') };
+  const energyIo = w.energyIo ?? { summary: () => getJson('/api/ha/energy/summary'), now: () => getJson('/api/energy/now') };
+  /* With Energy on the screens on (#347), the power now every minute too:
+   * the server answers from what it holds, and `{on: false}` when it is off,
+   * after which only the five-minute read asks again. */
+  let energyLooks = 0;
   async function refreshEnergy() {
-    try {
-      w.energy = await energyIo.summary();
-    } catch {
-      // The last figure stays; with none yet, the tile says nothing ("—").
-      w.energy ??= null;
+    const whole = energyLooks % ENERGY_SUMMARY_EVERY === 0;
+    energyLooks += 1;
+    if (whole) {
+      try {
+        w.energy = await energyIo.summary();
+      } catch {
+        // The last figure stays; with none yet, the tile says nothing ("—").
+        w.energy ??= null;
+      }
+    }
+    if (typeof energyIo.now === 'function' && (whole || w.energyNow?.on)) {
+      try {
+        w.energyNow = await energyIo.now();
+      } catch {
+        w.energyNow ??= null;
+      }
     }
     paintTiles(w.live.states);
   }
   if (hasEnergyTile) {
-    w.energyTimer = setInterval(refreshEnergy, ENERGY_REFRESH_MS);
+    w.energyTimer = setInterval(refreshEnergy, ENERGY_NOW_MS);
     void refreshEnergy();
   }
 

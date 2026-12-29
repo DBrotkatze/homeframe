@@ -59,15 +59,18 @@ import { lazyPage } from '../lib/lazyPage';
 
 // The pages a person goes to for one errand, each loaded on demand
 // (lib/lazyPage.tsx): the first load carries the sections' everyday pages only.
+const AirQuality = lazyPage(() => import('./AirQuality').then((m) => m.AirQuality));
 const Alerts = lazyPage(() => import('./Alerts').then((m) => m.Alerts));
 const Chores = lazyPage(() => import('./Chores').then((m) => m.Chores));
 const HouseRecords = lazyPage(() => import('./HouseRecords').then((m) => m.HouseRecords));
 const Moments = lazyPage(() => import('./Moments').then((m) => m.Moments));
 const MorningBrief = lazyPage(() => import('./brief/MorningBrief').then((m) => m.MorningBrief));
 const MusicMode = lazyPage(() => import('./MusicMode').then((m) => m.MusicMode));
+const Packages = lazyPage(() => import('./Packages').then((m) => m.Packages));
 const Permissions = lazyPage(() => import('./Permissions').then((m) => m.Permissions));
 const Rules = lazyPage(() => import('./Rules').then((m) => m.Rules));
 const Sports = lazyPage(() => import('./Sports').then((m) => m.Sports));
+const Energy = lazyPage(() => import('./Energy').then((m) => m.Energy));
 const Seasons = lazyPage(() => import('./Seasons').then((m) => m.Seasons));
 const ThemeEditor = lazyPage(() => import('./themes/ThemeEditor').then((m) => m.ThemeEditor));
 const Where = lazyPage(() => import('./Where').then((m) => m.Where));
@@ -149,6 +152,8 @@ export function SettingsSection({
         : tab === 'trash' ? <TrashDay />
         : tab === 'records' ? <HouseRecords />
         : tab === 'sports' ? <Sports />
+        : tab === 'packages' ? <><DependencyBadge feature="packages" /><Packages /></>
+        : tab === 'energy' ? <Energy />
         : tab === 'seasons' ? <><DependencyBadge feature="seasons" /><Seasons /></>
         : <><SendMessage /><Messages /></>;
     case 'automations':
@@ -158,7 +163,7 @@ export function SettingsSection({
         : tab === 'moments' ? <><Moments /><FocusSection id={route[1]} /></>
         : <Alerts />;
     case 'settings':
-      if (tab === 'sources') return <><StandaloneSources /><FocusSection id={route[1]} /></>;
+      if (tab === 'sources') return <><StandaloneSources /><AirQuality /><FocusSection id={route[1]} /></>;
       if (tab === 'network') return <><NetworkAndSignIn /><OidcSignInSection /><ProxySignInSection /><TvLink /></>;
       if (tab === 'backup') {
         return (

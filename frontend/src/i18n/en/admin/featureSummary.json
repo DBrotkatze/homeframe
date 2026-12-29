@@ -68,6 +68,7 @@
   "admin.featureSummary.chores": "Chores and routines for each person, with points that an adult approves, a goal to save for, streaks, chores that take turns, chores for anyone to claim, and optional allowance wallets that points can be traded into, at a wall with a grown-up's PIN.",
   "admin.featureSummary.pets_fed": "Pets are kept with the household's people, with their meal times; a Pets fed tile on a board says whether they have eaten, when and by whom, and a tap marks them fed. Off until you add a pet.",
   "admin.featureSummary.sports": "A Sports tile for the teams you follow, with the next game and where it's on, the score while it's played, and the final after. Games come from TeamTracker in Home Assistant, or else from ESPN's public scores (unofficial). Off until you add a team.",
+  "admin.featureSummary.packages": "How many packages come today and which ones were delivered, from package tracking in Home Assistant, and a package left at the door, seen by a camera. Optional alerts, with a reminder if it's still there at dusk. Off until you turn it on.",
   "admin.featureSummary.kids": "Children get their own chores and points without a Home Assistant account; they tap their photo, and an adult approves with a PIN.",
   "admin.featureSummary.ok_to_wake": "A screen in a child's room shows a moon until the wake time, then a sun, so a child who cannot read a clock knows when it is OK to get up.",
   "admin.featureSummary.inbox_wall": "A wall screen's menu lists what the household inbox proposed and nobody has decided yet; an adult taps the ones they mean, edits one first if need be, and approves or declines them with their PIN. Off until you check it under Inbox settings.",
@@ -81,5 +82,9 @@
   "admin.featureSummary.household_report": "A private report for you, kept on this server and never sent anywhere: which screens were on over the last 7 and 30 days, how often each one recovered by itself, whether updates worked, and which features the house uses. Off until you turn it on.",
   "admin.featureSummary.remote_access": "Open your boards and the admin from anywhere, over HTTPS.",
   "admin.featureSummary.network_discovery": "Home Assistant, screens and TVs find Homeframe by itself, and keep finding it after its address changes.",
-  "admin.featureSummary.event_leave_by": "\"Leave in 10 min\" on the walls, the person's face and the TV before a calendar event with a place, from the drive with traffic now; only for the people going."
+  "admin.featureSummary.event_leave_by": "\"Leave in 10 min\" on the walls, the person's face and the TV before a calendar event with a place, from the drive with traffic now; only for the people going.",
+  "admin.featureSummary.guest_wifi": "A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.",
+  "admin.featureSummary.air_quality": "A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.",
+  "admin.featureSummary.sensor_chores": "Your sensors make chores when something needs doing, such as a dry plant, a full litter box, a worn-out filter or a clean dishwasher, for a person or up for grabs, with points. The chore clears itself when the sensor is back to normal. Off until you turn it on.",
+  "admin.featureSummary.energy_screens": "What the house uses now and today against a normal day, solar and the home battery where you have them, a good time to run the dishwasher or laundry, and when the car is done charging, on the Energy tile, the TVs and the morning brief. Off until you turn it on."
 }

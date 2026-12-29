@@ -11,6 +11,7 @@
   "admin.depWhat.ha_cameras": "Any camera Home Assistant has, such as Reolink, UniFi Protect, Ring, Nest, ONVIF or an RTSP camera.",
   "admin.depWhat.ha_calendar": "Any calendar Home Assistant can read, such as Google Calendar, CalDAV (iCloud, Nextcloud, Fastmail) or a local calendar.",
   "admin.depWhat.ha_teamtracker": "TeamTracker, a community integration for Home Assistant (installed through HACS) that follows a team's games.",
+  "admin.depWhat.ha_package_tracking": "An integration in Home Assistant that follows your deliveries, such as 17TRACK or Mail and Packages (from HACS).",
   "admin.depWhat.ha_todo": "A to-do list in Home Assistant, such as its built-in Shopping list, Local To-do, or a synced list from Google Tasks or Todoist.",
   "admin.depWhat.ha_companion_app": "The official Home Assistant app for iPhone and Android. It tracks whether you are home and receives notifications.",
   "admin.depWhat.homeframe_integration": "Homeframe's own Home Assistant integration, installed from HACS. It gives your automations actions such as \"show a camera on the screens\".",
@@ -69,5 +70,6 @@
   "admin.depWhat.builtin_charge_limit": "The charge limit built into some tablets, such as Samsung's \"Protect battery\", which Homeframe switches on for you.",
   "admin.depWhat.eink_device": "A battery e-ink display running TRMNL firmware, or an ESPHome board such as the Seeed reTerminal E1001 or a Waveshare 7.5-inch panel.",
   "admin.depWhat.esp_touch_panel": "A cheap ESP32 touchscreen that ESPHome can drive, such as the Guition ESP32-S3-4848S040, the Sunton ESP32-8048S043C, the 2.8-inch ESP32-2432S028R or the M5Stack Tab5.",
-  "admin.depWhat.waze_route_lookup": "Home Assistant's Waze Travel Time integration, which Homeframe can ask how long the drive from home to any place is, with traffic now. Free, no API key."
+  "admin.depWhat.waze_route_lookup": "Home Assistant's Waze Travel Time integration, which Homeframe can ask how long the drive from home to any place is, with traffic now. Free, no API key.",
+  "admin.depWhat.air_sensors": "Sensors in Home Assistant for the air outside (AirNow, WAQI, Google Air Quality, PurpleAir), pollen (Google Pollen, Tomorrow.io, Pollen.com), the UV index (OpenUV, OpenWeatherMap), or the air in a room (a PM2.5 or CO2 sensor)."
 }

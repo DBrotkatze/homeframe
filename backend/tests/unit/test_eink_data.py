@@ -279,3 +279,20 @@ def test_trash_day_on_a_face_is_the_screens_line(monkeypatch) -> None:
     assert data.trash_for(ctx, datetime(2026, 12, 25, 18, 0), "en-US") == (
         "Trash and recycling go out tomorrow, moved for a holiday")
     assert data.trash_for(ctx, datetime(2026, 12, 23, 18, 0), "en-US") is None
+
+
+def test_packages_on_a_face_are_the_tvs_line(monkeypatch) -> None:
+    from homeframe.deliveries import service as deliveries
+    from homeframe.eink import data
+
+    said = {"line": {"text": "Ein Paket liegt vor der Tür", "porch": True}}
+
+    class Service:
+        def tv_line(self, tag):
+            assert tag == "de-DE"
+            return said["line"]
+
+    monkeypatch.setattr(deliveries, "deliveries_of", lambda ctx: Service())
+    assert data.packages_for(SimpleNamespace(), "de-DE") == "Ein Paket liegt vor der Tür"
+    said["line"] = None
+    assert data.packages_for(SimpleNamespace(), "de-DE") is None

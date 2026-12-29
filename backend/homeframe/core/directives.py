@@ -197,6 +197,17 @@ class DirectiveBus:
     def send_all(self, directive: Directive) -> int:
         return sum(self.send(panel_id, directive) for panel_id in list(self._subscribers))
 
+    def send_each(self, shape: Callable[[str], Directive | None]) -> int:
+        """Every connected key its own directive (`shape(key)`; None sends it
+        nothing): what a screen may be told differs by its profile, a camera's
+        name kept from a Guest screen (permissions/service.py `sees_cameras`)."""
+        sent = 0
+        for panel_id in list(self._subscribers):
+            directive = shape(panel_id)
+            if directive is not None:
+                sent += self.send(panel_id, directive)
+        return sent
+
     # --- typed helpers -----------------------------------------------------
 
     def volume(self, panel_id: str, percent: int | None, *, levels: dict | None = None) -> int:

@@ -285,6 +285,43 @@ def trash_for(cfg: dict[str, Any], tag: str | None) -> dict[str, Any] | None:
         return None
 
 
+# Packages as the screens say them now (deliveries/service.py `tv_line(tag)`:
+# `{text, porch}` or None), bound at startup; None in a bare app.
+packages_now: Any = None
+
+
+def packages_for(cfg: dict[str, Any], tag: str | None) -> dict[str, Any] | None:
+    """Packages for a TV whose info card shows them (#348), `packages` in
+    `info_panel`: the server's own line with the feature on, None otherwise
+    (the TV then reads the older packages entity, if it has one)."""
+    if packages_now is None or "packages" not in (cfg.get("info_panel") or []):
+        return None
+    try:
+        return packages_now(tag)
+    except Exception:  # noqa: BLE001 - a config without packages is still a config
+        log.info("tv_packages_failed")
+        return None
+
+
+# Energy on the screens (energy/service.py `tv_line(tag)`, #347): the home
+# screen's line in a language, bound at startup; None in a bare app.
+energy_now: Any = None
+
+
+def energy_for(cfg: dict[str, Any], tag: str | None) -> dict[str, Any] | None:
+    """Energy's line for a TV that shows it on its info card: `energy` in
+    `info_panel`; None for every other TV, with the feature off, or with
+    nothing worth saying (the car done charging, a good time to run the
+    dishwasher, a day well over normal)."""
+    if energy_now is None or "energy" not in (cfg.get("info_panel") or []):
+        return None
+    try:
+        return energy_now(tag)
+    except Exception:  # noqa: BLE001 - a config without energy is still a config
+        log.info("tv_energy_failed")
+        return None
+
+
 async def trip_for() -> dict[str, Any] | None:
     """The house's next trip, as every screen says it, or None."""
     if trip_countdown is None:
@@ -494,6 +531,8 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
     trip = await trip_for()
     house_look = appearance.get() if appearance is not None else Appearance()
     trash = trash_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
+    packages = packages_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
+    energy = energy_for(cfg, house_locale(house_look, screen=cfg.get("locale")))
     saver = await library.album_items(cfg.get("screensaver", {}).get("albums", ["bundled"]))
     # What each captioned picture's line says (pictures/captions.py): the TV app
     # words it in its own language; `screensaver_captions` is the English line
@@ -571,6 +610,10 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         **({"trip": trip} if trip else {}),
         # Trash day (#136), for a TV whose info card shows it: "Trash goes out tomorrow".
         **({"trash": trash} if trash else {}),
+        # Packages (#348), for a TV whose info card shows them: "2 packages today".
+        **({"packages": packages} if packages else {}),
+        # Energy (#347), for a TV whose info card shows it: "The car is done charging".
+        **({"energy": energy} if energy else {}),
         # Official weather alerts in effect (tv/weather_alerts.py, #240), for a TV
         # that shows them; absent for every other TV and when there is none.
         **({"weather_alerts": official} if official else {}),
@@ -774,6 +817,12 @@ async def tv_socket(ws: WebSocket) -> None:
                         await hub.send(
                             tv["id"], {"type": "command", "id": uuid.uuid4().hex[:12], **chip}
                         )
+                if kind == "hello":
+                    # Alerts it missed while offline, for a TV with alerts on another
+                    # input set (tv/other_input.py, #363): a held one waits on it.
+                    router = getattr(getattr(ws.app.state, "ctx", None), "tv_other_input", None)
+                    if router is not None:
+                        await router.hello(tv["id"])
                 if msg.get("last_crash"):
                     with open(db.path(f"crash-{os.path.basename(tv['room'])}.txt"), "w") as fh:
                         fh.write(msg["last_crash"])

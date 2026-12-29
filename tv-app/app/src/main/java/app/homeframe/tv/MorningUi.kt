@@ -284,7 +284,10 @@ fun MorningScreen(look: Look, activity: HomeActivity) {
                             else -> "Not plugged in"
                         }, 16, if (!plugged && mi < 100) Color(0xFFFFC266) else Color.White.copy(alpha = .6f))
                     }
-                    (states[house.packages]?.state?.toDoubleOrNull() ?: 0.0).takeIf { it >= 1 }?.let {
+                    // packages (#348) as the server reads them, in the TV's language; else the house's entity
+                    val packages = Repo.bundle.collectAsState().value.packages?.text?.trim()?.takeIf { it.isNotEmpty() }
+                    if (packages != null) T(packages, 19, Color(0xFFFFC266), modifier = Modifier.padding(top = 8.dp))
+                    else (states[house.packages]?.state?.toDoubleOrNull() ?: 0.0).takeIf { it >= 1 }?.let {
                         T("${it.toInt()} package${if (it >= 2) "s" else ""} at the door", 19, Color(0xFFFFC266), modifier = Modifier.padding(top = 8.dp))
                     }
                     val door = house.names[house.front_lock] ?: "Front door"

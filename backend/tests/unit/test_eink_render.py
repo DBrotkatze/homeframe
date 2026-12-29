@@ -409,6 +409,21 @@ def test_the_wake_clock_and_trash_day_go_under_the_date_and_the_header_grows() -
         assert _ink_in(render(sunny, Spec(800, 480, 2)), (20, 151, 420, 174)) > 100
 
 
+def test_packages_go_under_the_date_after_trash_and_on_a_strip_alone() -> None:
+    plain = Face(**{**face().__dict__, "trip": None})
+    full = Face(**{**plain.__dict__, "trash": "Trash goes out tomorrow",
+                   "packages": "A package is at the door"})
+    for spec in (Spec(800, 480, 2), Spec(800, 480, 4), Spec(480, 800, 2), Spec(296, 128, 2)):
+        assert render(full, spec).size == (spec.width, spec.height)
+    drawn = render(full, Spec(800, 480, 2))
+    for line in ((20, 151, 420, 174), (20, 179, 420, 202)):
+        assert _ink_in(drawn, line) > 200
+    only = render(Face(**{**plain.__dict__, "packages": "2 packages today"}), Spec(800, 480, 2))
+    assert _ink_in(only, (20, 151, 420, 174)) > 200
+    bare = Face(title="Home", drawn_at=DRAWN_AT, packages="2 packages today")
+    assert _ink_in(render(bare, Spec(296, 128, 2)), (8, 60, 288, 120)) > 100
+
+
 def test_a_strip_in_a_child_s_room_says_the_clock_first() -> None:
     from homeframe.eink.face import OkWake
 

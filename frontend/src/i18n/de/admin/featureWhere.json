@@ -68,6 +68,7 @@
   "admin.featureWhere.chores": "Haushalt → Aufgaben",
   "admin.featureWhere.pets_fed": "Personen → Haustiere",
   "admin.featureWhere.sports": "Haushalt → Sport",
+  "admin.featureWhere.packages": "Haushalt → Pakete",
   "admin.featureWhere.kids": "Haushalt → Aufgaben → Kinderprofil hinzufügen",
   "admin.featureWhere.ok_to_wake": "die Seite eines Bildschirms → Nacht und Ruhe → Wecken-erlaubt-Uhr; oder Personen → ein Kind → Wecken-erlaubt-Uhr",
   "admin.featureWhere.inbox_wall": "Haushalt → Posteingang → Posteingangs-Einstellungen → Auf Wandbildschirmen bestätigen",
@@ -81,5 +82,9 @@
   "admin.featureWhere.household_report": "Einstellungen → System → Haushaltsbericht",
   "admin.featureWhere.remote_access": "Einstellungen → Netzwerk & Anmeldung",
   "admin.featureWhere.network_discovery": "an mit Host-Netzwerk oder dem Add-on",
-  "admin.featureWhere.event_leave_by": "die Liste der Funktionen; Personen → eine Person → Erweitert → Ihre Kalender"
+  "admin.featureWhere.event_leave_by": "die Liste der Funktionen; Personen → eine Person → Erweitert → Ihre Kalender",
+  "admin.featureWhere.guest_wifi": "Einstellungen → Von selbst → Das WLAN für Gäste",
+  "admin.featureWhere.air_quality": "Einstellungen → Kalender & Wetter → Luft, Pollen und UV",
+  "admin.featureWhere.sensor_chores": "Haushalt → Aufgaben → Aufgaben von Sensoren",
+  "admin.featureWhere.energy_screens": "Haushalt → Energie"
 }

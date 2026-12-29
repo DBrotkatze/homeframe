@@ -117,9 +117,12 @@ nav:
       - Custom tiles: help/custom-tiles.md
       - People: help/people.md
       - Chores the house knows about: help/chores.md
+      - Chores made by sensors: help/sensor-chores.md
       - Trash day: help/trash-day.md
       - Pets: help/pets.md
       - Sports scores: help/sports.md
+      - Guest Wi-Fi: help/guest-wifi.md
+      - Packages: help/packages.md
       - Household records: help/household-records.md
       - All help articles: help/index.md
   - Guides:
@@ -216,6 +219,7 @@ nav:
       - Custom tiles: CUSTOM-TILES.md
       - The day:
           - Weather: help/weather.md
+          - Air quality, pollen and UV: help/air-quality.md
           - Calendars: help/calendars.md
           - Calendar on your phone: help/calendar-feed.md
           - Household inbox: help/household-inbox.md
@@ -240,6 +244,7 @@ nav:
           - Heating and cooling: help/thermostat.md
           - Robot vacuum: help/vacuum.md
           - Energy: help/energy.md
+          - Energy on the screens: help/energy-on-screens.md
           - Tiles for any device: help/tiles-for-any-device.md
           - MQTT broker: help/mqtt.md
       - People and presence:

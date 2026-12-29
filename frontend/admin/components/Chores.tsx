@@ -21,6 +21,7 @@ import { ANYONE, ChoreForm, RewardForm, RoutineForm, clockWords, scheduleWords, 
 import { PetForm, triggerWords, UnlockForm } from './chores/HouseForms';
 import { ChoreHistory } from './chores/History';
 import { ScreenTime } from './chores/ScreenTime';
+import { SensorChores } from './chores/SensorChores';
 import { Wallets } from './chores/Wallets';
 import { AwayForm, GoalForm, goalWords, StreakBonuses, StreakForm, streakWords, TurnForm } from './chores/RewardsExtras';
 import { AddRow } from './NamedRow';
@@ -281,6 +282,8 @@ export function Chores() {
   const editingPet: Pet | null = editing?.kind === 'pets'
     ? pets.find((p) => p.id === editing.id) ?? { id: 'new', name: '', species: 'dog' }
     : null;
+  // A chore a sensor rule makes (#352) is set up under Chores made by sensors.
+  const calendarChores = setup.chores.filter((c) => !c.sensor_rule);
   const turns = setup.turns ?? {};
   const goesRound = (c: Chore) => (c.rotation?.length ?? 0) > 1;
   const historyChore = setup.chores.find((c) => c.id === historyOf?.chore);
@@ -385,13 +388,13 @@ export function Chores() {
       </Section>
 
       <Section id="chores-list" title={t('admin.chores.house.pets.col.chores')} actions={<Button onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
-        {setup.chores.length === 0 ? <EmptyState title={t('admin.chores.chore.empty.title')} action={<Button variant="primary" onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
+        {calendarChores.length === 0 ? <EmptyState title={t('admin.chores.chore.empty.title')} action={<Button variant="primary" onClick={() => open('chores', null)}>{t('admin.chores.chore.add')}</Button>}>
             {t('admin.chores.chore.empty')}
           </EmptyState> : (
           <Table>
             <thead><tr><th scope="col">{t('admin.chores.chore.col')}</th><th scope="col">{t('admin.chores.wallet.person')}</th><th scope="col">{t('admin.chores.wallet.ledger.when')}</th><th scope="col" className="hda-num">{t('admin.chores.col.points')}</th><th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th></tr></thead>
             <tbody>
-              {setup.chores.map((c: Chore) => (
+              {calendarChores.map((c: Chore) => (
                 <tr key={c.id}>
                   <td><span className="hda-table__name" dir="auto">{c.name}</span> {paused(c.active)}</td>
                   <td dir="auto">{whose(c)}</td>
@@ -419,6 +422,8 @@ export function Chores() {
           <Check label={t('admin.chores.house.away.label')} checked={setup.offer_away ?? true} onChange={(event) => void setOption({ offer_away: event.target.checked })} />
         </Field>
       </Section>
+
+      <SensorChores people={people} onChanged={() => void refresh()} />
 
       <Section id="chores-routines" title={t('admin.chores.routine.title')} actions={<>
         <Button onClick={() => open('routines', null)}>{t('admin.chores.routine.add')}</Button>

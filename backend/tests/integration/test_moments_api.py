@@ -296,12 +296,14 @@ def test_the_guests_wifi_card_reaches_guest_screens_only(admin_client, app) -> N
     ctx.panels.save_room(Room(id="kitchen", name="Kitchen"))
     _, guest_token = _wall(admin_client, app, "guest-tab", "guest_room")
     _, kitchen_token = _wall(admin_client, app, "kitchen-wall", "kitchen")
-    short = admin_client.put("/api/moments/wifi", json={"ssid": "Guest", "password": "short"})
+    short = admin_client.put("/api/moments/wifi", json={"ssid": "Guest", "password": "short",
+                                                        "guest_network": True})
     assert short.status_code == 422
-    saved = admin_client.put("/api/moments/wifi",
-                             json={"ssid": "Guest", "password": "welcome-in", "security": "WPA"})
+    saved = admin_client.put("/api/moments/wifi", json={
+        "ssid": "Guest", "password": "welcome-in", "security": "WPA", "guest_network": True})
     assert saved.status_code == 200, saved.text
-    assert saved.json()["wifi"] == {"ssid": "Guest", "security": "WPA", "has_password": True}
+    wifi = saved.json()["wifi"]
+    assert (wifi["ssid"], wifi["security"], wifi["has_password"]) == ("Guest", "WPA", True)
     assert "welcome-in" not in saved.text
     assert ctx.secrets.get("wifi_password") == "welcome-in"
     # Not a Guest screen yet: no card.
@@ -310,7 +312,8 @@ def test_the_guests_wifi_card_reaches_guest_screens_only(admin_client, app) -> N
     _assign(admin_client, screens={"panel:guest-tab": {"profile": "guest"}})
     card = admin_client.get("/api/moments/wifi", headers={"X-Panel-Token": guest_token})
     assert card.status_code == 200, card.text
-    assert card.json()["wifi"] == {"ssid": "Guest", "password": "welcome-in", "security": "WPA",
+    # The code carries the password; the words are not on a Guest screen (#351).
+    assert card.json()["wifi"] == {"ssid": "Guest", "security": "WPA", "words": False,
                                    "qr": "WIFI:T:WPA;S:Guest;P:welcome-in;;"}
     assert admin_client.get("/api/moments/wifi",
                             headers={"X-Panel-Token": kitchen_token}).status_code == 404

@@ -343,6 +343,41 @@ class BriefService:
                 shown = []
             if shown:
                 brief["countdowns"] = shown
+        # Bad air, high pollen or UV for the day (air/, #350), when the feature is on.
+        try:
+            from homeframe.air.service import air_of
+
+            uv_today = (brief.get("weather") or {}).get("uv_index")
+            if not isinstance(uv_today, (int, float)):
+                uv_today = None
+            air = await air_of(self._ctx).for_brief(uv_today)
+        except Exception as exc:  # noqa: BLE001 - a brief without the air is still a brief
+            log.info("brief_air_failed", error=str(exc))
+            air = []
+        if air:
+            brief["air"] = air
+        # Packages (deliveries/, #348): how many come today, what was delivered,
+        # one at the door; left out with the feature off or nothing to say.
+        try:
+            from homeframe.deliveries.service import deliveries_of
+
+            packages = deliveries_of(self._ctx).brief_facts()
+        except Exception as exc:  # noqa: BLE001 - a brief without them is still a brief
+            log.info("brief_packages_failed", error=str(exc))
+            packages = None
+        if packages:
+            brief["packages"] = packages
+        # Yesterday's power against a normal day, and the solar made (energy/, #347),
+        # when the feature is on and Home Assistant's statistics say it.
+        try:
+            from homeframe.energy.service import energy_of
+
+            energy = await energy_of(self._ctx).for_brief()
+        except Exception as exc:  # noqa: BLE001 - a brief without energy is still a brief
+            log.info("brief_energy_failed", error=str(exc))
+            energy = None
+        if energy:
+            brief["energy"] = energy
         return brief
 
     async def _house_trip(self) -> dict[str, Any] | None:

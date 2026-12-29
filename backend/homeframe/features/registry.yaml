@@ -198,6 +198,22 @@ dependencies:
       found: {method: ha_entity_domain, domain: weather}
       working: {method: ha_service, domain: weather, service: get_forecasts}
 
+  - id: air_sensors
+    name: Air quality, pollen or UV sensors
+    kind: ha_integration
+    core: false
+    what_it_is: Sensors in Home Assistant for the air outside (AirNow, WAQI, Google Air Quality, PurpleAir), pollen (Google Pollen, Tomorrow.io, Pollen.com), the UV index (OpenUV, OpenWeatherMap), or the air in a room (a PM2.5 or CO2 sensor).
+    why_you_might_want_it: A calm line on the screens when the air is bad, the pollen is high or the sun is strong, and a nudge to open or shut the windows.
+    setup_link: https://www.home-assistant.io/integrations/airnow/
+    help_article: air-quality
+    detect:
+      found:
+        method: any_of
+        checks:
+          - {method: ha_device_class, domain: sensor, device_classes: [aqi, pm25, carbon_dioxide]}
+          - {method: ha_entity_pattern, pattern: "sensor.*pollen*"}
+          - {method: ha_entity_pattern, pattern: "sensor.*uv_index*"}
+
   - id: ha_cameras
     name: Cameras in Home Assistant
     kind: ha_integration
@@ -231,6 +247,17 @@ dependencies:
     help_article: sports
     detect:
       found: {method: ha_integration, domain: teamtracker}
+
+  - id: ha_package_tracking
+    name: Package tracking in Home Assistant
+    kind: ha_integration
+    core: false
+    what_it_is: An integration in Home Assistant that follows your deliveries, such as 17TRACK or Mail and Packages (from HACS).
+    why_you_might_want_it: How many packages come today, and which ones were delivered, on the screens and in the morning brief.
+    setup_link: https://www.home-assistant.io/integrations/seventeentrack/
+    help_article: packages
+    detect:
+      found: {method: ha_integration, domains: [seventeentrack, mail_and_packages]}
 
   - id: ha_todo
     name: To-do and shopping lists in Home Assistant
@@ -1527,6 +1554,26 @@ features:
         user_explanation: Pick your town (Open-Meteo, no key needed; or your national weather service, or OpenWeatherMap with your key), or use a weather service in Home Assistant. New Home Assistant installs have Met.no.
         when_missing: The weather tile and lines are left out. A forecast that fails keeps the last good one.
 
+  - id: air_quality
+    name: Air quality, pollen and UV
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet run in a real house. The screens say when the air outside or in a room is bad, the pollen is high or the UV is strong, from your Home Assistant sensors, and the morning brief says the day's. Sensors named in unusual ways may not be found; add them by hand. Report anything odd on GitHub."
+    standalone: "no"
+    summary: A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
+    devices: [wall, tablet]
+    builds_on: [weather]
+    enable:
+      admin: "Settings → Calendars & weather → Air, pollen and UV"
+    help_article: air-quality
+    depends_on:
+      - id: air_sensors
+        required: true
+        user_explanation: Add an air quality, pollen or UV integration in Home Assistant (AirNow, Google Pollen, OpenUV), or a PM2.5 or CO2 sensor.
+        when_missing: No air, pollen or UV lines. A sensor that stops answering is left out until it answers again.
+
   - id: calendar
     name: Calendar
     tier: recommended
@@ -1834,6 +1881,31 @@ features:
         user_explanation: Set up Home Assistant's energy dashboard first.
         when_missing: The tile says "Energy data unavailable".
 
+  - id: energy_screens
+    name: Energy on the screens
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet run in a real house. The Energy tile and its card say what the house uses now and today against a normal day, solar, what goes to the grid and the battery's charge where the house has them, a good time to run the dishwasher or laundry, and when the car is done charging; TVs and the morning brief get a line. Power sensors named only outside the energy dashboard may need picking by hand. Report anything odd on GitHub."
+    standalone: "no"
+    summary: What the house uses now and today against a normal day, solar and the home battery where you have them, a good time to run the dishwasher or laundry, and when the car is done charging, on the Energy tile, the TVs and the morning brief. Off until you turn it on.
+    devices: [wall, tablet, phone, tv]
+    builds_on: [energy]
+    enable:
+      admin: "Household → Energy"
+    help_article: energy-on-screens
+    depends_on:
+      - id: ha_energy
+        required: true
+        user_explanation: Set up Home Assistant's energy dashboard first, with your grid, and solar or a battery if you have them.
+        when_missing: Nothing about energy is shown, except what you pick by hand under Household → Energy.
+      - id: car_integration
+        required: false
+        adds: "\"The car is done charging\" on the screens."
+        user_explanation: Add your car's or charger's integration in Home Assistant.
+        when_missing: No car line.
+
   - id: rules
     name: Rules
     tier: recommended
@@ -1871,6 +1943,27 @@ features:
         required: true
         user_explanation: Set your home network first, so Homeframe can tell a guest at home from someone on the internet.
         when_missing: Nobody gets in without an account.
+
+  - id: guest_wifi
+    name: Guest Wi-Fi
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: saving the guest
+    # network does it (a house that set one before #351 keeps it on).
+    opt_in: true
+    maturity: beta
+    maturity_note: "The card, its code and who sees the password are tested in a browser and against recorded Home Assistant states; the code has not yet been scanned from a real wall by an iPhone and an Android phone. Tell us on GitHub if your phone does not offer to join."
+    standalone: full
+    summary: A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.
+    devices: [wall, tablet]
+    enable:
+      admin: "Settings → On its own → The guests' Wi-Fi"
+    help_article: guest-wifi
+    depends_on:
+      - id: home_assistant
+        required: false
+        adds: A password your router changes, read from Home Assistant each time the card opens.
+        user_explanation: Pick a Home Assistant entity that holds the guest password, and the card always has the current one.
+        when_missing: The card uses the password typed in the admin.
 
   # ==========================================================================
   # People and presence
@@ -2602,6 +2695,26 @@ features:
         user_explanation: Connect an MQTT broker to use points in automations.
         when_missing: Chores work inside Homeframe only.
 
+  - id: sensor_chores
+    name: Chores made by sensors
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet run in a real house. A sensor makes a chore when something needs doing (a dry plant, a full litter box, a worn filter, a clean dishwasher), and the chore clears itself when the sensor is back to normal. Sensors named in unusual ways may not be suggested; add a rule by hand. Report anything odd on GitHub."
+    standalone: "no"
+    summary: Your sensors make chores when something needs doing, such as a dry plant, a full litter box, a worn-out filter or a clean dishwasher, for a person or up for grabs, with points. The chore clears itself when the sensor is back to normal. Off until you turn it on.
+    devices: [wall, tablet, phone]
+    builds_on: [chores]
+    enable:
+      admin: "Household → Chores → Chores made by sensors"
+    help_article: sensor-chores
+    depends_on:
+      - id: home_assistant
+        required: true
+        user_explanation: The sensors come from Home Assistant, such as a plant sensor, a litter box, a water filter or a dishwasher.
+        when_missing: No chores are made by sensors. A sensor that stops answering changes nothing until it answers again.
+
   - id: pets_fed
     name: Pets and Pets fed
     tier: optional
@@ -2636,6 +2749,35 @@ features:
         adds: Your teams' games from Home Assistant, with no requests to ESPN from Homeframe.
         user_explanation: Reads TeamTracker first when Home Assistant has it.
         when_missing: Games come from ESPN's public scores, which are unofficial and could change.
+
+  - id: packages
+    name: Packages
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and tested against recorded Home Assistant sensors; not yet run in a real house. How many packages come today, the ones delivered, and a package left at the door, on the wall, a Packages tile, the TV and the morning brief. Report anything odd on GitHub."
+    standalone: "no"
+    summary: How many packages come today and which ones were delivered, from package tracking in Home Assistant, and a package left at the door, seen by a camera. Optional alerts, with a reminder if it's still there at dusk. Off until you turn it on.
+    devices: [wall, tablet, phone, tv]
+    enable:
+      admin: "Household → Packages"
+    help_article: packages
+    depends_on:
+      - id: home_assistant
+        required: true
+        user_explanation: Packages come from your sensors in Home Assistant.
+        when_missing: Nothing is shown.
+      - id: ha_package_tracking
+        required: false
+        adds: How many packages come today, and which ones were delivered.
+        user_explanation: Add 17TRACK or Mail and Packages to Home Assistant.
+        when_missing: No count of today's packages. A package at the door still shows when a camera sees it.
+      - any_of: [frigate, ha_cameras]
+        required: false
+        adds: A package left at the door, with a picture.
+        user_explanation: A camera that spots packages, through Frigate or Home Assistant, says when one is at the door.
+        when_missing: No line for a package at the door.
 
   - id: kids
     name: Kids' profiles

@@ -21,6 +21,7 @@
   "admin.brief.section.doors": "Offen gelassene Türen",
   "admin.brief.section.car": "Das Auto",
   "admin.brief.section.bins": "Mülltag",
+  "admin.brief.section.packages": "Pakete heute",
   "admin.brief.section.reminders": "Erinnerungen",
   "admin.brief.section.sleep": "Wie sie geschlafen haben",
   "admin.brief.trigger.leftBedroom": "Verlässt das Schlafzimmer",

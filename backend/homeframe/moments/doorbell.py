@@ -451,12 +451,15 @@ def tts_for(ctx: Any, chosen: str = "") -> str:
 
 
 async def speak(ctx: Any, speaker: str, tts_chosen: str, words: str, *, caller: str,
-                what: str, tts: Callable[[str], str] | None = None) -> str | None:
+                what: str, tts: Callable[[str], str] | None = None,
+                language: str = "") -> str | None:
     """Say `words` at a speaker: a voice satellite announces them
     (`assist_satellite.announce`), a media player is spoken to by Home
     Assistant's text-to-speech (`tts.speak`). None when said, else `no_tts`
     or `failed`. The doorbell's replies and TV alerts on another input
-    (tv/other_input.py) both say things this way."""
+    (tv/other_input.py) both say things this way. `language` ("de"): asked of
+    the text-to-speech engine, and asked again without it when the engine
+    has no such language (it then says them in its own)."""
     try:
         if speaker.startswith("assist_satellite."):
             result = await ctx.services.call(
@@ -467,10 +470,16 @@ async def speak(ctx: Any, speaker: str, tts_chosen: str, words: str, *, caller: 
             if not engine:
                 log.info("doorbell_reply_no_tts", entity=what)
                 return "no_tts"
-            result = await ctx.services.call(
-                "tts", "speak",
-                service_data={"media_player_entity_id": speaker, "message": words},
-                target={"entity_id": engine}, caller=caller)
+            data = {"media_player_entity_id": speaker, "message": words}
+            result = None
+            if language:
+                result = await ctx.services.call(
+                    "tts", "speak", service_data={**data, "language": language},
+                    target={"entity_id": engine}, caller=caller)
+            if result is None or not getattr(result, "ok", False):
+                result = await ctx.services.call(
+                    "tts", "speak", service_data=data,
+                    target={"entity_id": engine}, caller=caller)
     except Exception as exc:  # noqa: BLE001 - the caller says it was not said
         log.info("doorbell_reply_failed", entity=what, error=str(exc)[:200])
         return "failed"

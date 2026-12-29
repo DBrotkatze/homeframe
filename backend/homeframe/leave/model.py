@@ -154,7 +154,7 @@ def stage(at: datetime, now: datetime) -> str | None:
 def key_of(entity_id: str, event: Mapping[str, Any]) -> str:
     """A stable key for one person's leave-by for one event (the TV chip's)."""
     raw = f"{event.get('uid') or event.get('title')}|{event.get('start_ms')}"
-    digest = hashlib.sha1(raw.encode(), usedforsecurity=False).hexdigest()[:12]
+    digest = hashlib.sha256(raw.encode()).hexdigest()[:12]
     return f"leave-{entity_id.split('.', 1)[-1]}-{digest}"[:120]
 
 

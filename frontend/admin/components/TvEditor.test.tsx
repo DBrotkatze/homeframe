@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
   getTv: vi.fn(),
   listAlbums: vi.fn(),
   haEntities: vi.fn(),
+  haNotifyTargets: vi.fn(),
+  tryOtherInput: vi.fn(),
   saveConfig: vi.fn(),
   vehicles: vi.fn(),
   homeRows: vi.fn(),
@@ -71,6 +73,7 @@ beforeEach(() => {
   // already copes with that.
   vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('no server in this test'); }));
   mocks.getTv.mockResolvedValue(TV);
+  mocks.haNotifyTargets.mockResolvedValue([]);
   mocks.vehicles.mockResolvedValue({ vehicles: [] });
   mocks.homeRows.mockResolvedValue({ home_rows: ['live_tv', 'plex', 'apps'] });
   mocks.listAlbums.mockResolvedValue([{ id: 'bundled', name: 'Built-in', kind: 'bundled', count: 3, images: ['b/a.jpg'] }]);
@@ -293,6 +296,10 @@ describe('the TV editor', () => {
       { entity_id: 'light.desk', name: 'Desk lamp', state: 'off' },
       { entity_id: 'person.ann', name: 'Ann', state: 'home' },
     ]);
+    mocks.haNotifyTargets.mockResolvedValue([
+      { id: 'notify.office_tv', name: 'office_tv', kind: 'action' },
+      { id: 'notify.kitchen_display', name: 'Kitchen display', kind: 'entity' },
+    ]);
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },
     }));
@@ -310,8 +317,21 @@ describe('the TV editor', () => {
     fireEvent.change(values, { target: { value: 'PlayStation ' } });
     expect(values.value).toBe('PlayStation ');
     fireEvent.change(values, { target: { value: 'PlayStation 5, HDMI 2' } });
-    fireEvent.change(section.getByRole('textbox', { name: /Pop-up on the TV/ }), { target: { value: 'notify.office_tv' } });
+    // The pop-up's targets: a notify action Home Assistant lists (not an entity), picked;
+    // and one it doesn't list, typed and taken with Enter.
+    const notify = await waitFor(() => {
+      const box = section.getByRole('textbox', { name: 'Add a pop-up target' });
+      fireEvent.change(box, { target: { value: 'office' } });
+      section.getByRole('option', { name: /office_tv.*action/ });
+      return box;
+    });
+    fireEvent.click(section.getByRole('option', { name: /office_tv.*action/ }));
+    fireEvent.change(notify, { target: { value: 'lg den' } });
+    fireEvent.keyDown(notify, { key: 'Enter' });
+    expect(section.getByText('notify.lg_den')).toBeTruthy();
     fireEvent.change(section.getByRole('combobox', { name: /Announce on a speaker/ }), { target: { value: 'assist_satellite.office' } });
+    // A voice assistant speaks with its own voice: no engine to pick.
+    expect(section.queryByRole('combobox', { name: /Text-to-speech engine/ })).toBeNull();
     fireEvent.change(section.getByRole('textbox', { name: 'Add a light to flash' }), { target: { value: 'de' } });
     fireEvent.click(section.getByRole('option', { name: /Desk lamp/ }));
     fireEvent.change(section.getByRole('textbox', { name: 'Add a person to tell' }), { target: { value: 'an' } });
@@ -323,11 +343,48 @@ describe('the TV editor', () => {
     expect(mocks.saveConfig).toHaveBeenCalledWith('office', {
       other_input: {
         enabled: true, entity: 'media_player.office_tv', attribute: 'source',
-        values: ['PlayStation 5', 'HDMI 2'], match: 'other', notify: ['notify.office_tv'],
+        values: ['PlayStation 5', 'HDMI 2'], match: 'other', notify: ['notify.office_tv', 'notify.lg_den'],
         speaker: 'assist_satellite.office', tts: '', flash: ['light.desk'], phones: ['person.ann'],
         non_urgent: 'phones',
       },
     });
+  });
+
+  it("picks a media player's text-to-speech engine and tries the targets (#363)", async () => {
+    mocks.haEntities.mockResolvedValue([
+      { entity_id: 'media_player.kitchen', name: 'Kitchen speaker', state: 'idle' },
+      { entity_id: 'tts.piper', name: 'Piper', state: 'unknown' },
+      { entity_id: 'tts.cloud', name: 'Home Assistant Cloud', state: 'unknown' },
+    ]);
+    mocks.haNotifyTargets.mockResolvedValue([]);
+    mocks.tryOtherInput.mockResolvedValue({ ok: true, results: [
+      { kind: 'speaker', target: 'media_player.kitchen', ok: true },
+      { kind: 'notify', target: 'notify.office_tv', ok: false },
+    ] });
+    render(<TvEditor id="office" onBack={() => {}} />);
+    const section = within(await waitFor(() => sectionTitled('Alerts while another input is on')));
+    fireEvent.click(section.getByRole('checkbox', { name: /Send this TV's alerts elsewhere/ }));
+    const tryButton = section.getByRole('button', { name: 'Send a test' }) as HTMLButtonElement;
+    // Nothing to send to yet.
+    expect(tryButton.disabled).toBe(true);
+    await waitFor(() => expect(section.getAllByRole('option', { name: 'Kitchen speaker' }).length).toBeGreaterThan(0));
+    fireEvent.change(section.getByRole('combobox', { name: /Announce on a speaker/ }), { target: { value: 'media_player.kitchen' } });
+    const engine = section.getByRole('combobox', { name: /Text-to-speech engine/ }) as HTMLSelectElement;
+    // Left alone, the first one Home Assistant has, as before.
+    expect(engine.value).toBe('');
+    fireEvent.change(engine, { target: { value: 'tts.piper' } });
+    const notify = section.getByRole('textbox', { name: 'Add a pop-up target' });
+    fireEvent.change(notify, { target: { value: 'notify.office_tv' } });
+    fireEvent.keyDown(notify, { key: 'Enter' });
+
+    // Tried as it is on the page, before a save.
+    fireEvent.click(tryButton);
+    await waitFor(() => expect(mocks.tryOtherInput).toHaveBeenCalledTimes(1));
+    expect(mocks.tryOtherInput).toHaveBeenCalledWith('office', expect.objectContaining({
+      speaker: 'media_player.kitchen', tts: 'tts.piper', notify: ['notify.office_tv'],
+    }));
+    await waitFor(() => section.getByText(/Sent to 1 of 2\. These didn't take it: notify\.office_tv/));
+    expect(mocks.saveConfig).not.toHaveBeenCalled();
   });
 
   it('offers a picker when Home Assistant has several cars, filling the car role from the one chosen', async () => {

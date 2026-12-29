@@ -5,9 +5,9 @@ A guest's stay is a Guest profile on the guest room's screen or TV
 (permissions/). Around it, with no automation:
 
 - **The Wi-Fi card.** A Guest screen's menu has the house's guest Wi-Fi as a
-  card, its name and password in words and as a code a phone's camera joins
-  with (`WIFI:` text, drawn on the screen). The name and password live in
-  the encrypted secret store and reach only Guest screens and the admin.
+  card: its name, and a code a phone's camera joins with (`WIFI:` text,
+  drawn on the screen). Where it shows, and who sees the password in words,
+  is moments/wifi.py (#351).
 - **The lights, in the evening** (opt-in, `guest_lights`): when a Guest
   profile starts, and when somebody comes into the guest room, the room's
   lights come on if it is dark out and they are all off, once an evening.
@@ -169,22 +169,6 @@ class GuestMoment:
                 self.lit.append(room)
                 log.info("guest_lights_on", room=room, lights=len(lights[room]))
         return chosen
-
-
-def wifi_for_screen(ctx: Any, panel_id: str) -> dict[str, str] | None:
-    """The Wi-Fi card for this screen: only a Guest screen's, only when set and on."""
-    permissions = getattr(ctx, "permissions", None)
-    if permissions is None:
-        return None
-    policies = permissions.screen_policies(f"panel:{panel_id}")
-    if not any(p.profile == "guest" and not p.ended for p in policies):
-        return None
-    if not moment_settings.load(ctx).guest_wifi:
-        return None
-    details = moment_settings.wifi(ctx)
-    if details is None:
-        return None
-    return {**details, "qr": moment_settings.wifi_qr_text(details)}
 
 
 def guest_of(ctx: Any) -> GuestMoment:
