@@ -15,7 +15,8 @@
  * three at once, newest on top, each with its own ten seconds; the ones under
  * a newcomer step down to make room rather than jump, and one that times out
  * fades while the rest close up (core/list-motion.js, the screens' own engine
- * and tokens). Hovering or focusing the stack holds all of it.
+ * and tokens). Hovering or focusing the stack holds all of it. ⌘Z / Ctrl+Z
+ * presses the newest one's Undo (#359).
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -115,6 +116,28 @@ export function UndoHost() {
       setBusy(null);
     }
   }
+
+  // ⌘Z / Ctrl+Z (#359) is the newest notice's Undo, outside a field and
+  // outside the board editor (which has its own undo).
+  const latest = useRef(toasts);
+  latest.current = toasts;
+  const undoRef = useRef(undo);
+  undoRef.current = undo;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
+      if (event.key.toLowerCase() !== 'z') return;
+      const target = event.target as HTMLElement | null;
+      if (target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)) return;
+      if (document.querySelector('[data-board-editor]')) return;
+      const newest = latest.current.find((toast) => toast.restore && toast.tone === 'ok');
+      if (!newest) return;
+      event.preventDefault();
+      void undoRef.current(newest);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // While a pointer is over it or focus is in it, it stays: a keyboard or
   // screen-reader user on their way to Undo must not lose it mid-way.

@@ -5,5 +5,9 @@
   "admin.boards.showingNow": "Showing {name} right now",
   "admin.boards.proposal": "Assistant’s changes to review",
   "admin.boards.delete": "Delete board",
-  "admin.boards.share": "Share…"
+  "admin.boards.share": "Share…",
+  "admin.boards.duplicate": "Duplicate",
+  "admin.boards.copying": "Copying {name}…",
+  "admin.boards.copied": "Made {name}. It is a draft until you publish it.",
+  "admin.boards.copyFailed": "Could not copy the board: {error}"
 }

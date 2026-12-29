@@ -33,7 +33,8 @@ import { t } from '../../src/core/i18n.js';
 import type { Arrange, ArrangeContext, ArrangeLayer, ArrangeShape, Dashboard, TileArrange, TileSize, TileWhen } from '../types';
 import { EntityPicker } from './EntityPicker';
 import { HelpLink } from './help/HelpSheet';
-import { Button, Check, Input, Note, Segmented, Select } from './ui/ad';
+import { Button, Check, Field, Input, Note, Segmented, Select } from './ui/ad';
+import { tileDevice } from '../lib/swapTile';
 
 type Tile = Record<string, unknown> & { kind?: string; label?: string; entity?: string; camera?: string };
 /** One row: a tile, or a copy of one (`copyOf` its tile's key, `nth` which copy of it). */
@@ -152,8 +153,11 @@ export function ruleSummary(when: TileWhen | null | undefined, context: ArrangeC
   return parts.join(' · ');
 }
 
-export function BoardArrange({ dashboard, context, onChange, scope: scopeProp, onScope }: {
+export function BoardArrange({ dashboard, context, onChange, scope: scopeProp, onScope, onSwap }: {
   dashboard: Dashboard;
+  /** A tile's device swapped by its exact id (#359, lib/swapTile.ts), through the editor's
+   *  commit; the answer is why not, or null when it was swapped. Absent: no swapping. */
+  onSwap?: (key: string, entityId: string) => Promise<string | null>;
   /** What a rule can name (`GET /api/dashboards/{id}/arrange`); null while it loads. */
   context: ArrangeContext | null;
   /** The new arrangement, through the editor's commit: one undo step each. */
@@ -392,6 +396,11 @@ export function BoardArrange({ dashboard, context, onChange, scope: scopeProp, o
               onDuplicate={() => duplicate(row)}
               onRemoveCopy={() => removeCopy(row)}
               onAnnounce={setSaid}
+              onSwap={onSwap && row.copyOf === null && tileDevice(row.tile) ? async (entityId) => {
+                const refused = await onSwap(row.key, entityId);
+                if (!refused) setSaid(t('admin.arrange.swap.done', { label: rowLabel(row) }));
+                return refused;
+              } : undefined}
             />
           );
         })}
@@ -423,8 +432,10 @@ const rowLabel = (row: Row) => {
   return row.nth > 1 ? t('admin.arrange.copyLabelN', { label, n: row.nth }) : t('admin.arrange.copyLabel', { label });
 };
 
-function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleOpen, onMove, onOwn, onAnnounce, dragged, shift, onDrag, canDuplicate, onDuplicate, onRemoveCopy, page, pages, onPage }: {
+function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleOpen, onMove, onOwn, onAnnounce, dragged, shift, onDrag, canDuplicate, onDuplicate, onRemoveCopy, page, pages, onPage, onSwap }: {
   row: Row;
+  /** Swap this tile's device by its exact id (#359); the answer is why not, or null. */
+  onSwap?: (entityId: string) => Promise<string | null>;
   /** The page this tile is drawn on (from 1), or null when it is hidden or past the last page. */
   page: number | null;
   /** How many pages the page choice offers: the board's, and one more to start. */
@@ -463,6 +474,22 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
   /** Keyboard drag: the handle picked up, moved with the arrows, put down with Space. */
   const [grabbed, setGrabbed] = useState(false);
   const drag = useRef<{ y: number; pointer: number } | null>(null);
+
+  /** The device swap's form: open, what is typed, and why the last try was refused. */
+  const [swapping, setSwapping] = useState(false);
+  const [swapTo, setSwapTo] = useState('');
+  const [swapRefused, setSwapRefused] = useState<string | null>(null);
+  const openSwap = () => {
+    setSwapping(!swapping);
+    setSwapTo(tileDevice(tile) ?? '');
+    setSwapRefused(null);
+  };
+  const submitSwap = async () => {
+    if (!onSwap) return;
+    const refused = await onSwap(swapTo.trim());
+    setSwapRefused(refused);
+    if (!refused) setSwapping(false);
+  };
 
   // The handle keeps the focus as the row moves (React keeps the node; the list reorders round it).
   useEffect(() => { if (grabbed) handle.current?.focus(); });
@@ -609,6 +636,11 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
         >
           <Copy aria-hidden="true" size={16} />
         </Button>
+        {onSwap && (
+          <Button size="tiny" variant="quiet" aria-expanded={swapping} aria-label={t('admin.arrange.swap.open', { label })} onClick={openSwap}>
+            {t('admin.arrange.swap.button')}
+          </Button>
+        )}
         {isCopy && (
           <Button size="tiny" variant="quiet" icon aria-label={t('admin.arrange.removeCopy', { label })} title={t('admin.arrange.removeCopyTitle')} onClick={onRemoveCopy}>
             <Trash2 aria-hidden="true" size={16} />
@@ -621,6 +653,29 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
           <ArrowDown aria-hidden="true" size={16} />
         </Button>
       </div>
+      {swapping && onSwap && (
+        <form
+          className="grid gap-xs"
+          data-swap-device={row.key}
+          onSubmit={(event) => { event.preventDefault(); void submitSwap(); }}
+        >
+          <Field label={t('admin.arrange.swap.label', { label })} hint={t('admin.arrange.swap.hint')} error={swapRefused ?? undefined}>
+            <Input
+              mono
+              autoFocus
+              value={swapTo}
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              onChange={(event) => { setSwapTo(event.target.value); setSwapRefused(null); }}
+            />
+          </Field>
+          <div className="flex flex-wrap gap-xs">
+            <Button type="submit" size="sm" variant="primary" disabled={!swapTo.trim()}>{t('admin.arrange.swap.apply')}</Button>
+            <Button size="sm" variant="quiet" onClick={() => setSwapping(false)}>{t('admin.arrange.swap.cancel')}</Button>
+          </div>
+        </form>
+      )}
       {ruleOpen && (
         <div id={`arrange-rule-${row.key.replace(/[^A-Za-z0-9_-]+/g, '-')}`}>
           <RuleEditor when={own.when ?? null} context={context} label={label} idBase={row.key} onChange={(when) => onOwn({ when })} />

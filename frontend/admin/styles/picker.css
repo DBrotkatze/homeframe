@@ -129,3 +129,5 @@
   .hda-picker__trigger, .hda-pane .hda-picker__trigger, .hda-picker__option, .hda-picker__group-head,
   .hda-picker .hda-picker__filters .hda-select { min-height: 44px; }
 }
+/* Where the device is used already (#359): small, beside its room. */
+.hda-picker__uses { flex: none; font-size: var(--text-cap); color: var(--color-ink-2); white-space: nowrap; }

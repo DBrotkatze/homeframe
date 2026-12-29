@@ -40,6 +40,26 @@ import { isolate } from '../../src/core/format.js';
 import { ThemePick } from './themes/ThemePick';
 import { themeName, useThemes, type ThemeLibrary } from './themes/useThemes';
 import { DevicePreview, StageStrip, type Stage } from './ui/DevicePreview';
+import { ListTools } from './ui/ListTools';
+import { ShownId } from './ui/ShownId';
+import { MANY, matches, sortBy } from '../lib/listTools';
+
+/** What the Rooms list can be narrowed to and ordered by (#359). */
+export type RoomFilter = 'all' | 'board' | 'noBoard' | 'noScreens';
+export type RoomSort = 'name' | 'floor' | 'screens';
+
+/** The rooms that answer the search and the filter, in the order asked for. */
+export function shownRooms(rooms: RoomInfo[], boards: DashboardSummary[], query: string, filter: RoomFilter, sort: RoomSort): RoomInfo[] {
+  const boardName = (room: RoomInfo) => boards.find((board) => board.id === room.board_id)?.name ?? '';
+  const kept = rooms.filter((room) => matches(query, room.name, room.id, room.floor, boardName(room), ...(room.screens ?? []).map((one) => one.name))
+    && (filter === 'all'
+      || (filter === 'board' && Boolean(room.board_id))
+      || (filter === 'noBoard' && !room.board_id)
+      || (filter === 'noScreens' && !(room.screens ?? []).length)));
+  if (sort === 'floor') return sortBy(kept, (room) => room.floor ?? '', (room) => room.name);
+  if (sort === 'screens') return sortBy(kept, (room) => (room.screens ?? []).length, (room) => room.name, true);
+  return sortBy(kept, (room) => room.name, (room) => room.name);
+}
 
 type Feedback = { tone: 'ok' | 'error'; message: string } | null;
 
@@ -135,6 +155,7 @@ function RoomRow({
             ))}
           </Select>
           <SavedTick show={boardSaved} />
+          <ShownId id={room.id} />
           {room.floor ? <Chip tone="plain">{t('admin.starter.floor', { floor: room.floor })}</Chip> : null}
           {ownTheme && library ? <Chip tone="plain">{t('admin.starter.wears', { theme: themeName(library.themes, ownTheme) })}</Chip> : null}
           {count === 0 ? (
@@ -467,6 +488,9 @@ export function Rooms({ focus, drawer }: {
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
   const { library, setLibrary } = useThemes();
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<RoomFilter>('all');
+  const [sort, setSort] = useState<RoomSort>('name');
 
   const refresh = useCallback(async () => {
     try {
@@ -526,9 +550,38 @@ export function Rooms({ focus, drawer }: {
         </EmptyState>
       )}
 
+      {rooms !== null && rooms.length > MANY && (
+        <ListTools<RoomFilter, RoomSort>
+          id="rooms"
+          query={query}
+          onQuery={setQuery}
+          placeholder={t('admin.list.rooms.find')}
+          filters={[
+            { value: 'all', label: t('admin.list.rooms.all') },
+            { value: 'board', label: t('admin.list.rooms.board') },
+            { value: 'noBoard', label: t('admin.list.rooms.noBoard') },
+            { value: 'noScreens', label: t('admin.list.rooms.noScreens') },
+          ]}
+          filter={filter}
+          onFilter={setFilter}
+          sorts={[
+            { value: 'name', label: t('admin.list.sort.name') },
+            { value: 'floor', label: t('admin.list.sort.floor') },
+            { value: 'screens', label: t('admin.list.sort.screens') },
+          ]}
+          sort={sort}
+          onSort={setSort}
+          shown={shownRooms(rooms, boards, query, filter, sort).length}
+          total={rooms.length}
+        />
+      )}
+      {rooms !== null && rooms.length > MANY && shownRooms(rooms, boards, query, filter, sort).length === 0 && (
+        <Empty nothingToDo>{t('admin.list.none')}</Empty>
+      )}
+
       {rooms !== null && rooms.length > 0 && (
         <NamedList>
-          {rooms.map((room) => (
+          {(rooms.length > MANY ? shownRooms(rooms, boards, query, filter, sort) : rooms).map((room) => (
             <RoomRow
               key={room.id}
               room={room}

@@ -221,5 +221,6 @@
   "admin.automation.alerts.enabled": "{name} مُفعّل",
   "admin.automation.alerts.close": "إغلاق",
   "admin.automation.alerts.edit": "تعديل",
-  "admin.automation.alerts.shapes": "ابدأ من مثال"
+  "admin.automation.alerts.shapes": "ابدأ من مثال",
+  "admin.automation.apiDocs": "كل طلب يمكن للمفتاح إجراؤه، مع أمثلة"
 }

@@ -126,3 +126,4 @@
 @import './styles/brief.css' layer(components);
 @import './styles/tv-preview.css' layer(components);
 @import './styles/themes.css' layer(components);
+@import './styles/power.css' layer(components);

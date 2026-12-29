@@ -5,5 +5,9 @@
   "admin.boards.showingNow": "يعرض {name} الآن",
   "admin.boards.proposal": "تغييرات المساعد للمراجعة",
   "admin.boards.delete": "حذف اللوحة",
-  "admin.boards.share": "مشاركة…"
+  "admin.boards.share": "مشاركة…",
+  "admin.boards.duplicate": "تكرار",
+  "admin.boards.copying": "جارٍ نسخ {name}…",
+  "admin.boards.copied": "أُنشئت {name}. تبقى مسودة حتى تنشرها.",
+  "admin.boards.copyFailed": "تعذّر نسخ اللوحة: {error}"
 }

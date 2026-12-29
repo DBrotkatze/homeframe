@@ -1,0 +1,20 @@
+{
+  "admin.bulk.region": "Change several screens",
+  "admin.bulk.hint": "Tick screens to change them all at once.",
+  "admin.bulk.ticked": "{count, plural, one {# screen ticked} other {# screens ticked}}",
+  "admin.bulk.tickAll": "{count, plural, one {Tick the one} other {Tick all #}}",
+  "admin.bulk.clear": "Untick all",
+  "admin.bulk.tick": "Tick {name}",
+  "admin.bulk.title": "{count, plural, one {Change # screen} other {Change # screens}}",
+  "admin.bulk.what": "What to change",
+  "admin.bulk.kind.night": "Night hours",
+  "admin.bulk.kind.theme": "Theme",
+  "admin.bulk.kind.text": "Text size",
+  "admin.bulk.kind.profile": "Who uses it",
+  "admin.bulk.theme.follow": "Follow its room and the house",
+  "admin.bulk.profile.hint": "What a person at these screens may do. A guest's time limit is kept.",
+  "admin.bulk.apply": "{count, plural, one {Change # screen} other {Change # screens}}",
+  "admin.bulk.applying": "{count, plural, one {Changing # screen…} other {Changing # screens…}}",
+  "admin.bulk.applied": "{count, plural, one {Changed # screen.} other {Changed # screens.}}",
+  "admin.bulk.someFailed": "{count, plural, one {Changed # screen.} other {Changed # screens.}} Not changed: {names}"
+}

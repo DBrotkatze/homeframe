@@ -437,7 +437,7 @@ async def publish_dashboard(
         )
     previous = ctx.dashboards.get_published(dashboard_id)
     try:
-        published = ctx.dashboards.publish(dashboard_id)
+        published = ctx.dashboards.publish(dashboard_id, by=getattr(_admin, "id", None))
     except RecordNotFound as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Dashboard not found"
@@ -479,12 +479,34 @@ def list_versions(
     ctx: AppContext = Depends(get_context),
     _admin: User = Depends(require_admin),
 ) -> dict:
-    return {
-        "versions": [
-            {"version": d.version, "updated_at": d.updated_at, "name": d.name}
-            for d in ctx.dashboards.list_versions(dashboard_id)
-        ]
-    }
+    """The published versions, newest first, each with who published it and
+    what it changed from the version before it (#359): the tiles added, taken
+    off, moved, resized, hidden or shown, by label, and a new name."""
+    from homeframe.core import board_history
+
+    return {"versions": board_history.versions(ctx, dashboard_id)}
+
+
+@router.get("/dashboards/{dashboard_id}/versions/{version}")
+def get_version(
+    dashboard_id: str,
+    version: int,
+    ctx: AppContext = Depends(get_context),
+    _admin: User = Depends(require_admin),
+) -> dict:
+    """One kept version, to look at before rolling back to it (#359): the
+    board's window, arrangement and named pages as that version had them,
+    for the admin's framed preview (`?draft=1&arrange=draft`,
+    runtime/preview-arrange.js), the entities it reads, and what rolling back
+    would change on the screens now. Nothing is saved or published."""
+    from homeframe.core import board_history
+
+    found = board_history.preview(ctx, dashboard_id, version)
+    if found is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"No version {version} of this board"
+        )
+    return found
 
 
 @router.post("/dashboards/{dashboard_id}/rollback/{version}")
@@ -498,7 +520,7 @@ async def rollback_dashboard(
     if snapshot is not None:
         refuse_grid(snapshot)
     try:
-        restored = ctx.dashboards.rollback(dashboard_id, version)
+        restored = ctx.dashboards.rollback(dashboard_id, version, by=getattr(_admin, "id", None))
     except RecordNotFound as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     # A rollback is a publish in the other direction, so panels have to hear

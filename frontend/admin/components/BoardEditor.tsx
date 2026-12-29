@@ -17,13 +17,16 @@ import { since } from './PanelHealth';
 import { DevicePreview, StageStrip, type DeviceKind, type Stage } from './ui/DevicePreview';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { useEditor } from '../state/useEditor';
-import type { Arrange, ArrangeContext, Dashboard, DeviceProfile } from '../types';
+import type { Arrange, ArrangeContext, Dashboard, DeviceProfile, EntityInfo } from '../types';
 import { isolate } from '../../src/core/format.js';
-import { formatLocale, t } from '../../src/core/i18n.js';
+import { t } from '../../src/core/i18n.js';
 import { resolveArrange, shapeOf } from '../../src/core/arrange.js';
 import { BoardArrange, restoreScope, scopeArranged, type ArrangeScope } from './BoardArrange';
 import { BoardCustomTiles } from './tiles/BoardCustomTiles';
 import { BoardNamedPages } from './BoardNamedPages';
+import { VersionBar } from './BoardHistory';
+import { entityLabel, loadEntities } from './EntityPicker';
+import { swapTileDevice } from '../lib/swapTile';
 import { BoardProposalNote, proposalContent, withProposal, type ProposalContent } from './BoardProposal';
 
 /** Arrange mode's preview shapes (#121): the board's own screen, and the glasses
@@ -409,6 +412,7 @@ export function BoardEditor({
           <Button
             size="sm"
             onClick={save}
+            data-save-shortcut=""
             state={busy === 'save' ? 'loading' : 'idle'}
             disabled={busy !== null && busy !== 'save'}
           >
@@ -489,6 +493,9 @@ export function BoardEditor({
 
       {versions && (
         <VersionBar
+          boardId={editor.dashboard.id}
+          boardName={editor.dashboard.name}
+          profile={profile}
           versions={versions}
           onRollback={async (version) => {
             // A rollback is a publish: the walls change. Asked, by version,
@@ -586,6 +593,19 @@ export function BoardEditor({
               dashboard={editor.dashboard}
               context={named}
               onChange={(arrange) => editor.setMeta({ arrange })}
+              onSwap={async (key, entityId) => {
+                // Checked against what Home Assistant has, when that can be read (#359).
+                const list = await loadEntities().catch(() => [] as EntityInfo[]);
+                const found = list.find((entity) => entity.entity_id === entityId.trim());
+                const swapped = swapTileDevice(editor.dashboard, key, entityId, {
+                  known: new Set(list.map((entity) => entity.entity_id)),
+                  label: found ? entityLabel(found, found.entity_id) : undefined,
+                });
+                if ('refused' in swapped) return t(`admin.arrange.swap.refused.${swapped.refused}`);
+                // One change, one undo step: the tile's device and its arrangement's key together.
+                editor.commit((draft) => Object.assign(draft, { pages: swapped.pages, arrange: swapped.arrange }));
+                return null;
+              }}
               scope={scope}
               onScope={(next) => {
                 setScope(next);
@@ -706,45 +726,6 @@ function ValidationBar({
             {validation.issues.map((issue, index) => (
               <li key={index} className={issue.severity === 'error' ? 'text-alert' : issue.severity === 'warning' ? 'text-warn' : undefined}>
                 {issue.message}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <Button variant="quiet" size="tiny" onClick={onDismiss}>
-        {t('admin.board.dismiss')}
-      </Button>
-    </div>
-  );
-}
-
-/** Published versions, newest first, each with its one verb. */
-function VersionBar({
-  versions,
-  onRollback,
-  onDismiss,
-}: {
-  versions: VersionSummary[];
-  onRollback: (version: number) => void;
-  onDismiss: () => void;
-}) {
-  return (
-    <div className={`hda-note ${NOTE}`} role="region" aria-label={t('admin.board.versions')}>
-      <div className={NOTE_BODY}>
-        <p>
-          <strong>{t('admin.board.versions')}</strong>
-          {versions.length === 0 && <span className="text-ink-2 tabular-nums">{t('admin.board.versions.none')}</span>}
-        </p>
-        {versions.length > 0 && (
-          <ul className={`${NOTE_LIST} tabular-nums [&>li]:inline-flex [&>li]:items-center [&>li]:gap-2xs`}>
-            {versions.map((version) => (
-              <li key={version.version}>
-                <span>
-                  {t('admin.board.version', { version: version.version, at: new Date(version.updated_at).toLocaleString(formatLocale()) })}
-                </span>
-                <Button variant="quiet" size="tiny" onClick={() => onRollback(version.version)}>
-                  {t('admin.board.rollback')}
-                </Button>
               </li>
             ))}
           </ul>

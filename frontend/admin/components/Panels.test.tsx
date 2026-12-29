@@ -273,3 +273,51 @@ describe('the token is shown exactly once (FR-SEC-2)', () => {
   });
 
 });
+
+describe('a house with many screens (#359)', () => {
+  const many = Array.from({ length: 7 }, (_, n) => ({
+    ...KITCHEN, id: `wall${n + 1}`, name: `Wall ${n + 1}`, revision: n + 1,
+    room_id: n < 2 ? 'kitchen' : null,
+  }));
+
+  it('has no search or tick boxes for a few screens', async () => {
+    render(<Panels dashboards={DASHBOARDS} />, { wrapper: House });
+    await row('Kitchen');
+    expect(document.querySelector('[data-list-tools]')).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /^Tick / })).toBeNull();
+  });
+
+  it('finds, filters and orders a long list, and the count says what is shown', async () => {
+    mocks.listPanels.mockResolvedValue({ panels: many });
+    render(<Panels dashboards={DASHBOARDS} />, { wrapper: House });
+    await row('Wall 7');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'wall 1' } });
+    expect(screen.getByText('Wall 1')).toBeTruthy();
+    expect(screen.queryByText('Wall 2')).toBeNull();
+    expect(document.querySelector('[data-list-count]')!.textContent).toBe('1 of 7');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Show'), { target: { value: 'noRoom' } });
+    expect(screen.queryByText('Wall 1')).toBeNull();
+    expect(screen.getByText('Wall 3')).toBeTruthy();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nothing like it' } });
+    expect(screen.getByText('Nothing here matches. Clear the search or show all.')).toBeTruthy();
+  });
+
+  it('ticks screens and gives the ticked ones one text size, each with its own revision', async () => {
+    mocks.listPanels.mockResolvedValue({ panels: many });
+    mocks.updatePanel.mockResolvedValue({});
+    render(<Panels dashboards={DASHBOARDS} />, { wrapper: House });
+    await row('Wall 7');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Tick Wall 2' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Tick Wall 5' }));
+    expect(screen.getByText('2 screens ticked')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('What to change'), { target: { value: 'text' } });
+    fireEvent.change(screen.getByLabelText('Text size'), { target: { value: 'larger' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Change 2 screens' }));
+    await screen.findByText('Changed 2 screens.');
+    expect(mocks.updatePanel.mock.calls).toEqual([
+      ['wall2', { text_size: 'larger' }, 2],
+      ['wall5', { text_size: 'larger' }, 5],
+    ]);
+  });
+});

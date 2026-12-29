@@ -128,6 +128,27 @@ async def list_groups(
     return {"groups": group_members(states)}
 
 
+@router.get("/uses")
+def device_uses(
+    entity_id: str | None = Query(default=None, max_length=255),
+    ctx: AppContext = Depends(get_context),
+    _admin: User = Depends(require_admin),
+) -> dict:
+    """Where each device is used (#359, core/device_uses.py): the boards, rules,
+    alerts and screens that name it, for Jump to and the device picker. One
+    entity with `entity_id`; every entity something names without."""
+    from homeframe.core import device_uses as uses_core
+
+    if entity_id is not None:
+        if not ENTITY_ID_RE.match(entity_id):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Not a Home Assistant entity id",
+            )
+        return {"uses": {entity_id: uses_core.uses_of(ctx, entity_id)}}
+    return {"uses": uses_core.all_uses(ctx)}
+
+
 @router.get("/areas")
 def list_areas(
     ctx: AppContext = Depends(get_context),

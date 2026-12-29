@@ -31,6 +31,14 @@ import { Blocks, CircleHelp, DoorOpen, Ellipsis, House, Monitor, Palette, Search
 import { isOn, useFeatures } from './features/useFeatures';
 import { openHelp } from './help/HelpSheet';
 import { JUMP_PLACES } from '../lib/jumpIndex';
+import { deviceMatches } from '../lib/jumpDevices';
+import { loadDeviceUses } from '../lib/deviceUses';
+import { useShowIds } from '../lib/showIds';
+import { loadEntities } from './EntityPicker';
+import { openDeviceUses } from './DeviceUses';
+import { openShortcuts, typingIn } from './Shortcuts';
+import type { DeviceUse } from '../api';
+import type { EntityInfo } from '../types';
 import { highlightArrival, slideIn } from '../lib/motion';
 import { registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
 // The admin's words (docs/TRANSLATING.md); the screens' are bundled with
@@ -394,17 +402,71 @@ export function Shell({
     return () => { live = false; };
   }, [jumping, loaded, loadJumpTargets]);
 
+  // Devices for Jump to (#359): every entity and where each is used, read the
+  // first time the palette opens; typing a kind or an exact id lists them.
+  const [devices, setDevices] = useState<{ entities: EntityInfo[]; uses: Record<string, DeviceUse[]> | null } | null>(null);
+  useEffect(() => {
+    if (!jumping || devices) return;
+    let live = true;
+    Promise.all([loadEntities().catch(() => [] as EntityInfo[]), loadDeviceUses()])
+      .then(([entities, uses]) => { if (live) setDevices({ entities, uses }); });
+    return () => { live = false; };
+  }, [jumping, devices]);
+  const withIds = useShowIds();
+  const searchDevices = useCallback((typed: string): JumpTarget[] => (devices ? deviceMatches(typed, devices.entities, devices.uses, withIds) : [])
+    .map((device) => ({
+      group: t('admin.jump.group.devices'),
+      label: device.label,
+      detail: device.detail,
+      keywords: device.keywords,
+      onPick: () => openDeviceUses(device.id, device.label),
+    })), [devices, withIds]);
+
+  // Where the cursor was when Jump to opened: it goes back there when the
+  // palette closes without going anywhere (#359).
+  const returnTo = useRef<HTMLElement | null>(null);
+  const openJump = useCallback(() => {
+    const active = document.activeElement;
+    returnTo.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    setJumping(true);
+  }, []);
+  const closeJump = useCallback((picked = false) => {
+    setJumping(false);
+    const back = returnTo.current;
+    returnTo.current = null;
+    if (!picked && back?.isConnected) window.setTimeout(() => back.focus({ preventScroll: true }), 0);
+  }, []);
+  const jumpOpen = useRef(jumping);
+  jumpOpen.current = jumping;
+
   // ⌘K / Ctrl+K opens the palette from anywhere; Escape inside it closes it.
+  // "?" lists the shortcuts; ⌘S / Ctrl+S presses the page's one Save (#359).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      const mod = event.metaKey || event.ctrlKey;
+      if (mod && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setJumping((open) => !open);
+        if (jumpOpen.current) closeJump();
+        else openJump();
+        return;
+      }
+      if (event.defaultPrevented) return;
+      if (event.key === '?' && !mod && !event.altKey && !typingIn(event.target)) {
+        event.preventDefault();
+        openShortcuts();
+        return;
+      }
+      if (mod && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 's') {
+        // The board editor saves itself from its own keys outside a field.
+        if (!typingIn(event.target) && document.querySelector('[data-board-editor]')) return;
+        // The browser's "save this page" is never what is meant here.
+        event.preventDefault();
+        pressSave();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [openJump, closeJump]);
 
   const attention = vitals.attention ?? 0;
   const [more, setMore] = useState(false);
@@ -436,7 +498,7 @@ export function Shell({
         <button
           type="button"
           className="hda-jump"
-          onClick={() => setJumping(true)}
+          onClick={openJump}
           aria-haspopup="dialog"
           aria-expanded={jumping}
           aria-label={t('admin.nav.jump.label')}
@@ -519,7 +581,7 @@ export function Shell({
           <span>Homeframe</span>
         </a>
         <div className="hda-topbar__end">
-          <button type="button" className="hda-btn hda-btn--quiet hda-btn--icon" aria-label={t('admin.nav.jump.label')} onClick={() => setJumping(true)}>
+          <button type="button" className="hda-btn hda-btn--quiet hda-btn--icon" aria-label={t('admin.nav.jump.label')} onClick={openJump}>
             <Search aria-hidden="true" />
           </button>
           <button type="button" className="hda-btn hda-btn--quiet hda-btn--icon" aria-label={t('admin.help.open')} aria-haspopup="dialog" onClick={() => openHelp()}>
@@ -599,10 +661,19 @@ export function Shell({
               keywords: t(`admin.jump.${place.id}.words`).split(','),
               onPick: () => { window.location.hash = place.hash; },
             })),
+            // The shortcuts and the Show ids switch (#359), for somebody who does not know "?" yet.
+            {
+              group: t('admin.jump.group'),
+              label: t('admin.jump.keys.title'),
+              detail: t('admin.jump.keys.where'),
+              keywords: t('admin.jump.keys.words').split(','),
+              onPick: () => openShortcuts(),
+            },
             ...jumpTargets,
             ...(loaded ?? []),
           ]}
-          onClose={() => setJumping(false)}
+          search={searchDevices}
+          onClose={closeJump}
         />
       ) : null}
     </div>
@@ -619,10 +690,14 @@ export function Shell({
  */
 export function JumpPalette({
   targets,
+  search,
   onClose,
 }: {
   targets: JumpTarget[];
-  onClose: () => void;
+  /** More targets for what was typed (#359): the devices of a kind, or one by its exact id. */
+  search?: (typed: string) => JumpTarget[];
+  /** `picked`: it closed by going somewhere, so the cursor is not put back. */
+  onClose: (picked?: boolean) => void;
 }) {
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
@@ -632,14 +707,14 @@ export function JumpPalette({
     inputRef.current?.focus();
   }, []);
 
-  const matches = useMemo(() => jumpMatches(targets, query), [targets, query]);
+  const matches = useMemo(() => jumpMatches([...targets, ...(search?.(query) ?? [])], query), [targets, search, query]);
 
   // The cursor has to stay on a real row as the list shrinks.
   const selected = Math.min(cursor, Math.max(matches.length - 1, 0));
 
   const pick = (target: JumpTarget | undefined) => {
     if (!target) return;
-    onClose();
+    onClose(true);
     target.onPick();
     // What it landed on is highlighted once it is drawn (#373).
     highlightArrival();
@@ -719,6 +794,21 @@ export function JumpPalette({
       </div>
     </div>
   );
+}
+
+/**
+ * ⌘S / Ctrl+S (#359): presses the page's Save, the one button marked
+ * `data-save-shortcut` that can be seen and pressed now (the board editor's,
+ * a TV's, a screen's settings). A page with none does nothing.
+ */
+export function pressSave(root: ParentNode = document): boolean {
+  const button = [...root.querySelectorAll<HTMLButtonElement>('[data-save-shortcut]')]
+    .find((candidate) => !candidate.disabled && candidate.getAttribute('aria-disabled') !== 'true'
+      // A Save on a tab not shown is not the page's (an older browser: every one counts).
+      && (candidate.checkVisibility?.() ?? true));
+  if (!button) return false;
+  button.click();
+  return true;
 }
 
 /**

@@ -1,0 +1,20 @@
+{
+  "admin.bulk.region": "Mehrere Bildschirme ändern",
+  "admin.bulk.hint": "Hake Bildschirme an, um sie alle auf einmal zu ändern.",
+  "admin.bulk.ticked": "{count, plural, one {# Bildschirm angehakt} other {# Bildschirme angehakt}}",
+  "admin.bulk.tickAll": "{count, plural, one {Den einen anhaken} other {Alle # anhaken}}",
+  "admin.bulk.clear": "Alle abhaken",
+  "admin.bulk.tick": "{name} anhaken",
+  "admin.bulk.title": "{count, plural, one {# Bildschirm ändern} other {# Bildschirme ändern}}",
+  "admin.bulk.what": "Was ändern",
+  "admin.bulk.kind.night": "Nachtzeiten",
+  "admin.bulk.kind.theme": "Design",
+  "admin.bulk.kind.text": "Textgröße",
+  "admin.bulk.kind.profile": "Wer ihn nutzt",
+  "admin.bulk.theme.follow": "Raum und Haus folgen",
+  "admin.bulk.profile.hint": "Was eine Person an diesen Bildschirmen tun darf. Die Frist für Gäste bleibt.",
+  "admin.bulk.apply": "{count, plural, one {# Bildschirm ändern} other {# Bildschirme ändern}}",
+  "admin.bulk.applying": "{count, plural, one {# Bildschirm wird geändert…} other {# Bildschirme werden geändert…}}",
+  "admin.bulk.applied": "{count, plural, one {# Bildschirm geändert.} other {# Bildschirme geändert.}}",
+  "admin.bulk.someFailed": "{count, plural, one {# Bildschirm geändert.} other {# Bildschirme geändert.}} Nicht geändert: {names}"
+}

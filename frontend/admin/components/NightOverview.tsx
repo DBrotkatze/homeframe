@@ -8,6 +8,9 @@
  * section, each line in plain words with a link to where it is changed. The
  * board's line is the board editor's own summary (Appearance.tsx
  * `nightSummary`), so the two always say the same thing.
+ *
+ * Past `MANY` screens (#359) each has a tick box, and the ticked ones take the
+ * same night hours at once (screen/BulkScreens.tsx).
  */
 
 import { useEffect, useState } from 'react';
@@ -19,6 +22,8 @@ import { formatTime } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 import { nightSummary } from '../lib/night';
 import { EntityName } from './EntityPicker';
+import { BulkScreens, TickScreen } from './screen/BulkScreens';
+import { MANY } from '../lib/listTools';
 
 /** "22:00" in the house's clock: 10:00 PM, or 22:00. */
 function clock(value: string): string {
@@ -50,6 +55,11 @@ function ScreenNight({ panel }: { panel: PanelInfo }) {
 export function NightOverview() {
   const [boards, setBoards] = useState<Dashboard[] | null>(null);
   const [panels, setPanels] = useState<PanelInfo[] | null>(null);
+  const readPanels = (live: () => boolean = () => true) => {
+    Promise.resolve().then(() => api.listPanels())
+      .then(({ panels: list }) => { if (live()) setPanels(list); })
+      .catch(() => { if (live()) setPanels((current) => current ?? []); });
+  };
 
   useEffect(() => {
     let live = true;
@@ -59,11 +69,11 @@ export function NightOverview() {
         .map((board) => api.getDashboard(board.id).catch(() => null))))
       .then((list) => { if (live) setBoards(list.filter((board): board is Dashboard => board !== null)); })
       .catch(() => { if (live) setBoards([]); });
-    Promise.resolve().then(() => api.listPanels())
-      .then(({ panels: list }) => { if (live) setPanels(list); })
-      .catch(() => { if (live) setPanels([]); });
+    readPanels(() => live);
     return () => { live = false; };
   }, []);
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
+  const ticking = (panels?.length ?? 0) > MANY;
 
   return (
     <div className="grid gap-md" data-night-overview="">
@@ -91,9 +101,17 @@ export function NightOverview() {
         <p className="m-0 text-xs text-ink-2">{t('admin.nightHome.screensHint')}</p>
         {panels === null ? <p className="hda-empty m-0">{t('admin.nightHome.loading')}</p>
           : panels.length === 0 ? <p className="m-0 text-sm text-ink-2">{t('admin.nightHome.noScreens')}</p> : (
+            <>
+            {ticking ? <BulkScreens panels={panels} ticked={ticked} onTicked={setTicked} onApplied={() => readPanels()} only="night" /> : null}
             <ul className={LIST}>
               {panels.map((panel) => (
                 <li key={panel.id} className={ROW} data-night-screen={panel.id}>
+                  {ticking ? <TickScreen panel={panel} ticked={ticked.has(panel.id)} onTick={(on) => setTicked((current) => {
+                    const next = new Set(current);
+                    if (on) next.add(panel.id);
+                    else next.delete(panel.id);
+                    return next;
+                  })} /> : null}
                   <b dir="auto">{panel.name}</b>
                   <span className="min-w-0 flex-[1_1_20rem]"><ScreenNight panel={panel} /></span>
                   <a className="hda-btn hda-btn--sm" href={`#/screens/panel/${encodeURIComponent(panel.id)}`}
@@ -103,6 +121,7 @@ export function NightOverview() {
                 </li>
               ))}
             </ul>
+            </>
           )}
       </div>
     </div>

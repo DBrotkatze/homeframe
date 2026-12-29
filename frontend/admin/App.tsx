@@ -17,6 +17,9 @@ import { usePageTop } from './lib/pageTop';
 import { useAdminEvents } from './hooks/useAdminEvents';
 import { useAdminWords } from './hooks/useAdminWords';
 import { HelpHost, openHelp } from './components/help/HelpSheet';
+import { ShortcutsHost } from './components/Shortcuts';
+import { DeviceUsesHost } from './components/DeviceUses';
+import { useShowIds } from './lib/showIds';
 import { installUnsavedGuard } from './hooks/useUnsavedGuard';
 import { SettingsSection } from './components/Settings';
 import { wearFace } from './components/HouseAppearance';
@@ -101,6 +104,8 @@ export function App() {
   const [section, setSection] = useSection();
   // The rest of the hash: the section's tab, or a drill-down inside it.
   const [route, go] = useSubRoute(section);
+  // Names everywhere; ids beside them only with "Show ids" on (#359).
+  const withIds = useShowIds();
   // Every page opens at its top (#356): a section, a tab or an item's page.
   usePageTop(`${section}/${route.join('/')}`);
   /**
@@ -327,8 +332,9 @@ export function App() {
     ...dashboards.filter(isWindowBoard).map((dashboard) => ({
       group: t('admin.jump.group.boards'),
       label: dashboard.name,
-      detail: dashboard.id,
-      mono: true,
+      ...(withIds ? { detail: dashboard.id, mono: true } : {}),
+      // Its id still finds it, shown or not.
+      keywords: [dashboard.id],
       onPick: () => openBoard(dashboard.id),
     })),
     // Every screen, whatever kind: walls, tablets, TVs, e-ink.
@@ -375,6 +381,8 @@ export function App() {
       <ConfirmHost />
         <UndoHost />
       <HelpHost />
+      <ShortcutsHost />
+      <DeviceUsesHost />
       <div className="hda-page">
         {!drilled && <PageHead title={meta.label} hint={meta.hint} />}
         {!drilled && <SectionTabs section={meta} value={tab} onChange={go} />}

@@ -46,6 +46,9 @@ export const dashboardsApi = {
     ),
   listVersions: (id: string) =>
     request<{ versions: VersionSummary[] }>('GET', `/api/dashboards/${id}/versions`),
+  /** One kept version, to look at before rolling back to it (#359); nothing is saved. */
+  getVersion: (id: string, version: number) =>
+    request<VersionPreview>('GET', `/api/dashboards/${id}/versions/${version}`),
   rollback: (id: string, version: number) =>
     request<{ ok: boolean; version: number }>('POST', `/api/dashboards/${id}/rollback/${version}`),
   validate: (id: string) =>
@@ -144,6 +147,48 @@ export interface VersionSummary {
   version: number;
   updated_at: string;
   name: string;
+  /** Who published it (#359): an account, an API key, Homeframe itself; null from before it was kept. */
+  by?: string | null;
+  by_name?: string | null;
+  /** The version a rollback put back. */
+  restored_from?: number | null;
+  /** The version the screens show now. */
+  live?: boolean;
+  /** What it changed from the version before it. */
+  changes?: VersionChanges;
+}
+
+/** What a version changed (backend core/board_history.py), by tile label. */
+export interface VersionChanges {
+  count: number;
+  /** The board's first version: where it started. */
+  first?: boolean;
+  added?: string[];
+  copied?: string[];
+  removed?: string[];
+  moved?: string[];
+  resized?: string[];
+  hidden?: string[];
+  shown?: string[];
+  pinned?: string[];
+  unpinned?: string[];
+  renamed?: { from: string; to: string };
+  /** Its look, its night or another of its settings changed. */
+  settings?: boolean;
+}
+
+export interface VersionPreview {
+  version: number;
+  name: string;
+  updated_at: string;
+  by_name?: string | null;
+  window: Record<string, unknown> | null;
+  arrange: Arrange | null;
+  named_pages: unknown;
+  entity_ids: string[];
+  profile_id: string;
+  /** What rolling back to it would change on the screens now. */
+  rollback_changes: VersionChanges;
 }
 
 export interface ValidationIssue {

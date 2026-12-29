@@ -154,5 +154,18 @@
   "admin.arrange.onlyWhenRule": "بشرط {rule}",
   "admin.arrange.kind.sports": "الرياضة",
   "admin.arrange.kind.packages": "الطرود",
-  "admin.arrange.mode.tiles": "المربعات والمشاهد"
+  "admin.arrange.mode.tiles": "المربعات والمشاهد",
+  "admin.arrange.swap.button": "تغيير الجهاز",
+  "admin.arrange.swap.open": "تغيير الجهاز خلف {label}",
+  "admin.arrange.swap.label": "جهاز جديد لـ {label}",
+  "admin.arrange.swap.hint": "معرّفه الدقيق من Home Assistant، من نوع الجهاز نفسه. تحتفظ البلاطة بمكانها وحجمها وقاعدتها.",
+  "admin.arrange.swap.apply": "تغيير",
+  "admin.arrange.swap.cancel": "إلغاء",
+  "admin.arrange.swap.done": "تعرض {label} الجهاز الجديد الآن. احفظ للإبقاء عليه.",
+  "admin.arrange.swap.refused.notAnId": "هذا ليس معرّف جهاز. يبدو مثل light.kitchen.",
+  "admin.arrange.swap.refused.otherKind": "هذا نوع آخر من الأجهزة. لا تُستبدل البلاطة إلا بجهاز من نوعها.",
+  "admin.arrange.swap.refused.same": "تعرض البلاطة هذا الجهاز بالفعل.",
+  "admin.arrange.swap.refused.onBoard": "في اللوحة بلاطة لهذا الجهاز بالفعل.",
+  "admin.arrange.swap.refused.noTile": "لم تعد هذه البلاطة على اللوحة.",
+  "admin.arrange.swap.refused.unknown": "لا يوجد في Home Assistant جهاز بهذا المعرّف."
 }
