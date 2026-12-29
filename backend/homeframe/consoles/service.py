@@ -59,6 +59,8 @@ log = get_logger(__name__)
 SETUP_ID = "console_time"
 #: Who was picked on the chart, by console, and the day they were picked.
 PICKS_ID = "console_time_picks"
+#: Each console's own limit before "limit" set it to 0, and that day.
+LIMITS_ID = "console_time_limits"
 #: How often a console that is on is counted and looked at.
 TICK_SECONDS = 15.0
 #: How long "time is up" shows before the admin's action is taken.
@@ -87,8 +89,6 @@ class _Told:
     up_phone: bool = False
     acted: bool = False
     shown: str = ""  # the alert up now: "warn", "up", "" none
-    # The console's own limit before "limit" set it to 0: put back when time is added.
-    limit_was: str | None = None
 
 
 class ConsoleTime:
@@ -101,6 +101,8 @@ class ConsoleTime:
         self._since: dict[str, float] = {}
         # Console id -> who was picked on the chart, until it goes off (kept: `PICKS_ID`).
         self._picked: dict[str, str] = self._read_picks()
+        # Console id -> its own limit before "limit" set it to 0 (kept: `LIMITS_ID`).
+        self._limits_day, self._limits = self._read_limits()
         # Player -> up to when (on `clock`) their play is counted: one kid on two
         # consoles at once is counted once.
         self._credited: dict[str, float] = {}
@@ -166,6 +168,40 @@ class ConsoleTime:
         if record.get("day") != self._today() or not isinstance(picks, dict):
             return {}
         return {str(k): str(v) for k, v in picks.items() if isinstance(v, str) and v}
+
+    def _read_limits(self) -> tuple[str, dict[str, str]]:
+        """The limits to put back, today's only: Nintendo's own day starts
+        over with the parents' own setting."""
+        today = self._today()
+        try:
+            record = self._col.get(LIMITS_ID)
+        except RecordNotFound:
+            return today, {}
+        except StorageError as exc:
+            log.error("console_limits_unreadable", error=str(exc))
+            return today, {}
+        values = record.get("values")
+        if record.get("day") != today or not isinstance(values, dict):
+            return today, {}
+        return today, {str(k): str(v) for k, v in values.items()
+                       if isinstance(v, str | int | float)}
+
+    def _fresh_limits(self) -> bool:
+        """False, with them dropped, when the kept limits are another day's."""
+        if self._limits_day == self._today():
+            return True
+        if self._limits:
+            self._limits.clear()
+            self._keep_limits()
+        self._limits_day = self._today()
+        return False
+
+    def _keep_limits(self) -> None:
+        self._limits_day = self._today()
+        try:
+            self._col.put(LIMITS_ID, {"day": self._limits_day, "values": dict(self._limits)})
+        except StorageError as exc:
+            log.error("console_limits_unsaved", error=str(exc))
 
     def _keep_picks(self) -> None:
         try:
@@ -340,15 +376,13 @@ class ConsoleTime:
             if told.shown:
                 told.shown = ""
                 self._clear_alert(console.id)
-            if told.acted:
-                self._unlimit(console, told)
+            self._unlimit(console)
             told.warned = False
             told.up_at = None
             told.acted = False
             return
         if day.get("open"):
-            if told.acted:
-                self._unlimit(console, told)
+            self._unlimit(console)
             told.up_at = None
             told.acted = False
             if not told.warned:
@@ -365,8 +399,14 @@ class ConsoleTime:
             return
         if console.action != "none" and not told.acted and now - told.up_at >= GRACE_SECONDS:
             told.acted = True
-            if console.action == "limit":
-                told.limit_was = self._state_of_entity(console.action_entity) or None
+            self._fresh_limits()
+            if console.action == "limit" and console.id not in self._limits:
+                # Kept, so a restart still puts it back; a second time up
+                # today (the limit at 0 already) keeps the first value.
+                was = self._state_of_entity(console.action_entity)
+                if was:
+                    self._limits[console.id] = was
+                    self._keep_limits()
             self._act(console, player)
 
     def _tag(self) -> str:
@@ -480,12 +520,16 @@ class ConsoleTime:
 
         self._spawn(run())
 
-    def _unlimit(self, console: Console, told: _Told) -> None:
+    def _unlimit(self, console: Console) -> None:
         """Time was added after "limit" set the console's own limit to 0: its
-        limit as it was before, so the game can go on. Nothing to put back
-        when it wasn't known."""
-        was, told.limit_was = told.limit_was, None
-        if console.action != "limit" or was is None:
+        limit as it was before (kept in `LIMITS_ID`, so a restart in between
+        still knows it), so the game can go on. Nothing to put back when it
+        wasn't known, or was another day's."""
+        if console.id not in self._limits or not self._fresh_limits():
+            return
+        was = self._limits.pop(console.id)
+        self._keep_limits()
+        if console.action != "limit":
             return
         try:
             value = float(was)

@@ -48,6 +48,8 @@ import kotlinx.serialization.Serializable
  */
 @Serializable data class KidTimeSaved(
     val info: KidTimeInfo? = null, val unreported: Map<String, Long> = emptyMap(), val unconfirmed_s: Long = 0,
+    /** The server's clock less this TV's, from the last block straight from the server (#367). */
+    val skew_ms: Long = 0,
 )
 
 /** What the app in front means: let it be, count it, or take the TV home and say why. */
@@ -68,12 +70,22 @@ object KidTimeLogic {
 
     /** Seconds [kid] has left now: the server's, less what this TV counted that the server has
      *  not counted yet ([unconfirmedS] sent, [unreportedMs] not sent), and never past their
-     *  bedtime at [nowMs] (#367: so a TV off the network stops at bedtime too). Never below zero. */
+     *  bedtime at [nowMs], the server's time ([serverNow]; #367: so a TV off the network, or with
+     *  a wrong clock, stops at bedtime too). Never below zero. */
     fun leftSeconds(kid: KidDay, unconfirmedS: Long, unreportedMs: Long, nowMs: Long = 0L): Long {
         val left = maxOf(0L, kid.left_s - unconfirmedS - unreportedMs / 1000)
         if (kid.ends_ms <= 0 || nowMs <= 0) return left
         return minOf(left, maxOf(0L, (kid.ends_ms - nowMs) / 1000))
     }
+
+    /** How far the server's clock is ahead of this TV's (#367), from a block straight from the
+     *  server ([KidTimeInfo.at_ms]) received at [localMs]: so a TV whose clock is wrong still
+     *  stops at bedtime. 0 for a block with no stamp. A cached block's stamp is old: not used. */
+    fun skew(info: KidTimeInfo?, localMs: Long): Long =
+        if (info == null || info.at_ms <= 0 || localMs <= 0) 0 else info.at_ms - localMs
+
+    /** The server's time now, by this TV's clock [localMs] and the [skewMs] last measured. */
+    fun serverNow(localMs: Long, skewMs: Long): Long = localMs + skewMs
 
     /** Whether [kid]'s bedtime has come at [nowMs]: the server said so, or its time has passed. */
     fun bedtime(kid: KidDay, nowMs: Long): Boolean =

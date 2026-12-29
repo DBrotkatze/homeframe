@@ -426,3 +426,48 @@ def test_one_kid_on_two_consoles_counts_once_two_kids_each(house) -> None:
     play(house, 300)
     assert house.ledger.state(ROBIN, "console")["used_s"] == 720
     assert house.ledger.state(SAM, "console")["used_s"] == 300
+
+
+async def test_the_switchs_own_limit_comes_back_after_a_restart(house) -> None:
+    house.consoles._loop = asyncio.get_running_loop()  # noqa: SLF001
+    limit = "number.switch_max_screentime_today"
+    house.ledger.save_rule(minutes(daily=10))
+    setup = ConsoleSetup(consoles=[ps5(id="switch", name="Switch", entity_id="switch.switch_plug",
+                                       action="limit", action_entity=limit)])
+    house.consoles.save(setup)
+    house.states.values["switch.switch_plug"] = "on"
+    house.states.values[limit] = "90"
+    house.consoles.look()
+    play(house, 10 * 60)
+    play(house, GRACE_SECONDS + 1)
+    await settle()
+    house.states.values[limit] = "0"
+    # A restart: the new service still knows the 90, and a second time up keeps it.
+    again = ConsoleTime(house.ctx, clock=house.tick)
+    again._loop = asyncio.get_running_loop()  # noqa: SLF001
+    house.ctx._console_time = again  # noqa: SLF001
+    again.look()
+    house.tick.at += GRACE_SECONDS + 1
+    again.look()
+    await settle()
+    house.ledger.grant(ROBIN, "console", 15, source="override", by="panel:hall",
+                       approved_by="alex")
+    again.look()
+    await settle()
+    assert house.services.calls[-1] == (
+        "number", "set_value", {"entity_id": limit}, {"value": 90.0}, "console_time")
+    # Once put back, it's gone from the store.
+    assert ConsoleTime(house.ctx, clock=house.tick)._limits == {}  # noqa: SLF001
+
+
+def test_another_days_kept_limit_is_dropped(house) -> None:
+    from homeframe.consoles.service import LIMITS_ID
+
+    house.consoles._col.put(LIMITS_ID, {"day": "2026-11-03", "values": {"switch": "90"}})  # noqa: SLF001
+    assert ConsoleTime(house.ctx, clock=house.tick)._limits == {}  # noqa: SLF001
+    house.consoles._col.put(LIMITS_ID, {"day": "2026-11-04", "values": {"switch": "90"}})  # noqa: SLF001
+    kept = ConsoleTime(house.ctx, clock=house.tick)
+    assert kept._limits == {"switch": "90"}  # noqa: SLF001
+    house.ledger._clock.at += timedelta(days=1)  # noqa: SLF001
+    assert kept._fresh_limits() is False  # noqa: SLF001
+    assert kept._limits == {}  # noqa: SLF001

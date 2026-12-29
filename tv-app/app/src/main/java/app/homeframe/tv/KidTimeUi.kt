@@ -35,7 +35,7 @@ import kotlinx.coroutines.delay
 
 /** What a kid's face says beside their name. */
 @Composable
-fun kidStateWords(kid: KidDay, leftS: Long?): String = when (KidTimeLogic.state(kid, System.currentTimeMillis())) {
+fun kidStateWords(kid: KidDay, leftS: Long?): String = when (KidTimeLogic.state(kid, KidTime.serverNow())) {
     "free" -> stringResource(R.string.kid_time_no_limit)
     "chores" -> stringResource(R.string.kid_time_after_chores)
     "bedtime" -> stringResource(R.string.kid_time_bedtime)
@@ -112,7 +112,7 @@ fun KidTimeScreen(look: Look, activity: HomeActivity) {
             val shown = if (kid == null) null else why
             when (shown) {
                 KidVerdict.TIME_UP -> {
-                    val bed = KidTimeLogic.bedtime(kid!!, System.currentTimeMillis())
+                    val bed = KidTimeLogic.bedtime(kid!!, KidTime.serverNow())
                     T(stringResource(if (bed) R.string.kid_time_bedtime_title else R.string.kid_time_up_title, kid.name),
                         40, look.text, FontWeight.Medium, maxLines = 2)
                     Spacer(Modifier.height(10.dp))
