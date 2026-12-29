@@ -304,6 +304,8 @@ export function installPhone(w, doc = globalThis.document) {
     }
     whose = brief?.person ?? null;
     for (const paint of dayCards) await paint(brief);
+    // Their own leave-by needs no name once the phone knows whose it is.
+    if (w.leave?.length) paintPhone(w.live.states);
   }
 
   function todayCard() {

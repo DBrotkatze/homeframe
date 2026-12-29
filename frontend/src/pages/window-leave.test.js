@@ -129,7 +129,8 @@ describe('on the phone (#365)', () => {
     for (let i = 0; i < 8; i += 1) await Promise.resolve();
     const line = root.querySelector('.hd-ph__status .hd-ph__line.is-leave-soon');
     expect(line).not.toBeNull();
-    expect(line.textContent).toMatch(/leave in (10|9) min for Dentist/);
+    // Their own phone (the brief says whose): no name.
+    expect(line.textContent).toMatch(/^Leave in (10|9) min for Dentist$/);
     expect(root.querySelector('.hd-win__face')?.classList.contains('is-leaving')).toBe(true);
     root._destroy?.();
   });
