@@ -6,6 +6,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { getLocale, registerCatalog, setLocale } from '../core/i18n.js';
 import german from '../i18n/de/screens.json';
 import arabic from '../i18n/ar/screens.json';
+import japanese from '../i18n/ja/screens.json';
+import chinese from '../i18n/zh/screens.json';
+import traditional from '../i18n/zh-Hant/screens.json';
+import { phonePart } from './window-phone-lazy.js';
 import { faceLeave, leaveLine, leaveLines, leaveStage, saidByLeave } from './window-leave.js';
 
 const NOW = new Date(2026, 10, 2, 8, 0);
@@ -81,6 +85,53 @@ describe('in German and Arabic', () => {
     await setLocale('ar');
     expect(leaveLine(leave(1), NOW, { named: false })).toContain('حان وقت المغادرة');
     expect(faceLeave([leave(2)], 'person.alex', NOW).text).toBe('انطلق');
+  });
+});
+
+describe('in Japanese and Chinese (#365)', () => {
+  let was;
+  afterEach(async () => { await setLocale(was); });
+
+  it('has its own words for every leave-by line, not English', async () => {
+    was = getLocale();
+    const keys = Object.keys(german).filter((k) => k.startsWith('leave.'));
+    expect(keys).toHaveLength(9);
+    for (const catalog of [japanese, chinese, traditional]) {
+      for (const key of keys) expect(catalog[key], key).toBeTruthy();
+    }
+    registerCatalog('ja', japanese);
+    await setLocale('ja');
+    expect(leaveLine(leave(10), NOW)).toBe('Alex: Dentistのためあと10分で出発');
+    expect(faceLeave([leave(2)], 'person.alex', NOW).text).toBe('出発');
+    registerCatalog('zh', chinese);
+    await setLocale('zh');
+    expect(leaveLine(leave(1), NOW, { named: false })).toBe('该出发去Dentist了');
+    registerCatalog('zh-Hant', traditional);
+    await setLocale('zh-Hant');
+    expect(faceLeave([leave(12)], 'person.alex', NOW).text).toBe('12 分鐘');
+  });
+});
+
+describe('on the phone (#365)', () => {
+  afterEach(() => { document.body.replaceChildren(); });
+
+  it('says their own leave-by in the status card, and marks their face', async () => {
+    await phonePart.load();
+    const soon = { ...leave(0), at_ms: Date.now() + 10 * MIN, start_ms: Date.now() + 35 * MIN };
+    const { default: widget } = await import('./window.js');
+    const root = widget.render({
+      states: { 'person.alex': { state: 'home', attributes: { friendly_name: 'Alex' } } },
+      config: { face: 'phone', tiles: [], people: { entities: ['person.alex'] }, morning: false },
+      api: { leaveBy: async () => [soon], brief: async () => ({ person: { entity_id: 'person.alex', id: 'person_alex', name: 'Alex' }, events: [] }) },
+      callService: () => {},
+    });
+    document.body.append(root);
+    for (let i = 0; i < 8; i += 1) await Promise.resolve();
+    const line = root.querySelector('.hd-ph__status .hd-ph__line.is-leave-soon');
+    expect(line).not.toBeNull();
+    expect(line.textContent).toMatch(/leave in (10|9) min for Dentist/);
+    expect(root.querySelector('.hd-win__face')?.classList.contains('is-leaving')).toBe(true);
+    root._destroy?.();
   });
 });
 
