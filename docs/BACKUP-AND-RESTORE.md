@@ -19,6 +19,16 @@ every feature's settings (alarms, sleep, e-ink displays, cook mode, music
 mode, chores, household records, the TVs and their notes). Only the sign-in accounts, API tokens
 and invite links stay behind.
 
+### The nightly backup
+
+Homeframe also makes this file by itself, each night at 03:00 by default, and
+keeps the last 7 in a `backups` folder beside its data (readable only by the
+server). **Settings → Backups → Nightly backup** turns it on or off, moves its
+time, says when the next and last ones are and who last downloaded a backup,
+and lets you download any of the 7. Those copies sit on the same disk as
+everything else, so they help when a change goes wrong, not when the disk
+does: keep the volume copy below, or download one now and then.
+
 The same page can export or import **a single dashboard** (it arrives as a
 draft), and shows the **Audit trail** of sensitive changes.
 
