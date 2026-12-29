@@ -16,6 +16,11 @@ is done, and the entity they name is checked here, when it is saved, against
 the permissions' own idea of what is sensitive (never a lock, the alarm or a
 garage door); an away person's chore can be claimed by somebody at home; and
 pets have a "fed" button. `/suggestions` finds the likely appliances.
+
+Chores made by sensors (#352, opt-in `sensor_chores`): `/sensors` is the
+admin's page: the switch, each chore a sensor rule makes with its reading now,
+and the presets found among the house's own entities. A rule's chore is saved
+and removed there, audited, like an unlock.
 """
 
 from __future__ import annotations
@@ -27,7 +32,7 @@ from pydantic import BaseModel, Field
 
 from homeframe.auth.deps import get_context, require_admin, require_viewer
 from homeframe.auth.users import User
-from homeframe.chores import house
+from homeframe.chores import house, sensed
 from homeframe.chores.household import LOCAL_PREFIX, adult_by_pin, household, is_adult
 from homeframe.chores.model import (
     ANYONE,
@@ -459,14 +464,7 @@ async def suggestions(ctx: AppContext = Depends(get_context),
                       _admin: User = Depends(require_admin)) -> dict:
     """What the admin's forms offer: likely appliances for a chore's trigger
     (with the states that mean "finished"), and what finishing chores may switch."""
-    states: dict[str, dict] = {}
-    if getattr(ctx.ha, "is_connected", False):
-        try:
-            found = await ctx.ha.send_command("get_states")
-            states = {s["entity_id"]: s for s in found or [] if isinstance(s, dict)
-                      and "entity_id" in s}
-        except Exception as exc:  # noqa: BLE001 - the names alone still suggest
-            log.info("chores_suggestions_no_states", error=str(exc))
+    states = await _ha_states(ctx)
     switchable = []
     for entity_id, info in ctx.registry.snapshot.entities.items():
         if (entity_id.startswith(("switch.", "input_boolean.")) and not info.disabled
@@ -474,6 +472,118 @@ async def suggestions(ctx: AppContext = Depends(get_context),
             switchable.append({"entity_id": entity_id, "name": info.name or entity_id})
     switchable.sort(key=lambda item: item["name"].lower())
     return {"triggers": house.suggest_triggers(ctx, states), "unlockable": switchable[:500]}
+
+
+async def _ha_states(ctx: AppContext) -> dict[str, dict]:
+    """Home Assistant's states, all of them, once; {} when it is not there."""
+    if not getattr(ctx.ha, "is_connected", False):
+        return {}
+    try:
+        found = await ctx.ha.send_command("get_states")
+    except Exception as exc:  # noqa: BLE001 - the names alone still suggest
+        log.info("chores_suggestions_no_states", error=str(exc))
+        return {}
+    return {s["entity_id"]: s for s in found or [] if isinstance(s, dict) and "entity_id" in s}
+
+
+# --- chores made by sensors (#352) -----------------------------------------------
+
+
+def _sensors_view(ctx: AppContext, states: dict[str, dict] | None = None) -> dict:
+    service = chores_of(ctx)
+    setup = service.store.setup()
+    status_now = service.rule_status()
+    rules = []
+    for chore in setup.chores:
+        if chore.sensor_rule is None:
+            continue
+        rules.append({
+            "chore": chore.model_dump(mode="json"),
+            "entity_name": house.entity_name(ctx, chore.sensor_rule.entity_id),
+            **status_now.get(chore.id, {}),
+        })
+    taken = {c.sensor_rule.entity_id for c in setup.chores if c.sensor_rule is not None}
+    return {
+        "on": service.rules_on(),
+        "rules": rules,
+        "presets": sensed.suggest(ctx, states or {}, taken=taken) if states is not None else [],
+    }
+
+
+class SensorsBody(BaseModel):
+    on: bool
+
+
+@router.get("/sensors")
+async def sensor_chores(ctx: AppContext = Depends(get_context),
+                        _admin: User = Depends(require_admin)) -> dict:
+    """The admin's page: the switch, each sensor rule's chore with its reading
+    now, and the presets found among the house's own entities."""
+    chores_of(ctx).rules_on(fresh=True)
+    return _sensors_view(ctx, await _ha_states(ctx))
+
+
+@router.put("/sensors")
+async def switch_sensor_chores(body: SensorsBody, request: Request,
+                               ctx: AppContext = Depends(get_context),
+                               admin: User = Depends(require_admin)) -> dict:
+    """Switch chores made by sensors on or off from their own page."""
+    from homeframe.features.gates import switch_on_use
+
+    switch_on_use(ctx, sensed.FEATURE, body.on)
+    service = chores_of(ctx)
+    # Hold the rules' sensors now, or let them go, rather than at the next tick.
+    await service.follow()
+    service.refresh()
+    ctx.audit.record(actor=admin.id, action="chores.sensors.switch", target=sensed.FEATURE,
+                     detail={"on": body.on}, request=request)
+    return _sensors_view(ctx, await _ha_states(ctx))
+
+
+@router.put("/sensors/{item_id}")
+async def put_sensor_chore(item_id: str, body: Chore, request: Request,
+                           ctx: AppContext = Depends(get_context),
+                           admin: User = Depends(require_admin)) -> dict:
+    """A chore a sensor rule makes: added or changed. The first one switches
+    the feature on (its own page set it up), as adding a pet does."""
+    _same_id(item_id, body.id)
+    if body.sensor_rule is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            detail={"error": "A sensor chore needs its rule", "code": "no_rule"})
+    _check_people(ctx, [p for p in (body.assignee, *body.rotation) if p != ANYONE])
+    if body.pet and not any(p["id"] == body.pet for p in chores_of(ctx).pets()):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            "No such pet. Add them under Pets first.")
+    saved = _put(ctx, "chores", body)
+    from homeframe.features.gates import switch_on_use
+
+    service = chores_of(ctx)
+    if not service.rules_on(fresh=True):
+        switch_on_use(ctx, sensed.FEATURE)
+    await service.follow()
+    rule = body.sensor_rule
+    ctx.audit.record(actor=admin.id, action="chores.sensors.rule.set", target=rule.entity_id,
+                     detail={"chore": body.id, "op": rule.op, "value": rule.value,
+                             "states": rule.states, "attribute": rule.attribute,
+                             "assignee": body.assignee, "points": body.points},
+                     request=request)
+    return saved
+
+
+@router.delete("/sensors/{item_id}")
+async def delete_sensor_chore(item_id: str, request: Request,
+                              ctx: AppContext = Depends(get_context),
+                              admin: User = Depends(require_admin)) -> dict:
+    service = chores_of(ctx)
+    chore = next((c for c in service.store.setup().chores if c.id == item_id), None)
+    if chore is None or chore.sensor_rule is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    deleted = _delete(ctx, "chores", item_id)
+    await service.follow()
+    ctx.audit.record(actor=admin.id, action="chores.sensors.rule.remove",
+                     target=chore.sensor_rule.entity_id, detail={"chore": item_id},
+                     request=request)
+    return deleted
 
 
 @router.put("/setup/routines/{item_id}")

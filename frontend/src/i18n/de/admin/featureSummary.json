@@ -80,5 +80,6 @@
   "admin.featureSummary.ai_assistants": "Lass einen KI-Assistenten, der MCP spricht, Nachrichten anzeigen, Boards wechseln und die Listen führen, mit eigenem Schlüssel, den Berechtigungen, die du ihm gibst, und jeder Änderung im Prüfprotokoll. Schlösser, Garagentore und Alarmanlagen sind nie erreichbar.",
   "admin.featureSummary.household_report": "Ein privater Bericht für dich, auf diesem Server gespeichert und nie irgendwohin gesendet: welche Bildschirme in den letzten 7 und 30 Tagen an waren, wie oft sich jeder von selbst erholt hat, ob Updates funktioniert haben und welche Funktionen das Haus nutzt. Aus, bis du ihn einschaltest.",
   "admin.featureSummary.remote_access": "Öffne deine Boards und die Verwaltung von überall, über HTTPS.",
-  "admin.featureSummary.network_discovery": "Home Assistant, Bildschirme und TVs finden Homeframe von selbst und finden es weiter, auch nachdem sich seine Adresse geändert hat."
+  "admin.featureSummary.network_discovery": "Home Assistant, Bildschirme und TVs finden Homeframe von selbst und finden es weiter, auch nachdem sich seine Adresse geändert hat.",
+  "admin.featureSummary.sensor_chores": "Deine Sensoren legen Aufgaben an, wenn etwas zu tun ist, etwa bei einer trockenen Pflanze, einem vollen Katzenklo, einem verbrauchten Filter oder einer sauberen Spülmaschine, für eine Person oder für alle offen, mit Punkten. Die Aufgabe verschwindet von selbst, sobald der Sensor wieder normal ist. Aus, bis du es einschaltest."
 }

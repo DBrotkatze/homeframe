@@ -80,5 +80,6 @@
   "admin.featureSummary.ai_assistants": "Let an AI assistant that speaks MCP show messages, switch boards and keep the lists, with its own key, the scopes you give it and every change in the audit trail. Locks, garage doors and alarms are never reachable.",
   "admin.featureSummary.household_report": "A private report for you, kept on this server and never sent anywhere: which screens were on over the last 7 and 30 days, how often each one recovered by itself, whether updates worked, and which features the house uses. Off until you turn it on.",
   "admin.featureSummary.remote_access": "Open your boards and the admin from anywhere, over HTTPS.",
-  "admin.featureSummary.network_discovery": "Home Assistant, screens and TVs find Homeframe by itself, and keep finding it after its address changes."
+  "admin.featureSummary.network_discovery": "Home Assistant, screens and TVs find Homeframe by itself, and keep finding it after its address changes.",
+  "admin.featureSummary.sensor_chores": "Your sensors make chores when something needs doing, such as a dry plant, a full litter box, a worn-out filter or a clean dishwasher, for a person or up for grabs, with points. The chore clears itself when the sensor is back to normal. Off until you turn it on."
 }

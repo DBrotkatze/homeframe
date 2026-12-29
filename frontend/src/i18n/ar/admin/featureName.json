@@ -80,5 +80,6 @@
   "admin.featureName.remote_access": "استخدام Homeframe خارج البيت",
   "admin.featureName.network_discovery": "ما وُجد على الشبكة",
   "admin.featureName.house_guide": "دليل المنزل",
-  "admin.featureName.sports": "نتائج الرياضة"
+  "admin.featureName.sports": "نتائج الرياضة",
+  "admin.featureName.sensor_chores": "مهام تنشئها المستشعرات"
 }

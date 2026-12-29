@@ -151,5 +151,6 @@
   "admin.featureNeed.remote_access.reverse_proxy": "Put Homeframe behind a reverse proxy or tunnel, and tell Homeframe its address.",
   "admin.featureNeed.remote_access.tls_domain": "Use HTTPS with a domain name.",
   "admin.featureNeed.remote_access.forward_auth": "Use Authelia or Authentik to sign people in.",
-  "admin.featureNeed.network_discovery.host_networking": "Run Homeframe with host networking (the add-on and the included compose file do)."
+  "admin.featureNeed.network_discovery.host_networking": "Run Homeframe with host networking (the add-on and the included compose file do).",
+  "admin.featureNeed.sensor_chores.home_assistant": "The sensors come from Home Assistant, such as a plant sensor, a litter box, a water filter or a dishwasher."
 }
