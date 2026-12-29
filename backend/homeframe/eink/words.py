@@ -223,6 +223,24 @@ WORDS: dict[str, dict[str, str]] = {
         "console_chores_say": "Finish today’s chores first. Then the {console} is yours.",
         "console_bedtime": "{person}: bedtime, console time is over",
         "console_bedtime_say": "It’s bedtime. Time to save and stop playing the {console}.",
+        # Internet time (#345, internet/service.py): the heads-up on the kid's phone.
+        "internet_warn": "{person}: {minutes} min of internet time left",
+        "internet_warn_say": "Wrap up soon. Your internet time ends in {minutes} min.",
+        "internet_up": "{person}: internet time is up",
+        "internet_up_say": "Time to get off the internet for today.",
+        "internet_up_off": "Wrap up now. The internet goes off in a minute.",
+        "internet_chores": "{person}: chores first, then the internet",
+        "internet_chores_say": "Finish today’s chores first. Then the internet is yours.",
+        "internet_chores_off": (
+            "Finish today’s chores first. The internet goes off in a "
+            "minute until they’re done."),
+        "internet_bedtime": "{person}: bedtime, the internet is off",
+        "internet_bedtime_say": "It’s bedtime. Time to get off the internet.",
+        "internet_bedtime_off": "It’s bedtime. The internet goes off in a minute.",
+        "internet_paused": "{person}: the internet is paused",
+        "internet_paused_say": "A grown-up paused your internet.",
+        "internet_back": "{person}: the internet is back on",
+        "internet_back_say": "A grown-up turned your internet back on.",
     },
     "ar": {
         "coming_up": "القادم",
@@ -360,6 +378,21 @@ WORDS: dict[str, dict[str, str]] = {
         "console_chores_say": "أنهِ مهام اليوم أولًا. بعدها يصبح {console} لك.",
         "console_bedtime": "{person}: حان وقت النوم، انتهى وقت اللعب",
         "console_bedtime_say": "حان وقت النوم. احفظ اللعبة وتوقف عن اللعب على {console}.",
+        "internet_warn": "{person}: بقي {minutes} دقيقة من وقت الإنترنت",
+        "internet_warn_say": "أنهِ ما تفعله قريبًا. ينتهي وقت الإنترنت بعد {minutes} دقيقة.",
+        "internet_up": "{person}: انتهى وقت الإنترنت",
+        "internet_up_say": "حان وقت ترك الإنترنت لهذا اليوم.",
+        "internet_up_off": "أنهِ ما تفعله الآن. ينقطع الإنترنت بعد دقيقة.",
+        "internet_chores": "{person}: المهام أولًا، ثم الإنترنت",
+        "internet_chores_say": "أنهِ مهام اليوم أولًا. بعدها يصبح الإنترنت لك.",
+        "internet_chores_off": "أنهِ مهام اليوم أولًا. ينقطع الإنترنت بعد دقيقة حتى تنتهي منها.",
+        "internet_bedtime": "{person}: وقت النوم، الإنترنت متوقف",
+        "internet_bedtime_say": "حان وقت النوم. حان وقت ترك الإنترنت.",
+        "internet_bedtime_off": "حان وقت النوم. ينقطع الإنترنت بعد دقيقة.",
+        "internet_paused": "{person}: الإنترنت متوقف مؤقتًا",
+        "internet_paused_say": "أوقف أحد البالغين الإنترنت لديك مؤقتًا.",
+        "internet_back": "{person}: عاد الإنترنت",
+        "internet_back_say": "أعاد أحد البالغين تشغيل الإنترنت لديك.",
     },
     # Simplified Chinese: a MACHINE TRANSLATION no native speaker has read yet
     # (docs/TRANSLATING.md invites corrections).
@@ -501,6 +534,21 @@ WORDS: dict[str, dict[str, str]] = {
         "console_chores_say": "先完成今天的家务，然后就可以玩 {console}。",
         "console_bedtime": "{person}：该睡觉了，游戏机时间结束",
         "console_bedtime_say": "该睡觉了。存档并停止玩 {console}。",
+        "internet_warn": "{person}：上网时间还剩 {minutes} 分钟",
+        "internet_warn_say": "请尽快收尾。上网时间 {minutes} 分钟后结束。",
+        "internet_up": "{person}：上网时间到了",
+        "internet_up_say": "今天该下网了。",
+        "internet_up_off": "请现在收尾。一分钟后断网。",
+        "internet_chores": "{person}：先做家务，再上网",
+        "internet_chores_say": "先完成今天的家务，然后就可以上网了。",
+        "internet_chores_off": "先完成今天的家务。一分钟后断网，直到做完为止。",
+        "internet_bedtime": "{person}：该睡觉了，网络已关闭",
+        "internet_bedtime_say": "该睡觉了，下网吧。",
+        "internet_bedtime_off": "该睡觉了。一分钟后断网。",
+        "internet_paused": "{person}：网络已暂停",
+        "internet_paused_say": "家长暂停了你的网络。",
+        "internet_back": "{person}：网络已恢复",
+        "internet_back_say": "家长恢复了你的网络。",
     },
     # Traditional Chinese (Taiwan, Hong Kong, Macau): a MACHINE TRANSLATION no
     # native speaker has read yet.
@@ -642,6 +690,21 @@ WORDS: dict[str, dict[str, str]] = {
         "console_chores_say": "先完成今天的家務，然後就可以玩 {console}。",
         "console_bedtime": "{person}：該睡覺了，遊戲機時間結束",
         "console_bedtime_say": "該睡覺了。存檔並停止玩 {console}。",
+        "internet_warn": "{person}：上網時間還剩 {minutes} 分鐘",
+        "internet_warn_say": "請盡快收尾。上網時間 {minutes} 分鐘後結束。",
+        "internet_up": "{person}：上網時間到了",
+        "internet_up_say": "今天該下線了。",
+        "internet_up_off": "請現在收尾。一分鐘後斷網。",
+        "internet_chores": "{person}：先做家事，再上網",
+        "internet_chores_say": "先完成今天的家事，然後就可以上網了。",
+        "internet_chores_off": "先完成今天的家事。一分鐘後斷網，直到做完為止。",
+        "internet_bedtime": "{person}：該睡覺了，網路已關閉",
+        "internet_bedtime_say": "該睡覺了，下線吧。",
+        "internet_bedtime_off": "該睡覺了。一分鐘後斷網。",
+        "internet_paused": "{person}：網路已暫停",
+        "internet_paused_say": "家長暫停了你的網路。",
+        "internet_back": "{person}：網路已恢復",
+        "internet_back_say": "家長恢復了你的網路。",
     },
     # Japanese: a MACHINE TRANSLATION no native speaker has read yet.
     "ja": {
@@ -788,6 +851,27 @@ WORDS: dict[str, dict[str, str]] = {
         "console_chores_say": "まず今日のお手伝いを終わらせてね。そのあと {console} で遊べます。",
         "console_bedtime": "{person}：寝る時間です。ゲーム時間は終わり",
         "console_bedtime_say": "寝る時間です。セーブして {console} をやめましょう。",
+        "internet_warn": "{person}：インターネット時間はあと {minutes} 分",
+        "internet_warn_say": (
+            "そろそろ終わりにしましょう。"
+            "インターネット時間はあと {minutes} 分です。"),
+        "internet_up": "{person}：インターネット時間は終わりです",
+        "internet_up_say": "今日のインターネットはおしまいです。",
+        "internet_up_off": "今すぐ終わりにしましょう。1 分後にインターネットが止まります。",
+        "internet_chores": "{person}：お手伝いが先、インターネットはその後",
+        "internet_chores_say": (
+            "まず今日のお手伝いを終わらせましょう。"
+            "そのあとインターネットが使えます。"),
+        "internet_chores_off": (
+            "まず今日のお手伝いを終わらせましょう。"
+            "終わるまで 1 分後にインターネットが止まります。"),
+        "internet_bedtime": "{person}：寝る時間、インターネットは止まっています",
+        "internet_bedtime_say": "寝る時間です。インターネットはおしまいです。",
+        "internet_bedtime_off": "寝る時間です。1 分後にインターネットが止まります。",
+        "internet_paused": "{person}：インターネットは一時停止中",
+        "internet_paused_say": "大人がインターネットを一時停止しました。",
+        "internet_back": "{person}：インターネットが戻りました",
+        "internet_back_say": "大人がインターネットを再開しました。",
     },
     "de": {
         # German, machine-drafted (informal "du"); native review welcome
@@ -933,6 +1017,25 @@ WORDS: dict[str, dict[str, str]] = {
         "console_chores_say": "Mach erst die Aufgaben von heute. Dann gehört die {console} dir.",
         "console_bedtime": "{person}: Schlafenszeit, die Konsolenzeit ist um",
         "console_bedtime_say": "Es ist Schlafenszeit. Speichere und hör auf an der {console}.",
+        "internet_warn": "{person}: noch {minutes} Min. Internetzeit",
+        "internet_warn_say": "Komm bald zum Ende. Deine Internetzeit endet in {minutes} Min.",
+        "internet_up": "{person}: Die Internetzeit ist vorbei",
+        "internet_up_say": "Für heute ist Schluss mit dem Internet.",
+        "internet_up_off": "Komm jetzt zum Ende. Das Internet geht in einer Minute aus.",
+        "internet_chores": "{person}: Erst die Aufgaben, dann das Internet",
+        "internet_chores_say": (
+            "Erledige erst die Aufgaben von heute. Dann gehört "
+            "das Internet dir."),
+        "internet_chores_off": (
+            "Erledige erst die Aufgaben von heute. Das Internet geht in einer "
+            "Minute aus, bis sie erledigt sind."),
+        "internet_bedtime": "{person}: Schlafenszeit, das Internet ist aus",
+        "internet_bedtime_say": "Es ist Schlafenszeit. Schluss mit dem Internet.",
+        "internet_bedtime_off": "Es ist Schlafenszeit. Das Internet geht in einer Minute aus.",
+        "internet_paused": "{person}: Das Internet ist pausiert",
+        "internet_paused_say": "Ein Erwachsener hat dein Internet pausiert.",
+        "internet_back": "{person}: Das Internet ist wieder an",
+        "internet_back_say": "Ein Erwachsener hat dein Internet wieder eingeschaltet.",
     },
 }
 

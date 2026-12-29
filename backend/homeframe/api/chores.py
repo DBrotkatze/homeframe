@@ -277,6 +277,40 @@ def more_screen_time(person_id: str, kind: str, body: MoreBody, request: Request
     return chores_of(ctx).today()
 
 
+class InternetBody(BaseModel):
+    pin: str | None = Field(default=None, max_length=12)
+    # How long a pause lasts; none: until resumed.
+    minutes: int | None = Field(default=None, ge=1, le=24 * 60)
+
+
+@router.post("/internet/{person_id}/{action}")
+async def internet_pause(person_id: str, action: Literal["pause", "resume"], body: InternetBody,
+                         request: Request, ctx: AppContext = Depends(get_context),
+                         who=Depends(require_viewer)) -> dict:
+    """A grown-up pauses a kid's internet, or resumes it (#345): on their own
+    phone with a tap, on a wall with their PIN. Never from a kid's own phone.
+    Async: the internet service is the event loop's (internet/service.py)."""
+    from homeframe.internet.service import InternetError, internet_time_of
+
+    if _only_for(ctx, who) is not None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={
+            "error": "A grown-up pauses the internet", "code": "grown_up_only"})
+    approver = await asyncio.to_thread(_approver, ctx, who, body.pin)
+    service = internet_time_of(ctx)
+    try:
+        if action == "pause":
+            service.pause(person_id, by=f"user:{approver.id}", minutes=body.minutes)
+        else:
+            service.resume(person_id, by=f"user:{approver.id}")
+    except InternetError as error:
+        raise HTTPException(error.status, detail={"error": error.message,
+                                                  "code": error.code}) from error
+    ctx.audit.record(actor=approver.id, action=f"internet_time.{action}", target=person_id,
+                     detail={"minutes": body.minutes, "by": _actor(ctx, who).by},
+                     request=request)
+    return await asyncio.to_thread(chores_of(ctx).today)
+
+
 class CheckBody(BaseModel):
     pin: str | None = Field(default=None, max_length=12)
 

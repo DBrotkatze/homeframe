@@ -1115,5 +1115,19 @@
   "air.outside.inside": "Play inside today",
   "air.outside.sun": "Hat and sunscreen to play outside",
   "air.outside.pollen": "Lots of pollen outside today",
-  "wifi.hidden": "The network is hidden: on a laptop, add it by its name."
+  "wifi.hidden": "The network is hidden: on a laptop, add it by its name.",
+  "chores.screen.paused": "{what} · paused",
+  "chores.internet.counting": "Counting now: {device}",
+  "chores.internet.paused": "Internet paused",
+  "chores.internet.pausedUntil": "Internet paused until {time}",
+  "chores.internet.off": "Internet off now",
+  "chores.internet.pause": "Pause internet",
+  "chores.internet.resume": "Resume internet",
+  "chores.internet.pausePin": "Pause {name}'s internet: a grown-up's PIN",
+  "chores.internet.resumePin": "Resume {name}'s internet: a grown-up's PIN",
+  "chores.internet.pauseDo": "Pause",
+  "chores.internet.resumeDo": "Resume",
+  "chores.internet.pausedDone": "{name}'s internet is paused",
+  "chores.internet.resumedDone": "{name}'s internet is back on",
+  "chores.internet.resumedOver": "{name}'s internet isn't paused, but their internet time is over for today"
 }

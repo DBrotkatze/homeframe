@@ -91,5 +91,6 @@
   "admin.featureAdds.event_leave_by.bermuda": "يقولها التلفاز والشاشات في الغرفة التي أنت فيها، لا فقط لمن يشارك موجزه في كل مكان.",
   "admin.featureAdds.guest_wifi.home_assistant": "كلمة مرور يغيّرها جهاز التوجيه، تُقرأ من Home Assistant في كل مرة تُفتح فيها البطاقة.",
   "admin.featureAdds.energy_screens.car_integration": "«اكتمل شحن السيارة» على الشاشات.",
-  "admin.featureAdds.library_rows.overseerr": "تبويب «قريبًا» بما طُلب وهو في الطريق."
+  "admin.featureAdds.library_rows.overseerr": "تبويب «قريبًا» بما طُلب وهو في الطريق.",
+  "admin.featureAdds.internet_time.ha_companion_app": "التنبيه المسبق على هاتف الطفل قبل أن ينقطع الإنترنت لديه."
 }

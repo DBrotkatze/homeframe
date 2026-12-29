@@ -23,6 +23,9 @@
 #                                         Assistant's own sentences; a name
 #                                         right before the thing needs "the",
 #                                         "my" or "our" between them)
+#   "pause Sam's internet", "pause the internet for Sam for an hour"
+#   "turn Sam's internet back on"         (internet time, #345: a grown-up the
+#                                         voice ID knows, a kid with devices)
 # The camera, the screen, the list and the person are passed on as said, and
 # Homeframe finds them: a camera by its name or its area, a screen by its name
 # or its room ("the TV" is the one in the room you are in), and with no screen
@@ -129,6 +132,23 @@ intents:
           - "give {who} [some] (tv|television|screen) time for {duration}"
         slots:
           access: "tv"
+  HomeframePauseInternet:
+    data:
+      - sentences:
+          - "pause {who}'s (internet|wi-fi|wifi) [for {duration}]"
+          - "pause [the] (internet|wi-fi|wifi) for {who} for {duration}"
+          - "pause [the] (internet|wi-fi|wifi) for {who}"
+          - "(turn|switch) off {who}'s (internet|wi-fi|wifi) [for {duration}]"
+        slots:
+          state: "pause"
+      - sentences:
+          - "(resume|unpause) {who}'s (internet|wi-fi|wifi)"
+          - "(resume|unpause) [the] (internet|wi-fi|wifi) for {who}"
+          - "(turn|switch|put) {who}'s (internet|wi-fi|wifi) back on"
+          - "(turn|switch|put) [the] (internet|wi-fi|wifi) back on for {who}"
+          - "give {who} (the|their) (internet|wi-fi|wifi) back"
+        slots:
+          state: "resume"
 lists:
   camera:
     wildcard: true

@@ -1115,5 +1115,19 @@
   "air.outside.inside": "العب في الداخل اليوم",
   "air.outside.sun": "قبعة وواقي شمس للعب في الخارج",
   "air.outside.pollen": "حبوب لقاح كثيرة في الخارج اليوم",
-  "wifi.hidden": "الشبكة مخفية: على الحاسوب المحمول، أضِفها باسمها."
+  "wifi.hidden": "الشبكة مخفية: على الحاسوب المحمول، أضِفها باسمها.",
+  "chores.screen.paused": "{what} · متوقف مؤقتًا",
+  "chores.internet.counting": "يُحتسب الآن: {device}",
+  "chores.internet.paused": "الإنترنت متوقف مؤقتًا",
+  "chores.internet.pausedUntil": "الإنترنت متوقف مؤقتًا حتى {time}",
+  "chores.internet.off": "الإنترنت مقطوع الآن",
+  "chores.internet.pause": "أوقف الإنترنت مؤقتًا",
+  "chores.internet.resume": "استأنف الإنترنت",
+  "chores.internet.pausePin": "إيقاف إنترنت {name} مؤقتًا: رمز PIN لشخص بالغ",
+  "chores.internet.resumePin": "استئناف إنترنت {name}: رمز PIN لشخص بالغ",
+  "chores.internet.pauseDo": "أوقف",
+  "chores.internet.resumeDo": "استأنف",
+  "chores.internet.pausedDone": "إنترنت {name} متوقف مؤقتًا",
+  "chores.internet.resumedDone": "عاد إنترنت {name}",
+  "chores.internet.resumedOver": "لم يعد إنترنت {name} متوقفًا مؤقتًا، لكن وقت الإنترنت لديه انتهى لهذا اليوم"
 }

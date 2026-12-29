@@ -100,6 +100,8 @@ NEVER_INTENTS: dict[str, str] = {
     "HomeframeRequestMedia": "media_request",
     # Giving somebody access by voice (#239): a grown-up's voice only.
     "HomeframeGrantAccess": "grant",
+    # Pausing or resuming a kid's internet (#345): a grown-up's voice only.
+    "HomeframePauseInternet": "internet",
 }
 #: Harmless: nothing happens ("never mind").
 ALWAYS_INTENTS: frozenset[str] = frozenset({"HassNevermind"})

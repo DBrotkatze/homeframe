@@ -23,6 +23,10 @@ from homeframe.chores.household import household
 from homeframe.consoles.model import ConsoleSetup
 from homeframe.consoles.service import console_time_of
 from homeframe.core.context import AppContext
+from homeframe.internet import routers
+from homeframe.internet.model import FEATURE as INTERNET_FEATURE
+from homeframe.internet.model import InternetSetup
+from homeframe.internet.service import internet_time_of
 from homeframe.tv import kid_time
 from homeframe.tv.kid_time import TvTimeSetup
 
@@ -62,7 +66,17 @@ def get_allowance(ctx: AppContext = Depends(get_context),
         # The consoles counted against console minutes (#341, consoles/), each
         # with whether it is on and who is playing it now.
         "consoles": _consoles(ctx),
+        # The devices paused at the router for internet time (#345, internet/).
+        "internet": _internet(ctx),
     }
+
+
+def _internet(ctx: AppContext) -> dict:
+    from homeframe.features.gates import feature_on
+
+    service = internet_time_of(ctx)
+    return {**service.setup().model_dump(mode="json"), "now": service.chart(),
+            "on": feature_on(ctx, INTERNET_FEATURE)}
 
 
 def _consoles(ctx: AppContext) -> dict:
@@ -200,3 +214,28 @@ async def put_consoles(setup: ConsoleSetup, request: Request,
                      detail={"consoles": [c.model_dump(mode="json") for c in saved.consoles]},
                      request=request)
     return _consoles(ctx)
+
+
+@router.put("/internet")
+async def put_internet(setup: InternetSetup, request: Request,
+                       ctx: AppContext = Depends(get_context),
+                       admin: User = Depends(require_admin)) -> dict:
+    """The devices for internet time (#345): whose each is, what says it is
+    online, and how the router blocks it. Saving them does not switch the
+    feature on. Async: the internet service is the event loop's
+    (internet/service.py)."""
+    for device in setup.devices:
+        _known(ctx, device.person)
+    saved = internet_time_of(ctx).save(setup)
+    ctx.audit.record(actor=admin.id, action="allowance.internet", target="internet",
+                     detail={"devices": [d.model_dump(mode="json") for d in saved.devices]},
+                     request=request)
+    return _internet(ctx)
+
+
+@router.get("/internet/found")
+def internet_found(ctx: AppContext = Depends(get_context),
+                   _admin: User = Depends(require_admin)) -> dict:
+    """The router's own devices in Home Assistant (#345): each router device
+    tracker and the switch that blocks it, when its integration has one."""
+    return {"devices": routers.found(ctx)}

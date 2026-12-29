@@ -192,6 +192,7 @@ they work with whatever voice setup the house has (#131, #241, #239):
 | "Add milk to the shopping list" | `HomeframeAddToList` (`item`, `list`) | Added, when the list is one of Homeframe's own |
 | "What's on today?", "what does Sam have today?" | `HomeframeWhatsOn` (`who`) | Today's events, said aloud, from the calendars Homeframe shows |
 | "Let Sam use the TV for an hour", "let Mia use the lights for 30 minutes", "give Sam the TV for an hour" | `HomeframeGrantAccess` (`who`, `access`, `duration`) | A grown-up the house's voice ID recognizes gives a kid or a guest one non-sensitive thing for a while, as a temporary grant ([Grants by voice](PERMISSIONS.md#grants-by-voice)); never a lock, the alarm, the garage, a door or the cameras |
+| "Pause Sam's internet", "pause the internet for Sam for an hour", "turn Sam's internet back on" | `HomeframePauseInternet` (`who`, `state`: `pause` or `resume`, `duration`) | A grown-up the house's voice ID recognizes pauses a kid's devices at the router, or lifts the pause ([Internet time](help/internet-time.md)); never from a Kid or Guest screen's voice |
 
 How each setup reaches them:
 
