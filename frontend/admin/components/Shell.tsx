@@ -26,9 +26,12 @@
  * full-screen camera.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Blocks, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Blocks, CircleHelp, DoorOpen, Ellipsis, House, Monitor, Palette, Search, Settings as SettingsIcon, Sofa, Users, Zap, type LucideIcon } from 'lucide-react';
 import { isOn, useFeatures } from './features/useFeatures';
+import { openHelp } from './help/HelpSheet';
+import { JUMP_PLACES } from '../lib/jumpIndex';
+import { highlightArrival, slideIn } from '../lib/motion';
 import { registerCatalogPartsIndex, setSurface, t } from '../../src/core/i18n.js';
 // The admin's words (docs/TRANSLATING.md); the screens' are bundled with
 // core/i18n.js. English bundles the rail's, signing in's and a few more; the
@@ -103,6 +106,7 @@ export const SECTIONS: [Section, ...Section[]] = [
       { value: 'gallery', get label() { return t('admin.nav.design.tab.gallery.label'); }, feature: 'community_gallery' },
       { value: 'tiles', get label() { return t('admin.nav.design.tab.customTiles.label'); }, feature: 'custom_tiles' },
       { value: 'look', get label() { return t('admin.nav.design.tab.look.label'); } },
+      { value: 'night', get label() { return t('admin.nav.design.tab.night.label'); } },
       { value: 'pictures', get label() { return t('admin.nav.design.tab.pictures.label'); } },
       { value: 'screensavers', get label() { return t('admin.nav.design.tab.screensavers.label'); } },
     ] },
@@ -117,8 +121,12 @@ export const SECTIONS: [Section, ...Section[]] = [
       { value: 'chores', get label() { return t('admin.nav.household.tab.chores.label'); }, feature: 'chores' },
       { value: 'seasons', get label() { return t('admin.nav.household.tab.seasons.label'); }, feature: 'seasons' },
       { value: 'countdowns', get label() { return t('admin.nav.household.tab.countdowns.label'); }, feature: 'countdowns' },
+      // Its own page (#358): picking a weekday there turns the trash day on, so it is never hidden.
+      { value: 'trash', get label() { return t('admin.nav.household.tab.trash.label'); } },
       { value: 'records', get label() { return t('admin.nav.household.tab.records.label'); } },
       { value: 'sports', get label() { return t('admin.nav.household.tab.sports.label'); } },
+      { value: 'packages', get label() { return t('admin.nav.household.tab.packages.label'); }, feature: 'packages' },
+      { value: 'energy', get label() { return t('admin.nav.household.tab.energy.label'); } },
     ] },
   { id: 'features', get label() { return t('admin.nav.features.label'); }, icon: Blocks,
     get hint() { return t('admin.nav.features.hint'); } },
@@ -127,19 +135,20 @@ export const SECTIONS: [Section, ...Section[]] = [
     tabs: [
       { value: '', get label() { return t('admin.nav.automations.tab.main.label'); } },
       { value: 'rules', get label() { return t('admin.nav.automations.tab.rules.label'); }, feature: 'rules' },
+      { value: 'moments', get label() { return t('admin.nav.automations.tab.moments.label'); } },
     ] },
   { id: 'settings', get label() { return t('admin.nav.settings.label'); }, icon: SettingsIcon,
     get hint() { return t('admin.nav.settings.hint'); },
     tabs: [
+      // Eight pages at most (#358): Integrations joined Connections, On its own went to
+      // Automations, API and assistants into Advanced; the language came here from Design.
       { value: '', get label() { return t('admin.nav.settings.tab.main.label'); } },
-      { value: 'services', get label() { return t('admin.nav.settings.tab.services.label'); } },
       { value: 'network', get label() { return t('admin.nav.settings.tab.network.label'); } },
+      { value: 'sources', get label() { return t('admin.nav.settings.tab.sources.label'); } },
+      { value: 'language', get label() { return t('admin.nav.settings.tab.language.label'); } },
       { value: 'backup', get label() { return t('admin.nav.settings.tab.backup.label'); } },
       { value: 'system', get label() { return t('admin.nav.settings.tab.system.label'); } },
       { value: 'activity', get label() { return t('admin.nav.settings.tab.activity.label'); } },
-      { value: 'sources', get label() { return t('admin.nav.settings.tab.sources.label'); } },
-      { value: 'moments', get label() { return t('admin.nav.settings.tab.moments.label'); } },
-      { value: 'integrations', get label() { return t('admin.nav.settings.tab.integrations.label'); } },
       { value: 'advanced', get label() { return t('admin.nav.settings.tab.advanced.label'); } },
       // Reached from Home and System's "Run setup again", not a tab of its own.
       { value: 'guide', get label() { return t('admin.nav.settings.tab.guide.label'); }, hidden: true },
@@ -154,10 +163,17 @@ const DEFAULT_SECTION = 'home';
 
 /**
  * Where an old address lives now, so a bookmark from before an area moved
- * lands on its new home. A `section/tab` key wins over a `section` key:
- * `#/setup/look` → `#/design/look`, `#/setup` → `#/settings`.
+ * lands on its new home. A `section/tab/part` key wins over a `section/tab`
+ * key, and that over a `section` key: `#/design/look/language` →
+ * `#/settings/language`, `#/setup/look` → `#/design/look`, `#/setup` → `#/settings`.
  */
 export const MOVED: Record<string, string> = {
+  // The menu tidy (#358). `#/settings/services` needs none: Connections takes
+  // it as the Integrations section's id and scrolls there.
+  'settings/moments': 'automations/moments',
+  'settings/integrations': 'settings/advanced',
+  'design/look/language': 'settings/language', 'design/look/clock': 'settings/language/clock',
+  'design/look/night': 'design/night',
   // Before the areas (2026-11-29).
   'setup/network': 'settings/network', 'setup/look': 'design/look', 'setup/hidden': 'settings/advanced',
   'setup/backup': 'settings/backup', 'setup/guide': 'settings/guide', setup: 'settings',
@@ -190,7 +206,10 @@ export function resolveMoved(segments: string[]): string[] | null {
 }
 
 function movedOnce(segments: string[]): string[] | null {
-  const [head = '', second, ...rest] = segments;
+  const [head = '', second, third, ...after] = segments;
+  const triple = third !== undefined ? MOVED[`${head}/${second}/${third}`] : undefined;
+  if (triple) return [...triple.split('/'), ...after];
+  const rest = third !== undefined ? [third, ...after] : [];
   const pair = second !== undefined ? MOVED[`${head}/${second}`] : undefined;
   if (pair) return [...pair.split('/'), ...rest];
   const one = MOVED[head];
@@ -269,6 +288,10 @@ export interface Vitals {
   screens?: number;
   /** How many of them want somebody — the same count the Screens tab carries. */
   attention?: number;
+  /** Where the one screen that wants somebody is managed, when only one does (#357). */
+  attentionHref?: string;
+  /** How many of them are still being set up: in `screens`, in neither of the others. */
+  setup?: number;
   /** Who is signed in, for the corner. */
   account?: { name: string } | null;
 }
@@ -281,8 +304,46 @@ export interface JumpTarget {
   label: string;
   /** A quieter second line — an id, a profile, a room. */
   detail?: string;
+  /** The detail is an id, drawn as one. */
+  mono?: boolean;
+  /** Everyday words it is found by besides its name (lib/jumpIndex.ts), each matched whole or by its start. */
+  keywords?: string[];
   /** Where it goes. */
   onPick: () => void;
+}
+
+/**
+ * How well a target answers what was typed, 0 for not at all (#358): a word
+ * it is known by, or its name, said exactly (4); the start of one of those
+ * words (3); the start of a word of its name (2); anywhere in what the row
+ * says (1). Words, not letters: "kid" never finds "skidding".
+ */
+export function jumpScore(target: JumpTarget, typed: string): number {
+  const needle = typed.trim().toLocaleLowerCase();
+  if (!needle) return 1;
+  const label = target.label.toLocaleLowerCase();
+  const words = (target.keywords ?? []).map((word) => word.trim().toLocaleLowerCase()).filter(Boolean);
+  if (label === needle || words.includes(needle)) return 4;
+  if (words.some((word) => word.startsWith(needle))) return 3;
+  if (label.split(/[\s,.:;()·→/'’-]+/).some((word) => word.startsWith(needle))) return 2;
+  return `${target.group} ${label} ${target.detail ?? ''}`.toLocaleLowerCase().includes(needle) ? 1 : 0;
+}
+
+/** The targets that answer `typed`, best first: a group as good as its best row,
+ *  in the order the groups came; within one, the better rows first. */
+export function jumpMatches(targets: JumpTarget[], typed: string): JumpTarget[] {
+  if (!typed.trim()) return targets;
+  const scored = targets.map((target, at) => ({ target, at, score: jumpScore(target, typed) })).filter((row) => row.score > 0);
+  const best = new Map<string, number>();
+  const first = new Map<string, number>();
+  for (const row of scored) {
+    best.set(row.target.group, Math.max(best.get(row.target.group) ?? 0, row.score));
+    if (!first.has(row.target.group)) first.set(row.target.group, row.at);
+  }
+  scored.sort((a, b) => (best.get(b.target.group)! - best.get(a.target.group)!)
+    || (first.get(a.target.group)! - first.get(b.target.group)!)
+    || (b.score - a.score) || (a.at - b.at));
+  return scored.map((row) => row.target);
 }
 
 export interface ShellProps {
@@ -293,6 +354,8 @@ export interface ShellProps {
   vitals?: Vitals;
   /** Extra destinations for ⌘K beyond the sections themselves. */
   jumpTargets?: JumpTarget[];
+  /** More of them read when the palette first opens: the rooms, the people, the help articles. */
+  loadJumpTargets?: () => Promise<JumpTarget[]>;
   children: React.ReactNode;
 }
 
@@ -316,11 +379,20 @@ export function Shell({
   badges = {},
   vitals = {},
   jumpTargets = [],
+  loadJumpTargets,
   children,
 }: ShellProps) {
   const current = SECTIONS.find((candidate) => candidate.id === section) ?? SECTIONS[0];
   const [jumping, setJumping] = useState(false);
   const catalog = useFeatures();
+  // Read once, the first time the palette opens; a failed read leaves them out.
+  const [loaded, setLoaded] = useState<JumpTarget[] | null>(null);
+  useEffect(() => {
+    if (!jumping || loaded || !loadJumpTargets) return;
+    let live = true;
+    loadJumpTargets().then((found) => { if (live) setLoaded(found); }, () => { if (live) setLoaded([]); });
+    return () => { live = false; };
+  }, [jumping, loaded, loadJumpTargets]);
 
   // ⌘K / Ctrl+K opens the palette from anywhere; Escape inside it closes it.
   useEffect(() => {
@@ -343,6 +415,8 @@ export function Shell({
     event.preventDefault();
     setMore(false);
     onSection(id);
+    // The page it opened shows where you landed (#373).
+    if (more) highlightArrival();
   };
   const areas = SECTIONS.filter((entry) => entry.rail !== false && (!entry.feature || isOn(catalog, entry.feature) || entry.id === section));
   const inMore = !BOTTOM_BAR.includes(section);
@@ -393,17 +467,38 @@ export function Shell({
               </a>
             </li>
           ))}
+          {/* Help is a place in the menu too (#358), not only a link on the page that needed it. */}
+          <li>
+            <button type="button" className="hda-rail__item" title={t('admin.help.open')} aria-haspopup="dialog" onClick={() => openHelp()}>
+              <CircleHelp aria-hidden="true" />
+              <span>{t('admin.help.open')}</span>
+            </button>
+          </li>
         </ul>
         <div className="hda-rail__foot">
-          {vitals.haConnected === undefined || vitals.haConnected === null ? null : (
-            <span className={`hda-depstate ${vitals.haConnected ? 'hda-depstate--ok' : 'hda-depstate--alert'}`}>
-              <span>{t(vitals.haConnected ? 'admin.nav.ha.connected' : 'admin.nav.ha.notConnected')}</span>
+          {vitals.haConnected === undefined || vitals.haConnected === null ? null : vitals.haConnected ? (
+            <span className="hda-depstate hda-depstate--ok">
+              <span>{t('admin.nav.ha.connected')}</span>
             </span>
+          ) : (
+            // Not connected: a way to its address (Settings → Connections), not only the news (#357).
+            <a className="hda-depstate hda-depstate--alert" href="#/settings" onClick={go('settings')}>
+              <span>{t('admin.nav.ha.notConnected')}</span>
+            </a>
           )}
           {vitals.screens === undefined ? null : attention > 0 ? (
-            <a className="hda-depstate hda-depstate--alert" href="#/screens" onClick={go('screens')}>
+            // One screen wants somebody: its own page, not the list to find it in (#357).
+            <a
+              className="hda-depstate hda-depstate--alert"
+              href={attention === 1 && vitals.attentionHref ? vitals.attentionHref : '#/screens'}
+              onClick={attention === 1 && vitals.attentionHref ? undefined : go('screens')}
+            >
               <span>{t('admin.nav.screensAttention', { attention, total: vitals.screens })}</span>
             </a>
+          ) : vitals.setup ? (
+            <span className="hda-depstate hda-depstate--ok">
+              <span>{t('admin.nav.screensSettingUp', { total: vitals.screens, setup: vitals.setup })}</span>
+            </span>
           ) : (
             <span className="hda-depstate hda-depstate--ok">
               <span>{t('admin.nav.screensAllWorking', { total: vitals.screens })}</span>
@@ -426,6 +521,9 @@ export function Shell({
         <div className="hda-topbar__end">
           <button type="button" className="hda-btn hda-btn--quiet hda-btn--icon" aria-label={t('admin.nav.jump.label')} onClick={() => setJumping(true)}>
             <Search aria-hidden="true" />
+          </button>
+          <button type="button" className="hda-btn hda-btn--quiet hda-btn--icon" aria-label={t('admin.help.open')} aria-haspopup="dialog" onClick={() => openHelp()}>
+            <CircleHelp aria-hidden="true" />
           </button>
           {vitals.account ? (
             <a className="hda-btn hda-btn--quiet hda-btn--icon" href="#/account" onClick={go('account')} aria-label={t('admin.nav.account.aria', { name: vitals.account.name })}>
@@ -464,6 +562,12 @@ export function Shell({
                 </a>
               </li>
             ))}
+            <li>
+              <button type="button" aria-haspopup="dialog" onClick={() => { setMore(false); openHelp(); }}>
+                <CircleHelp aria-hidden="true" />
+                <span>{t('admin.help.open')}</span>
+              </button>
+            </li>
           </ul>
         </div>
       ) : null}
@@ -472,7 +576,7 @@ export function Shell({
         <JumpPalette
           targets={[
             ...SECTIONS.map((entry) => ({
-              group: 'Sections',
+              group: t('admin.jump.group.areas'),
               label: entry.label,
               detail: entry.hint,
               onPick: () => onSection(entry.id),
@@ -483,9 +587,20 @@ export function Shell({
             ...SECTIONS.flatMap((entry) => (entry.tabs ?? []).filter((tab) => tab.value && !tab.hidden && (!tab.feature || isOn(catalog, tab.feature))).map((tab) => ({
               group: entry.label,
               label: tab.label,
-              onPick: () => { window.location.hash = `#/${entry.id}/${tab.value}`; onSection(entry.id); },
+              // The address alone: the hash listener moves the section, and setting the
+              // section as well wrote `#/<section>` over the tab (#358).
+              onPick: () => { window.location.hash = `#/${entry.id}/${tab.value}`; },
             }))),
+            // Everyday words and single settings (#358): "celsius" is Language and units.
+            ...JUMP_PLACES.map((place) => ({
+              group: t('admin.jump.group'),
+              label: t(`admin.jump.${place.id}.label`),
+              detail: t(`admin.jump.${place.id}.where`),
+              keywords: t(`admin.jump.${place.id}.words`).split(','),
+              onPick: () => { window.location.hash = place.hash; },
+            })),
             ...jumpTargets,
+            ...(loaded ?? []),
           ]}
           onClose={() => setJumping(false)}
         />
@@ -499,7 +614,8 @@ export function Shell({
  *
  * Grouped, filtered as you type, walked with the arrow keys, picked with Enter.
  * It is a dialog and it says so; focus goes to the input on open and back to the
- * pill on close. Nothing in it animates except its own arrival.
+ * pill on close. It arrives, and its results slide in as the query changes
+ * them; the row it lands on is highlighted on arrival (#373).
  */
 export function JumpPalette({
   targets,
@@ -516,13 +632,7 @@ export function JumpPalette({
     inputRef.current?.focus();
   }, []);
 
-  const matches = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return targets;
-    return targets.filter((target) =>
-      `${target.group} ${target.label} ${target.detail ?? ''}`.toLowerCase().includes(needle),
-    );
-  }, [targets, query]);
+  const matches = useMemo(() => jumpMatches(targets, query), [targets, query]);
 
   // The cursor has to stay on a real row as the list shrinks.
   const selected = Math.min(cursor, Math.max(matches.length - 1, 0));
@@ -531,7 +641,14 @@ export function JumpPalette({
     if (!target) return;
     onClose();
     target.onPick();
+    // What it landed on is highlighted once it is drawn (#373).
+    highlightArrival();
   };
+
+  // The results slide in as the query changes them (#373): a short rise and
+  // fade, the first few a breath apart, so a new set reads as new.
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => { slideIn(list.current?.querySelectorAll('.hda-palette__item')); }, [query]);
 
   const onKey = (event: React.KeyboardEvent) => {
     if (event.key === 'Escape') { event.preventDefault(); onClose(); }
@@ -570,7 +687,7 @@ export function JumpPalette({
           aria-activedescendant={matches[selected] ? `hda-palette-item-${selected}` : undefined}
           aria-autocomplete="list"
         />
-        <ul className="hda-palette__list" id="hda-palette-list" role="listbox">
+        <ul ref={list} className="hda-palette__list" id="hda-palette-list" role="listbox">
           {rows.length === 0 ? (
             <li className="hda-palette__empty" role="presentation">{t('admin.nav.paletteNone', { query })}</li>
           ) : null}
@@ -589,15 +706,15 @@ export function JumpPalette({
                 onClick={() => pick(row.target)}
               >
                 <span dir="auto">{row.target.label}</span>
-                {row.target.detail ? <small className={row.target.group === 'Sections' ? '' : 'hda-id'}>{row.target.detail}</small> : null}
+                {row.target.detail ? <small className={row.target.mono ? 'hda-id' : ''}>{row.target.detail}</small> : null}
               </li>
             ),
           )}
         </ul>
         <div className="hda-palette__foot" aria-hidden="true">
-          <span><kbd className="hda-kbd">↑↓</kbd> move</span>
-          <span><kbd className="hda-kbd">↵</kbd> open</span>
-          <span><kbd className="hda-kbd">esc</kbd> close</span>
+          <span><kbd className="hda-kbd">↑↓</kbd> {t('admin.jump.foot.move')}</span>
+          <span><kbd className="hda-kbd">↵</kbd> {t('admin.jump.foot.open')}</span>
+          <span><kbd className="hda-kbd">esc</kbd> {t('admin.jump.foot.close')}</span>
         </div>
       </div>
     </div>

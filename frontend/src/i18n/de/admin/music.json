@@ -90,5 +90,6 @@
   "admin.music.fine.normal": "Normale Lautstärke für gefundene Räume",
   "admin.music.fine.normalLabel": "Normale Lautstärke der gefundenen Räume",
   "admin.music.save": "Musikmodus speichern",
-  "admin.music.unsaved": "Nicht gespeicherte Änderungen"
+  "admin.music.unsaved": "Nicht gespeicherte Änderungen",
+  "admin.music.unsavedWhat": "den Musikmodus"
 }

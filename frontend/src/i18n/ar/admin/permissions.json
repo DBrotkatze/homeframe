@@ -1,5 +1,5 @@
 {
-  "admin.permissions.title": "من يستطيع فعل ماذا",
+  "admin.permissions.title": "ما يستطيع كل شخص وكل شاشة فعله",
   "admin.permissions.hint": "امنح شاشة أو شخصًا ملفًا تعريفيًا: طفل أو ضيف أو مبسّط. خادم Homeframe يرفض كل ما لا يسمح به الملف، مهما أرسلت الشاشة.",
   "admin.permissions.save": "حفظ",
   "admin.permissions.saving": "جارٍ الحفظ…",
@@ -13,7 +13,7 @@
   "admin.permissions.profile.guest": "ضيف",
   "admin.permissions.profile.simple": "مبسّط",
   "admin.permissions.screens.title": "الشاشات",
-  "admin.permissions.screens.hint": "على الشاشة المشتركة لا يسجّل أحد دخوله، لذا فالمعتمد هو ملف الشاشة: جهاز غرفة اللعب اللوحي، وشاشة غرفة الضيوف.",
+  "admin.permissions.screens.hint": "تتبع شاشة الجدار المشتركة ملفها الخاص، لا ملف من يقف أمامها: لا أحد يسجّل الدخول هناك. امنح هنا جهاز غرفة اللعب اللوحي أو شاشة غرفة الضيوف ملفها. أما ملف الشخص فهو لهاتفه الخاص.",
   "admin.permissions.col.screen": "الشاشة",
   "admin.permissions.col.person": "الشخص",
   "admin.permissions.col.profile": "الملف",
@@ -152,7 +152,7 @@
   "admin.permissions.voice.sentences.fixWhere": "معرّف الجهاز هو آخر جزء من عنوان صفحته في Home Assistant (الإعدادات ← الأجهزة والخدمات ← الأجهزة). يعيد Homeframe الفحص حين تُحفظ الأتمتة.",
   "admin.permissions.voice.speaker": "بصمة صوت البيت",
   "admin.permissions.voice.speakerHint": "كيان Home Assistant الذي تكتب إليه بصمة صوتك: حالته تسمّي من تحدث أخيرًا (شخصًا، أو اسمًا، أو اسمًا مع الوقت). اتركه فارغًا إن لم يكن للبيت بصمة صوت.",
-  "admin.permissions.matrix.title": "من يستطيع فعل ماذا",
+  "admin.permissions.matrix.title": "الجميع في لمحة",
   "admin.permissions.matrix.hint": "كل شخص وكل شاشة، كما يقرره خادم Homeframe الآن. اختر اسمًا لترى السبب، أو غيّر ملفه أو غرفه، أو أعطه شيئًا لبعض الوقت.",
   "admin.permissions.matrix.who": "من",
   "admin.permissions.matrix.profileFor": "ملف {name}",
@@ -283,5 +283,7 @@
   "admin.permissions.matrix.say.locks.secure": "يمكن لـ{name} قفل الأبواب وإغلاق المرآب، دون فتح الأقفال أو الفتح أبدًا.",
   "admin.permissions.matrix.say.alarm.secure": "يمكن لـ{name} تفعيل الإنذار، دون إلغاء تفعيله أبدًا.",
   "admin.permissions.voice.minScore": "أدنى درجة تطابق تُحتسب",
-  "admin.permissions.voice.minScoreHint": "لمعرّف صوتي يكتب مدى ثقته. الصوت المطابق بأقل من هذا يُحتسب كأنه لا أحد. استخدم مقياس معرّفك الصوتي نفسه (مثلًا 0.75 من 1). القيمة 0 تحتسب كل تطابق."
+  "admin.permissions.voice.minScoreHint": "لمعرّف صوتي يكتب مدى ثقته. الصوت المطابق بأقل من هذا يُحتسب كأنه لا أحد. استخدم مقياس معرّفك الصوتي نفسه (مثلًا 0.75 من 1). القيمة 0 تحتسب كل تطابق.",
+  "admin.permissions.unsavedWhat": "من يمكنه فعل ماذا",
+  "admin.permissions.grants.unsavedWhat": "الوصول الذي كنت تمنحه"
 }

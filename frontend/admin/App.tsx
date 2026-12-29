@@ -10,7 +10,10 @@ import { ChangePassword } from './components/ChangePassword';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, SIGNED_OUT_EVENT, type AdminUser, type DashboardSummary, type HouseStatus, type PanelInfo } from './api';
 import { ConfirmHost } from './components/ui/confirm';
+import { Skeleton } from './components/ui/ad';
 import { RESTORED_EVENT, UndoHost } from './components/ui/UndoToast';
+import { installListMotion } from './lib/motion';
+import { usePageTop } from './lib/pageTop';
 import { useAdminEvents } from './hooks/useAdminEvents';
 import { useAdminWords } from './hooks/useAdminWords';
 import { HelpHost, openHelp } from './components/help/HelpSheet';
@@ -19,7 +22,8 @@ import { SettingsSection } from './components/Settings';
 import { wearFace } from './components/HouseAppearance';
 import { PageHead, SECTIONS, SectionTabs, Shell, useSection, useSubRoute, type JumpTarget, type Vitals } from './components/Shell';
 import { isWindowBoard } from './lib/boards';
-import { HouseStatusContext } from './lib/houseStatus';
+import { HouseStatusContext, oneNeedingAttention } from './lib/houseStatus';
+import { rowId, spotlight } from './lib/spotlight';
 import type { Dashboard, DeviceProfile } from './types';
 import { BoardEditor } from './components/BoardEditor';
 import { DashboardList } from './components/Boards';
@@ -38,6 +42,34 @@ setPersonalDevice();
   if (pinned) void pinLocale(pinned);
 }
 
+/**
+ * Jump to's rooms, people and help articles (#358), read when the palette
+ * first opens rather than with every page. One that cannot be read is left out.
+ */
+export async function loadJumpTargets(): Promise<JumpTarget[]> {
+  const [rooms, people, help] = await Promise.all([
+    api.listRooms().then((body) => body.rooms, () => []),
+    api.listPeople().then((body) => body.people, () => []),
+    api.helpArticles().then((body) => body.articles, () => []),
+  ]);
+  return [
+    // A room or a person opens its page at its own row, marked for a moment (#368).
+    ...rooms.map((room) => ({
+      group: t('admin.jump.group.rooms'), label: room.name,
+      onPick: () => { window.location.hash = '#/rooms'; spotlight(rowId('room', room.id)); },
+    })),
+    ...people.map((person) => ({
+      group: t('admin.jump.group.people'), label: person.name,
+      onPick: () => { window.location.hash = '#/people'; spotlight(rowId('person', person.id)); },
+    })),
+    { group: t('admin.jump.group.help'), label: t('admin.jump.help.all'), detail: t('admin.jump.help.allWhere'), onPick: () => openHelp() },
+    ...help.map((article) => ({
+      group: t('admin.jump.group.help'), label: article.title, detail: article.group || undefined,
+      onPick: () => openHelp(article.name),
+    })),
+  ];
+}
+
 /** A board's editor's own address (#331). */
 export function boardHash(id: string): string {
   return `#/design/board/${encodeURIComponent(id)}`;
@@ -54,6 +86,8 @@ function safeDecode(segment: string): string {
 export function App() {
   // The admin's words in its language, a page's at a time (hooks/useAdminWords.ts).
   useAdminWords();
+  // Every page's lists show their changes (a row deleted, put back, moved), once, here (#373).
+  useEffect(() => installListMotion(document.body), []);
   const [ready, setReady] = useState(false);
   /** Signed in, signed out, or a fresh install with nobody to sign in as. */
   const [authed, setAuthed] = useState<boolean | 'first-run' | null>(null);
@@ -67,6 +101,8 @@ export function App() {
   const [section, setSection] = useSection();
   // The rest of the hash: the section's tab, or a drill-down inside it.
   const [route, go] = useSubRoute(section);
+  // Every page opens at its top (#356): a section, a tab or an item's page.
+  usePageTop(`${section}/${route.join('/')}`);
   /**
    * The house's status: every screen's verdict and the totals, from the one
    * status source (`/api/status`). The band, the badge, Home and the Screens
@@ -267,61 +303,37 @@ export function App() {
     );
   }
 
-  // The editor is a drill-down, not a section: it needs the whole width for its
-  // canvas, so the rail stands aside while it is open — the same reasoning as the
-  // panel's chrome standing down for a full-screen camera.
-  if (current && editingId) {
-    return (
-      <>
-        {/* The editor is its own return tree, so the dialog host has to ride
-            along or the editor's confirms fall back to the browser's. */}
-        <ConfirmHost />
-        <UndoHost />
-        <BoardEditor
-          key={current.id}
-          initial={current}
-          profiles={profiles}
-          onClose={() => {
-            // Out first: a failed list read must not keep somebody in the editor.
-            setCurrent(null);
-            void refreshBoards();
-            window.location.hash = '#/design';
-          }}
-          onOpen={(id) => openBoard(id)}
-        />
-      </>
-    );
-  }
-
   const meta = SECTIONS.find((entry) => entry.id === section) ?? SECTIONS[0];
   const tab = meta.tabs?.some((entry) => entry.value === route[0]) ? (route[0] ?? '') : '';
   // A drill-down (one TV's page) has its own heading and back button.
   // A drill-down (one screen's page) has its own heading and back link.
   const drilled = (section === 'screens' && (route[0] === 'tv' || route[0] === 'panel') && !!route[1])
     // One theme's page (the editor) has its own heading and back link too.
-    || (section === 'design' && route[0] === 'themes' && route[1] === 'edit' && !!route[2]);
+    || (section === 'design' && route[0] === 'themes' && route[1] === 'edit' && !!route[2])
+    // A board's editor too, inside the normal page (#356): the menu and ⌘K stay.
+    || !!editingId;
 
   const vitals: Vitals = {
     // Nothing to be disconnected from before Home Assistant is set up.
     haConnected: houseStatus?.ha.configured ? houseStatus.ha.connected : null,
     screens: houseStatus?.counts.total,
     attention: houseStatus?.counts.attention ?? 0,
+    attentionHref: houseStatus ? oneNeedingAttention(houseStatus.screens)?.href : undefined,
+    setup: houseStatus?.counts.setup ?? 0,
     account: account ? { name: account.name } : null,
   };
   // ⌘K reaches every board and every panel by name, not only the sections.
   const jumpTargets: JumpTarget[] = [
-    { group: 'Help', label: 'Help articles', detail: 'How to set up what each feature needs', onPick: () => openHelp() },
-    // The language hides inside Design → Look; asked for by name, it is one pick away (#332).
-    { group: 'Settings', label: t('admin.language.title'), detail: t('admin.language.where.jump'), onPick: () => { window.location.hash = '#/design/look/language'; } },
     ...dashboards.filter(isWindowBoard).map((dashboard) => ({
-      group: 'Boards',
+      group: t('admin.jump.group.boards'),
       label: dashboard.name,
       detail: dashboard.id,
+      mono: true,
       onPick: () => openBoard(dashboard.id),
     })),
     // Every screen, whatever kind: walls, tablets, TVs, e-ink.
     ...(houseStatus?.screens ?? []).map((screen) => ({
-      group: 'Screens',
+      group: t('admin.jump.group.screens'),
       label: screen.name,
       detail: screen.status.word,
       onPick: () => { window.location.hash = screen.href.slice(1); },
@@ -358,6 +370,7 @@ export function App() {
       badges={{ screens: houseStatus?.counts.attention ?? 0 }}
       vitals={vitals}
       jumpTargets={jumpTargets}
+      loadJumpTargets={loadJumpTargets}
     >
       <ConfirmHost />
         <UndoHost />
@@ -365,7 +378,23 @@ export function App() {
       <div className="hda-page">
         {!drilled && <PageHead title={meta.label} hint={meta.hint} />}
         {!drilled && <SectionTabs section={meta} value={tab} onChange={go} />}
-        {section === 'design' && tab === '' ? (
+        {editingId ? (
+          current?.id === editingId ? (
+            <BoardEditor
+              key={current.id}
+              initial={current}
+              profiles={profiles}
+              initialMode={route[2]}
+              onClose={() => {
+                // Out first: a failed list read must not keep somebody in the editor.
+                setCurrent(null);
+                void refreshBoards();
+                window.location.hash = '#/design';
+              }}
+              onOpen={(id) => openBoard(id)}
+            />
+          ) : <Skeleton />
+        ) : section === 'design' && tab === '' ? (
           <DashboardList
             dashboards={dashboards}
             profiles={profiles}

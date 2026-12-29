@@ -20,7 +20,7 @@ import { Features } from './features/Features';
 import { FeatureGate } from './features/FeatureGate';
 import { DependencyBadge } from './features/DependencyBadge';
 import { SECTIONS } from './Shell';
-import { HouseAppearance, LanguageShortcut } from './HouseAppearance';
+import { HouseAppearance } from './HouseAppearance';
 import { ThemeGallery } from './themes/ThemeGallery';
 import { Ignored } from './Ignored';
 import { Integrations } from './Integrations';
@@ -59,15 +59,18 @@ import { lazyPage } from '../lib/lazyPage';
 
 // The pages a person goes to for one errand, each loaded on demand
 // (lib/lazyPage.tsx): the first load carries the sections' everyday pages only.
+const AirQuality = lazyPage(() => import('./AirQuality').then((m) => m.AirQuality));
 const Alerts = lazyPage(() => import('./Alerts').then((m) => m.Alerts));
 const Chores = lazyPage(() => import('./Chores').then((m) => m.Chores));
 const HouseRecords = lazyPage(() => import('./HouseRecords').then((m) => m.HouseRecords));
 const Moments = lazyPage(() => import('./Moments').then((m) => m.Moments));
 const MorningBrief = lazyPage(() => import('./brief/MorningBrief').then((m) => m.MorningBrief));
 const MusicMode = lazyPage(() => import('./MusicMode').then((m) => m.MusicMode));
+const Packages = lazyPage(() => import('./Packages').then((m) => m.Packages));
 const Permissions = lazyPage(() => import('./Permissions').then((m) => m.Permissions));
 const Rules = lazyPage(() => import('./Rules').then((m) => m.Rules));
 const Sports = lazyPage(() => import('./Sports').then((m) => m.Sports));
+const Energy = lazyPage(() => import('./Energy').then((m) => m.Energy));
 const Seasons = lazyPage(() => import('./Seasons').then((m) => m.Seasons));
 const ThemeEditor = lazyPage(() => import('./themes/ThemeEditor').then((m) => m.ThemeEditor));
 const Where = lazyPage(() => import('./Where').then((m) => m.Where));
@@ -117,12 +120,13 @@ export function SettingsSection({
       return <Screens dashboards={dashboards} tab={tab} route={route} go={go} onProfilesChanged={onProfilesChanged} />;
     case 'rooms':
       // A room's blinds' travel limits are a fact about its hardware.
-      return <><Rooms focus={route[0]} drawer={route[1]} /><CoverLimits /></>;
+      // Light groups are rooms' business (#358), not people's.
+      return <><Rooms focus={route[0]} drawer={route[1]} /><Groups /><CoverLimits /></>;
     case 'people':
       return tab === 'where' ? <><DependencyBadge feature="room_presence" /><Where /></>
         : tab === 'accounts' ? <Users dashboards={dashboards} />
-        : tab === 'permissions' ? <Permissions dashboards={dashboards} />
-        : <><People /><Pets /><CalendarFeed /><Groups /></>;
+        : tab === 'permissions' ? <><Permissions dashboards={dashboards} /><FocusSection id={route[1]} /></>
+        : <><People /><Pets /><CalendarFeed /></>;
     case 'design':
       // The Boards list itself is App's (it opens the editor); these are the rest.
       if (tab === 'themes') {
@@ -133,7 +137,8 @@ export function SettingsSection({
       return tab === 'templates' ? <Templates route={route} go={go} />
         : tab === 'gallery' ? <CommunityGallery route={route} go={go} />
         : tab === 'tiles' ? <CustomTiles />
-        : tab === 'look' ? <><HouseAppearance /><FocusSection id={route[1]} /></>
+        : tab === 'look' ? <><HouseAppearance part="look" /><FocusSection id={route[1]} /></>
+        : tab === 'night' ? <><HouseAppearance part="night" /><FocusSection id={route[1]} /></>
         : tab === 'pictures' ? <><Pictures /><FocusSection id={route[1]} /></>
         : tab === 'screensavers' ? <Screensavers />
         : null;
@@ -143,18 +148,22 @@ export function SettingsSection({
         : tab === 'music' ? <><DependencyBadge feature="music_mode" /><MusicMode /></>
         : tab === 'alarms' ? <Alarms />
         : tab === 'chores' ? <Chores />
-        : tab === 'countdowns' ? <><Countdowns /><TrashDay /></>
+        : tab === 'countdowns' ? <Countdowns />
+        : tab === 'trash' ? <TrashDay />
         : tab === 'records' ? <HouseRecords />
         : tab === 'sports' ? <Sports />
+        : tab === 'packages' ? <><DependencyBadge feature="packages" /><Packages /></>
+        : tab === 'energy' ? <Energy />
         : tab === 'seasons' ? <><DependencyBadge feature="seasons" /><Seasons /></>
         : <><SendMessage /><Messages /></>;
     case 'automations':
       // Rules react to the house; alerts describe it. Both answer "what should
       // a screen do on its own".
-      return tab === 'rules' ? <><DependencyBadge feature="rules" /><Rules dashboards={dashboards} /></> : <Alerts />;
+      return tab === 'rules' ? <><DependencyBadge feature="rules" /><Rules dashboards={dashboards} /></>
+        : tab === 'moments' ? <><Moments /><FocusSection id={route[1]} /></>
+        : <Alerts />;
     case 'settings':
-      if (tab === 'services') return <><Integrations /><YouTubeSearch /></>;
-      if (tab === 'sources') return <><StandaloneSources /><FocusSection id={route[1]} /></>;
+      if (tab === 'sources') return <><StandaloneSources /><AirQuality /><FocusSection id={route[1]} /></>;
       if (tab === 'network') return <><NetworkAndSignIn /><OidcSignInSection /><ProxySignInSection /><TvLink /></>;
       if (tab === 'backup') {
         return (
@@ -164,15 +173,15 @@ export function SettingsSection({
           </>
         );
       }
-      if (tab === 'system') return <><UpdateCentre /><RunSetupAgain /><LanguageShortcut /><ScreenSoftware /><TvApp /><HouseholdReport /><ReportProblem /><About /></>;
+      if (tab === 'language') return <><HouseAppearance part="language" /><FocusSection id={route[1]} /></>;
+      if (tab === 'system') return <><UpdateCentre /><RunSetupAgain /><ScreenSoftware /><TvApp /><HouseholdReport /><ReportProblem /><About /></>;
       if (tab === 'activity') return <><Activity /><MessageHistory /></>;
-      if (tab === 'integrations') return <><ApiAndAssistants /><VoiceRealtime /></>;
-      if (tab === 'moments') return <Moments />;
       if (tab === 'advanced') {
         // What a household does not need day to day: kept, folded out of the way.
-        return <><Ignored /><Profiles onChanged={onProfilesChanged} /><AuditTrail /></>;
+        return <><ApiAndAssistants /><VoiceRealtime /><Ignored /><Profiles onChanged={onProfilesChanged} /><AuditTrail /></>;
       }
-      return <ConnectionsPage focus={route[0]} />;
+      // What Homeframe connects to, and below it what each service reports (#358: one page, not two).
+      return <><ConnectionsPage focus={route[0]} /><Integrations /><YouTubeSearch /></>;
     case 'account':
       return <Account />;
     default:

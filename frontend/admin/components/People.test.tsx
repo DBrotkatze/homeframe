@@ -73,10 +73,24 @@ afterEach(() => {
 });
 
 describe('People', () => {
+  it('says a Guest is a Guest, and tags a grown-up added by hand as added here, not as a kid', async () => {
+    const nana: PersonInfo = { ...blank, id: 'local_nana', entity_id: '', name: 'Nana', ha_name: 'Nana', in_ha: false, local: true, kid: false };
+    const guest: PersonInfo = { ...blank, id: 'person_lee', entity_id: 'person.lee', name: 'Lee', ha_name: 'Lee', profile: 'guest' };
+    mocked.listPeople?.mockResolvedValue({ people: [nana, guest] });
+    render(<People />);
+    const nanaRow = await screen.findByRole('listitem', { name: 'Nana' });
+    expect(nanaRow.textContent).toContain('Added here');
+    expect(nanaRow.textContent).not.toMatch(/kid profile/i);
+    const role = within(screen.getByRole('listitem', { name: 'Lee' })).getByLabelText('Role') as HTMLSelectElement;
+    expect(role.selectedOptions[0]?.textContent).toBe('Guest');
+  });
+
   it('lists the household by name, and initials where there is no photo', async () => {
     mocked.listPeople?.mockResolvedValue({ people: [blank, withPhoto] });
     render(<People />);
-    expect(await screen.findByRole('listitem', { name: 'Sam' })).toBeTruthy();
+    const sam = await screen.findByRole('listitem', { name: 'Sam' });
+    // Jump to finds the row by its id (#368).
+    expect(sam.id).toBe(`person-row-${blank.id}`);
     expect(screen.getByRole('listitem', { name: 'G' })).toBeTruthy();
     // Entity ids are the code's, not the household's (ADMIN-UX-PLAN §10.4).
     expect(screen.queryByText('person.sam')).toBeNull();

@@ -749,6 +749,27 @@ class Permissions:
                 return refusal
         return None
 
+    def sees_cameras(self, caller: str | None) -> bool:
+        """Whether this caller may see the cameras: the same question as the
+        `cameras` routes (permissions/http.py), asked without writing a refusal
+        down, for what a screen is only told (a camera's name, a snapshot).
+        A Guest screen may not; one whose profile cannot be read does not."""
+        try:
+            policies = self.policies_for(caller or "")
+        except Exception:  # noqa: BLE001 - an unreadable profile shows no camera
+            log.exception("permissions_cameras_unread")
+            return False
+        return not policies or check_category(policies, "cameras", now=_now()) is None
+
+    def screen_sees_cameras(self, key: str) -> bool:
+        """`sees_cameras` for a directive key (core/directives.py): a wall's
+        panel id, or a signed-in phone's `viewer:<user id>`."""
+        from homeframe.rules.presence import VIEWER_KEY_PREFIX
+
+        if key.startswith(VIEWER_KEY_PREFIX):
+            return self.sees_cameras(f"user:{key[len(VIEWER_KEY_PREFIX):]}")
+        return self.sees_cameras(f"panel:{key}")
+
     def music_access(self, caller: str | None) -> dict[str, Any]:
         """What this caller may do with the music (#67): `level` full, queue
         or none; `play_next` (queue only); the house's guest `limit`; and

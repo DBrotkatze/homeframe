@@ -15,11 +15,14 @@ import { translatedAdmin } from '../../src/i18n/translated-admin';
 import arWhere from '../../src/i18n/ar/admin/featureWhere.json';
 import deWhere from '../../src/i18n/de/admin/featureWhere.json';
 import type { TvConfig, TvInfo } from '../tvhub';
+import { statusScreen, WithHouseStatus } from '../lib/houseStatus.testutil';
 
 const mocks = vi.hoisted(() => ({
   getTv: vi.fn(),
   listAlbums: vi.fn(),
   haEntities: vi.fn(),
+  haNotifyTargets: vi.fn(),
+  tryOtherInput: vi.fn(),
   saveConfig: vi.fn(),
   vehicles: vi.fn(),
   homeRows: vi.fn(),
@@ -71,6 +74,7 @@ beforeEach(() => {
   // already copes with that.
   vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('no server in this test'); }));
   mocks.getTv.mockResolvedValue(TV);
+  mocks.haNotifyTargets.mockResolvedValue([]);
   mocks.vehicles.mockResolvedValue({ vehicles: [] });
   mocks.homeRows.mockResolvedValue({ home_rows: ['live_tv', 'plex', 'apps'] });
   mocks.listAlbums.mockResolvedValue([{ id: 'bundled', name: 'Built-in', kind: 'bundled', count: 3, images: ['b/a.jpg'] }]);
@@ -89,6 +93,13 @@ afterEach(() => {
 function group(name: string): HTMLElement {
   const found = document.querySelector<HTMLElement>(`[role="group"][aria-label="${name}"]`);
   expect(found, name).toBeTruthy();
+  return found!;
+}
+
+/** The page's one Save, with what it says beside it (#356). */
+function savebar(): HTMLElement {
+  const found = document.querySelector<HTMLElement>('[data-tv-save]');
+  expect(found, 'the save bar').toBeTruthy();
   return found!;
 }
 
@@ -113,11 +124,14 @@ describe('the TV editor', () => {
     // (vitest-clock, 2026-12-03). Same questions, each over the few nodes it is about.
     const layout = within(await waitFor(() => group('Layout')));
     const theme = within(group('Theme'));
-    const info = within(sectionTitled('Home screen information'));
-    const bar = within(screen.getByText('Office', { selector: 'h2' }).parentElement!);
+    const bar = within(savebar());
 
     fireEvent.click(layout.getByRole('button', { name: /^Minimal/ }));
     fireEvent.click(theme.getByRole('button', { name: /^Frost/ }));
+    expect(bar.getByText('Not saved')).toBeTruthy();
+    // Another tab of the same page (#356): the draft goes along, nothing asks.
+    fireEvent.click(screen.getByRole('link', { name: 'Home screen' }));
+    const info = within(await waitFor(() => sectionTitled('Home screen information')));
     // An ordered pick list: search, pick, and it lands after what was there.
     fireEvent.change(info.getByRole('textbox', { name: 'Add a calendar' }), { target: { value: 'wor' } });
     fireEvent.click(info.getByRole('option', { name: /Work/ }));
@@ -138,8 +152,8 @@ describe('the TV editor', () => {
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },
     }));
-    render(<TvEditor id="office" onBack={() => {}} />);
-    await waitFor(() => group('Layout'));
+    render(<TvEditor id="office" tab="buttons" onBack={() => {}} />);
+    await screen.findByLabelText('Show official weather alerts on this TV');
     const box = (name: string) => screen.queryByLabelText(name) as HTMLInputElement | null;
     expect(box('Show official weather alerts on this TV')!.checked).toBe(false);
     expect(box('Wake this TV for a Severe or Extreme alert')!.checked).toBe(false);
@@ -148,7 +162,7 @@ describe('the TV editor', () => {
     fireEvent.click(box('Show official weather alerts on this TV')!);
     fireEvent.click(box('Wake this TV for a Severe or Extreme alert')!);
     expect(box('Also in its quiet hours, for Extreme alerts only')!.checked).toBe(false);
-    const bar = within(screen.getByText('Office', { selector: 'h2' }).parentElement!);
+    const bar = within(savebar());
     fireEvent.click(bar.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocks.saveConfig).toHaveBeenCalledTimes(1));
     expect(mocks.saveConfig).toHaveBeenCalledWith('office', { weather_alerts: true, wake_for_weather: true });
@@ -172,7 +186,7 @@ describe('the TV editor', () => {
   });
 
   it('connects to a TV it lost again with the setup guide, from the top (#333)', async () => {
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="device" onBack={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Connect again' }));
     expect(await screen.findByText('Which TV is it?')).toBeTruthy();
     expect(screen.getByRole('radio', { name: /Google TV/ })).toBeTruthy();
@@ -180,7 +194,7 @@ describe('the TV editor', () => {
 
   it('sends a port typed after the TV address, and holds back an address that is not one', async () => {
     mocks.adb.mockResolvedValue({ ok: true });
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="device" onBack={() => {}} />);
     const address = await screen.findByPlaceholderText("from the TV's last check-in");
     fireEvent.change(address, { target: { value: '10.0.0.7:37123' } });
     fireEvent.click(screen.getByRole('button', { name: '1. Discover + back up' }));
@@ -208,7 +222,7 @@ describe('the TV editor', () => {
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },
     }));
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="times" onBack={() => {}} />);
     const morning = await screen.findByLabelText(/^Morning notes \(one per line/);
     fireEvent.change(morning, { target: { value: 'Have a good day.\nHi {pets}.' } });
     const night = screen.getByLabelText(/^Night notes \(one per line/);
@@ -234,7 +248,7 @@ describe('the TV editor', () => {
   it('only rolls the TV back to the Google home once confirmed', async () => {
     mocks.adb.mockResolvedValue({ done: ['restored'] });
     mocks.confirmDialog.mockResolvedValue(false);
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="device" onBack={() => {}} />);
     const rollback = await screen.findByRole('button', { name: 'Restore Google home' });
     fireEvent.click(rollback);
     await waitFor(() => expect(mocks.confirmDialog).toHaveBeenCalled());
@@ -249,7 +263,7 @@ describe('the TV editor', () => {
   it('offers the on-screen keyboard only when the TV types on a phone, and only on a click', async () => {
     mocks.getTv.mockResolvedValue({ ...TV, keyboard: { default: 'com.google.android.tv.remote.service/.ImeBridgeService', on_screen: false } });
     mocks.adbKeyboard.mockResolvedValue({ keyboard: 'com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME' });
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="device" onBack={() => {}} />);
     const offer = await screen.findByRole('button', { name: 'Use the on-screen keyboard' });
     expect(mocks.adbKeyboard).not.toHaveBeenCalled();
     fireEvent.click(offer);
@@ -260,7 +274,7 @@ describe('the TV editor', () => {
 
   it('says nothing about the keyboard when the TV draws its own, or does not say', async () => {
     mocks.getTv.mockResolvedValue({ ...TV, keyboard: { default: 'com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME', on_screen: true } });
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="device" onBack={() => {}} />);
     await screen.findByRole('button', { name: 'Restore Google home' });
     expect(screen.queryByTestId('tv-keyboard')).toBeNull();
   });
@@ -271,7 +285,7 @@ describe('the TV editor', () => {
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },
     }));
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="home" onBack={() => {}} />);
 
     expect(await screen.findByText('What the info lines read')).toBeTruthy();
     fireEvent.change(screen.getByRole('textbox', { name: 'Add a person' }), { target: { value: 'an' } });
@@ -293,10 +307,14 @@ describe('the TV editor', () => {
       { entity_id: 'light.desk', name: 'Desk lamp', state: 'off' },
       { entity_id: 'person.ann', name: 'Ann', state: 'home' },
     ]);
+    mocks.haNotifyTargets.mockResolvedValue([
+      { id: 'notify.office_tv', name: 'office_tv', kind: 'action' },
+      { id: 'notify.kitchen_display', name: 'Kitchen display', kind: 'entity' },
+    ]);
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },
     }));
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="buttons" onBack={() => {}} />);
     const section = within(await waitFor(() => sectionTitled('Alerts while another input is on')));
     // Off until it is turned on: nothing else to fill in yet.
     expect(section.queryByRole('combobox', { name: /Input or source entity/ })).toBeNull();
@@ -310,8 +328,21 @@ describe('the TV editor', () => {
     fireEvent.change(values, { target: { value: 'PlayStation ' } });
     expect(values.value).toBe('PlayStation ');
     fireEvent.change(values, { target: { value: 'PlayStation 5, HDMI 2' } });
-    fireEvent.change(section.getByRole('textbox', { name: /Pop-up on the TV/ }), { target: { value: 'notify.office_tv' } });
+    // The pop-up's targets: a notify action Home Assistant lists (not an entity), picked;
+    // and one it doesn't list, typed and taken with Enter.
+    const notify = await waitFor(() => {
+      const box = section.getByRole('textbox', { name: 'Add a pop-up target' });
+      fireEvent.change(box, { target: { value: 'office' } });
+      section.getByRole('option', { name: /office_tv.*action/ });
+      return box;
+    });
+    fireEvent.click(section.getByRole('option', { name: /office_tv.*action/ }));
+    fireEvent.change(notify, { target: { value: 'lg den' } });
+    fireEvent.keyDown(notify, { key: 'Enter' });
+    expect(section.getByText('notify.lg_den')).toBeTruthy();
     fireEvent.change(section.getByRole('combobox', { name: /Announce on a speaker/ }), { target: { value: 'assist_satellite.office' } });
+    // A voice assistant speaks with its own voice: no engine to pick.
+    expect(section.queryByRole('combobox', { name: /Text-to-speech engine/ })).toBeNull();
     fireEvent.change(section.getByRole('textbox', { name: 'Add a light to flash' }), { target: { value: 'de' } });
     fireEvent.click(section.getByRole('option', { name: /Desk lamp/ }));
     fireEvent.change(section.getByRole('textbox', { name: 'Add a person to tell' }), { target: { value: 'an' } });
@@ -323,11 +354,48 @@ describe('the TV editor', () => {
     expect(mocks.saveConfig).toHaveBeenCalledWith('office', {
       other_input: {
         enabled: true, entity: 'media_player.office_tv', attribute: 'source',
-        values: ['PlayStation 5', 'HDMI 2'], match: 'other', notify: ['notify.office_tv'],
+        values: ['PlayStation 5', 'HDMI 2'], match: 'other', notify: ['notify.office_tv', 'notify.lg_den'],
         speaker: 'assist_satellite.office', tts: '', flash: ['light.desk'], phones: ['person.ann'],
         non_urgent: 'phones',
       },
     });
+  });
+
+  it("picks a media player's text-to-speech engine and tries the targets (#363)", async () => {
+    mocks.haEntities.mockResolvedValue([
+      { entity_id: 'media_player.kitchen', name: 'Kitchen speaker', state: 'idle' },
+      { entity_id: 'tts.piper', name: 'Piper', state: 'unknown' },
+      { entity_id: 'tts.cloud', name: 'Home Assistant Cloud', state: 'unknown' },
+    ]);
+    mocks.haNotifyTargets.mockResolvedValue([]);
+    mocks.tryOtherInput.mockResolvedValue({ ok: true, results: [
+      { kind: 'speaker', target: 'media_player.kitchen', ok: true },
+      { kind: 'notify', target: 'notify.office_tv', ok: false },
+    ] });
+    render(<TvEditor id="office" tab="buttons" onBack={() => {}} />);
+    const section = within(await waitFor(() => sectionTitled('Alerts while another input is on')));
+    fireEvent.click(section.getByRole('checkbox', { name: /Send this TV's alerts elsewhere/ }));
+    const tryButton = section.getByRole('button', { name: 'Send a test' }) as HTMLButtonElement;
+    // Nothing to send to yet.
+    expect(tryButton.disabled).toBe(true);
+    await waitFor(() => expect(section.getAllByRole('option', { name: 'Kitchen speaker' }).length).toBeGreaterThan(0));
+    fireEvent.change(section.getByRole('combobox', { name: /Announce on a speaker/ }), { target: { value: 'media_player.kitchen' } });
+    const engine = section.getByRole('combobox', { name: /Text-to-speech engine/ }) as HTMLSelectElement;
+    // Left alone, the first one Home Assistant has, as before.
+    expect(engine.value).toBe('');
+    fireEvent.change(engine, { target: { value: 'tts.piper' } });
+    const notify = section.getByRole('textbox', { name: 'Add a pop-up target' });
+    fireEvent.change(notify, { target: { value: 'notify.office_tv' } });
+    fireEvent.keyDown(notify, { key: 'Enter' });
+
+    // Tried as it is on the page, before a save.
+    fireEvent.click(tryButton);
+    await waitFor(() => expect(mocks.tryOtherInput).toHaveBeenCalledTimes(1));
+    expect(mocks.tryOtherInput).toHaveBeenCalledWith('office', expect.objectContaining({
+      speaker: 'media_player.kitchen', tts: 'tts.piper', notify: ['notify.office_tv'],
+    }));
+    await waitFor(() => section.getByText(/Sent to 1 of 2\. These didn't take it: notify\.office_tv/));
+    expect(mocks.saveConfig).not.toHaveBeenCalled();
   });
 
   it('offers a picker when Home Assistant has several cars, filling the car role from the one chosen', async () => {
@@ -340,7 +408,7 @@ describe('the TV editor', () => {
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },
     }));
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="home" onBack={() => {}} />);
 
     const picker = await screen.findByRole('combobox', { name: /Which car/ });
     fireEvent.change(picker, { target: { value: 'dev-b' } });
@@ -355,7 +423,7 @@ describe('the TV editor', () => {
     mocks.vehicles.mockResolvedValue({
       vehicles: [{ id: 'dev-a', name: 'Rover', platform: 'tesla_fleet', tv_role: { name: 'Rover', level: 'sensor.rover_battery_level' } }],
     });
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="home" onBack={() => {}} />);
     expect(await screen.findByText('What the info lines read')).toBeTruthy();
     await waitFor(() => expect(mocks.vehicles).toHaveBeenCalled());
     expect(screen.queryByRole('combobox', { name: /Which car/ })).toBeNull();
@@ -365,7 +433,7 @@ describe('the TV editor', () => {
     mocks.saveConfig.mockImplementation(async (_id: string, patch: Partial<TvConfig>) => ({
       ok: true, pushed: true, config: { ...CONFIG, ...patch },
     }));
-    render(<TvEditor id="office" onBack={() => {}} />);
+    render(<TvEditor id="office" tab="home" onBack={() => {}} />);
     const extras = within(await waitFor(() => sectionTitled('Extras')));
     const rows = extras.getByRole('combobox', { name: /^Order of the home screen's rows/ }) as HTMLSelectElement;
     // No order of its own: the house's, named.
@@ -373,7 +441,7 @@ describe('the TV editor', () => {
     expect(rows.value).toBe('');
 
     fireEvent.change(rows, { target: { value: 'apps,plex,live_tv' } });
-    const bar = within(screen.getByText('Office', { selector: 'h2' }).parentElement!);
+    const bar = within(savebar());
     fireEvent.click(bar.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocks.saveConfig).toHaveBeenCalledWith('office', { home_rows: ['apps', 'plex', 'live_tv'] }));
 
@@ -395,6 +463,54 @@ describe('the TV editor', () => {
   });
 });
 
+describe("the TV's page, the wall screen's design (#356)", () => {
+  for (const width of [390, 1280]) {
+    it(`has Back above the name, its status word, tabs and one Save beside the preview at ${width} px`, async () => {
+      window.innerWidth = width;
+      render(
+        <WithHouseStatus screens={[statusScreen({ id: 'office', source: 'tv', kind: 'tv', state: 'working', name: 'Office' })]}>
+          <TvEditor id="office" tab="buttons" onBack={() => {}} />
+        </WithHouseStatus>,
+      );
+      const heading = await screen.findByRole('heading', { level: 1, name: 'Office' });
+      const page = heading.closest('.hda-object')!;
+      // Back first, then the name: the same place and size as a wall screen's page.
+      const back = within(page as HTMLElement).getByRole('link', { name: 'Screens' });
+      expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(back.className).toBe('hda-back');
+      expect(within(heading.closest('header')!).getByText('Working')).toBeTruthy();
+      expect(screen.getByText('TV · Homeframe 1.4.2')).toBeTruthy();
+      // The tab in the address is the one showing, and only its sections are drawn.
+      const tabs = screen.getByRole('navigation', { name: 'Office pages' });
+      expect(within(tabs).getAllByRole('link').map((link) => link.textContent)).toEqual(['Look', 'Home screen', 'Buttons', 'Morning and night', 'Device']);
+      expect(within(tabs).getByRole('link', { name: 'Buttons' }).getAttribute('aria-current')).toBe('page');
+      expect(within(tabs).getByRole('link', { name: 'Device' }).getAttribute('href')).toBe('#/screens/tv/office/device');
+      sectionTitled('One-press buttons and pop-ups');
+      expect(screen.queryByText('Install and manage')).toBeNull();
+      // The preview beside the fields (on top on a phone, by the stylesheet), on every tab.
+      expect(screen.getByRole('complementary', { name: 'Preview' })).toBeTruthy();
+      // One Save, in the bar that stays in view (sticky under the phone's top bar).
+      const bar = savebar();
+      expect(bar.className).toBe('hda-savebar');
+      expect(within(bar).getByRole('button', { name: 'Save and resend' })).toBeTruthy();
+      expect(screen.getAllByRole('button', { name: /^Save/ })).toHaveLength(1);
+    });
+  }
+
+  it('says "Not saved" beside Save while a change waits, and opens the tab it is told', async () => {
+    const { rerender } = render(<TvEditor id="office" onBack={() => {}} />);
+    const layout = within(await waitFor(() => group('Layout')));
+    expect(within(savebar()).queryByText('Not saved')).toBeNull();
+    fireEvent.click(layout.getByRole('button', { name: /^Minimal/ }));
+    expect(within(savebar()).getByText('Not saved')).toBeTruthy();
+    expect(within(savebar()).getByRole('button', { name: 'Save' })).toBeTruthy();
+    // Back or a link to `#/screens/tv/office/times` moves the page to that tab.
+    rerender(<TvEditor id="office" tab="times" onBack={() => {}} />);
+    await waitFor(() => sectionTitled('Morning screen'));
+    expect(within(savebar()).getByText('Not saved')).toBeTruthy();
+  });
+});
+
 describe("the TV editor in the admin's language (#332)", () => {
   afterEach(async () => { await setLocale('en-US'); });
 
@@ -405,9 +521,17 @@ describe("the TV editor in the admin's language (#332)", () => {
       await setLocale(tag);
       render(<TvEditor id="office" onBack={() => {}} />);
       const layout = within(await waitFor(() => group(words['admin.tv.layout.label']!)));
-      for (const id of ['look', 'info', 'entities', 'buttons', 'extras', 'install']) sectionTitled(words[`admin.tv.section.${id}`]!);
-      sectionTitled(words['admin.tv.otherInput.title']!);
+      sectionTitled(words['admin.tv.section.look']!);
       expect(layout.getByRole('button', { name: new RegExp(`^${words['admin.tv.layout.minimal.name']}`) })).toBeTruthy();
+      // Each tab by its own words, and the sections on it (#356).
+      const open = async (tab: string, sections: string[]) => {
+        fireEvent.click(screen.getByRole('link', { name: words[`admin.tv.tab.${tab}`]! }));
+        await waitFor(() => sectionTitled(words[sections[0]!]!));
+        for (const key of sections) sectionTitled(words[key]!);
+      };
+      await open('home', ['admin.tv.section.info', 'admin.tv.section.entities', 'admin.tv.section.extras']);
+      await open('buttons', ['admin.tv.section.buttons', 'admin.tv.otherInput.title']);
+      await open('device', ['admin.tv.section.install']);
       expect(screen.getByRole('button', { name: words['admin.tv.rollback.action'] })).toBeTruthy();
       // The set-up paths on the Features page name these sections by the same words.
       const where: Record<string, string> = tag === 'de' ? deWhere : arWhere;

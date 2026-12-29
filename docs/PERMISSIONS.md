@@ -445,7 +445,7 @@ whoever speaks: a lock is refused unless the voice is a known grown-up's.
 
 ## Who can do what
 
-**Rooms & people → Permissions → Who can do what** is one table: every person
+**People → Permissions → Everyone at a glance** is one table: every person
 and every screen against **rooms and lights, heating and cooling, cameras,
 locks and the garage, the alarm, music, the calendar and admin**. Each cell is
 the server's own answer, read off the same policy the check uses (with each

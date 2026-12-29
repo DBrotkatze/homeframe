@@ -7,7 +7,7 @@
  */
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { PanelInfo } from '../../api';
 import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
@@ -103,6 +103,21 @@ describe('a screen’s page', () => {
     await waitFor(() => expect(within(preview).getByTitle('Kitchen, showing Kitchen board').getAttribute('src'))
       .toBe('/dashboards/kitchen?phase=day&theme=linen&device=wall'));
     expect(within(preview).getByRole('button', { name: 'Resting' })).toBeTruthy();
+  });
+
+  it('edits what it shows in one place: its room’s board at its tiles, or its own board (#356)', async () => {
+    page();
+    const edit = await screen.findByRole('link', { name: 'Edit what this shows' });
+    // Following its room: the room's board, opened at the room's tiles and scenes.
+    await waitFor(() => expect(edit.getAttribute('href')).toBe('#/design/board/kitchen/tiles'));
+    expect(document.body.textContent).not.toMatch(/picked (somewhere|for its room) else/);
+  });
+
+  it('opens its own board’s settings when it picks one of its own (#356)', async () => {
+    mocks.getPanel.mockResolvedValue({ ...KITCHEN, dashboard_id: 'draft' });
+    page();
+    const edit = await screen.findByRole('link', { name: 'Edit what this shows' });
+    await waitFor(() => expect(edit.getAttribute('href')).toBe('#/design/board/draft'));
   });
 
   it('wears its room’s theme until it picks its own, with Undo and a way back', async () => {
@@ -262,7 +277,7 @@ describe('a screen’s page', () => {
     mocks.updatePanel.mockResolvedValue(KITCHEN);
     page();
     const editor = await screen.findByTestId('screen-policy-editor');
-    fireEvent.click(within(within(editor).getByRole('group', { name: 'At night' })).getByRole('button', { name: 'Dimmed' }));
+    fireEvent.click(within(within(editor).getByRole('group', { name: 'At night' })).getByRole('button', { name: 'Dimmed board' }));
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocks.updatePanel).toHaveBeenCalled());
     const [, patch] = mocks.updatePanel.mock.calls[0] as [string, Partial<PanelInfo>];
@@ -431,6 +446,27 @@ describe('its diagnostics', () => {
   });
 });
 
+describe('a screen’s own text size, or the house’s (#368)', () => {
+  it('follows the house’s until it has its own, and can be set smaller than the house', async () => {
+    // Every read of the house's settings on the page sees it on Larger, for this test only.
+    const larger = { hour12: null, show_seconds: false, accent_light: '#c97a10', accent_dark: '#eda63f',
+      night_ink: '#b9ab95', night_hide_cameras: true, home_stay_open: [], text_size: 'larger' } as never;
+    const usual = mocks.getAppearance.getMockImplementation();
+    mocks.getAppearance.mockImplementation(async () => larger);
+    onTestFinished(() => { mocks.getAppearance.mockImplementation(usual!); });
+    mocks.updatePanel.mockImplementation(async (_id: string, patch: Partial<PanelInfo>) => ({ ...KITCHEN, ...patch, text_size: patch.text_size === 'house' ? null : patch.text_size, revision: 6 }));
+    page();
+    const sizes = await screen.findByRole('group', { name: 'Text size' });
+    const house = await within(sizes).findByRole('button', { name: 'The house’s (Larger)' });
+    expect(house.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(within(sizes).getByRole('button', { name: 'Standard' }));
+    await waitFor(() => expect(mocks.updatePanel).toHaveBeenCalledWith('kitchen', { text_size: 'standard' }, 5));
+    expect(await screen.findByText('Kitchen draws its standard text now.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(mocks.updatePanel).toHaveBeenLastCalledWith('kitchen', { text_size: 'house' }, 6));
+  });
+});
+
 describe('small wall screens are offered Large text (#332)', () => {
   const report = (w: number, h: number) => ({
     screensaver: null, face: null, dashboard_id: null, page_id: null, active: null, idle_ms: null,
@@ -445,6 +481,11 @@ describe('small wall screens are offered Large text (#332)', () => {
     expect(suggestsLargeText({ text_size: 'large', browser_report: report(800, 480) })).toBeNull();
     expect(suggestsLargeText({ text_size: 'standard', form: 'phone', browser_report: report(393, 852) })).toBeNull();
     expect(suggestsLargeText({ text_size: 'standard', browser_report: null })).toBeNull();
+  });
+  it('asks only when it draws at standard: its own, or the house’s (#368)', () => {
+    expect(suggestsLargeText({ text_size: null, browser_report: report(800, 480) }, 'large')).toBeNull();
+    expect(suggestsLargeText({ text_size: null, browser_report: report(800, 480) }, 'standard')).toEqual({ width: 800, height: 480 });
+    expect(suggestsLargeText({ text_size: 'standard', browser_report: report(800, 480) }, 'larger')).toEqual({ width: 800, height: 480 });
   });
 });
 

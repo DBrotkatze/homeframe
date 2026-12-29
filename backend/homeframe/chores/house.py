@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from homeframe.chores.household import Member
-from homeframe.chores.model import MORNING, NIGHT_FROM, Trigger
+from homeframe.chores.model import MORNING, NIGHT_FROM, SensorRule, Trigger
 from homeframe.permissions.policy import Fact, is_sensitive
 
 _TOKENS = re.compile(r"[^a-z0-9]+")
@@ -60,7 +60,7 @@ RUNNING_CLASSES = frozenset({"running", "power", "vibration", "moving"})
 MAX_SUGGESTIONS = 40
 
 
-def due_at(trigger: Trigger, at: datetime) -> datetime:
+def due_at(trigger: Trigger | SensorRule, at: datetime) -> datetime:
     """When a chore a sensor made at `at` is due: `due_minutes` later, or the
     next morning when that would be in the night."""
     due = at + timedelta(minutes=trigger.due_minutes)

@@ -8,6 +8,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { unsavedWhat } from '../hooks/useUnsavedGuard';
 
 vi.mock('../api', () => {
   class MockApiError extends Error {
@@ -108,7 +109,7 @@ afterEach(() => {
 describe('Who can do what', () => {
   it('shows each cell as the server decided it, and says it in words', async () => {
     render(<Permissions />);
-    const table = await screen.findByRole('table', { name: 'Who can do what' });
+    const table = await screen.findByRole('table', { name: 'Everyone at a glance' });
     const mia = within(table).getByRole('button', { name: 'Mia' }).closest('tr') as HTMLElement;
     expect(within(mia).getByText('Bedroom')).toBeTruthy();
     expect(within(mia).getByText('Mia can turn lights on and off in Bedroom.')).toBeTruthy();
@@ -128,7 +129,7 @@ describe('Who can do what', () => {
 
   it('edits a person’s own rooms, previews it, and saves it', async () => {
     render(<Permissions />);
-    const table = await screen.findByRole('table', { name: 'Who can do what' });
+    const table = await screen.findByRole('table', { name: 'Everyone at a glance' });
     fireEvent.click(within(table).getByRole('button', { name: 'Mia' }));
     const rooms = screen.getByRole('group', { name: 'Mia’s own rooms' });
     expect((within(rooms).getByRole('checkbox', { name: 'Bedroom' }) as HTMLInputElement).checked).toBe(true);
@@ -155,7 +156,7 @@ describe('Who can do what', () => {
     };
     mocked.getPermissions.mockResolvedValue(withOverrides);
     render(<Permissions />);
-    const table = await screen.findByRole('table', { name: 'Who can do what' });
+    const table = await screen.findByRole('table', { name: 'Everyone at a glance' });
     const mia = within(table).getByRole('button', { name: 'Mia' }).closest('tr') as HTMLElement;
     // The cell an override decides says so, and the row is marked.
     expect(within(mia).getByText('Override: allowed')).toBeTruthy();
@@ -187,14 +188,14 @@ describe('Who can do what', () => {
 
   it('offers no overrides on a server that has none, nor for a screen', async () => {
     const first = render(<Permissions />);
-    let table = await screen.findByRole('table', { name: 'Who can do what' });
+    let table = await screen.findByRole('table', { name: 'Everyone at a glance' });
     fireEvent.click(within(table).getByRole('button', { name: 'Mia' }));
     expect(screen.queryByRole('group', { name: 'Overrides for Mia' })).toBeNull();
     first.unmount();
 
     mocked.getPermissions.mockResolvedValue({ ...view(), override_capabilities: ['lights', 'cameras'] });
     render(<Permissions />);
-    table = await screen.findByRole('table', { name: 'Who can do what' });
+    table = await screen.findByRole('table', { name: 'Everyone at a glance' });
     fireEvent.click(within(table).getByRole('button', { name: 'Hall' }));
     expect(screen.getByRole('list', { name: 'What Hall can do' })).toBeTruthy();
     expect(screen.queryByRole('group', { name: /^Overrides for/ })).toBeNull();
@@ -216,6 +217,8 @@ describe('Who can do what', () => {
     expect(door.checked).toBe(false);
     expect((within(section).getByRole('checkbox', { name: 'Garage door' }) as HTMLInputElement).checked).toBe(false);
     fireEvent.click(door);
+    // Picked, not given yet: leaving asks (#356).
+    expect(unsavedWhat()).toContain('the access you were giving');
     fireEvent.click(within(section).getByRole('button', { name: 'Give' }));
     await waitFor(() => expect(mocked.createGrant).toHaveBeenCalledOnce());
     expect(mocked.createGrant.mock.lastCall?.[0]).toMatchObject({
@@ -226,6 +229,8 @@ describe('Who can do what', () => {
     fireEvent.click(within(section).getByRole('button', { name: 'Yes, give this access' }));
     await waitFor(() => expect(mocked.createGrant).toHaveBeenCalledTimes(2));
     expect(mocked.createGrant.mock.lastCall?.[0]).toMatchObject({ confirm: 'tok123', entities: ['lock.front_door'] });
+    // Given: nothing is held back any more.
+    await waitFor(() => expect(unsavedWhat()).not.toContain('the access you were giving'));
   });
 
   it('lists what is given and ends it on request', async () => {

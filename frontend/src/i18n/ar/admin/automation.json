@@ -160,7 +160,7 @@
   "admin.automation.alerts.severity": "الخطورة",
   "admin.automation.alerts.severity.hint": "الأسوأ أولًا على الجدار — الحرج قبل التحذير، والتحذير قبل المعلومة.",
   "admin.automation.alerts.domain": "راقب هذا النوع",
-  "admin.automation.alerts.domain.hint": "نطاق — lock أو cover أو binary_sensor.",
+  "admin.automation.alerts.domain.hint": "ما يُراقَب: الأقفال وأبواب المرآب والنوافذ والمستشعرات…",
   "admin.automation.alerts.classes": "من هذه الفئات",
   "admin.automation.alerts.classes.hint": "فارغ لكل ما هو من هذا النوع.",
   "admin.automation.alerts.states": "نبّه عندما تكون الحالة",
@@ -171,7 +171,7 @@
   "admin.automation.alerts.notifyThrough": "أرسل الإشعار عبر",
   "admin.automation.alerts.notifyThrough.hint": "persistent_notification هي بطاقة لوحة الإشعارات، تظهر ما دام التنبيه نشطًا وتختفي عند زواله. أما خدمة notify.<target> فتصلها رسالة واحدة عندما يصبح نشطًا.",
   "admin.automation.alerts.exclude": "تجاهل كل ما يطابق",
-  "admin.automation.alerts.exclude.hint": "أجزاء من معرّف الكيان لاستبعادها — مثل مستشعرات أبواب تخصّ السيارة.",
+  "admin.automation.alerts.exclude.hint": "استبعد كل ما يحتوي اسمه على إحدى هذه الكلمات.",
   "admin.automation.alerts.exactly": "راقب هذه بالتحديد أيضًا",
   "admin.automation.alerts.exactly.hint": "اختياري — تُضاف إلى ما يجده تطابق النوع.",
   "admin.automation.alerts.text": "ما تقوله الشاشة",
@@ -221,5 +221,5 @@
   "admin.automation.alerts.enabled": "{name} مُفعّل",
   "admin.automation.alerts.close": "إغلاق",
   "admin.automation.alerts.edit": "تعديل",
-  "admin.automation.alerts.shapes": "ابدأ من نموذج"
+  "admin.automation.alerts.shapes": "ابدأ من مثال"
 }

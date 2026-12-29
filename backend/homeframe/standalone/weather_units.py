@@ -2,7 +2,7 @@
 
 The forecast is fetched once, in the house's units (core/locale.py
 `weather_units`). When neither the weather's place (Content → Sources →
-Weather) nor the house (Design → Look → Language and units) chose the units,
+Weather) nor the house (Settings → Language and units) chose the units,
 they are left to the language, and a screen in another language gets the
 weather in the units its own language implies: an en-GB screen in a US house
 reads °C and km/h. The state says so (`units_follow_language`), and each

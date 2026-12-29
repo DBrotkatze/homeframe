@@ -19,10 +19,40 @@ from pydantic import BaseModel, Field, field_validator
 from homeframe.core.languages import validate_locale
 from homeframe.ha.entity_ids import valid_entity_id
 from homeframe.models.stay_open import STAY_OPEN_DEFAULT, StayOpen, unique
+from homeframe.models.text_size import TextSize
 from homeframe.tv.config import HOME_ROWS, home_rows_of
 
 APPEARANCE_RECORD_ID = "appearance"
 APPEARANCE_SCHEMA_VERSION = 1
+
+
+class CalendarGoers(BaseModel):
+    """Who a shared calendar's events are for, for the leave-by (leave/, #365).
+
+    Home Assistant's calendar events carry no attendees, so a calendar that is
+    nobody's own under People (the house's) says here who goes:
+
+    - ``everyone``: everyone in People, unless the title names someone;
+    - ``people``: the people chosen (``people``, their person entity ids),
+      unless the title names someone;
+    - ``title``: only the people the title names ("Alex: dentist").
+    """
+
+    who: Literal["everyone", "people", "title"] = "title"
+    people: list[Annotated[str, Field(min_length=1, max_length=255)]] = Field(
+        default_factory=list, max_length=30
+    )
+
+    @field_validator("people")
+    @classmethod
+    def _people(cls, value: list[str]) -> list[str]:
+        out: list[str] = []
+        for entity_id in (v.strip() for v in value):
+            if not valid_entity_id(entity_id) or not entity_id.startswith("person."):
+                raise ValueError(f"{entity_id!r} is not a person entity id")
+            if entity_id not in out:
+                out.append(entity_id)
+        return out
 
 
 class Appearance(BaseModel):
@@ -114,6 +144,11 @@ class Appearance(BaseModel):
     # unless the house turns it off.
     auto_high_contrast: bool = True
 
+    # Larger text for every screen (#358, models/text_size.py): the least a
+    # screen draws at. A screen can be set larger on its own page, never
+    # smaller than this; a person's own step on their phone still wins there.
+    text_size: TextSize = "standard"
+
     # What stays open through a screen's quiet spell (models/stay_open.py),
     # for every screen that has not picked its own: recipes and music mode,
     # unless the house says otherwise.
@@ -128,6 +163,14 @@ class Appearance(BaseModel):
     calendar_hide: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(
         default_factory=list, max_length=50
     )
+
+    # The house's shared calendars and who their events are for (#365): the
+    # leave-by reads these too, beside each person's own (People → their
+    # calendars). Keyed by the calendar's entity id; a calendar left out of
+    # here and nobody's own gives nobody a leave-by.
+    calendar_goers: dict[
+        Annotated[str, Field(min_length=1, max_length=255)], CalendarGoers
+    ] = Field(default_factory=dict, max_length=30)
 
     # The order of a TV's home screen rows (#310, #315), top first, for every
     # TV that has not set its own (tv/config.py `home_rows_for`): Plex, then
@@ -189,6 +232,17 @@ class Appearance(BaseModel):
                 raise ValueError(f"{entity_id!r} is not a calendar entity id")
             if entity_id not in out:
                 out.append(entity_id)
+        return out
+
+    @field_validator("calendar_goers")
+    @classmethod
+    def _calendar_goers(cls, value: dict[str, CalendarGoers]) -> dict[str, CalendarGoers]:
+        out: dict[str, CalendarGoers] = {}
+        for raw, goers in value.items():
+            entity_id = raw.strip()
+            if not valid_entity_id(entity_id) or not entity_id.startswith("calendar."):
+                raise ValueError(f"{entity_id!r} is not a calendar entity id")
+            out[entity_id] = goers
         return out
 
     @field_validator("trip_names")

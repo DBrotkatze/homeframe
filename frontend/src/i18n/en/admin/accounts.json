@@ -62,5 +62,8 @@
   "admin.accounts.guest.off": "Off — guests are refused",
   "admin.accounts.guest.save": "Save guest access",
   "admin.accounts.guest.savedBoard": "Saved — a phone on the house network gets {board}.",
-  "admin.accounts.guest.savedOff": "Saved — phones that are not signed in are refused."
+  "admin.accounts.guest.savedOff": "Saved — phones that are not signed in are refused.",
+  "admin.accounts.unsaved.edit": "{name}’s account",
+  "admin.accounts.unsaved.create": "the new account",
+  "admin.accounts.unsaved.guest": "the guest board"
 }

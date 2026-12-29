@@ -74,8 +74,10 @@ function describe(candidate: WindowCandidate | undefined): string {
     .filter(Boolean).join(' · ');
 }
 
-export function RoomWindow({ roomId, onDirty }: {
+export function RoomWindow({ roomId, onDirty, onPublished }: {
   roomId: string;
+  /** Inside the board's editor (#356): told when the tiles are published, and no button over to it. */
+  onPublished?: () => void;
   /** Whether there are picks not yet published, so closing can ask first. */
   onDirty?: (dirty: boolean) => void;
 }) {
@@ -179,6 +181,7 @@ export function RoomWindow({ roomId, onDirty }: {
             : ''),
       });
       setRead((n) => n + 1);
+      onPublished?.();
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
     } finally {
@@ -384,11 +387,13 @@ export function RoomWindow({ roomId, onDirty }: {
           />
           <StageStrip value={stage} onChange={setStage} label={t('admin.roomWindow.preview.stage', { name: plan.room.name })} />
           <p className="hda-apply m-0">{t(unpublished ? 'admin.roomWindow.preview.changes' : dirty ? 'admin.roomWindow.preview.unpublished' : 'admin.roomWindow.preview.hint')}</p>
-          <div>
-            <a className="hda-btn hda-btn--sm" href={`#/design/board/${encodeURIComponent(plan.board_id)}`} data-to-design="">
-              {t('admin.roomWindow.preview.toDesign')}
-            </a>
-          </div>
+          {onPublished ? null : (
+            <div>
+              <a className="hda-btn hda-btn--sm" href={`#/design/board/${encodeURIComponent(plan.board_id)}`} data-to-design="">
+                {t('admin.roomWindow.preview.toDesign')}
+              </a>
+            </div>
+          )}
         </aside>
       ) : null}
     </div>

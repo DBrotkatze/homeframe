@@ -580,6 +580,8 @@
 :root[data-th-window='theme'] .hd-win__tile--camera { background-color: var(--hd-surface-2); background-size: cover; color: var(--hd-ink-on-photo); }
 :root[data-th-window='theme'] .hd-win__tile--camera .hd-win__tile-label { color: var(--hd-ink-on-photo); background: var(--hd-scrim-heavy); }
 :root[data-th-window='theme'] .hd-win__tile--camera .hd-win__tile-label svg { color: var(--hd-ink-on-photo); }
+:root[data-th-window='theme'] .hd-win__tile--packages.has-picture,
+:root[data-th-window='theme'] .hd-win__tile--packages.has-picture :is(.hd-win__tile-label, .hd-win__tile-label svg, .hd-win__tile-value) { color: var(--hd-ink-on-photo); }
 :root[data-th-window='theme'] .hd-win__stale { background: var(--hd-alert); color: var(--hd-alert-ink); border-radius: var(--hd-win-r-pill); }
 
 /* The top bar's controls: the pill, the faces and the menu. */

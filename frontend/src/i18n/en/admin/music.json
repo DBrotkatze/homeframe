@@ -90,5 +90,6 @@
   "admin.music.fine.normal": "Normal volume for discovered rooms",
   "admin.music.fine.normalLabel": "Discovered rooms' normal volume",
   "admin.music.save": "Save music mode",
-  "admin.music.unsaved": "Unsaved changes"
+  "admin.music.unsaved": "Unsaved changes",
+  "admin.music.unsavedWhat": "music mode"
 }

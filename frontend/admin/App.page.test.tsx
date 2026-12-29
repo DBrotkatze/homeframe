@@ -1,0 +1,101 @@
+/**
+ * One page design everywhere (#356): a board's editor opens inside the normal
+ * page (the menu and ⌘K stay, Back above the board's name), and every page
+ * opens at its top.
+ */
+
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { Dashboard } from './types';
+
+const BOARD = {
+  id: 'kitchen', name: 'Kitchen board', profile_id: 'p', revision: 1, version: 1, kind: 'window',
+  pages: [{ id: 'home', name: 'Home', layout: 'grid', grid_columns: 1, grid_rows: 1, widgets: [] }],
+} as unknown as Dashboard;
+
+vi.mock('./api', () => {
+  class MockApiError extends Error {
+    constructor(message: string, readonly status: number, readonly detail?: unknown) { super(message); }
+  }
+  const answers: Record<string, unknown> = {
+    me: vi.fn(async () => ({ user: { id: 'alex', name: 'Alex', role: 'admin', must_change_password: false } })),
+    getAppearance: vi.fn(async () => { throw new Error('none here'); }),
+    listDashboards: vi.fn(async () => ({ dashboards: [{ id: 'kitchen', name: 'Kitchen board', kind: 'window', published: true }] })),
+    listProfiles: vi.fn(async () => ({ profiles: [] })),
+    getDashboard: vi.fn(async () => BOARD),
+    listRooms: vi.fn(async () => ({ rooms: [] })),
+    listPeople: vi.fn(async () => ({ people: [] })),
+    helpArticles: vi.fn(async () => ({ articles: [] })),
+  };
+  return {
+    ApiError: MockApiError,
+    SIGNED_OUT_EVENT: 'hadash:signed-out',
+    // Anything else the pages ask for stays pending, as a slow server would.
+    api: new Proxy(answers, { get: (target, key: string) => target[key] ?? (() => new Promise(() => undefined)) }),
+  };
+});
+
+import { App } from './App';
+
+let scrolled: ReturnType<typeof vi.fn>;
+beforeEach(() => {
+  vi.stubGlobal('WebSocket', undefined);
+  scrolled = vi.fn();
+  window.scrollTo = scrolled as unknown as typeof window.scrollTo;
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.location.hash = '';
+});
+
+describe('a board’s editor inside the normal page (#356)', () => {
+  for (const width of [390, 1280]) {
+    it(`keeps the menu and ⌘K, with Back above the board's name, at ${width} px`, async () => {
+      window.innerWidth = width;
+      window.location.hash = '#/design/board/kitchen';
+      render(<App />);
+      const name = await screen.findByLabelText('Board name');
+      // The shell is there: the menu, the phone's bottom bar and the column the page sits in.
+      expect(screen.getByRole('navigation', { name: 'Areas' })).toBeTruthy();
+      const main = document.getElementById('hda-main')!;
+      expect(main.contains(name)).toBe(true);
+      // Back first, then the name, as on a screen's page; no section heading or tabs above it.
+      const back = within(main).getByRole('link', { name: 'Boards' });
+      expect(back.className).toBe('hda-back');
+      expect(back.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(within(main).queryByRole('heading', { level: 1, name: 'Design' })).toBeNull();
+      // Save and Publish in the header, whose rows wrap rather than run off the side.
+      const head = name.closest('header')!;
+      expect(within(head).getByRole('button', { name: 'Save' })).toBeTruthy();
+      expect(within(head).getByRole('button', { name: 'Publish' })).toBeTruthy();
+      for (const row of main.querySelectorAll('[class*="flex-nowrap"]')) expect(row.closest('[data-board-editor]')).toBeNull();
+      // Only one main landmark: the editor's own area is a region inside the shell's.
+      expect(document.querySelectorAll('main')).toHaveLength(1);
+      // ⌘K works there.
+      fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+      expect(await screen.findByRole('dialog')).toBeTruthy();
+    });
+  }
+});
+
+describe('every page opens at its top (#356)', () => {
+  it('scrolls to the top when the section, the tab or the item changes, not on the first paint', async () => {
+    window.location.hash = '#/design';
+    render(<App />);
+    await screen.findByRole('navigation', { name: 'Areas' });
+    expect(scrolled).not.toHaveBeenCalled();
+    await act(async () => {
+      window.location.hash = '#/design/board/kitchen';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await screen.findByLabelText('Board name');
+    expect(scrolled).toHaveBeenCalledWith(0, 0);
+    scrolled.mockClear();
+    await act(async () => {
+      window.location.hash = '#/rooms';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await waitFor(() => expect(scrolled).toHaveBeenCalledWith(0, 0));
+  });
+});

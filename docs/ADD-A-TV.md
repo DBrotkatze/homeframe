@@ -73,7 +73,7 @@ follows it: when the port it knows is refused, it tries network debugging on
 switches the TV to 5555, which keeps through a Wi-Fi drop until the next
 restart. If it still can't reach the TV (Wireless debugging turned off, a
 reset, another network), Diagnose says so; turn Wireless debugging back on, or
-press **Connect again** under **Install and manage** on the TV's page to pair
+press **Connect again** under **Device → Install and manage** on the TV's page to pair
 it again.
 
 ## Updating the app
@@ -82,6 +82,22 @@ A Homeframe update brings the TV app it was released with (on a server built
 from source, upload the new `.apk` under **Screens → TV app**). Then press **Update when idle**
 (each TV updates when nobody is watching and it is not on its morning screen)
 or **Update all now**.
+
+## The TV's page
+
+Screens → the TV opens its page, laid out like a wall screen's: **Screens**
+to go back, the TV's name and whether it is working, then five tabs.
+**Look** has the layout, theme, text size, language, background and
+screensaver. **Home screen** has the apps, the information card, what its
+lines read and the extras (Plex rows, row order, bedtime). **Buttons** has the
+room controls, cameras, one-press buttons and alerts while another input is
+on. **Morning and night** has those two screens. **Device** installs and
+manages Homeframe on the TV. The preview of the home screen sits beside the
+fields (above them on a phone) and shows your changes before you save.
+
+Changes wait for **Save**, which stays at the top of the page as you scroll,
+with *Not saved* beside it while something is waiting. Moving between the tabs
+keeps them; leaving the page asks first.
 
 ## What the server reads from Home Assistant
 
@@ -93,7 +109,7 @@ A TV's page fills these from Home Assistant until you set them yourself:
   Assistant area) has a voice assistant.
 
 Cameras show under the names set in **Settings → Connections → Camera names**, and
-the bedtime dim follows the house's sleep state (**Design → Look → Night**).
+the bedtime dim follows the house's sleep state (**Design → Night**).
 
 ## The morning screen and the TV health check
 
@@ -207,7 +223,7 @@ Only TV apps from 0.20 on answer. The server doesn't wait for older ones.
 
 Alerts come up over other apps on the Homeframe box, but not over another
 HDMI input: a console, a cable box or a second streamer. On the TV's page,
-**Alerts while another input is on** sends this TV's alerts somewhere else
+under **Buttons**, **Alerts while another input is on** sends this TV's alerts somewhere else
 while Homeframe isn't the picture. No console mods are needed.
 
 How Homeframe knows:
@@ -231,6 +247,30 @@ leaks, and any alert raised as `alert` or `critical`. Other alerts wait on
 the TV, go to the phones, or show only as the pop-up, as you choose. The
 speaker and the lights are only used for urgent alerts. Each target hears an
 alert once, even when several TVs in the room have it.
+
+- **Pop-up targets.** Pick from the list, which has both Home Assistant's
+  notify entities and its notify actions (older integrations, such as LG
+  webOS, offer actions rather than entities). Type one it doesn't list and
+  press Enter: `lg_den` becomes `notify.lg_den`.
+- **Text-to-speech engine.** When the speaker is a media player, pick the
+  `tts` engine it speaks with. Left alone, it uses the first one Home
+  Assistant has. A voice assistant speaks with its own voice.
+- **Try it.** **Send a test** sends a short test to every target on the page
+  right now, saved or not, the way an urgent alert would: the pop-up, the
+  speaker, the lights and the phones. It's for admins only, is written to the
+  audit log, and allows three tries a minute.
+
+An alert that comes in while Homeframe is on screen is checked again every few
+seconds while it's still up. If the TV switches to a console before the alert
+clears, the alert still goes on to its targets, once. An alert the TV app missed
+because it was offline goes to the TV again when the app reconnects, so a held
+alert is waiting when you come back to Homeframe.
+
+The pop-up and the spoken words are in the TV's language (its own, or the
+house's). A doorbell ring says "Someone is at …" in that language. Alerts
+written by you or by Home Assistant are said as they were written. With a
+media player, Homeframe asks the text-to-speech engine for that language, and
+the engine uses its own language if it doesn't have that one.
 
 ## How a TV reaches Home Assistant
 

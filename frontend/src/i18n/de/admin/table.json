@@ -1,4 +1,8 @@
 {
   "admin.table.scrolls": "Tabelle, scrollt seitlich",
-  "admin.table.scrollsNamed": "{name}, scrollt seitlich"
+  "admin.table.scrollsNamed": "{name}, scrollt seitlich",
+  "admin.table.undo": "Rückgängig",
+  "admin.table.undone": "Rückgängig gemacht.",
+  "admin.table.saved": "Gespeichert",
+  "admin.table.loading": "Wird geladen…"
 }

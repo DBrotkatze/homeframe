@@ -11,19 +11,21 @@
 
 import { useEffect, useState } from 'react';
 
-import { api, type Integration, type IntegrationsView, type LiveAlert, type SetupProgress, type StatusScreen } from '../api';
+import { api, type GoneDevice, type Integration, type IntegrationsView, type LiveAlert, type ScreenHealth, type SetupProgress, type StatusScreen } from '../api';
 import type { AttentionItem, FeatureCatalog, FeatureInfo } from '../api/features';
 import type { HaPlace, MovedPort } from '../api/system';
 import { useFeatures } from './features/useFeatures';
 import { attentionLine, featureName, featureSummary } from './features/names';
 import { setupStep, skippedSteps } from '../lib/setupSteps';
-import { statusLine, useHouseStatus, useHouseStatusError } from '../lib/houseStatus';
+import { needsAttention, oneNeedingAttention, statusLine, useHouseStatus, useHouseStatusError, useRefreshHouseStatus } from '../lib/houseStatus';
 import { problemSentence } from '../lib/integrations';
 import { tvHub, type TvCheckin } from '../tvhub';
 import { HouseholdInbox } from './HouseholdInbox';
 import { Chip, EmptyState, Status, StatusWord } from './ui/ad';
 import { Section } from './Shell';
 import { IntegrationsBanner } from './IntegrationsBanner';
+import { ScreenFix } from './health/HealthCard';
+import { nameFromId } from './EntityPicker';
 import { t } from '../../src/core/i18n.js';
 
 type Tone = 'alert' | 'warn' | 'idle';
@@ -35,6 +37,8 @@ export interface Concern {
   detail: string;
   /** Where it is fixed: none when that is outside the admin (Home Assistant's own settings). */
   href?: string;
+  /** A screen that is offline or not showing its board: Diagnose and Restart go beside it (#357). */
+  screen?: { source: StatusScreen['source']; id: string };
 }
 
 export interface HouseState {
@@ -43,6 +47,8 @@ export interface HouseState {
   haConfigured?: boolean;
   /** Every screen and its verdict, from /api/status. */
   screens: StatusScreen[];
+  /** Published boards naming a device Home Assistant no longer has, from /api/status (#357). */
+  goneDevices?: GoneDevice[];
   alerts: LiveAlert[];
   checkin: TvCheckin | null;
   /** The house's date from the server (its zone), which a check-in's `day` is named in. */
@@ -94,6 +100,23 @@ export function placeLooksUnset(place: HaPlace | null | undefined, browserZone?:
 
 const RANK: Record<Tone, number> = { alert: 0, warn: 1, idle: 2 };
 
+/** Every window setting that names devices (pages/window.js and its parts), in words. */
+export const GONE_WHERE = [
+  'speakers', 'locks', 'climate', 'people', 'calendars', 'weather', 'morning', 'night', 'car', 'scenes', 'rooms',
+  'cameras', 'media', 'handheld', 'lines', 'phone', 'todo',
+];
+
+/** Where on the board: a window setting by its words; one without words yet, or
+ *  another widget, by its own name (#366), never just "Board settings". */
+export function goneWhere(gone: GoneDevice): string {
+  if (gone.place === 'setting' && GONE_WHERE.includes(gone.label)) return t(`admin.home.goneDevice.where.${gone.label}`);
+  const name = gone.label.replace(/[_-]+/g, ' ').trim();
+  if (!name) return t('admin.home.goneDevice.where.other');
+  return gone.place === 'widget'
+    ? t('admin.home.goneDevice.where.widget', { name })
+    : t('admin.home.goneDevice.where.setting', { name });
+}
+
 /** Everything worth somebody's attention, worst first. Pure, so it is tested on its own. */
 /**
  * Whether Home opens the guided setup instead (#296): the server asks once, for
@@ -114,6 +137,7 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
   } else if (state.haConnected === false) {
     list.push({
       key: 'ha', tone: 'alert', title: t('admin.home.ha.down.title'),
+      // What to try, not only the news (#357): Connections has its address.
       detail: t('admin.home.ha.down.detail'), href: '#/settings',
     });
   }
@@ -139,6 +163,20 @@ export function concerns(state: HouseState, now = Date.now()): Concern[] {
         : t(verdict === 'offline' ? 'admin.home.screen.offline' : 'admin.home.screen.attention', { name: screen.name }),
       detail: statusLine(screen, now),
       href: screen.href,
+      ...(verdict === 'setup' ? {} : { screen: { source: screen.source, id: screen.id } }),
+    });
+  }
+  // A published board naming a device Home Assistant no longer has (#357):
+  // which board, where on it and which device, linked to the board to change it.
+  for (const gone of state.goneDevices ?? []) {
+    const device = nameFromId(gone.entity_id);
+    list.push({
+      key: `gone-${gone.board_id}-${gone.place}-${gone.label}-${gone.entity_id}`, tone: 'warn',
+      title: t('admin.home.goneDevice.title', { board: gone.board_name }),
+      detail: gone.place === 'tile' && gone.label
+        ? t('admin.home.goneDevice.tile', { tile: gone.label, device })
+        : t('admin.home.goneDevice.setting', { where: goneWhere(gone), device }),
+      href: `#/design/board/${encodeURIComponent(gone.board_id)}`,
     });
   }
   // Features that are on and stopped, one row per broken thing they need
@@ -299,6 +337,23 @@ export function Home() {
   const [declined, setDeclined] = useState<Set<string>>(new Set());
   // For a new house's "next" list: whether anybody but the first account lives here.
   const [people, setPeople] = useState<number | undefined>(undefined);
+  const refreshHouse = useRefreshHouseStatus();
+  // Device health's read of the screens that want somebody, for their
+  // Diagnose and Restart (#357): read only while one does, again when they change.
+  const [health, setHealth] = useState<ScreenHealth[]>([]);
+  const [healthRead, setHealthRead] = useState(0);
+  const wanting = (house?.screens ?? []).filter(needsAttention).map((screen) => `${screen.source}:${screen.id}`).join(' ');
+  useEffect(() => {
+    if (!wanting) {
+      setHealth([]);
+      return undefined;
+    }
+    let live = true;
+    Promise.resolve().then(api.deviceHealth)
+      .then((fleet) => { if (live) setHealth(fleet?.screens ?? []); })
+      .catch(() => { if (live) setHealth([]); });
+    return () => { live = false; };
+  }, [wanting, healthRead]);
   useEffect(() => {
     Promise.resolve().then(api.getHave).then((list) => {
       if (!list?.saved) return;
@@ -358,11 +413,15 @@ export function Home() {
     features: features?.attention ?? [],
     recommended: (features?.features ?? []).filter((feature) => feature.tier === 'recommended' && !feature.enabled && !declined.has(feature.id)),
     screens: house.screens,
+    goneDevices: house.gone_devices ?? [],
     haConnected: house.ha.connected,
     haConfigured: house.ha.configured,
   });
   const problems = list.filter((item) => item.tone !== 'idle').length;
   const { counts } = house;
+  const screensWords = counts.setup
+    ? t('admin.home.screensWorkingSetup', { working: counts.working, total: counts.total, setup: counts.setup })
+    : t('admin.home.screensWorking', { working: counts.working, total: counts.total });
   const noScreens = house.screens.length === 0;
   // A new house with nothing wrong (#332): what to do next, instead of
   // "Everything's working", "Home Assistant connected" and "Nothing needs
@@ -383,7 +442,11 @@ export function Home() {
           <p className="hda-home-status__facts">
             {counts.total > 0 ? (
               <StatusWord tone={counts.attention ? 'warn' : 'ok'}>
-                {t('admin.home.screensWorking', { working: counts.working, total: counts.total })}
+                {counts.attention ? (
+                  // The one screen that wants somebody, when there is one; else the list (#357).
+                  // In a span, so the link stays inline text, not a block-sized target.
+                  <span><a href={oneNeedingAttention(house.screens)?.href ?? '#/screens'}>{screensWords}</a></span>
+                ) : screensWords}
               </StatusWord>
             ) : null}
             {house.ha.configured ? (
@@ -412,6 +475,9 @@ export function Home() {
         ) : (
           <ul className="m-0 flex list-none flex-col p-0" data-next-steps={nextMode ? '' : undefined}>
             {shown.map((item) => {
+              const fixable = item.screen
+                ? health.find((screen) => screen.source === item.screen!.source && screen.id === item.screen!.id)
+                : undefined;
               const body = (
                 <>
                   {nextMode ? null : (
@@ -437,6 +503,11 @@ export function Home() {
                   ) : (
                     <div className="flex min-h-12 items-start gap-3 py-3 text-ink">{body}</div>
                   )}
+                  {fixable ? (
+                    <div className="pb-3 ps-25">
+                      <ScreenFix screen={fixable} onChanged={() => { refreshHouse(); setHealthRead((n) => n + 1); }} />
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

@@ -4,19 +4,23 @@
  * the quiet row of the lock pill, the faces and the house menu's button.
  */
 
+import { replaceKeyed } from '../core/list-motion.js';
 import { alertLine, alertsOf } from '../core/weather-alerts.js';
+import { airLines } from './window-air.js';
+import { energyLines } from './window-energy.js';
 import { previewPins } from '../runtime/preview-pins.js';
 import { settleRepaint } from '../core/motion.js';
 import { el, setText } from '../core/dom.js';
 import { formatTime, friendlyName, isolate } from '../core/format.js';
 import { t, formatLocale } from '../core/i18n.js';
 import { getNotes } from '../core/notes.js';
+import { getPackages } from '../core/packages.js';
 import { haAway, needsHouse } from '../core/health.js';
 import { pictureFor } from '../widgets/people.js';
 import { extras, glyph, idOf, idsOf } from './window-common.js';
 import {
   briefLeaveLine, briefNames, dayWeatherLine, hourStrip, isMorningFor, joinNames, leaveByLine, nextEventLines,
-  countdownLines, personBriefLines, placeMarker, roomBriefLines, splitClock, todayLines, trashLine, tripLine, weatherLine, withBriefEvents,
+  countdownLines, packagesLine, personBriefLines, placeMarker, roomBriefLines, splitClock, todayLines, trashLine, tripLine, weatherLine, withBriefEvents,
 } from './window-day.js';
 import { faceCircle, lineWords } from './window-parts.js';
 import { faceLeave, leaveLines, saidByLeave } from './window-leave.js';
@@ -70,6 +74,9 @@ export function installGlance(w) {
   }
 
   let machine = null;
+  /* The weather line off this board (`weather.line: false`, or `weather: false`):
+     its weather entity still feeds alerts and forecasts. */
+  const hideWeather = config.weather === false || config.weather?.line === false;
   function paintLines(states) {
     const weatherId = idOf(config.weather) ?? w.live.dashboard?.chrome?.weather_entity ?? houseWeather(w.live.states);
     const out = [];
@@ -104,7 +111,7 @@ export function installGlance(w) {
       }
     } else {
       const weather = weatherLine(states?.[weatherId], w.hourly);
-      if (weather) out.push(['weather', weather]);
+      if (weather && !hideWeather) out.push(['weather', weather]);
       // A big screen (the kitchen's and bedroom's 15") has room for more of
       // the day; the desk's 7" keeps one line of each.
       for (const next of nextEventLines(w.events, new Date(), w.roomy() ? 2 : 1)) out.push(['calendar', next]);
@@ -123,10 +130,20 @@ export function installGlance(w) {
     });
     const afterWeather = out.findIndex(([icon]) => icon === 'weather') + 1;
     out.splice(afterWeather, 0, ...leaving.filter((l) => !l.lead).map((l) => l.entry));
+    if (hideWeather) {
+      for (let i = out.length - 1; i >= 0; i -= 1) if (out[i][0] === 'weather') out.splice(i, 1);
+    }
     // An official weather alert (core/weather-alerts.js), under the weather.
     const alerts = alertsOf(states?.[weatherId]);
     const alertEntry = alerts.length ? ['alert', alertLine(alerts)] : null;
     if (alertEntry) out.splice(out.findIndex(([icon]) => icon === 'weather') + 1, 0, alertEntry);
+    // The air, pollen and UV when they matter (window-air.js, #350), under the
+    // weather and its alert; in the morning with the brief's for the day.
+    const air = airLines(w.air, morning ? w.brief?.air : null, w.roomy() ? 2 : 1);
+    if (air.length) {
+      const after = Math.max(out.findIndex(([icon]) => icon === 'alert'), out.findIndex(([icon]) => icon === 'weather'));
+      out.splice(after + 1, 0, ...air);
+    }
     // A washer or dryer running, with how long it has left (#307): "Dryer 14 min",
     // from the same machines the done tile watches; timely, so ahead of the countdowns.
     // Its code is on demand: asked for once the board has a machine, then the lines again.
@@ -143,6 +160,13 @@ export function installGlance(w) {
     const trash = trashLine(w.trash);
     const trashEntry = trash ? [w.trash.recycling ? 'autorenew' : 'calendar', trash] : null;
     if (trashEntry) out.push(trashEntry);
+    // Packages (#348, Household → Packages): one at the door, else today's.
+    const packages = packagesLine(getPackages());
+    const packagesEntry = packages ? ['package', packages.text] : null;
+    if (packagesEntry) out.push(packagesEntry);
+    // Energy on the screens (#347): the car done charging and a good time to run
+    // the dishwasher or laundry while they hold; in the morning, yesterday's use.
+    for (const entry of energyLines(w.energyNow, morning ? w.brief?.energy : null).slice(0, w.roomy() ? 2 : 1)) out.push(entry);
     // Tonight's dinner from the meal plan (window-meals.js), morning and evening.
     for (const text of w.mealLines?.(morning) ?? []) out.push(['food', text]);
     // What this room is playing leads the lines, at rest too.
@@ -151,9 +175,11 @@ export function installGlance(w) {
     // Time to leave leads even that.
     out.unshift(...leaving.filter((l) => l.lead).map((l) => l.entry));
     // A short glass (800 x 480) holds one line at rest, and the rest were not drawn
-    // (#262): a Severe or worse alert leads, else trash day, else the usual lead.
+    // (#262): a Severe or worse alert leads, else a package at the door (#348),
+    // else trash day, else the usual lead.
     const urgent = (root.clientHeight || globalThis.innerHeight) < 560
-      && (['extreme', 'severe'].includes(alerts[0]?.severity) ? alertEntry : trashEntry);
+      && (['extreme', 'severe'].includes(alerts[0]?.severity) ? alertEntry
+        : packages?.porch ? packagesEntry : trashEntry);
     if (urgent) out.unshift(...out.splice(out.indexOf(urgent), 1));
     // Family notes, the same ones the TVs show (backend tv/notes.py): quiet
     // lines, newest first, two on a big screen and one on the desk's.
@@ -259,7 +285,7 @@ export function installGlance(w) {
       return el('button', {
         class: ['hd-win__face', s?.state === 'home' ? 'is-home' : 'is-away', leave ? 'is-leaving' : ''].filter(Boolean),
         attrs: {
-          type: 'button', 'data-control': '',
+          type: 'button', 'data-control': '', 'data-key': `face:${id}`,
           title: `${isolate(name)} · ${s?.state === 'home' ? 'home' : 'away'}${leave ? ` · ${leave.label}` : ''}`,
           ...(leave ? { 'aria-description': leave.label } : {}),
         },
@@ -270,12 +296,17 @@ export function installGlance(w) {
     if (more > 0) {
       faces.push(el('button', {
         class: ['hd-win__face', 'is-more'],
-        attrs: { type: 'button', 'data-control': '', 'aria-label': `${more} more people` },
+        attrs: { type: 'button', 'data-control': '', 'aria-label': `${more} more people`, 'data-key': 'face:more' },
         children: [faceCircle([el('span', { text: `+${more}` })])],
         on: { click: () => w.openPeople() },
       }));
     }
-    quietNode.replaceChildren(...[pill, ...faces, w.moreButton].filter(Boolean));
+    // Who's home, as a fan: somebody coming home fans out from beside the
+    // face before them and the rest make room, rather than the row redrawing
+    // round them (#373). The same faces in the same order move nothing.
+    if (pill) pill.dataset.key = 'pill';
+    if (w.moreButton) w.moreButton.dataset.key = 'menu';
+    replaceKeyed(quietNode, [pill, ...faces, w.moreButton], { enter: 'fan' });
   }
 
   async function refreshForecast() {
@@ -322,6 +353,7 @@ export function installGlance(w) {
     w.trip = await w.live.api.trip();
     if (typeof w.live.api?.countdowns === 'function') w.countdowns = await w.live.api.countdowns();
     if (typeof w.live.api?.trashDay === 'function') w.trash = await w.live.api.trashDay();
+    if (typeof w.live.api?.air === 'function') w.air = await w.live.api.air();
     paintLines(w.live.states);
   }
 
@@ -332,6 +364,8 @@ export function installGlance(w) {
     if (typeof w.live.api?.leaveBy !== 'function') return;
     const got = await w.live.api.leaveBy();
     w.leave = Array.isArray(got) ? got : [];
+    await w.refreshPackages?.();
+    if (typeof w.live.api?.energyNow === 'function') w.energyNow = await w.live.api.energyNow();
     paintLines(w.live.states);
     paintQuiet(w.live.states);
   }

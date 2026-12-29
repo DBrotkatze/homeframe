@@ -296,6 +296,47 @@ export function createApi() {
       }
     },
 
+    /**
+     * The air, pollen and UV worth saying now (backend air/levels.py `notices`):
+     * `[{ kind, band, aqi?, uv?, pollen?, room? }]`, most pressing first; [] with
+     * the feature off, nothing to say, or when it cannot be read.
+     */
+    async air() {
+      try {
+        const body = await getJson('/api/air/now');
+        return Array.isArray(body?.air) ? body.air : [];
+      } catch {
+        return [];
+      }
+    },
+
+    /**
+     * Packages as the screens say them now (backend deliveries/service.py `view`):
+     * `{ on, today, delivered, delivered_count, on_the_way, porch }`, or null
+     * with the feature off or when it cannot be read.
+     */
+    async packages() {
+      try {
+        const body = await getJson('/api/deliveries');
+        return body?.packages?.on ? body.packages : null;
+      } catch {
+        return null;
+      }
+    },
+
+    /**
+     * Energy on the screens (#347, backend energy/service.py `snapshot`):
+     * `{ on, power?, battery?, today?, hint?, car? }`, each key only when it is
+     * known; `{ on: false }` with the feature off; null when it cannot be read.
+     */
+    async energyNow() {
+      try {
+        return (await getJson('/api/energy/now')) ?? null;
+      } catch {
+        return null;
+      }
+    },
+
     /** The room's TV (api/tv_remote.py): status, its remote keys, its own apps. */
     roomTv: (room) => getJson(`/api/rooms/${encodeURIComponent(room)}/tv`),
     roomTvKey: (room, key) => postJson(`/api/rooms/${encodeURIComponent(room)}/tv/key`, { key }),

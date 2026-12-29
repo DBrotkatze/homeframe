@@ -11,6 +11,7 @@
  * open is pushed over it, so Back is the level under, kept as it was left.
  */
 
+import { getPackages } from '../core/packages.js';
 import { setText } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { scopedBoard } from '../core/playing.js';
@@ -137,8 +138,19 @@ export function installOpen(w) {
       if (tile.page) w.live.navigate?.(tile.page);
       return;
     }
+    if (tile.kind === 'wifi') {
+      // The guests' Wi-Fi card (#351, window-wifi.js), as the menu opens it.
+      w.openPath?.('wifi');
+      return;
+    }
     if (tile.kind === 'pets') {
       void w.feedPets?.();
+      return;
+    }
+    if (tile.kind === 'packages') {
+      // A package at the door (#348): its camera, when one sees it.
+      const camera = getPackages()?.porch?.camera;
+      if (camera) openCamera(camera);
       return;
     }
     if (tile.kind === 'switch' && tile.entity) {
@@ -158,7 +170,7 @@ export function installOpen(w) {
       return;
     }
     if (tile.kind === 'energy') {
-      withDeviceSheets(({ energySheet }) => openBuilt(energySheet(() => w.energy), { route: 'energy' }));
+      withDeviceSheets(({ energySheet }) => openBuilt(energySheet(() => w.energy, () => w.energyNow), { route: 'energy' }));
       return;
     }
     if (tile.kind === 'scene' && tile.entity) {

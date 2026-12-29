@@ -10,6 +10,7 @@ A brief is a dict, the same one a wall, a phone and a TV are sent:
       "leave_by": [{"at", "at_ms", "event", "minutes", "name"}],
       "sleep":    {"minutes"},
       "notes":    ["Call the plumber"],
+      "energy":   {"used_kwh", "normal_kwh", "band", "percent", "solar_kwh"},  # yesterday's
     }
 
 A screen in a room with several people (the bedroom, both of them in bed) is
@@ -49,6 +50,8 @@ _GONE = {"", "unknown", "unavailable", "none"}
 # The brief's weather keys and the daily forecast's.
 _FORECAST_KEYS = (
     ("high", "temperature"), ("low", "templow"), ("rain_chance", "precipitation_probability"),
+    # The day's peak UV, where the service forecasts it: the brief's "UV high today" (air/).
+    ("uv_index", "uv_index"),
 )
 _HOURS = ("h", "hr", "hrs", "hour", "hours")
 _SECONDS = ("s", "sec", "secs", "second", "seconds")

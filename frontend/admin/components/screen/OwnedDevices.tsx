@@ -21,7 +21,7 @@ import { api, ApiError } from '../../api';
 import type { OwnedDevice, OwnedDevices as Catalog } from '../../api/panels';
 import { t } from '../../../src/core/i18n.js';
 import { Section } from '../Shell';
-import { Button, Chip, Empty, Field, Select, Status } from '../ui/ad';
+import { Button, Chip, Empty, Field, Select, Status, Skeleton } from '../ui/ad';
 
 const REPORT = 'https://github.com/homeframe/homeframe/issues/new?template=device.yml';
 
@@ -107,7 +107,7 @@ export function OwnedDevices() {
             <Status status={{ tone: 'error', message: t('admin.owned.failed', { error }) }} className="hda-grow" />
             <Button onClick={load}>{t('admin.owned.retry')}</Button>
           </div>
-        ) : <Empty nothingToDo>{t('admin.owned.loading')}</Empty>}
+        ) : <Skeleton label={t('admin.owned.loading')} />}
       </Section>
     );
   }

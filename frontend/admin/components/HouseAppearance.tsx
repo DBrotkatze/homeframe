@@ -23,8 +23,10 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { Appearance as AppearanceSettings } from '../types';
 import { EntityPicker } from './EntityPicker';
+import { HouseCalendarGoers } from './HouseCalendarGoers';
 import { horizonError, HouseTrips } from './HouseTrips';
 import { Button, Check, Field, Input, Segmented, Select, Status } from './ui/ad';
+import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { choiceFor, languageChoices } from './languages';
 import { LanguageCoverage } from './LanguageCoverage';
 import { NightOverview } from './NightOverview';
@@ -106,22 +108,20 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 /**
- * Settings → System's way to the house's language (#332): it is set with the
- * rest of the house's look (Design → Look), and somebody looking for it under
- * Settings finds the door here rather than nothing.
+ * The house-wide settings, one form with one save, shown a part at a time
+ * (#358): Design → Look (contrast, calendar words, trips), Settings →
+ * Language and units (the clock, the language, the units) and Design → Night.
  */
-export function LanguageShortcut() {
-  return (
-    <Section
-      id="language-shortcut"
-      title={t('admin.language.title')}
-      hint={t('admin.language.where.hint')}
-      actions={<a className="hda-btn hda-btn--sm" href="#/design/look/language">{t('admin.language.where.open')}</a>}
-    />
-  );
-}
+export type AppearancePart = 'look' | 'language' | 'night';
 
-export function HouseAppearance() {
+/** Each part's own Save (#368): what it saves, in its own words. */
+const SAVE_WORDS: Record<AppearancePart, string> = {
+  look: 'admin.appearance.save.look',
+  language: 'admin.language.save',
+  night: 'admin.appearance.save.night',
+};
+
+export function HouseAppearance({ part }: { part: AppearancePart }) {
   const [saved, setSaved] = useState<AppearanceSettings | null>(null);
   const [settings, setSettings] = useState<AppearanceSettings | null>(null);
   // The words as typed: the list is derived on each change, so a trailing comma
@@ -138,25 +138,24 @@ export function HouseAppearance() {
         setSettings(body);
         setCalendarText((body.calendar_hide ?? []).join(', '));
       })
-      .catch((cause: Error) => setStatus({ tone: 'error', message: cause?.message ?? 'Could not load appearance' }));
+      .catch((cause: Error) => setStatus({ tone: 'error', message: cause?.message ?? t('admin.appearance.loadFailed') }));
   }, []);
 
+  const dirty = settings !== null && saved !== null && JSON.stringify(settings) !== JSON.stringify(saved);
+  // A tab, the menu or Back with a change not saved asks first: Design → Look dropped a °C change silently (#356).
+  useUnsaved(dirty, t(`admin.appearance.unsaved.${part}`));
+
   if (!settings) {
-    return (
-      <Section id="clock" title="Clock">
-        {status ? <Status status={status} /> : <p className="hda-empty">Loading…</p>}
-      </Section>
-    );
+    return status ? <Status status={status} /> : <p className="hda-empty">{t('admin.appearance.loading')}</p>;
   }
 
   const patch = (change: Partial<AppearanceSettings>) => {
     setSettings({ ...settings, ...change });
   };
 
-  const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
   const save = async () => {
     setSaving(true);
-    setStatus({ tone: 'busy', message: 'Saving…' });
+    setStatus({ tone: 'busy', message: t('admin.appearance.saving') });
     try {
       // The reply is the record plus a count; only the record is state.
       const { panels_reloaded, ...next } = await api.saveAppearance(settings);
@@ -170,14 +169,9 @@ export function HouseAppearance() {
       await applyHouseLanguage(next);
       // The count, not just "saved". A change that reached no panel is something
       // the user needs told, rather than left to discover at a wall.
-      setStatus({
-        tone: 'ok',
-        message: panels_reloaded === 1
-          ? 'Saved. 1 screen reloaded.'
-          : `Saved — ${panels_reloaded ?? 0} panels reloaded.`,
-      });
+      setStatus({ tone: 'ok', message: t('admin.appearance.saved', { count: panels_reloaded ?? 0 }) });
     } catch (cause) {
-      setStatus({ tone: 'error', message: (cause as Error)?.message ?? 'Could not save' });
+      setStatus({ tone: 'error', message: (cause as Error)?.message ?? t('admin.appearance.saveFailed') });
     } finally {
       setSaving(false);
     }
@@ -185,45 +179,64 @@ export function HouseAppearance() {
 
   return (
     <>
+      {part === 'look' ? (<>
       <p className="hda-field__hint">
-        How screens look, their colours, type and night face, is their theme. Choose one under{' '}
+        How screens look, their colors, type and night face, is their theme. Choose one under{' '}
         <a href="#/design/themes">Themes</a>.
       </p>
 
       <Section
+        id="contrast"
+        title={t('admin.appearance.contrastTitle')}
+      >
+        <Check
+          label={t('admin.appearance.contrastAuto')}
+          checked={settings.auto_high_contrast ?? true}
+          onChange={(event) => patch({ auto_high_contrast: event.target.checked })}
+        />
+      </Section>
+
+      {/* One text size for the house (#358), beside each screen's own on its page. */}
+      <Section id="house-text-size" title={t('admin.appearance.textSize.title')} hint={t('admin.appearance.textSize.hint')}>
+        <Segmented
+          label={t('admin.appearance.textSize.title')}
+          value={settings.text_size ?? 'standard'}
+          options={(['standard', 'large', 'larger'] as const).map((value) => ({ value, label: t(`admin.screen.textSize.${value}`) }))}
+          onChange={(value) => patch({ text_size: value as 'standard' | 'large' | 'larger' })}
+        />
+      </Section>
+      </>) : null}
+
+      {part === 'language' ? (<>
+
+      <Section
         id="clock"
-        title="Clock"
-        hint="12-hour or 24-hour, the same on every screen."
+        title={t('admin.language.clock.title')}
+        hint={t('admin.language.clock.hint')}
       >
         {/* Not a `Field`: a label wrapping a group of buttons would press the
             first one whenever somebody clicked the words "Time format". */}
         <div className="hda-field">
-          <span className="hda-field__label" id="hda-house-time-format">Time format</span>
+          <span className="hda-field__label" id="hda-house-time-format">{t('admin.language.clock.format')}</span>
           <div>
             <Segmented
-              label="Time format"
+              label={t('admin.language.clock.format')}
               value={settings.hour12 === null ? 'locale' : settings.hour12 ? '12' : '24'}
               options={[
-                { value: '12', label: '12-hour · 3:30 PM' },
-                { value: '24', label: '24-hour · 15:30' },
+                { value: '12', label: t('admin.language.clock.h12') },
+                { value: '24', label: t('admin.language.clock.h24') },
                 { value: 'locale', label: t('admin.language.clock_auto') },
               ]}
               onChange={(value) => patch({ hour12: value === 'locale' ? null : value === '12' })}
             />
           </div>
-          <span className="hda-field__hint">
-            12-hour or 24-hour, the same on every screen.
-          </span>
         </div>
         <Check
-          label="Show seconds"
+          label={t('admin.language.clock.seconds')}
           checked={settings.show_seconds}
           onChange={(event) => patch({ show_seconds: event.target.checked })}
         />
-        <p className="hda-field__hint">
-          Off by default: a wall clock ticking every second draws the eye to the one thing on
-          the screen that never matters.
-        </p>
+        <p className="hda-field__hint">{t('admin.language.clock.secondsHint')}</p>
       </Section>
 
       <Section
@@ -284,21 +297,12 @@ export function HouseAppearance() {
           </div>
         </div>
       </Section>
-
-      <Section
-        id="contrast"
-        title={t('admin.appearance.contrastTitle')}
-      >
-        <Check
-          label={t('admin.appearance.contrastAuto')}
-          checked={settings.auto_high_contrast ?? true}
-          onChange={(event) => patch({ auto_high_contrast: event.target.checked })}
-        />
-      </Section>
+      </>) : null}
 
       {/* The one home for night (#332): the house's own settings, then every
           board's and every screen's night in a line each, linked to where it
           is changed. The board editor and each screen's night form link here. */}
+      {part === 'night' ? (
       <Section
         id="night"
         title={t('admin.nightHome.title')}
@@ -324,7 +328,9 @@ export function HouseAppearance() {
         </Field>
         <NightOverview />
       </Section>
+      ) : null}
 
+      {part === 'look' ? (<>
       <Section
         id="calendar"
         title="Calendar"
@@ -342,8 +348,12 @@ export function HouseAppearance() {
         </Field>
       </Section>
 
+      {/* Who a shared calendar's events are for, for the leave-by (#365). */}
+      <HouseCalendarGoers settings={settings} patch={patch} />
+
       {/* The trip countdown: chosen beside the calendar's other house-wide rule. */}
       {saved && <HouseTrips settings={settings} saved={saved} patch={patch} />}
+      </>) : null}
 
       {/* The one save, under the last section. */}
       <div className="hda-row gap-md border-t border-rule pt-xl">
@@ -353,7 +363,7 @@ export function HouseAppearance() {
           disabled={!dirty || saving || Boolean(horizonError(settings.trip_horizon_days))}
           onClick={() => void save()}
         >
-          {saving ? 'Saving…' : 'Save appearance'}
+          {saving ? t('admin.appearance.saving') : t(SAVE_WORDS[part])}
         </Button>
         <Status status={status} />
       </div>

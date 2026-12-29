@@ -11,6 +11,7 @@ from homeframe.core.timezone import house_zone_name
 from homeframe.mealie.boards import without_mealie
 from homeframe.models.person import person_id_for
 from homeframe.models.rotation import page_rotation
+from homeframe.models.text_size import screen_step
 from homeframe.models.tiers import capabilities_for
 
 log = get_logger(__name__)
@@ -108,7 +109,10 @@ class HelloMixin:
         if self._simple():
             # A Simple screen (docs/PERMISSIONS.md): the largest step, whoever looks.
             return {"screen": "larger", "person": "larger"}
-        return {"screen": getattr(panel, "text_size", None) or "standard", "person": person}
+        # The screen's own step, else the house's (#358, #368).
+        appearance = getattr(self._ctx, "appearance", None)
+        house = appearance.get().text_size if appearance is not None else "standard"
+        return {"screen": screen_step(getattr(panel, "text_size", None), house), "person": person}
 
     def _page_rotation(self) -> str | None:
         panel = self._ctx.panels.get(self._panel_id) if self._panel_id else None
@@ -201,16 +205,19 @@ class HelloMixin:
 
     def _access(self) -> dict | None:
         permissions = getattr(self._ctx, "permissions", None)
-        access = permissions.hello(self._policies()) if permissions is not None else None
-        if access and access.get("profile") == "guest" and self._panel_id:
-            # A Guest screen with the guests' Wi-Fi set has its card (moments/guest.py).
-            from homeframe.moments.guest import wifi_for_screen
+        return permissions.hello(self._policies()) if permissions is not None else None
 
-            try:
-                access = {**access, "wifi": wifi_for_screen(self._ctx, self._panel_id) is not None}
-            except Exception:  # noqa: BLE001 - no card is no card
-                log.debug("hello_wifi_unknown", panel=self._panel_id)
-        return access
+    def _wifi(self) -> bool:
+        """Whether this screen has the guests' Wi-Fi card (moments/wifi.py):
+        its menu's entry and a board's Guest Wi-Fi tile. The card itself is
+        read when it opens."""
+        from homeframe.moments.wifi import view_for_screen
+
+        try:
+            return view_for_screen(self._ctx, self._panel_id) is not None
+        except Exception:  # noqa: BLE001 - no card is no card
+            log.debug("hello_wifi_unknown", panel=self._panel_id)
+            return False
 
     def _watch(self) -> dict | None:
         """Video on this screen itself (#234): its settings where the hardware
@@ -293,6 +300,8 @@ class HelloMixin:
                 # This screen's profile (docs/PERMISSIONS.md), when it has one
                 # that restricts anything; absent for Admin and Adult.
                 **({"access": access} if (access := self._access()) else {}),
+                # The guests' Wi-Fi card is on this screen (#351).
+                **({"wifi": True} if self._wifi() else {}),
                 # `resolved_tier` alongside the raw field: the panel needs the
                 # answer, not the `auto` that produced it.
                 #

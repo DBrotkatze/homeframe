@@ -11,6 +11,7 @@
   "admin.depWhat.ha_cameras": "أي كاميرا يتعرف عليها Home Assistant، مثل Reolink أو UniFi Protect أو Ring أو Nest أو ONVIF أو كاميرا RTSP.",
   "admin.depWhat.ha_calendar": "أي تقويم يستطيع Home Assistant قراءته، مثل Google Calendar أو CalDAV (iCloud وNextcloud وFastmail) أو تقويم محلي.",
   "admin.depWhat.ha_teamtracker": "TeamTracker، تكامل مجتمعي لـ Home Assistant (يُثبَّت عبر HACS) يتابع مباريات الفرق.",
+  "admin.depWhat.ha_package_tracking": "تكامل في Home Assistant يتتبّع طرودك، مثل 17TRACK أو Mail and Packages (من HACS).",
   "admin.depWhat.ha_todo": "قائمة مهام في Home Assistant، مثل قائمة التسوق المدمجة أو Local To-do أو قائمة متزامنة من Google Tasks أو Todoist.",
   "admin.depWhat.ha_companion_app": "تطبيق Home Assistant الرسمي لـ iPhone وAndroid. يتتبع وجودك في البيت ويستقبل الإشعارات.",
   "admin.depWhat.homeframe_integration": "تكامل Homeframe الخاص مع Home Assistant، ويُثبَّت من HACS. يمنح أتمتتك إجراءات مثل «اعرض كاميرا على الشاشات».",
@@ -69,5 +70,6 @@
   "admin.depWhat.builtin_charge_limit": "حد الشحن المدمج في بعض الأجهزة اللوحية، مثل «حماية البطارية» في Samsung، ويفعّله Homeframe لك.",
   "admin.depWhat.eink_device": "شاشة حبر إلكتروني تعمل بالبطارية وببرنامج TRMNL الثابت، أو لوحة ESPHome مثل Seeed reTerminal E1001 أو لوحة Waveshare مقاس 7.5 بوصة.",
   "admin.depWhat.esp_touch_panel": "شاشة لمس ESP32 رخيصة يستطيع ESPHome تشغيلها، مثل Guition ESP32-S3-4848S040 أو Sunton ESP32-8048S043C أو ESP32-2432S028R مقاس 2.8 بوصة أو M5Stack Tab5.",
-  "admin.depWhat.waze_route_lookup": "تكامل Waze Travel Time في Home Assistant، الذي يمكن لـ Homeframe أن يسأله عن مدة القيادة من المنزل إلى أي مكان مع حركة المرور الآن. مجاني، بلا مفتاح API."
+  "admin.depWhat.waze_route_lookup": "تكامل Waze Travel Time في Home Assistant، الذي يمكن لـ Homeframe أن يسأله عن مدة القيادة من المنزل إلى أي مكان مع حركة المرور الآن. مجاني، بلا مفتاح API.",
+  "admin.depWhat.air_sensors": "مستشعرات في Home Assistant للهواء في الخارج (AirNow وWAQI وGoogle Air Quality وPurpleAir)، أو حبوب اللقاح (Google Pollen وTomorrow.io وPollen.com)، أو مؤشر الأشعة فوق البنفسجية (OpenUV وOpenWeatherMap)، أو الهواء في غرفة (مستشعر PM2.5 أو CO2)."
 }

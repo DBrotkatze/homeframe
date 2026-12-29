@@ -4,7 +4,9 @@ The one status source the admin reads (ADMIN-UX-PLAN P0-1): the band, the
 Screens badge, Home and the Screens list used to compute their own numbers
 from three separate polls and disagreed for half a minute after each change.
 The verdicts themselves are core/screen_status.py; this only gathers the
-kinds of record (panels, TVs, e-ink displays, small touchscreens) into one list.
+kinds of record (panels, TVs, e-ink displays, small touchscreens) into one list,
+and says which published boards use a device Home Assistant no longer has
+(core/board_devices.py).
 
 Each source is read on its own: a broken TV store must not hide the walls.
 """
@@ -133,4 +135,6 @@ def document(request: Any, ctx: AppContext) -> dict[str, Any]:
         "screens": listed,
         "counts": ss.counts(s["status"]["state"] for s in listed),
         "ha": {"configured": ctx.ha_config.is_configured, "connected": ctx.ha.is_connected},
+        # Published boards that name a device Home Assistant no longer has (#357).
+        "gone_devices": checker.rows() if (checker := getattr(ctx, "board_devices", None)) else [],
     }

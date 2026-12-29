@@ -187,6 +187,35 @@ describe('pairing a screen by its code', () => {
     expect(mocks.pairLookup).toHaveBeenCalledTimes(1);
   });
 
+  it('asks for the room first, and names the screen from it until a name is typed (#368)', async () => {
+    render(<PairByCode />);
+    fireEvent.change(screen.getByLabelText('Code on the screen'), { target: { value: 'ACD-3FG' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Find the screen' }));
+    await screen.findByText(/Chromium on Linux/);
+    const room = screen.getByRole('combobox', { name: 'Room' });
+    const name = screen.getByRole('textbox', { name: /^Screen name/ }) as HTMLInputElement;
+    // The room comes before the name, and before what it shows.
+    expect(room.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(room.compareDocumentPosition(screen.getByRole('group', { name: 'What it shows' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.change(room, { target: { value: 'hall' } });
+    expect(name.value).toBe('Hall screen');
+    fireEvent.click(screen.getByRole('button', { name: 'A Frame (photos, nothing to touch)' }));
+    expect(name.value).toBe('Hall frame');
+    fireEvent.change(name, { target: { value: 'By the door' } });
+    fireEvent.change(room, { target: { value: 'kitchen' } });
+    expect(name.value).toBe('By the door');
+  });
+
+  it('a TV’s room names it too (#368)', async () => {
+    mocks.pairLookup.mockResolvedValue({ ...WAITING, kind: 'tv', kind_label: 'The Homeframe TV app', label: 'Google TV' });
+    render(<PairByCode />);
+    fireEvent.change(screen.getByLabelText('Code on the screen'), { target: { value: 'ACD-3FG' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Find the screen' }));
+    await screen.findByText(/Google TV/);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Room' }), { target: { value: 'kitchen' } });
+    expect((screen.getByRole('textbox', { name: /^TV name/ }) as HTMLInputElement).value).toBe('Kitchen TV');
+  });
+
   it('a TV needs a room, and is never given a board', async () => {
     mocks.pairLookup.mockResolvedValue({ ...WAITING, kind: 'tv', kind_label: 'The Homeframe TV app', label: 'Google TV' });
     render(<PairByCode />);

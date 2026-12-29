@@ -34,6 +34,7 @@ from homeframe.messages import world
 from homeframe.messages.model import (
     DEFAULT_HOURS,
     HISTORY,
+    HOUSE,
     MAX_HOURS,
     SCREENS_MAX,
     SHOWN_ON_MAX,
@@ -227,6 +228,7 @@ class MessageService:
         text: str,
         person: str | None = None,
         room: str | None = None,
+        everyone: bool = False,
         urgent: bool = False,
         hours: float | None = None,
         sender: str = "",
@@ -236,7 +238,8 @@ class MessageService:
         dry_run: bool = False,
     ) -> Message:
         """Keep a new message and route it at once. Invalid: nobody or no room
-        by that name, a room with no screens at all, or both or neither; a
+        by that name, a room with no screens at all, or not exactly one of a
+        person, a room and `everyone` (#368: every screen and phone); a
         `deliver` that is not one of route.py's, or not for a person, or "phone"
         for a person with no phone.
 
@@ -249,11 +252,20 @@ class MessageService:
         words = (text or "").strip()
         if not words:
             raise Invalid("Write a message first.")
-        if bool(person) == bool(room):
-            raise Invalid("Send a message to one person or one room.")
+        if [bool(person), bool(room), bool(everyone)].count(True) != 1:
+            raise Invalid("Send a message to one person, one room or everyone.")
         if deliver is not None and deliver not in router.DELIVER_CHOICES:
             raise Invalid("Choose where it goes: auto, phone or both.")
-        if person:
+        if everyone:
+            if deliver not in (None, "auto"):
+                raise Invalid("A message for everyone goes to every screen and phone: "
+                              "send it to a person to choose where.")
+            deliver = None
+            to_kind, to, to_name = "house", HOUSE, "Everyone"
+            if not self._house_has_screens():
+                raise Invalid("There are no screens or phones to show a message on.",
+                              said=Said("message.noScreensAnywhere"))
+        elif person:
             to_kind, (to, to_name) = "person", self.find_person(person)
             if deliver == "phone" and not self._has_phone(to):
                 raise Invalid(
@@ -345,6 +357,14 @@ class MessageService:
         house = self.world() if self.world is not None else self.gather()
         person = house.people.get(entity_id)
         return bool(person is not None and person.has_phone)
+
+    def _house_has_screens(self) -> bool:
+        """Anywhere a message for everyone can show: a room's screen, a TV, a phone."""
+        if any(getattr(p, "use", "room") != "personal" for p in self._ctx.panels.list()):
+            return True
+        if world.tv_rows():
+            return True
+        return any(world.phones_of(self._ctx).values())
 
     def _room_has_screens(self, room_id: str) -> bool:
         if any(p.room_id == room_id for p in self._ctx.panels.list()):
@@ -600,6 +620,8 @@ class MessageService:
 
 
 def _for(message: Message) -> str:
+    if message.to_kind == "house":
+        return "For everyone"
     return message.to_name if message.to_kind == "room" else f"For {message.to_name}"
 
 

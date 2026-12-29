@@ -33,6 +33,7 @@ import {
 } from '../api';
 import { formatLocale, t } from '../../src/core/i18n.js';
 import { StatusLine, useAction } from './action';
+import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { Section } from './Shell';
 import { Button, Check, Empty, Field, FieldGroup, Input, Note, Select, Table } from './ui/ad';
 
@@ -381,6 +382,8 @@ export function TemporaryAccess({ view, setView, ask }: {
   const [note, setNote] = useState('');
   const [confirming, setConfirming] = useState<Confirming | null>(null);
   const { status, run, busy } = useAction();
+  // Things picked or words typed for a grant not given yet: leaving asks (#356).
+  useUnsaved(things.length > 0 || other.trim() !== '' || note.trim() !== '', t('admin.permissions.grants.unsavedWhat'));
 
   useEffect(() => {
     if (!ask) return;
@@ -418,6 +421,7 @@ export function TemporaryAccess({ view, setView, ask }: {
         setConfirming(null);
         setThings([]);
         setOther('');
+        setNote('');
         return t('admin.permissions.grants.given', { name: name(grant.to) });
       } catch (error) {
         const said = grantError(error);

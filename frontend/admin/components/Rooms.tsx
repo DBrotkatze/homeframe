@@ -24,9 +24,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { confirmDialog } from './ui/confirm';
 import { api, ApiError, type DashboardSummary, type RoomInfo } from '../api';
-import { isWindowBoard } from '../lib/boards';
+import { boardModeHash, isWindowBoard } from '../lib/boards';
 import { slugify } from '../lib/ids';
-import { Button, Chip, Empty, EmptyState, Field, Input, SavedTick, Select, Status, Table, useSavedTick } from './ui/ad';
+import { rowId } from '../lib/spotlight';
+import { Button, Chip, Empty, EmptyState, Field, Input, SavedTick, Select, Status, Table, useSavedTick, Skeleton } from './ui/ad';
 import { AddRow, NamedList, NamedRow, RowDrawer } from './NamedRow';
 import { Section } from './Shell';
 import { RoomPhotosEditor } from './RoomPhotos';
@@ -116,6 +117,7 @@ function RoomRow({
   return (
     <NamedRow
       id={room.id}
+      rowId={rowId('room', room.id)}
       name={room.name}
       onRename={rename}
       holds={<>
@@ -154,7 +156,13 @@ function RoomRow({
               {starterOpen ? t('admin.starter.close') : t('admin.starter.open')}
             </Button>
           ) : null}
-          <Button
+          {/* A room with a board picks its tiles in that board's editor, with its look
+              and Arrange, in one place (#356); one without picks its first ones here. */}
+          {room.board_id && !windowOpen ? (
+            <a className="hda-btn hda-btn--tiny" href={boardModeHash(room.board_id, 'tiles')} data-room-tiles="">
+              {t('admin.rooms.tiles')}
+            </a>
+          ) : <Button
             size="tiny"
             aria-expanded={windowOpen}
             aria-pressed={windowOpen}
@@ -169,7 +177,7 @@ function RoomRow({
             }}
           >
             {windowOpen ? t('admin.rooms.closeTiles') : t('admin.rooms.tiles')}
-          </Button>
+          </Button>}
           <Button
             size="tiny"
             aria-expanded={themeOpen}
@@ -508,7 +516,7 @@ export function Rooms({ focus, drawer }: {
       title={t('admin.nav.rooms.label')}
       hint={t('admin.nav.rooms.hint')}
     >
-      {rooms === null && <p className="hda-empty" data-nothing-to-do="">{t('admin.rooms.loading')}</p>}
+      {rooms === null && <Skeleton label={t('admin.rooms.loading')} />}
       {rooms !== null && rooms.length === 0 && (
         <EmptyState
           title={t('admin.rooms.empty.title')}

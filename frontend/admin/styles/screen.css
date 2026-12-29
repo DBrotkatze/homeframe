@@ -122,3 +122,24 @@
 .hda-step-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-sm); max-width: 32rem; }
 .hda-step-pic { color: var(--color-ink-2); }
 .hda-step-pic > svg { display: block; width: 100%; height: auto; }
+
+/* --- a page of typed fields' one Save (#356, rule 5) ---------------------------------
+   It stays in view while the page scrolls (the TV's sixty fields), under the
+   phone's top bar there, with "Not saved" beside it. */
+.hda-savebar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-sticky) - 1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding-block: var(--space-xs);
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-rule);
+}
+.hda-savebar > .hda-btn { margin-inline-start: auto; }
+.hda-savebar__mark { font-size: var(--text-sm); color: var(--color-ink-2); white-space: nowrap; }
+@media (max-width: 767px) { .hda-savebar { top: 56px; } }
+/* The preview beside it stays clear of the bar while both stick. */
+.hda-savebar ~ .hda-split > .hda-split__aside { top: calc(var(--control-h) + 2 * var(--space-xs) + var(--space-md)); }

@@ -26,6 +26,8 @@ EVENT_REWARD = "homeframe_reward_redeemed"
 EVENT_OPENED = "homeframe_chore_created"
 EVENT_UNLOCK = "homeframe_chores_unlocked"
 EVENT_FED = "homeframe_pet_fed"
+# #352: a sensor rule's chore cleared itself (the sensor is back to normal).
+EVENT_CLEARED = "homeframe_chore_cleared"
 # #136: a person's points reached the reward they are saving for.
 EVENT_GOAL = "homeframe_goal_reached"
 

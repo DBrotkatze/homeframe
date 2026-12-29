@@ -11,6 +11,7 @@
   "admin.depNameInSentence.ha_cameras": "cameras in Home Assistant",
   "admin.depNameInSentence.ha_calendar": "calendars in Home Assistant",
   "admin.depNameInSentence.ha_teamtracker": "TeamTracker in Home Assistant",
+  "admin.depNameInSentence.ha_package_tracking": "package tracking in Home Assistant",
   "admin.depNameInSentence.ha_todo": "to-do and shopping lists in Home Assistant",
   "admin.depNameInSentence.ha_companion_app": "the Home Assistant app on phones",
   "admin.depNameInSentence.homeframe_integration": "the Homeframe integration for Home Assistant",
@@ -69,5 +70,6 @@
   "admin.depNameInSentence.builtin_charge_limit": "the tablet's own charge limit",
   "admin.depNameInSentence.eink_device": "an e-ink display (TRMNL or ESPHome)",
   "admin.depNameInSentence.esp_touch_panel": "a small ESP32 touchscreen",
-  "admin.depNameInSentence.waze_route_lookup": "Waze route lookup"
+  "admin.depNameInSentence.waze_route_lookup": "Waze route lookup",
+  "admin.depNameInSentence.air_sensors": "air quality, pollen or UV sensors"
 }

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, field_validator
 
@@ -100,8 +100,9 @@ class UpdatePanelRequest(BaseModel):
     intercom_camera: bool | None = None
     # A soft chime when a message arrives here (messages/chime.py).
     message_chime: bool | None = None
-    # Larger text (models/text_size.py): standard, large or larger.
-    text_size: TextSize | None = None
+    # Larger text (models/text_size.py): standard, large or larger, this
+    # screen's own; "house" (or null) follows the house's (#368).
+    text_size: TextSize | Literal["house"] | None = None
     # The screen's own language (core/languages.py): a tag with a catalog;
     # null or "" goes back to the house's.
     locale: str | None = Field(default=None, max_length=35)

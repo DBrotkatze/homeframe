@@ -94,6 +94,10 @@ class ChoreStore:
             "open": dict(record.get("open") or {}),
             "turns": dict(record.get("turns") or {}),
             "armed": dict(record.get("armed") or {}),
+            # #352. `sensing`: per chore made by a sensor rule, whether its
+            # sensor last needed doing, since when, and whether it made a
+            # chore that the sensor has not yet been normal long enough to undo.
+            "sensing": dict(record.get("sensing") or {}),
             # #136. `streaks`: per person, the days in a row so far (None in a
             # record written before streaks: the service counts the stored
             # days once). `skips`: the days off a parent granted, per person.
@@ -118,6 +122,7 @@ class ChoreStore:
             "open": days.get("open") or {},
             "turns": days.get("turns") or {},
             "armed": days.get("armed") or {},
+            "sensing": days.get("sensing") or {},
             **({"streaks": days["streaks"]} if days.get("streaks") is not None else {}),
             "skips": days.get("skips") or {},
             "swaps": days.get("swaps") or {},

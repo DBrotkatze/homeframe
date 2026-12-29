@@ -99,7 +99,7 @@ TVs reach Frigate and go2rtc directly. Keep go2rtc's RTSP server without a passw
 `sleep_detection`, `night_mode`
 
 1. A [bed sensor or a presence sensor](help/sleep-sensors.md) in the bedroom.
-2. People → Where is everyone → a person's devices → Sleep (the house's: Design → Look → Night → Sleep state).
+2. People → Where is everyone → a person's devices → Sleep (the house's: Design → Night → Sleep state).
 3. Optional: [MQTT](help/mqtt.md) for the room's sleep and occupancy sensors in Home Assistant; a Frigate camera at the bedroom door.
 
 ### "I want whole-home music"

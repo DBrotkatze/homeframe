@@ -40,6 +40,7 @@
   "admin.featureName.energy": "Energieverbrauch",
   "admin.featureName.rules": "Regeln",
   "admin.featureName.guest_board": "Gäste-Board",
+  "admin.featureName.guest_wifi": "Gäste-WLAN",
   "admin.featureName.room_presence": "Wer ist wo",
   "admin.featureName.sleep_detection": "Schlaf und Anwesenheit",
   "admin.featureName.tablet_presence": "Von einem Tablet erkannte Personen und Haustiere",
@@ -66,6 +67,7 @@
   "admin.featureName.chores": "Aufgaben und Belohnungen",
   "admin.featureName.pets_fed": "Haustiere und Gefütterte Haustiere",
   "admin.featureName.sports": "Sportergebnisse",
+  "admin.featureName.packages": "Pakete",
   "admin.featureName.kids": "Kinderprofile",
   "admin.featureName.allowance_money": "Taschengeld",
   "admin.featureName.ok_to_wake": "Wecken-erlaubt-Uhr",
@@ -82,5 +84,8 @@
   "admin.featureName.network_discovery": "Im Netzwerk gefunden",
   "admin.featureName.live_tv": "Live-TV-Kanäle",
   "admin.featureName.house_guide": "Hausanleitung",
-  "admin.featureName.event_leave_by": "Losfahren für Termine"
+  "admin.featureName.event_leave_by": "Losfahren für Termine",
+  "admin.featureName.air_quality": "Luftqualität, Pollen und UV",
+  "admin.featureName.sensor_chores": "Aufgaben von Sensoren",
+  "admin.featureName.energy_screens": "Energie auf den Bildschirmen"
 }

@@ -45,6 +45,30 @@ export interface Trigger {
   due_minutes: number;
 }
 
+export type RuleOp = 'below' | 'above' | 'equals' | 'state';
+export type RulePreset = 'plant' | 'litter' | 'filter' | 'dishwasher' | 'custom';
+
+/**
+ * A sensor rule makes the chore while something needs doing, and the chore
+ * clears itself once the sensor is back to normal (#352, backend chores/model.py).
+ */
+export interface SensorRule {
+  entity_id: string;
+  /** Read this attribute instead of the state. */
+  attribute?: string | null;
+  op: RuleOp;
+  /** The line, for below, above and equals. */
+  value?: number | null;
+  /** For a state rule: the states that mean it needs doing. */
+  states?: string[];
+  /** Back to normal only this far past the line. */
+  margin?: number;
+  /** How long it must say so, either way, before anything happens. */
+  hold_minutes: number;
+  due_minutes: number;
+  preset?: RulePreset;
+}
+
 export interface Chore {
   id: string;
   name: string;
@@ -58,6 +82,8 @@ export interface Chore {
   schedule: Schedule;
   window: DueWindow;
   trigger?: Trigger | null;
+  /** Made by a sensor rule (#352): edited under Chores made by sensors. */
+  sensor_rule?: SensorRule | null;
   /** The pet it is for, and whether doing it is a feeding. */
   pet?: string | null;
   feeds?: boolean;
@@ -105,6 +131,42 @@ export interface TriggerSuggestion {
 export interface ChoreSuggestions {
   triggers: TriggerSuggestion[];
   unlockable: Array<{ entity_id: string; name: string }>;
+}
+
+/** A rule's chore as the admin's page shows it, with its sensor now. */
+export interface SensorChore {
+  chore: Chore;
+  entity_name: string;
+  /** What the rule reads now; null when the sensor says nothing. */
+  value?: number | string | null;
+  unit?: string | null;
+  /** Whether that needs doing; null when there is nothing to read. */
+  needs?: boolean | null;
+  /** Since when it has said so. */
+  since?: string | null;
+  open?: boolean;
+  due?: string | null;
+}
+
+/** A preset worth offering, found among the house's own entities. */
+export interface SensorPreset {
+  kind: Exclude<RulePreset, 'custom'>;
+  entity_id: string;
+  name: string;
+  area: string;
+  /** The device it is on, by the house's own name ("Fern"); '' when none. */
+  device?: string;
+  unit: string;
+  rule: SensorRule;
+  points: number;
+  options?: string[];
+  state?: string | null;
+}
+
+export interface SensorChores {
+  on: boolean;
+  rules: SensorChore[];
+  presets: SensorPreset[];
 }
 
 export interface Routine {
@@ -279,6 +341,8 @@ export interface HistoryLine {
   for_name?: string;
   /** Why it was their turn and not `for`'s: they swapped, or `for` was away. Absent for a stand-in. */
   why?: 'swap' | 'away';
+  /** #352: a sensor rule's chore that cleared itself: nobody's, and no points. */
+  cleared?: 'sensor';
 }
 
 /** The chart's options; each is changed only when sent. */
@@ -311,6 +375,11 @@ export const choresApi = {
   /** The reward a person is saving for; null is no goal. */
   setGoal: (person: string, reward: string | null) =>
     request<unknown>('PUT', `/api/chores/goals/${encodeURIComponent(person)}`, { reward }),
+  /** Chores made by sensors (#352): the switch, the rules with their sensors now, the presets. */
+  sensorChores: () => request<SensorChores>('GET', '/api/chores/sensors'),
+  switchSensorChores: (on: boolean) => request<SensorChores>('PUT', '/api/chores/sensors', { on }),
+  saveSensorChore: (chore: Chore) => request<Chore>('PUT', `/api/chores/sensors/${encodeURIComponent(chore.id)}`, chore),
+  deleteSensorChore: (id: string) => request<{ deleted: string }>('DELETE', `/api/chores/sensors/${encodeURIComponent(id)}`),
   /** Likely appliances for a chore's trigger, and what finishing chores may switch. */
   choreSuggestions: () => request<ChoreSuggestions>('GET', '/api/chores/suggestions'),
   deleteChoreItem: (kind: ChoreKind, id: string) =>

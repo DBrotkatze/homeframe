@@ -58,6 +58,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeframe.core.logging import get_logger
+from homeframe.ha.cameras import camera_named
 from homeframe.moments import settings as moment_settings
 
 log = get_logger(__name__)
@@ -187,18 +188,8 @@ def _base(entity_id: str) -> str:
     return "_".join(p for p in _tokens(entity_id) if p not in _BELL_WORDS)
 
 
-def _camera_named(base: str, names: Iterable[str]) -> str:
-    names = list(names)
-    if not base:
-        return ""
-    for name in names:
-        if name.lower() == base:
-            return name
-    for name in names:
-        low = name.lower()
-        if low.startswith(base + "_") or base.startswith(low + "_"):
-            return name
-    return ""
+# The rule is ha/cameras.py's: a Home Assistant camera's Frigate twin is found the same way.
+_camera_named = camera_named
 
 
 def camera_for(
@@ -451,12 +442,15 @@ def tts_for(ctx: Any, chosen: str = "") -> str:
 
 
 async def speak(ctx: Any, speaker: str, tts_chosen: str, words: str, *, caller: str,
-                what: str, tts: Callable[[str], str] | None = None) -> str | None:
+                what: str, tts: Callable[[str], str] | None = None,
+                language: str = "") -> str | None:
     """Say `words` at a speaker: a voice satellite announces them
     (`assist_satellite.announce`), a media player is spoken to by Home
     Assistant's text-to-speech (`tts.speak`). None when said, else `no_tts`
     or `failed`. The doorbell's replies and TV alerts on another input
-    (tv/other_input.py) both say things this way."""
+    (tv/other_input.py) both say things this way. `language` ("de"): asked of
+    the text-to-speech engine, and asked again without it when the engine
+    has no such language (it then says them in its own)."""
     try:
         if speaker.startswith("assist_satellite."):
             result = await ctx.services.call(
@@ -467,10 +461,16 @@ async def speak(ctx: Any, speaker: str, tts_chosen: str, words: str, *, caller: 
             if not engine:
                 log.info("doorbell_reply_no_tts", entity=what)
                 return "no_tts"
-            result = await ctx.services.call(
-                "tts", "speak",
-                service_data={"media_player_entity_id": speaker, "message": words},
-                target={"entity_id": engine}, caller=caller)
+            data = {"media_player_entity_id": speaker, "message": words}
+            result = None
+            if language:
+                result = await ctx.services.call(
+                    "tts", "speak", service_data={**data, "language": language},
+                    target={"entity_id": engine}, caller=caller)
+            if result is None or not getattr(result, "ok", False):
+                result = await ctx.services.call(
+                    "tts", "speak", service_data=data,
+                    target={"entity_id": engine}, caller=caller)
     except Exception as exc:  # noqa: BLE001 - the caller says it was not said
         log.info("doorbell_reply_failed", entity=what, error=str(exc)[:200])
         return "failed"

@@ -225,7 +225,7 @@ in Immich (nothing else there is changed), and a Homeframe album keeps a copy.
 
 - **Night**: off (the display powers down where the device can), dim, or on all
   night. By default a Frame follows the house's own night (the sleep entity
-  under **Design → Look**) as well as its night window.
+  under **Design → Night**) as well as its night window.
 - **Dim**: a dimmer stretch of the day, the evening for example, at a level
   you choose (**Dimmer from**, **until**, **Dimmed brightness**). It is never
   brighter than **Brightness by day**. A Raspberry Pi with a backlight

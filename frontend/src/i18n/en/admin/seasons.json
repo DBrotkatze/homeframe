@@ -123,5 +123,6 @@
   "admin.seasons.edit": "Edit",
   "admin.seasons.removeButton": "Remove",
   "admin.seasons.save": "Save",
-  "admin.seasons.discard": "Discard changes"
+  "admin.seasons.discard": "Discard changes",
+  "admin.seasons.unsavedWhat": "the seasons"
 }

@@ -134,6 +134,9 @@
   "admin.featureNeed.chores.ha_people": "People in Home Assistant appear here.",
   "admin.featureNeed.chores.mqtt_broker": "Connect an MQTT broker to use points in automations.",
   "admin.featureNeed.sports.ha_teamtracker": "Reads TeamTracker first when Home Assistant has it.",
+  "admin.featureNeed.packages.home_assistant": "Packages come from your sensors in Home Assistant.",
+  "admin.featureNeed.packages.ha_package_tracking": "Add 17TRACK or Mail and Packages to Home Assistant.",
+  "admin.featureNeed.packages.frigate": "A camera that spots packages, through Frigate or Home Assistant, says when one is at the door.",
   "admin.featureNeed.ok_to_wake.home_assistant": "With Home Assistant, pick a light that follows the clock.",
   "admin.featureNeed.ok_to_wake.bed_sensor": "A screen that follows a sleep signal starts the moon when the room goes to sleep.",
   "admin.featureNeed.meal_plan.mealie": "Needs Mealie, connected under Settings → Connections.",
@@ -153,6 +156,11 @@
   "admin.featureNeed.remote_access.forward_auth": "Use Authelia or Authentik to sign people in.",
   "admin.featureNeed.network_discovery.host_networking": "Run Homeframe with host networking (the add-on and the included compose file do).",
   "admin.featureNeed.event_leave_by.waze_route_lookup": "Add Waze Travel Time to Home Assistant (free, no key) so any place can be looked up, or pick a travel-time sensor for each person.",
-  "admin.featureNeed.event_leave_by.ha_calendar": "Pick each person's calendars under People; the leave-by is for the people an event names, or whose calendar it is on.",
-  "admin.featureNeed.event_leave_by.bermuda": "With room presence, the screens near you say when to leave."
+  "admin.featureNeed.event_leave_by.ha_calendar": "Pick each person's calendars under People, and say who a shared house calendar is for under Design → Look; the leave-by is for the people an event names, or whose calendar it is on.",
+  "admin.featureNeed.event_leave_by.bermuda": "With room presence, the screens near you say when to leave.",
+  "admin.featureNeed.guest_wifi.home_assistant": "Pick a Home Assistant entity that holds the guest password, and the card always has the current one.",
+  "admin.featureNeed.air_quality.air_sensors": "Add an air quality, pollen or UV integration in Home Assistant (AirNow, Google Pollen, OpenUV), or a PM2.5 or CO2 sensor.",
+  "admin.featureNeed.sensor_chores.home_assistant": "The sensors come from Home Assistant, such as a plant sensor, a litter box, a water filter or a dishwasher.",
+  "admin.featureNeed.energy_screens.ha_energy": "Set up Home Assistant's energy dashboard first, with your grid, and solar or a battery if you have them.",
+  "admin.featureNeed.energy_screens.car_integration": "Add your car's or charger's integration in Home Assistant."
 }

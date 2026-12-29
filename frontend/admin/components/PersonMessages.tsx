@@ -3,7 +3,8 @@
  *
  * Household → **Send a message**: to a person (the screen nearest them, else
  * their phone, else it waits until they are home; or only their phone, or
- * both) or to a room, with whether it is urgent (it shows even on screens in
+ * both), to a room, or to everyone (#368: every screen, TV and phone), with
+ * whether it is urgent (it shows even on screens in
  * their night), silent (no chime) and how long it waits to be seen; the
  * screens it appears on, when the sender chooses them (#127); who sees
  * the words of a private one; and whether screens chime.
@@ -57,6 +58,9 @@ function outcome(message: SentMessage): string {
     : t('admin.messages.sent.waiting', { reason: message.reason });
 }
 
+/** The "To" choice for a message to everyone (#368). */
+const EVERYONE = 'house:everyone';
+
 export function SendMessage() {
   const [overview, error] = useOverview();
   const [to, setTo] = useState('');
@@ -89,7 +93,7 @@ export function SendMessage() {
   const send = () => {
     const [kind, id] = [to.slice(0, to.indexOf(':')), to.slice(to.indexOf(':') + 1)];
     void run(t('admin.messages.sending'), async () => {
-      const who = kind === 'room' ? { room: id } : { person: id };
+      const who = kind === 'house' ? { everyone: true } : kind === 'room' ? { room: id } : { person: id };
       const how = kind === 'person' && where ? { deliver: where } : {};
       const quiet = silent ? { silent: true } : {};
       const on = choosing && chosen?.length ? { screens: chosen } : {};
@@ -121,7 +125,7 @@ export function SendMessage() {
   return (
     <Section id="send-message" title={t('admin.messages.title')} hint={t('admin.messages.hint')}>
       {error ? <Status status={{ tone: 'error', message: error }} /> : null}
-      <Field label={t('admin.messages.to')} htmlFor="send-message-to">
+      <Field label={t('admin.messages.to')} htmlFor="send-message-to" hint={to === EVERYONE ? t('admin.messages.everyone.hint') : undefined}>
         <Select id="send-message-to" value={to} onChange={(event) => { setTo(event.target.value); setWhere(null); setChosen(null); }}>
           <option value="">{t('admin.messages.toPick')}</option>
           {people.length ? (
@@ -129,6 +133,9 @@ export function SendMessage() {
               {people.map((person) => <option key={person.entity_id} value={`person:${person.entity_id}`}>{person.name}</option>)}
             </optgroup>
           ) : null}
+          <optgroup label={t('admin.messages.house')}>
+            <option value={EVERYONE}>{t('admin.messages.everyone')}</option>
+          </optgroup>
           {rooms.length ? (
             <optgroup label={t('admin.messages.rooms')}>
               {rooms.map((room) => <option key={room.id} value={`room:${room.id}`}>{room.name}</option>)}
@@ -242,7 +249,9 @@ export function MessageHistory() {
             <li key={message.id} className="hda-activity__item">
               <time dateTime={new Date(message.sent_at * 1000).toISOString()}>{when(message.sent_at)}</time>
               <span className="hda-activity__sentence">
-                {t('admin.messages.history.line', { name: message.to_name, text: message.text })}
+                {message.to_kind === 'house'
+                  ? t('admin.messages.history.everyone', { text: message.text })
+                  : t('admin.messages.history.line', { name: message.to_name, text: message.text })}
                 <span className="hda-dim hda-small">
                   {' '}{message.sender ? t('admin.messages.history.from', { name: message.sender }) : ''}{' '}{fate(message)}
                 </span>

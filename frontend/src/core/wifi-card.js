@@ -1,14 +1,15 @@
 /**
- * Whether this screen has the guests' Wi-Fi card (backend moments/guest.py):
- * a Guest screen, with the house's guest Wi-Fi set, says so in hello
- * (`access.wifi`). The card itself is read when opened (GET /api/moments/wifi).
+ * Whether this screen has the guests' Wi-Fi card (backend moments/wifi.py,
+ * #351): a Guest screen, or one the admin picked, with the guest Wi-Fi set
+ * and its feature on, says so in hello (`wifi: true`). The card itself is read
+ * when opened (GET /api/moments/wifi), so the password is never in hello.
  */
 
 let wifi = false;
 
-/** From hello's `access` (absent: no card). */
-export function setWifiCard(access) {
-  wifi = access?.wifi === true;
+/** From the hello message (absent: no card). */
+export function setWifiCard(hello) {
+  wifi = hello?.wifi === true;
 }
 
 export function hasWifiCard() {

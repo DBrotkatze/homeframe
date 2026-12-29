@@ -11,6 +11,7 @@
   "admin.depName.ha_cameras": "الكاميرات في Home Assistant",
   "admin.depName.ha_calendar": "التقويمات في Home Assistant",
   "admin.depName.ha_teamtracker": "TeamTracker في Home Assistant",
+  "admin.depName.ha_package_tracking": "تتبّع الطرود في Home Assistant",
   "admin.depName.ha_todo": "قوائم المهام والتسوق في Home Assistant",
   "admin.depName.ha_companion_app": "تطبيق Home Assistant على الهواتف",
   "admin.depName.homeframe_integration": "تكامل Homeframe مع Home Assistant",
@@ -69,5 +70,6 @@
   "admin.depName.builtin_charge_limit": "حد الشحن المدمج في الجهاز اللوحي",
   "admin.depName.eink_device": "شاشة حبر إلكتروني (TRMNL أو ESPHome)",
   "admin.depName.esp_touch_panel": "شاشة لمس ESP32 صغيرة",
-  "admin.depName.waze_route_lookup": "البحث عن المسار في Waze"
+  "admin.depName.waze_route_lookup": "البحث عن المسار في Waze",
+  "admin.depName.air_sensors": "مستشعرات جودة الهواء أو حبوب اللقاح أو الأشعة فوق البنفسجية"
 }

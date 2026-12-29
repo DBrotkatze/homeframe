@@ -362,12 +362,22 @@ def enabled_ids(request: Request, ctx: AppContext) -> list[str]:
 
 @router.get("/api/help")
 def list_help(_user: User = Depends(require_viewer)) -> dict[str, Any]:
-    return {
-        "articles": [
-            {"name": a.name, "title": a.title, "summary": a.summary()}
-            for a in sorted(help_articles.articles().values(), key=lambda a: a.title)
-        ]
-    }
+    """Every article, grouped by the task its index heading names, in the
+    index's order; one the index does not link is last, with group "" (#358)."""
+    every = help_articles.articles()
+    rows: list[dict[str, Any]] = []
+    placed: set[str] = {"index"}
+    for title, names in help_articles.groups():
+        for name in names:
+            a = every[name]
+            rows.append({"name": a.name, "title": a.title, "summary": a.summary(), "group": title})
+            placed.add(name)
+    rows.extend(
+        {"name": a.name, "title": a.title, "summary": a.summary(), "group": ""}
+        for a in sorted(every.values(), key=lambda a: a.title)
+        if a.name not in placed
+    )
+    return {"articles": rows}
 
 
 @router.get("/api/help/search")

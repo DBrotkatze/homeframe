@@ -15,7 +15,7 @@ camera.
 | [A guest arrives](#a-guest-arrives) | The Wi-Fi card, with the Wi-Fi set; the evening lights are opt-in | Ready |
 | [Morning](#morning) | Waking and the kitchen's briefs; the lights on the way (and back off) are opt-in | Ready |
 
-All of it is under **Settings → On its own** in the admin.
+All of it is under **Automations → Ready-made** in the admin.
 
 ## The doorbell rings
 
@@ -116,7 +116,7 @@ does not hand the doorbell over. A doorbell with no camera has no camera of
 its own to go by: for it, a camera shown that is in the doorbell's area, or
 one shown with words that say a doorbell ("Someone is at the front door",
 "Doorbell", "Visitor"), is the house's doorbell, however late.
-**Settings → On its own** says so, and why. To hand the doorbell back to
+**Automations → Ready-made** says so, and why. To hand the doorbell back to
 Homeframe, remove the automation, then press **Take it back** there.
 
 ## Dinner's ready
@@ -149,11 +149,14 @@ the profile ends on its own and the screen can do nothing until you change it
 ([PERMISSIONS.md](PERMISSIONS.md)). Around it:
 
 - **The Wi-Fi card.** Set the guests' Wi-Fi once under **Settings → On its
-  own → The guests' Wi-Fi** (its name, its security and its password). A
-  Guest screen's menu then starts with **Wi-Fi**: the network's name and
-  password in words, and a code a phone's camera joins with. The name and
-  password are kept in Homeframe's encrypted secret store; the admin never
-  shows the password again, and only Guest screens are sent it.
+  own → The guests' Wi-Fi** (its name, its security and its password, or the
+  Home Assistant entity that holds a password the router changes). A Guest
+  screen's menu then starts with **Guest Wi-Fi**: the network's name and a
+  code a phone's camera joins with, and on the other screens you tick, the
+  password in words too ([help/guest-wifi.md](help/guest-wifi.md), #351). The
+  name and password are kept in Homeframe's encrypted secret store; the admin
+  never shows the password again, and a screen is sent it only when it opens
+  the card.
 - **The lights, in the evening** (off until you turn it on). When a Guest
   profile starts, or when somebody comes into the guest room (its motion,
   occupancy or presence sensors), its lights come on, once an evening, if it
@@ -248,7 +251,7 @@ touched since:
   (12:30 PM) is let go of: its lights stay on. Lights that were lit before a
   restart are still put out after it; lights from another day are not.
 
-**Settings → On its own** lists the rooms Homeframe lit and is still tending,
+**Automations → Ready-made** lists the rooms Homeframe lit and is still tending,
 and when each goes out, or why it stays on: somebody is there, somebody
 changed its lights, it has no motion sensor, or the setting is Never.
 
@@ -258,12 +261,12 @@ Homeframe never fights an automation of yours. When a room's lights changed
 just before Homeframe would turn them on (a motion automation got there
 first), or go back off in the three minutes after Homeframe turned them on
 (something, or somebody, disagreed), that room is left to the house from then
-on. **Settings → On its own** lists each room left to your automations, says
+on. **Automations → Ready-made** lists each room left to your automations, says
 why, and offers **Take it back**.
 
 ## The settings that shape them
 
-**Settings → On its own** in the admin; for a script, `GET /api/moments` reads
+**Automations → Ready-made** in the admin; for a script, `GET /api/moments` reads
 them and `PUT /api/moments/settings` changes them, all at once:
 
 | Setting | Default | What it does |
@@ -279,7 +282,7 @@ them and `PUT /api/moments/settings` changes them, all at once:
 | `dinner` | on | **Dinner's ready** in the screens' menus. |
 | `dinner_text` | "Dinner's ready." | What it says. |
 | `guest_lights` | off | The guest room's lights come on in the evening when a stay starts or the guest comes in. |
-| `guest_wifi` | on | The Wi-Fi card on Guest screens, once the Wi-Fi is set (`PUT /api/moments/wifi`). |
+| `guest_wifi` | on | The Wi-Fi card on Guest screens, once the Wi-Fi is set (`PUT /api/moments/wifi`) and the Guest Wi-Fi feature is on. |
 | `morning_wake` | on | A bedroom's screens wake when somebody gets up, or at the usual time. |
 | `morning_wake_next` | on | When the bedroom's own screen stays dark, the first screen you pass wakes instead. Needs `morning_wake`. |
 | `morning_trip_minutes` | 15 | In a bedroom with only a motion sensor: back in it this many minutes after leaving (1 to 60), before its usual waking time, was a trip (the bathroom), not getting up. |

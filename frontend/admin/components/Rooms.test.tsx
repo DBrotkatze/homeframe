@@ -100,6 +100,8 @@ describe('Rooms', () => {
     expect(await screen.findByLabelText('Name of Kitchen')).toBeTruthy();
     // No sensors yet is said plainly, because a room with none never fires.
     expect(screen.getByText(/never counts as occupied/i)).toBeTruthy();
+    // Jump to finds the row by this (#368).
+    expect(document.getElementById('room-row-kitchen')?.tagName).toBe('LI');
   });
 
   it('creates a room under a slugged id with no sensors yet', async () => {
@@ -155,6 +157,17 @@ describe('Rooms', () => {
     expect(await screen.findByText(/Kitchen's screens now show Kitchen \(window\)/)).toBeTruthy();
     // The save model's tick, beside the field, only after the save came back.
     expect(screen.getByText('Saved')).toBeTruthy();
+  });
+
+  it("opens a room's tiles in its board's editor, and picks a room's first board here (#356)", async () => {
+    mocked.listRooms?.mockResolvedValue({ rooms: [{ ...KITCHEN, board_id: 'kitchen-window' }, { ...KITCHEN, id: 'hall', name: 'Hall' }] });
+    render(<Rooms />);
+    await screen.findByLabelText('Board for Kitchen');
+    // A room with a board: one place for the board, at its tiles.
+    const links = screen.getAllByRole('link', { name: 'Tiles & scenes' });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#/design/board/kitchen-window/tiles']);
+    // A room with none picks its first tiles under its row, as before.
+    expect(screen.getByRole('button', { name: 'Tiles & scenes' }).getAttribute('aria-expanded')).toBe('false');
   });
 
   it('says nothing was saved when the save failed', async () => {

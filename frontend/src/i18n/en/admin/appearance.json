@@ -98,5 +98,17 @@
   "admin.appearance.summary.alwaysDark": "It uses its {look, select, evening {evening look} night {night screen} other {day look}} all day.",
   "admin.appearance.summary.alwaysDay": "It keeps its day look after sunset.",
   "admin.appearance.summary.nightHours": "In each screen's night hours it shows the night screen.",
-  "admin.appearance.summary.noNight": "Its night screen is off."
+  "admin.appearance.summary.noNight": "Its night screen is off.",
+  "admin.appearance.textSize.title": "Text size on every screen",
+  "admin.appearance.textSize.hint": "The size every screen draws at, unless a screen has its own on its page, smaller or larger. A person’s own size still wins on their phone.",
+  "admin.appearance.unsaved.look": "the house’s look",
+  "admin.appearance.unsaved.language": "the house’s language and units",
+  "admin.appearance.unsaved.night": "the house’s night",
+  "admin.appearance.save.look": "Save the look",
+  "admin.appearance.save.night": "Save night",
+  "admin.appearance.saving": "Saving…",
+  "admin.appearance.saved": "{count, plural, =0 {Saved. No screen needed a reload.} one {Saved. # screen reloaded.} other {Saved. # screens reloaded.}}",
+  "admin.appearance.loading": "Loading…",
+  "admin.appearance.loadFailed": "Could not load these settings",
+  "admin.appearance.saveFailed": "Could not save"
 }

@@ -190,8 +190,8 @@ export function bootRuntime({
     // How much of the music this screen may use (#67): music mode and the
     // music sheet draw only what it may do.
     setMusicAccess(message?.access);
-    // A Guest screen's Wi-Fi card (backend moments/guest.py).
-    setWifiCard(message?.access);
+    // The guests' Wi-Fi card, where this screen shows it (backend moments/wifi.py).
+    setWifiCard(message);
     // Whether this screen may change its own settings (a tile's icon, #307): not a kid's.
     rt.mayChange = message?.access?.settings !== false;
     rt.homeAfterS = message?.home_after_s ?? null;

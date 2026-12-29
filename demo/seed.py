@@ -407,7 +407,8 @@ def _guest(c: httpx.Client, today: date | None = None) -> None:
         "profile": "guest", "expires": (today + timedelta(days=7)).isoformat()}
     c.put("/api/permissions", json=config).raise_for_status()
     c.put("/api/moments/wifi", json={
-        "ssid": "Rivera-Guest", "password": "welcome-home", "security": "WPA"}).raise_for_status()
+        "ssid": "Rivera-Guest", "password": "welcome-home", "security": "WPA",
+        "guest_network": True}).raise_for_status()
 
 
 def _photos(c: httpx.Client) -> None:

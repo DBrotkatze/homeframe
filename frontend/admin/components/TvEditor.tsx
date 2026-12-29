@@ -20,12 +20,14 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 
 import { api, ApiError } from '../api';
+import { ArrowLeft } from 'lucide-react';
 import { allowanceApi } from '../api/allowance';
-import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
-import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type TvOtherInput, type TvVehicle } from '../tvhub';
+import { passDraft, useUnsavedGuard } from '../hooks/useUnsavedGuard';
+import { screenOf, statusLine, useHouseStatus } from '../lib/houseStatus';
+import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type NotifyTarget, type OtherInputTry, type TvOtherInput, type TvVehicle } from '../tvhub';
 import { confirmDialog } from './ui/confirm';
 import { EntityPicker } from './EntityPicker';
-import { Button, Check, Chip, ChipAction, Empty, Field, Input, Note, Select, Status, Textarea } from './ui/ad';
+import { Button, Check, Chip, ChipAction, Empty, Field, Input, Note, Select, Status, StatusWord, Textarea } from './ui/ad';
 import { Section } from './Shell';
 import { useAction } from './action';
 import { ScreensaverPicker } from './Screensavers';
@@ -39,13 +41,24 @@ import { ScreenLanguage, useHouseLanguage } from './ScreenLanguage';
 
 // --- the vocabulary ------------------------------------------------------------
 
+/**
+ * The page's tabs (#356), the wall screen's design: each one's words are
+ * admin.tv.tab.<id> ('' is admin.tv.tab.look), its address
+ * `#/screens/tv/<id>/<tab>`. Look keeps the background and screensaver; the
+ * home screen its apps, lines and extras; Buttons the remote's and its
+ * pop-ups; Morning and night those two screens; Device installing and managing Homeframe on the TV.
+ */
+export const TV_TABS = ['', 'home', 'buttons', 'times', 'device'] as const;
+export type TvTab = (typeof TV_TABS)[number];
+const tvTab = (value: string | undefined): TvTab => ((TV_TABS as readonly string[]).includes(value ?? '') ? ((value ?? '') as TvTab) : '');
+
 /** The layouts, by id; their names and hints are admin.tv.layout.<id>.name and .hint. */
 const LAYOUTS = ['frame', 'panel', 'minimal'];
 /** A choice card (a layout, a theme): the chosen one ringed in the accent. */
 const OPTION = 'flex cursor-pointer rounded-(--radius-chip) border border-rule bg-paper-2 px-sm py-xs text-start text-ink [font:inherit] focus-visible:[box-shadow:var(--ring-offset)] focus-visible:outline-none aria-pressed:border-accent aria-pressed:shadow-[inset_0_0_0_1px_var(--color-accent)]';
 
 /** The info card's lines, by id; each one's label is admin.tv.info.<id> (said when drawn, in the admin's language). */
-const INFO = ['people', 'doors', 'dogs', 'packages', 'laundry', 'timers', 'now_playing', 'alerts', 'leave_by', 'sun', 'alarms', 'tomorrow', 'trash'];
+const INFO = ['people', 'doors', 'dogs', 'packages', 'laundry', 'timers', 'now_playing', 'alerts', 'leave_by', 'sun', 'alarms', 'tomorrow', 'trash', 'energy'];
 /**
  * One-press buttons the server runs from this TV's own entities (backend tv/actions.py): id
  * (its label is admin.tv.quick.<id>), default icon. "Your script's action" passes any name to the house's own one-press
@@ -301,6 +314,88 @@ function ListInput({ value, onChange, ...rest }: { value: string[]; onChange: (n
   );
 }
 
+/** "lg_den" typed is the notify action `notify.lg_den`: a notify target is always in that domain. */
+const asNotify = (typed: string) => {
+  const id = typed.trim().replace(/\s+/g, '_');
+  if (!id) return '';
+  return id.startsWith('notify.') ? id : `notify.${id}`;
+};
+
+/**
+ * Notify targets (#363): Home Assistant's notify entities and its notify actions (the legacy
+ * services, an LG webOS TV's pop-up among them, which are not entities), picked from what it
+ * has or typed, for one it doesn't list yet.
+ */
+function NotifyList({ targets, value, onChange, label }: { targets: NotifyTarget[]; value: string[]; onChange: (next: string[]) => void; label: string }) {
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const matches = needle.length < 1 ? [] : targets
+    .filter((target) => !value.includes(target.id) && `${target.id} ${target.name}`.toLowerCase().includes(needle))
+    .slice(0, 8);
+  const typed = asNotify(query);
+  const offerTyped = typed !== '' && typed !== 'notify.' && !value.includes(typed) && !targets.some((target) => target.id === typed);
+  const names = useMemo(() => new Map(targets.map((target) => [target.id, target.name])), [targets]);
+  const add = (id: string) => {
+    if (id && !value.includes(id)) onChange([...value, id]);
+    setQuery('');
+  };
+  return (
+    <div className="hda-stack hda-stack--tight">
+      {value.length > 0 && (
+        <div className="hda-chips">
+          {value.map((id) => (
+            <Chip tone="plain" className="gap-1 pe-1" key={id}>
+              <bdi>{names.get(id) ?? id}</bdi>
+              <ChipAction label={t('admin.tv.removeNamed', { name: names.get(id) ?? id })} onClick={() => onChange(value.filter((entry) => entry !== id))}>×</ChipAction>
+            </Chip>
+          ))}
+        </div>
+      )}
+      <Input
+        mono
+        value={query}
+        placeholder={t('admin.tv.otherInput.notifyPlaceholder')}
+        aria-label={label}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          const exact = targets.find((target) => target.id === typed || target.name.toLowerCase() === needle);
+          if (exact) add(exact.id);
+          else if (offerTyped) add(typed);
+        }}
+      />
+      {(matches.length > 0 || offerTyped) && (
+        <div className="grid overflow-hidden rounded-(--radius-chip) border border-rule bg-paper-2 [&>button]:flex [&>button]:cursor-pointer [&>button]:flex-wrap [&>button]:items-baseline [&>button]:gap-xs [&>button]:border-0 [&>button]:bg-transparent [&>button]:px-sm [&>button]:py-xs [&>button]:text-start [&>button]:text-ink [&>button]:[font:inherit] [&>button:focus-visible]:bg-paper-3 [&>button:focus-visible]:outline-none [&>button:hover]:bg-paper-3" role="listbox" aria-label={t('admin.tv.matches', { label })}>
+          {matches.map((target) => (
+            <button type="button" role="option" aria-selected={false} key={target.id} onClick={() => add(target.id)}>
+              <bdi>{target.name}</bdi> <code className="hda-id">{target.id}</code>
+              <span className="text-ink-2">{t(target.kind === 'action' ? 'admin.tv.otherInput.notifyAction' : 'admin.tv.otherInput.notifyEntity')}</span>
+            </button>
+          ))}
+          {offerTyped ? (
+            <button type="button" role="option" aria-selected={false} onClick={() => add(typed)}>
+              {t('admin.tv.otherInput.notifyTyped', { id: typed })}
+            </button>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type StatusValue = { tone: 'busy' | 'ok' | 'error'; message: string };
+
+/** A Try it's outcome in words: how many targets took it, and which didn't. */
+function triedWords(tried: OtherInputTry): StatusValue {
+  const reached = tried.results.filter((result) => result.ok).length;
+  const failed = tried.results.filter((result) => !result.ok).map((result) => result.target);
+  const said = t('admin.tv.otherInput.tried', { reached, total: tried.results.length });
+  return failed.length
+    ? { tone: 'error', message: `${said} ${t('admin.tv.otherInput.triedFailed', { targets: failed.join(', ') })}` }
+    : { tone: 'ok', message: said };
+}
+
 const OTHER_INPUT_OFF: TvOtherInput = {
   enabled: false, entity: '', attribute: '', values: [], match: 'other',
   notify: [], speaker: '', tts: '', flash: [], phones: [], non_urgent: 'hold',
@@ -310,8 +405,32 @@ const OTHER_INPUT_OFF: TvOtherInput = {
  * Alerts while another input is on (#340): a console, a cable box. How this TV knows
  * Homeframe isn't the picture, and where its alerts go then (tv/other_input.py).
  */
-export function OtherInputSection({ value, entities, onChange }: { value: TvOtherInput | null | undefined; entities: HaEntityLite[]; onChange: (next: TvOtherInput) => void }) {
+export function OtherInputSection({ tvId, value, entities, onChange }: { tvId: string; value: TvOtherInput | null | undefined; entities: HaEntityLite[]; onChange: (next: TvOtherInput) => void }) {
   const current: TvOtherInput = { ...OTHER_INPUT_OFF, ...(value ?? {}) };
+  const [notifyTargets, setNotifyTargets] = useState<NotifyTarget[]>([]);
+  const [trying, setTrying] = useState(false);
+  const [tried, setTried] = useState<StatusValue | null>(null);
+  useEffect(() => {
+    if (!current.enabled) return undefined;
+    let live = true;
+    // Without Home Assistant the list is empty: a target can still be typed.
+    tvHub.haNotifyTargets().then((found) => live && setNotifyTargets(found)).catch(() => live && setNotifyTargets([]));
+    return () => { live = false; };
+  }, [current.enabled]);
+  const ttsEngines = entities.filter((entity) => domainOf(entity.entity_id) === 'tts');
+  const hasTargets = current.notify.length + current.flash.length + current.phones.length > 0 || current.speaker !== '';
+  const tryIt = async () => {
+    setTrying(true);
+    setTried(null);
+    try {
+      setTried(triedWords(await tvHub.tryOtherInput(tvId, current)));
+    } catch (cause) {
+      const message = cause instanceof ApiError && cause.status === 429 ? t('admin.tv.otherInput.tryWait') : cause instanceof ApiError ? cause.message : String(cause);
+      setTried({ tone: 'error', message });
+    } finally {
+      setTrying(false);
+    }
+  };
   const set = <K extends keyof TvOtherInput>(key: K, next: TvOtherInput[K]) => onChange({ ...current, [key]: next });
   const ofDomain = (...domains: string[]) => entities.filter((entity) => domains.includes(domainOf(entity.entity_id)));
   const sources = ofDomain('media_player', 'select', 'input_select', 'sensor');
@@ -346,8 +465,8 @@ export function OtherInputSection({ value, entities, onChange }: { value: TvOthe
           ) : (
             <Note>{t('admin.tv.otherInput.noEntity')}</Note>
           )}
-          <Field label={t('admin.tv.otherInput.notify')} hint={t('admin.tv.otherInput.notifyHint')}>
-            <ListInput mono value={current.notify} placeholder="notify.living_room_tv" onChange={(next) => set('notify', next)} />
+          <Field as="div" label={t('admin.tv.otherInput.notify')} hint={t('admin.tv.otherInput.notifyHint')}>
+            <NotifyList label={t('admin.tv.otherInput.notifyAdd')} targets={notifyTargets} value={current.notify} onChange={(next) => set('notify', next)} />
           </Field>
           <Field label={t('admin.tv.otherInput.speaker')} hint={t('admin.tv.otherInput.speakerHint')}>
             <Select value={current.speaker} onChange={(event) => set('speaker', event.target.value)}>
@@ -355,6 +474,15 @@ export function OtherInputSection({ value, entities, onChange }: { value: TvOthe
               {ofDomain('media_player', 'assist_satellite').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
             </Select>
           </Field>
+          {domainOf(current.speaker) === 'media_player' ? (
+            <Field label={t('admin.tv.otherInput.tts')} hint={t('admin.tv.otherInput.ttsHint')}>
+              <Select value={current.tts} onChange={(event) => set('tts', event.target.value)}>
+                <option value="">{t('admin.tv.otherInput.ttsFirst')}</option>
+                {current.tts && !ttsEngines.some((entity) => entity.entity_id === current.tts) ? <option value={current.tts}>{current.tts}</option> : null}
+                {ttsEngines.map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
+              </Select>
+            </Field>
+          ) : null}
           <Field as="div" label={t('admin.tv.otherInput.flash')} hint={t('admin.tv.otherInput.flashHint')}>
             <EntityList label={t('admin.tv.otherInput.flashAdd')} entities={ofDomain('light')} value={current.flash} onChange={(next) => set('flash', next)} />
           </Field>
@@ -367,6 +495,12 @@ export function OtherInputSection({ value, entities, onChange }: { value: TvOthe
               <option value="phones">{t('admin.tv.otherInput.toPhones')}</option>
               <option value="popup">{t('admin.tv.otherInput.popup')}</option>
             </Select>
+          </Field>
+          <Field as="div" label={t('admin.tv.otherInput.try')} hint={t('admin.tv.otherInput.tryHint')}>
+            <div className="flex flex-wrap items-center gap-sm">
+              <Button size="sm" disabled={!hasTargets || trying} state={trying ? 'loading' : 'idle'} onClick={() => void tryIt()}>{t('admin.tv.otherInput.tryAction')}</Button>
+              <Status status={tried} />
+            </div>
           </Field>
         </>
       ) : null}
@@ -504,7 +638,22 @@ function HouseEntities({
 
 // --- the editor --------------------------------------------------------------------
 
-export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
+export function TvEditor({ id, onBack, tab }: {
+  id: string;
+  onBack: () => void;
+  /** The tab in the address (`#/screens/tv/<id>/<tab>`); Look when there is none. */
+  tab?: string;
+}) {
+  const [tabNow, setTabNow] = useState<TvTab>(tvTab(tab));
+  useEffect(() => setTabNow(tvTab(tab)), [tab]);
+  /** Another tab: the draft goes along, so it does not ask (it is the same page). */
+  const openTab = (next: TvTab) => {
+    setTabNow(next);
+    passDraft(`#/screens/tv/${encodeURIComponent(id)}${next ? `/${next}` : ''}`);
+  };
+  const houseStatus = useHouseStatus();
+  const screen = screenOf(houseStatus, 'tv', id);
+  const statusDetail = screen ? statusLine(screen, Date.now()) : '';
   const [tv, setTv] = useState<TvInfo | null>(null);
   /** What the server has: the baseline the draft is diffed against. */
   const [saved, setSaved] = useState<TvConfig | null>(null);
@@ -683,13 +832,46 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
   ].filter((entry): entry is string => Boolean(entry));
 
   return (
-    <div className="hda-stack hda-stack--loose">
-      {/* The name and Save stay in view while the long page scrolls. */}
-      <div className="hda-row sticky top-0 z-2 bg-paper py-xs [&_.hda-h2]:m-0">
-        <Button size="sm" variant="quiet" onClick={back}><span className="hda-flip-rtl" aria-hidden="true">←</span> {t('admin.nav.screens.label')}</Button>
-        <h2 className="hda-h2" dir="auto">{tv.name}</h2>
-        <span className="hda-grow" />
-        <Status status={save.status} />
+    <div className="hda-object">
+      {/* The wall screen's anatomy (#356, ADMIN-UX-PLAN §9.1): Back above the
+          name, its status word, the tabs, then the fields beside the preview. */}
+      <a className="hda-back" href="#/screens" onClick={(event) => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); back(); }}>
+        <ArrowLeft className="hda-flip-rtl" aria-hidden="true" />{t('admin.screen.page.back')}
+      </a>
+      <header className="hda-objhead">
+        <h1 className="hda-h1 hda-objhead__name"><bdi>{tv.name}</bdi></h1>
+        {screen ? (
+          <span className="hda-objhead__status">
+            <StatusWord tone={screen.status.tone}>{screen.status.word}</StatusWord>
+            {statusDetail ? <small>{statusDetail}</small> : null}
+          </span>
+        ) : null}
+      </header>
+      <p className="hda-object__kind">{tv.app_version ? t('admin.tv.page.kind', { version: tv.app_version }) : t('admin.tv.page.kindNotYet')}</p>
+
+      <nav className="hda-pagetabs" aria-label={t('admin.tv.page.tabs', { name: isolate(tv.name) })}>
+        {TV_TABS.map((entry) => (
+          <a
+            key={entry || 'look'}
+            href={`#/screens/tv/${encodeURIComponent(tv.id)}${entry ? `/${entry}` : ''}`}
+            aria-current={tabNow === entry ? 'page' : undefined}
+            data-keeps-draft=""
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey) return;
+              event.preventDefault();
+              openTab(entry);
+            }}
+          >
+            {t(`admin.tv.tab.${entry || 'look'}`)}
+          </a>
+        ))}
+      </nav>
+
+      {/* Typed fields, one Save (rule 5): it stays in view while the page
+          scrolls, under the phone's top bar, with "Not saved" beside it. */}
+      <div className="hda-savebar" data-tv-save="">
+        <Status status={save.status} className="hda-grow" />
+        {dirty && !save.busy ? <span className="hda-savebar__mark">{t('admin.tv.notSaved')}</span> : null}
         <Button variant="primary" onClick={onSave} disabled={save.busy} state={save.busy ? 'loading' : 'idle'}>
           {save.busy ? t('admin.tv.saving') : dirty ? t('admin.tv.save') : t('admin.tv.saveResend')}
         </Button>
@@ -717,497 +899,504 @@ export function TvEditor({ id, onBack }: { id: string; onBack: () => void }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 items-start gap-xl max-[1000px]:grid-cols-1">
-        <div className="hda-stack hda-stack--loose min-w-0">
-          <Section title={t('admin.tv.section.look')}>
-            <TvPreview cfg={cfg} wallpaper={wallpaperPreview} labels={apps} />
-            {/* A card per choice, the chosen one ringed. */}
-            <div className="flex flex-wrap gap-xs" role="group" aria-label={t('admin.tv.layout.label')}>
-              {LAYOUTS.map((layout) => (
-                <button
-                  type="button"
-                  key={layout}
-                  className={`${OPTION} flex-[1_1_9rem] flex-col gap-3xs`}
-                  aria-pressed={cfg.layout === layout}
-                  onClick={() => set('layout', layout)}
-                >
-                  <b>{t(`admin.tv.layout.${layout}.name`)}</b><span className="text-xs text-ink-2">{t(`admin.tv.layout.${layout}.hint`)}</span>
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-xs" role="group" aria-label={t('admin.tv.theme.label')}>
-              {THEMES.map(([theme, , swatch]) => (
-                <button
-                  type="button"
-                  key={theme}
-                  className={`${OPTION} flex-[0_1_auto] items-center gap-xs`}
-                  aria-pressed={cfg.theme === theme}
-                  onClick={() => set('theme', theme)}
-                >
-                  <span className="size-4.5 rounded-[4px] border border-rule" style={{ background: swatch }} />{themeLabel(theme)}
-                </button>
-              ))}
-            </div>
-            <TvTheme
-              tv={tv}
-              accent={cfg.accent}
-              layout={cfg.layout}
-              onAccent={(accent) => set('accent', accent)}
-            />
-            <div className="hda-fields hda-fields--pair">
-              <Field label={t('admin.tv.textSize.label')}>
-                <Select value={String(cfg.text_scale ?? 1)} onChange={(event) => set('text_scale', Number(event.target.value))}>
-                  <option value="1">{t('admin.tv.textSize.normal')}</option>
-                  <option value="1.12">{t('admin.tv.textSize.large')}</option>
-                  <option value="1.24">{t('admin.tv.textSize.larger')}</option>
-                </Select>
-              </Field>
-            </div>
-            <div className="hda-field">
-              <label className="hda-field__label" htmlFor="tv-language">{t('admin.screen.language.label')}</label>
-              <ScreenLanguage
-                id="tv-language"
-                value={cfg.locale}
-                house={house}
-                onChange={(locale) => set('locale', locale)}
-              />
-              <span className="hda-field__hint" id="tv-language-hint">{t('admin.screen.language.hint')}</span>
-            </div>
-          </Section>
-
-          <Section
-            title={t('admin.tv.section.apps')}
-            hint={t('admin.tv.apps.hint')}
-          >
-            {favorites.length > 0 && (
-              <div className="hda-rows">
-                {favorites.map((favorite, index) => (
-                  <div className="hda-rowitem" key={favorite.package}>
-                    <span className="hda-rowitem__lead">
-                      <span>
-                        {apps.get(favorite.package) ?? favorite.package}
-                        {installed.size > 0 && !installed.has(favorite.package) && (
-                          <span className="hda-dim hda-small"> · {t('admin.tv.apps.notInstalled')}</span>
-                        )}
-                      </span>
-                    </span>
-                    <span className="hda-rowitem__actions">
-                      <Select
-                        className="w-auto min-w-36"
-                        aria-label={t('admin.tv.iconFor', { name: apps.get(favorite.package) ?? favorite.package })}
-                        value={favorite.icon}
-                        onChange={(event) => set('favorites', favorites.map((entry) => (entry.package === favorite.package ? { ...entry, icon: event.target.value } : entry)))}
-                      >
-                        {ICON_STYLES.map((value) => <option key={value} value={value}>{t(`admin.tv.iconStyle.${value}`)}</option>)}
-                      </Select>
-                      <Button size="tiny" icon aria-label={t('admin.tv.moveUp')} disabled={index === 0} onClick={() => set('favorites', swap(favorites, index - 1, index))}>↑</Button>
-                      <Button size="tiny" icon aria-label={t('admin.tv.moveDown')} disabled={index === favorites.length - 1} onClick={() => set('favorites', swap(favorites, index, index + 1))}>↓</Button>
-                      <Button size="tiny" onClick={() => set('favorites', favorites.filter((entry) => entry.package !== favorite.package))}>{t('admin.tv.remove')}</Button>
-                    </span>
-                  </div>
+      <div className="hda-split">
+        <div className="hda-split__main">
+          {tabNow === '' ? (<>
+            <Section title={t('admin.tv.section.look')}>
+              {/* A card per choice, the chosen one ringed. */}
+              <div className="flex flex-wrap gap-xs" role="group" aria-label={t('admin.tv.layout.label')}>
+                {LAYOUTS.map((layout) => (
+                  <button
+                    type="button"
+                    key={layout}
+                    className={`${OPTION} flex-[1_1_9rem] flex-col gap-3xs`}
+                    aria-pressed={cfg.layout === layout}
+                    onClick={() => set('layout', layout)}
+                  >
+                    <b>{t(`admin.tv.layout.${layout}.name`)}</b><span className="text-xs text-ink-2">{t(`admin.tv.layout.${layout}.hint`)}</span>
+                  </button>
                 ))}
               </div>
-            )}
-            <Select
-              aria-label={t('admin.tv.apps.add')}
-              value=""
-              onChange={(event) => event.target.value && set('favorites', [...favorites, { package: event.target.value, icon: 'glyph' }])}
-            >
-              <option value="">{t('admin.tv.apps.addPlaceholder')}</option>
-              {[...apps].filter(([pkg]) => !favorites.some((favorite) => favorite.package === pkg)).map(([pkg, label]) => (
-                <option key={pkg} value={pkg}>{label}</option>
-              ))}
-            </Select>
-            <p className="hda-dim hda-small">{t('admin.tv.apps.customNote')}</p>
-          </Section>
-
-          <Section title={t('admin.tv.section.info')}>
-            <Field label={t('admin.tv.weather')}>
-              <Select value={cfg.weather_entity ?? ''} onChange={(event) => set('weather_entity', event.target.value)}>
-                {!ofDomain('weather').some((entity) => entity.entity_id === cfg.weather_entity) && (
-                  <option value={cfg.weather_entity ?? ''}>{cfg.weather_entity || '—'}</option>
-                )}
-                {ofDomain('weather').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
-              </Select>
-            </Field>
-            <Field as="div" label={t('admin.tv.calendars.label')}>
-              <EntityList label={t('admin.tv.calendars.add')} entities={ofDomain('calendar')} value={cfg.calendars ?? []} onChange={(next) => set('calendars', next)} placeholder={t('admin.tv.calendars.addPlaceholder')} />
-            </Field>
-            {(cfg.calendars ?? []).length > 0 && (
-              <Field as="div" label={t('admin.tv.calendars.styles')} hint={t('admin.tv.calendars.stylesHint')}>
-                <div className="hda-rows">
-                  {(cfg.calendars ?? []).map((calendar) => {
-                    const style = cfg.calendar_styles?.[calendar] ?? {};
-                    const name = entities.find((entity) => entity.entity_id === calendar)?.name ?? calendar;
-                    const setStyle = (patch: { color?: string; icon?: string }) =>
-                      set('calendar_styles', { ...(cfg.calendar_styles ?? {}), [calendar]: { ...style, ...patch } });
-                    return (
-                      <div key={calendar} className="hda-row py-2xs">
-                        <span className="hda-grow" dir="auto">{name}</span>
-                        <Input type="color" className="hda-input--color" aria-label={t('admin.tv.calendars.color', { name: isolate(name) })} value={style.color || '#ffffff'} onChange={(event) => setStyle({ color: event.target.value })} />
-                        <Input size="sm" className="w-18" aria-label={t('admin.tv.iconFor', { name: isolate(name) })} value={style.icon ?? ''} maxLength={2} placeholder={t('admin.tv.calendars.iconPlaceholder')} onChange={(event) => setStyle({ icon: event.target.value })} />
-                        <Input
-                          size="sm"
-                          className="w-32"
-                          aria-label={t('admin.tv.calendars.whose', { name: isolate(name) })}
-                          value={cfg.calendar_names?.[calendar] ?? ''}
-                          placeholder={t('admin.tv.calendars.shared')}
-                          onChange={(event) => set('calendar_names', { ...(cfg.calendar_names ?? {}), [calendar]: event.target.value })}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </Field>
-            )}
-            <Field label={t('admin.tv.calendars.hide')} hint={t('admin.tv.calendars.hideHint')}>
-              <Input value={(cfg.calendar_hide ?? []).join(', ')} onChange={(event) => set('calendar_hide', asList(event.target.value))} />
-            </Field>
-            <Field as="div" label={t('admin.tv.infoPanel.label')} hint={t('admin.tv.infoPanel.hint')}>
-              <Checks options={said(INFO, 'info')} value={cfg.info_panel ?? []} onChange={(next) => set('info_panel', next)} />
-            </Field>
-            <Field as="div" label={t('admin.tv.chips.label')}>
-              <EntityList label={t('admin.tv.chips.add')} entities={entities} value={cfg.sensor_chips ?? []} onChange={(next) => set('sensor_chips', next)} placeholder={t('admin.tv.chips.addPlaceholder')} />
-            </Field>
-          </Section>
-
-          <Section
-            title={t('admin.tv.section.entities')}
-            hint={t('admin.tv.entities.hint')}
-          >
-            <HouseEntities entities={entities} vehicles={vehicles} value={cfg.entities ?? {}} onChange={(next) => set('entities', next)} />
-          </Section>
-        </div>
-
-        <div className="hda-stack hda-stack--loose min-w-0">
-          <Section title={t('admin.tv.section.controls')} hint={t('admin.tv.controls.hint')}>
-            <Field as="div" label={t('admin.tv.quickControls.label')}>
-              <EntityList
-                label={t('admin.tv.quickControls.add')}
-                entities={ofDomain('light', 'switch', 'cover', 'scene', 'script', 'fan', 'media_player', 'climate')}
-                value={cfg.quick_controls ?? []}
-                onChange={(next) => set('quick_controls', next)}
-                placeholder={t('admin.tv.quickControls.addPlaceholder')}
+              <div className="flex flex-wrap gap-xs" role="group" aria-label={t('admin.tv.theme.label')}>
+                {THEMES.map(([theme, , swatch]) => (
+                  <button
+                    type="button"
+                    key={theme}
+                    className={`${OPTION} flex-[0_1_auto] items-center gap-xs`}
+                    aria-pressed={cfg.theme === theme}
+                    onClick={() => set('theme', theme)}
+                  >
+                    <span className="size-4.5 rounded-[4px] border border-rule" style={{ background: swatch }} />{themeLabel(theme)}
+                  </button>
+                ))}
+              </div>
+              <TvTheme
+                tv={tv}
+                accent={cfg.accent}
+                layout={cfg.layout}
+                onAccent={(accent) => set('accent', accent)}
               />
-            </Field>
-            <CameraChoice
-              cameras={cameras}
-              fromHa={haCameras}
-              mode={cfg.cameras_mode ?? 'all'}
-              chosen={cfg.cameras ?? []}
-              favorites={cfg.camera_favorites ?? []}
-              onChange={(patch) => setCfg((current) => (current ? { ...current, ...patch } : current))}
-            />
-            <Field as="div" label={t('admin.tv.colorKeys')}>
               <div className="hda-fields hda-fields--pair">
-                {COLOR_KEYS.map((key) => (
-                  <Field key={key} label={t(`admin.tv.colorKey.${key}`)}>
-                    <Select value={cfg.color_keys?.[key] ?? ''} onChange={(event) => set('color_keys', { ...(cfg.color_keys ?? {}), [key]: event.target.value })}>
-                      {KEY_ACTIONS.map((value) => <option key={value} value={value}>{t(`admin.tv.key.${value || 'none'}`)}</option>)}
-                    </Select>
-                  </Field>
-                ))}
+                <Field label={t('admin.tv.textSize.label')}>
+                  <Select value={String(cfg.text_scale ?? 1)} onChange={(event) => set('text_scale', Number(event.target.value))}>
+                    <option value="1">{t('admin.tv.textSize.normal')}</option>
+                    <option value="1.12">{t('admin.tv.textSize.large')}</option>
+                    <option value="1.24">{t('admin.tv.textSize.larger')}</option>
+                  </Select>
+                </Field>
               </div>
-            </Field>
-          </Section>
-
-          <Section
-            title={t('admin.tv.section.buttons')}
-            hint={t('admin.tv.buttons.hint')}
-          >
-            {quickActions.length > 0 && (
-              <div className="hda-rows">
-                {quickActions.map((action, index, all) => {
-                  const kind = quickKind(action.action);
-                  const isScene = kind === 'scene';
-                  const isScript = kind === 'script';
-                  const isCustom = kind === 'custom';
-                  const update = (patch: Partial<typeof action>) =>
-                    set('quick_actions', all.map((entry, at) => (at === index ? { ...entry, ...patch } : entry)));
-                  return (
-                    // Label, action, icon, buttons; the scene picker under them. On a phone:
-                    // two columns, the scene picker before the buttons.
-                    <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,.8fr)_auto] items-center gap-xs border-b border-rule py-xs last:border-b-0 max-[560px]:grid-cols-2">
-                      <Input size="sm" aria-label={t('admin.tv.buttons.label')} value={action.label} onChange={(event) => update({ label: event.target.value })} />
-                      <Select
-                        aria-label={t('admin.tv.buttons.does')}
-                        value={kind}
-                        onChange={(event) => {
-                          const picked = event.target.value;
-                          const known = QUICK_ACTIONS.find(([value]) => value === picked);
-                          const next = PICKED.has(picked) ? `${picked}:` : picked === 'custom' ? '' : picked;
-                          update({ action: next, icon: known?.[1] ?? action.icon });
-                        }}
-                      >
-                        {QUICK_ACTIONS.map(([value]) => <option key={value} value={value}>{t(`admin.tv.quick.${value}`)}</option>)}
-                      </Select>
-                      <Select aria-label={t('admin.tv.buttons.icon')} value={action.icon} onChange={(event) => update({ icon: event.target.value })}>
-                        {QUICK_ICONS.map((icon) => <option key={icon} value={icon}>{icon}</option>)}
-                      </Select>
-                      <span className="flex gap-2xs max-[560px]:order-2 max-[560px]:col-span-full max-[560px]:justify-end">
-                        <Button size="tiny" icon aria-label={t('admin.tv.moveUp')} disabled={index === 0} onClick={() => set('quick_actions', swap(all, index - 1, index))}>↑</Button>
-                        <Button size="tiny" icon aria-label={t('admin.tv.moveDown')} disabled={index === all.length - 1} onClick={() => set('quick_actions', swap(all, index, index + 1))}>↓</Button>
-                        <Button size="tiny" onClick={() => set('quick_actions', all.filter((_, at) => at !== index))}>{t('admin.tv.remove')}</Button>
-                      </span>
-                      {isScene && (
-                        <Select className="col-span-full max-[560px]:order-1" aria-label={t('admin.tv.buttons.scene')} value={action.action.slice(6)} onChange={(event) => update({ action: `scene:${event.target.value}` })}>
-                          <option value="">{t('admin.tv.buttons.pickScene')}</option>
-                          {ofDomain('scene').map((entity) => <option key={entity.entity_id} value={entity.entity_id.slice(6)}>{entity.name}</option>)}
-                        </Select>
-                      )}
-                      {isScript && (
-                        <Select className="col-span-full max-[560px]:order-1" aria-label={t('admin.tv.buttons.script')} value={action.action.slice(7)} onChange={(event) => update({ action: `script:${event.target.value}` })}>
-                          <option value="">{t('admin.tv.buttons.pickScript')}</option>
-                          {ofDomain('script').map((entity) => <option key={entity.entity_id} value={entity.entity_id.slice(7)}>{entity.name}</option>)}
-                        </Select>
-                      )}
-                      {isCustom && (
-                        <Input
-                          size="sm"
-                          mono
-                          className="col-span-full max-[560px]:order-1"
-                          aria-label={t('admin.tv.buttons.custom')}
-                          placeholder={t('admin.tv.buttons.customPlaceholder')}
-                          value={action.action}
-                          onChange={(event) => update({ action: event.target.value.trim() })}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            <div>
-              <Button size="sm" onClick={() => set('quick_actions', [...quickActions, { label: t('admin.tv.buttons.defaultLabel'), action: 'lights_toggle', icon: 'bulb' }])}>
-                {t('admin.tv.buttons.add')}
-              </Button>
-            </div>
-            <Check
-              label={t('admin.tv.buttons.goodnightNow')}
-              checked={cfg.goodnight_now === true}
-              onChange={(event) => set('goodnight_now', event.target.checked)}
-            />
-            <Check label={t('admin.tv.buttons.alerts')} checked={cfg.alerts !== false} onChange={(event) => set('alerts', event.target.checked)} />
-            {/* Official weather alerts (#240): each choice off until it is turned on. */}
-            <Field as="div" label={t('admin.tv.weather.label')} hint={t('admin.tv.weather.hint')}>
-              <Check
-                label={t('admin.tv.weather.line')}
-                checked={cfg.weather_alerts === true}
-                onChange={(event) => set('weather_alerts', event.target.checked)}
-              />
-              <Check
-                label={t('admin.tv.weather.wake')}
-                checked={cfg.wake_for_weather === true}
-                onChange={(event) => set('wake_for_weather', event.target.checked)}
-              />
-              {cfg.wake_for_weather === true ? (
-                <Check
-                  label={t('admin.tv.weather.night')}
-                  checked={cfg.wake_for_weather_at_night === true}
-                  onChange={(event) => set('wake_for_weather_at_night', event.target.checked)}
+              <div className="hda-field">
+                <label className="hda-field__label" htmlFor="tv-language">{t('admin.screen.language.label')}</label>
+                <ScreenLanguage
+                  id="tv-language"
+                  value={cfg.locale}
+                  house={house}
+                  onChange={(locale) => set('locale', locale)}
                 />
-              ) : null}
-            </Field>
-            <Field label={t('admin.tv.cameraMode.label')}>
-              <Select value={cfg.camera_alert_mode ?? 'pip'} onChange={(event) => set('camera_alert_mode', event.target.value)}>
-                <option value="pip">{t('admin.tv.cameraMode.pip')}</option>
-                <option value="pause">{t('admin.tv.cameraMode.pause')}</option>
-              </Select>
-            </Field>
-            <Field as="div" label={t('admin.tv.lights.label')} hint={t('admin.tv.lights.hint')}>
-              <EntityList label={t('admin.tv.lights.add')} entities={ofDomain('light')} value={cfg.room_lights ?? []} onChange={(next) => set('room_lights', next)} placeholder={t('admin.tv.lights.addPlaceholder')} />
-            </Field>
-            <Field label={t('admin.tv.sleepKeys.label')} hint={t('admin.tv.sleepKeys.hint')}>
-              <Input mono value={(cfg.sleep_keys ?? []).join(', ')} onChange={(event) => set('sleep_keys', asList(event.target.value))} />
-            </Field>
-            <Field label={t('admin.tv.speaker.label')} hint={t('admin.tv.speaker.hint')}>
-              <Select value={cfg.music_player ?? ''} onChange={(event) => set('music_player', event.target.value)}>
-                <option value="">{t('admin.tv.none')}</option>
-                {ofDomain('media_player').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
-              </Select>
-            </Field>
-            <Field as="div" label={t('admin.tv.speakers.label')} hint={t('admin.tv.speakers.hint')}>
-              <EntityList label={t('admin.tv.speakers.add')} entities={ofDomain('media_player')} value={cfg.music_players ?? []} onChange={(next) => set('music_players', next)} placeholder={t('admin.tv.speakers.addPlaceholder')} />
-            </Field>
-            <Check
-              label={t('admin.tv.voiceSearch')}
-              checked={cfg.voice_search === true}
-              onChange={(event) => set('voice_search', event.target.checked)}
-            />
-            <Field label={t('admin.tv.ha.label')} hint={t('admin.tv.ha.hint')}>
-              <Select value={cfg.ha_transport ?? 'direct'} onChange={(event) => set('ha_transport', event.target.value as 'direct' | 'proxy')}>
-                <option value="direct">{t('admin.tv.ha.direct')}</option>
-                <option value="proxy">{t('admin.tv.ha.proxy')}</option>
-              </Select>
-            </Field>
-            <Field label={t('admin.tv.tvSet.label')} hint={t('admin.tv.tvSet.hint')}>
-              <Input mono value={cfg.tv_set?.host ?? ''} placeholder={t('admin.tv.tvSet.placeholder')} onChange={(event) => set('tv_set', event.target.value.trim() ? { kind: 'webos', host: event.target.value.trim() } : null)} />
-            </Field>
-            <Field label={t('admin.tv.thermostat')}>
-              <Select value={cfg.climate_entity ?? ''} onChange={(event) => set('climate_entity', event.target.value)}>
-                <option value="">{t('admin.tv.none')}</option>
-                {ofDomain('climate').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
-              </Select>
-            </Field>
-          </Section>
+                <span className="hda-field__hint" id="tv-language-hint">{t('admin.screen.language.hint')}</span>
+              </div>
+            </Section>
 
-          <OtherInputSection value={cfg.other_input} entities={entities} onChange={(next) => set('other_input', next)} />
-
-          <Section title={t('admin.tv.section.background')} hint={t('admin.tv.background.hint')}>
-            <Checks options={albumOptions} value={cfg.wallpaper?.albums ?? []} onChange={(next) => setIn('wallpaper', 'albums', next)} />
-            <Field label={t('admin.tv.background.every')} hint={t('admin.tv.background.everyHint')}>
-              <Input type="number" min={0} max={1440} className="max-w-32" value={cfg.wallpaper?.rotate_minutes ?? 30} onChange={(event) => setIn('wallpaper', 'rotate_minutes', Math.min(1440, Math.max(0, Math.round(Number(event.target.value) || 0))))} />
-            </Field>
-            <Field as="div" label={t('admin.tv.background.evening')} hint={t('admin.tv.background.eveningHint')}>
-              <Checks options={albumOptions} value={cfg.wallpaper?.evening_albums ?? []} onChange={(next) => setIn('wallpaper', 'evening_albums', next)} />
-            </Field>
-            <Check label={t('admin.tv.background.dim')} checked={cfg.wallpaper?.evening_dim !== false} onChange={(event) => setIn('wallpaper', 'evening_dim', event.target.checked)} />
-          </Section>
-
-          <Section title={t('admin.tv.section.screensaver')} hint={t('admin.tv.screensaver.hint')}>
-            <ScreensaverPicker
-              value={cfg.screensaver_id}
-              onChange={(id) => setCfg((current) => (current ? { ...current, screensaver_id: id } : current))}
-            />
-            {/* This TV's own face (#312): a clock instead of the screensaver's photos. */}
-            <div className="hda-fields hda-fields--pair">
-              <Field label={t('admin.tv.face.label')} hint={t('admin.tv.face.hint')}>
-                <Select value={cfg.clock_face ?? ''} onChange={(event) => set('clock_face', event.target.value)}>
-                  <option value="">{t('admin.tv.face.saver')}</option>
-                  <option value="photos">{t('admin.tv.face.photos')}</option>
-                  {clockFaces().map(([face, label]) => <option key={face} value={face}>{label}</option>)}
-                </Select>
+            <Section title={t('admin.tv.section.background')} hint={t('admin.tv.background.hint')}>
+              <Checks options={albumOptions} value={cfg.wallpaper?.albums ?? []} onChange={(next) => setIn('wallpaper', 'albums', next)} />
+              <Field label={t('admin.tv.background.every')} hint={t('admin.tv.background.everyHint')}>
+                <Input type="number" min={0} max={1440} className="max-w-32" value={cfg.wallpaper?.rotate_minutes ?? 30} onChange={(event) => setIn('wallpaper', 'rotate_minutes', Math.min(1440, Math.max(0, Math.round(Number(event.target.value) || 0))))} />
               </Field>
-            </div>
-          </Section>
+              <Field as="div" label={t('admin.tv.background.evening')} hint={t('admin.tv.background.eveningHint')}>
+                <Checks options={albumOptions} value={cfg.wallpaper?.evening_albums ?? []} onChange={(next) => setIn('wallpaper', 'evening_albums', next)} />
+              </Field>
+              <Check label={t('admin.tv.background.dim')} checked={cfg.wallpaper?.evening_dim !== false} onChange={(event) => setIn('wallpaper', 'evening_dim', event.target.checked)} />
+            </Section>
 
-          <Section title={t('admin.tv.section.morning')} hint={t('admin.tv.morning.hint')}>
-            <Field as="div" label={t('admin.tv.morning.expected')} hint={t('admin.tv.morning.expectedHint')}>
-              <EntityPicker
-                label={t('admin.tv.morning.expectedWhen')}
-                domains={['binary_sensor', 'input_boolean', 'schedule', 'switch']}
-                value={cfg.morning_check?.expected || null}
-                onChange={(entityId) => set('morning_check', { ...cfg.morning_check, expected: entityId ?? '' })}
+            <Section title={t('admin.tv.section.screensaver')} hint={t('admin.tv.screensaver.hint')}>
+              <ScreensaverPicker
+                value={cfg.screensaver_id}
+                onChange={(id) => setCfg((current) => (current ? { ...current, screensaver_id: id } : current))}
               />
-            </Field>
-            <Check
-              label={t('admin.tv.morning.offAfter')}
-              checked={cfg.morning_check?.off_after === true}
-              onChange={(event) => set('morning_check', { ...cfg.morning_check, off_after: event.target.checked })}
-            />
-            <Field label={t('admin.tv.morning.notes')} hint={t('admin.tv.notesHint')}>
-              <Textarea rows={4} value={(cfg.morning_notes ?? []).join('\n')} onChange={(event) => set('morning_notes', asLines(event.target.value))} />
-            </Field>
-          </Section>
+              {/* This TV's own face (#312): a clock instead of the screensaver's photos. */}
+              <div className="hda-fields hda-fields--pair">
+                <Field label={t('admin.tv.face.label')} hint={t('admin.tv.face.hint')}>
+                  <Select value={cfg.clock_face ?? ''} onChange={(event) => set('clock_face', event.target.value)}>
+                    <option value="">{t('admin.tv.face.saver')}</option>
+                    <option value="photos">{t('admin.tv.face.photos')}</option>
+                    {clockFaces().map(([face, label]) => <option key={face} value={face}>{label}</option>)}
+                  </Select>
+                </Field>
+              </div>
+            </Section>
+          </>) : null}
+          {tabNow === 'home' ? (<>
+            <Section
+              title={t('admin.tv.section.apps')}
+              hint={t('admin.tv.apps.hint')}
+            >
+              {favorites.length > 0 && (
+                <div className="hda-rows">
+                  {favorites.map((favorite, index) => (
+                    <div className="hda-rowitem" key={favorite.package}>
+                      <span className="hda-rowitem__lead">
+                        <span>
+                          {apps.get(favorite.package) ?? favorite.package}
+                          {installed.size > 0 && !installed.has(favorite.package) && (
+                            <span className="hda-dim hda-small"> · {t('admin.tv.apps.notInstalled')}</span>
+                          )}
+                        </span>
+                      </span>
+                      <span className="hda-rowitem__actions">
+                        <Select
+                          className="w-auto min-w-36"
+                          aria-label={t('admin.tv.iconFor', { name: apps.get(favorite.package) ?? favorite.package })}
+                          value={favorite.icon}
+                          onChange={(event) => set('favorites', favorites.map((entry) => (entry.package === favorite.package ? { ...entry, icon: event.target.value } : entry)))}
+                        >
+                          {ICON_STYLES.map((value) => <option key={value} value={value}>{t(`admin.tv.iconStyle.${value}`)}</option>)}
+                        </Select>
+                        <Button size="tiny" icon aria-label={t('admin.tv.moveUp')} disabled={index === 0} onClick={() => set('favorites', swap(favorites, index - 1, index))}>↑</Button>
+                        <Button size="tiny" icon aria-label={t('admin.tv.moveDown')} disabled={index === favorites.length - 1} onClick={() => set('favorites', swap(favorites, index, index + 1))}>↓</Button>
+                        <Button size="tiny" onClick={() => set('favorites', favorites.filter((entry) => entry.package !== favorite.package))}>{t('admin.tv.remove')}</Button>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Select
+                aria-label={t('admin.tv.apps.add')}
+                value=""
+                onChange={(event) => event.target.value && set('favorites', [...favorites, { package: event.target.value, icon: 'glyph' }])}
+              >
+                <option value="">{t('admin.tv.apps.addPlaceholder')}</option>
+                {[...apps].filter(([pkg]) => !favorites.some((favorite) => favorite.package === pkg)).map(([pkg, label]) => (
+                  <option key={pkg} value={pkg}>{label}</option>
+                ))}
+              </Select>
+              <p className="hda-dim hda-small">{t('admin.tv.apps.customNote')}</p>
+            </Section>
 
-          <Section title={t('admin.tv.section.night')}>
-            <Field label={t('admin.tv.night.notes')} hint={t('admin.tv.notesHint')}>
-              <Textarea rows={4} value={(cfg.night_notes ?? []).join('\n')} onChange={(event) => set('night_notes', asLines(event.target.value))} />
-            </Field>
-          </Section>
-
-          <Section title={t('admin.tv.section.extras')}>
-            <Checks
-              // The Live TV row (#310) after the Plex row's: Tunarr's channels, once Tunarr is connected.
-              options={[...said(EXTRAS.slice(0, 2), 'extras'), ['live_tv', t('admin.tv.liveTvRow')] as [string, string], ['sports', t('admin.tv.sportsLine')] as [string, string], ...said(EXTRAS.slice(2), 'extras')]}
-              value={extras}
-              onChange={(next) => setCfg((current) => (current ? {
-                ...current,
-                new_in_plex: next.includes('new_in_plex'),
-                coming_soon: next.includes('coming_soon'),
-                live_tv: next.includes('live_tv'),
-                show_sports: next.includes('sports'),
-                resume_prompt: next.includes('resume'),
-                bedtime: { ...current.bedtime, enabled: next.includes('bedtime') },
-                guest_hide_personal: next.includes('guest'),
-                notes: next.includes('notes'),
-                sounds: next.includes('sounds'),
-              } : current))}
-            />
-            {/* The order of the home screen's rows (#310). */}
-            <div className="hda-fields hda-fields--pair">
-              <Field label={t('admin.tv.rows.label')}>
-                {/* No order of its own: the house's (Screens → The TV app, #315); choosing that clears its own. */}
-                <Select
-                  value={cfg.home_rows ? rowOrderOf(cfg.home_rows) : ''}
-                  onChange={(event) => set('home_rows', event.target.value ? event.target.value.split(',') : null)}
-                >
-                  <option value="">
-                    {houseRows
-                      ? t('admin.tv.rows.houseDefaultIs', { order: rowOrderName(rowOrderOf(houseRows)) })
-                      : t('admin.tv.rows.houseDefault')}
-                  </option>
-                  {ROW_ORDERS.map((order) => <option key={order} value={order}>{rowOrderName(order)}</option>)}
+            <Section title={t('admin.tv.section.info')}>
+              <Field label={t('admin.tv.weather')}>
+                <Select value={cfg.weather_entity ?? ''} onChange={(event) => set('weather_entity', event.target.value)}>
+                  {!ofDomain('weather').some((entity) => entity.entity_id === cfg.weather_entity) && (
+                    <option value={cfg.weather_entity ?? ''}>{cfg.weather_entity || '—'}</option>
+                  )}
+                  {ofDomain('weather').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
                 </Select>
               </Field>
-            </div>
-            {cfg.bedtime?.enabled && (
-              <>
-                <div className="hda-fields hda-fields--pair">
-                  <Field label={t('admin.tv.bedtime.from')}>
-                    <Input type="time" value={cfg.bedtime.after ?? ''} onChange={(event) => setIn('bedtime', 'after', event.target.value)} />
-                  </Field>
-                  <Field label={t('admin.tv.bedtime.until')}>
-                    <Input type="time" value={cfg.bedtime.until || '06:00'} onChange={(event) => setIn('bedtime', 'until', event.target.value)} />
-                  </Field>
-                </div>
-                <Check label={t('admin.tv.bedtime.warm')} checked={cfg.bedtime.warm !== false} onChange={(event) => setIn('bedtime', 'warm', event.target.checked)} />
-              </>
-            )}
+              <Field as="div" label={t('admin.tv.calendars.label')}>
+                <EntityList label={t('admin.tv.calendars.add')} entities={ofDomain('calendar')} value={cfg.calendars ?? []} onChange={(next) => set('calendars', next)} placeholder={t('admin.tv.calendars.addPlaceholder')} />
+              </Field>
+              {(cfg.calendars ?? []).length > 0 && (
+                <Field as="div" label={t('admin.tv.calendars.styles')} hint={t('admin.tv.calendars.stylesHint')}>
+                  <div className="hda-rows">
+                    {(cfg.calendars ?? []).map((calendar) => {
+                      const style = cfg.calendar_styles?.[calendar] ?? {};
+                      const name = entities.find((entity) => entity.entity_id === calendar)?.name ?? calendar;
+                      const setStyle = (patch: { color?: string; icon?: string }) =>
+                        set('calendar_styles', { ...(cfg.calendar_styles ?? {}), [calendar]: { ...style, ...patch } });
+                      return (
+                        <div key={calendar} className="hda-row py-2xs">
+                          <span className="hda-grow" dir="auto">{name}</span>
+                          <Input type="color" className="hda-input--color" aria-label={t('admin.tv.calendars.color', { name: isolate(name) })} value={style.color || '#ffffff'} onChange={(event) => setStyle({ color: event.target.value })} />
+                          <Input size="sm" className="w-18" aria-label={t('admin.tv.iconFor', { name: isolate(name) })} value={style.icon ?? ''} maxLength={2} placeholder={t('admin.tv.calendars.iconPlaceholder')} onChange={(event) => setStyle({ icon: event.target.value })} />
+                          <Input
+                            size="sm"
+                            className="w-32"
+                            aria-label={t('admin.tv.calendars.whose', { name: isolate(name) })}
+                            value={cfg.calendar_names?.[calendar] ?? ''}
+                            placeholder={t('admin.tv.calendars.shared')}
+                            onChange={(event) => set('calendar_names', { ...(cfg.calendar_names ?? {}), [calendar]: event.target.value })}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Field>
+              )}
+              <Field label={t('admin.tv.calendars.hide')} hint={t('admin.tv.calendars.hideHint')}>
+                <Input value={(cfg.calendar_hide ?? []).join(', ')} onChange={(event) => set('calendar_hide', asList(event.target.value))} />
+              </Field>
+              <Field as="div" label={t('admin.tv.infoPanel.label')} hint={t('admin.tv.infoPanel.hint')}>
+                <Checks options={said(INFO, 'info')} value={cfg.info_panel ?? []} onChange={(next) => set('info_panel', next)} />
+              </Field>
+              <Field as="div" label={t('admin.tv.chips.label')}>
+                <EntityList label={t('admin.tv.chips.add')} entities={entities} value={cfg.sensor_chips ?? []} onChange={(next) => set('sensor_chips', next)} placeholder={t('admin.tv.chips.addPlaceholder')} />
+              </Field>
+            </Section>
+
+            <Section
+              title={t('admin.tv.section.entities')}
+              hint={t('admin.tv.entities.hint')}
+            >
+              <HouseEntities entities={entities} vehicles={vehicles} value={cfg.entities ?? {}} onChange={(next) => set('entities', next)} />
+            </Section>
+
+            <Section title={t('admin.tv.section.extras')}>
+              <Checks
+                // The Live TV row (#310) after the Plex row's: Tunarr's channels, once Tunarr is connected.
+                options={[...said(EXTRAS.slice(0, 2), 'extras'), ['live_tv', t('admin.tv.liveTvRow')] as [string, string], ['sports', t('admin.tv.sportsLine')] as [string, string], ...said(EXTRAS.slice(2), 'extras')]}
+                value={extras}
+                onChange={(next) => setCfg((current) => (current ? {
+                  ...current,
+                  new_in_plex: next.includes('new_in_plex'),
+                  coming_soon: next.includes('coming_soon'),
+                  live_tv: next.includes('live_tv'),
+                  show_sports: next.includes('sports'),
+                  resume_prompt: next.includes('resume'),
+                  bedtime: { ...current.bedtime, enabled: next.includes('bedtime') },
+                  guest_hide_personal: next.includes('guest'),
+                  notes: next.includes('notes'),
+                  sounds: next.includes('sounds'),
+                } : current))}
+              />
+              {/* The order of the home screen's rows (#310). */}
+              <div className="hda-fields hda-fields--pair">
+                <Field label={t('admin.tv.rows.label')}>
+                  {/* No order of its own: the house's (Screens → The TV app, #315); choosing that clears its own. */}
+                  <Select
+                    value={cfg.home_rows ? rowOrderOf(cfg.home_rows) : ''}
+                    onChange={(event) => set('home_rows', event.target.value ? event.target.value.split(',') : null)}
+                  >
+                    <option value="">
+                      {houseRows
+                        ? t('admin.tv.rows.houseDefaultIs', { order: rowOrderName(rowOrderOf(houseRows)) })
+                        : t('admin.tv.rows.houseDefault')}
+                    </option>
+                    {ROW_ORDERS.map((order) => <option key={order} value={order}>{rowOrderName(order)}</option>)}
+                  </Select>
+                </Field>
+              </div>
+              {cfg.bedtime?.enabled && (
+                <>
+                  <div className="hda-fields hda-fields--pair">
+                    <Field label={t('admin.tv.bedtime.from')}>
+                      <Input type="time" value={cfg.bedtime.after ?? ''} onChange={(event) => setIn('bedtime', 'after', event.target.value)} />
+                    </Field>
+                    <Field label={t('admin.tv.bedtime.until')}>
+                      <Input type="time" value={cfg.bedtime.until || '06:00'} onChange={(event) => setIn('bedtime', 'until', event.target.value)} />
+                    </Field>
+                  </div>
+                  <Check label={t('admin.tv.bedtime.warm')} checked={cfg.bedtime.warm !== false} onChange={(event) => setIn('bedtime', 'warm', event.target.checked)} />
+                </>
+              )}
             {/* TV time for kids (#344): which TVs ask is Screen time's, with the kids' minutes (#364). */}
             <div className="hda-row" data-testid="tv-who-watching">
               <span className="hda-grow">{t(asksWho ? 'admin.tv.whoWatching.on' : 'admin.tv.whoWatching.off')}</span>
               <a className="hda-btn hda-btn--sm" href="#/household/chores">{t('admin.tv.whoWatching.open')}</a>
             </div>
-          </Section>
+            </Section>
+          </>) : null}
+          {tabNow === 'buttons' ? (<>
+            <Section title={t('admin.tv.section.controls')} hint={t('admin.tv.controls.hint')}>
+              <Field as="div" label={t('admin.tv.quickControls.label')}>
+                <EntityList
+                  label={t('admin.tv.quickControls.add')}
+                  entities={ofDomain('light', 'switch', 'cover', 'scene', 'script', 'fan', 'media_player', 'climate')}
+                  value={cfg.quick_controls ?? []}
+                  onChange={(next) => set('quick_controls', next)}
+                  placeholder={t('admin.tv.quickControls.addPlaceholder')}
+                />
+              </Field>
+              <CameraChoice
+                cameras={cameras}
+                fromHa={haCameras}
+                mode={cfg.cameras_mode ?? 'all'}
+                chosen={cfg.cameras ?? []}
+                favorites={cfg.camera_favorites ?? []}
+                onChange={(patch) => setCfg((current) => (current ? { ...current, ...patch } : current))}
+              />
+              <Field as="div" label={t('admin.tv.colorKeys')}>
+                <div className="hda-fields hda-fields--pair">
+                  {COLOR_KEYS.map((key) => (
+                    <Field key={key} label={t(`admin.tv.colorKey.${key}`)}>
+                      <Select value={cfg.color_keys?.[key] ?? ''} onChange={(event) => set('color_keys', { ...(cfg.color_keys ?? {}), [key]: event.target.value })}>
+                        {KEY_ACTIONS.map((value) => <option key={value} value={value}>{t(`admin.tv.key.${value || 'none'}`)}</option>)}
+                      </Select>
+                    </Field>
+                  ))}
+                </div>
+              </Field>
+            </Section>
 
-          <Section title={t('admin.tv.section.install')} hint={t('admin.tv.install.hint')}>
-            <Field
-              label={t('admin.tv.address.label')}
-              hint={t('admin.tv.address.hint')}
-              error={address ? undefined : t('admin.tv.addressBad')}
+            <Section
+              title={t('admin.tv.section.buttons')}
+              hint={t('admin.tv.buttons.hint')}
             >
-              <Input mono value={ip} placeholder={t('admin.tv.address.placeholder')} onChange={(event) => setIp(event.target.value)} />
-            </Field>
-            <div className="hda-row">
-              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('discover', t('admin.tv.adb.step.discover'))}>{t('admin.tv.install.discover')}</Button>
-              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('deploy', t('admin.tv.adb.step.deploy'))}>{t('admin.tv.install.deploy')}</Button>
-              <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('open', t('admin.tv.adb.step.open'))}>{t('admin.tv.install.open')}</Button>
-              <Button
-                size="sm"
-                disabled={adbBusy || !address}
-                onClick={async () => {
-                  if (await confirmDialog({
-                    title: t('admin.tv.makeDefault.title'),
-                    body: t('admin.tv.makeDefault.body'),
-                    action: t('admin.tv.makeDefault.action'),
-                    tone: 'default',
-                  })) adb('make-default', t('admin.tv.adb.step.makeDefault'));
-                }}
+              {quickActions.length > 0 && (
+                <div className="hda-rows">
+                  {quickActions.map((action, index, all) => {
+                    const kind = quickKind(action.action);
+                    const isScene = kind === 'scene';
+                    const isScript = kind === 'script';
+                    const isCustom = kind === 'custom';
+                    const update = (patch: Partial<typeof action>) =>
+                      set('quick_actions', all.map((entry, at) => (at === index ? { ...entry, ...patch } : entry)));
+                    return (
+                      // Label, action, icon, buttons; the scene picker under them. On a phone:
+                      // two columns, the scene picker before the buttons.
+                      <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,.8fr)_auto] items-center gap-xs border-b border-rule py-xs last:border-b-0 max-[560px]:grid-cols-2">
+                        <Input size="sm" aria-label={t('admin.tv.buttons.label')} value={action.label} onChange={(event) => update({ label: event.target.value })} />
+                        <Select
+                          aria-label={t('admin.tv.buttons.does')}
+                          value={kind}
+                          onChange={(event) => {
+                            const picked = event.target.value;
+                            const known = QUICK_ACTIONS.find(([value]) => value === picked);
+                            const next = PICKED.has(picked) ? `${picked}:` : picked === 'custom' ? '' : picked;
+                            update({ action: next, icon: known?.[1] ?? action.icon });
+                          }}
+                        >
+                          {QUICK_ACTIONS.map(([value]) => <option key={value} value={value}>{t(`admin.tv.quick.${value}`)}</option>)}
+                        </Select>
+                        <Select aria-label={t('admin.tv.buttons.icon')} value={action.icon} onChange={(event) => update({ icon: event.target.value })}>
+                          {QUICK_ICONS.map((icon) => <option key={icon} value={icon}>{icon}</option>)}
+                        </Select>
+                        <span className="flex gap-2xs max-[560px]:order-2 max-[560px]:col-span-full max-[560px]:justify-end">
+                          <Button size="tiny" icon aria-label={t('admin.tv.moveUp')} disabled={index === 0} onClick={() => set('quick_actions', swap(all, index - 1, index))}>↑</Button>
+                          <Button size="tiny" icon aria-label={t('admin.tv.moveDown')} disabled={index === all.length - 1} onClick={() => set('quick_actions', swap(all, index, index + 1))}>↓</Button>
+                          <Button size="tiny" onClick={() => set('quick_actions', all.filter((_, at) => at !== index))}>{t('admin.tv.remove')}</Button>
+                        </span>
+                        {isScene && (
+                          <Select className="col-span-full max-[560px]:order-1" aria-label={t('admin.tv.buttons.scene')} value={action.action.slice(6)} onChange={(event) => update({ action: `scene:${event.target.value}` })}>
+                            <option value="">{t('admin.tv.buttons.pickScene')}</option>
+                            {ofDomain('scene').map((entity) => <option key={entity.entity_id} value={entity.entity_id.slice(6)}>{entity.name}</option>)}
+                          </Select>
+                        )}
+                        {isScript && (
+                          <Select className="col-span-full max-[560px]:order-1" aria-label={t('admin.tv.buttons.script')} value={action.action.slice(7)} onChange={(event) => update({ action: `script:${event.target.value}` })}>
+                            <option value="">{t('admin.tv.buttons.pickScript')}</option>
+                            {ofDomain('script').map((entity) => <option key={entity.entity_id} value={entity.entity_id.slice(7)}>{entity.name}</option>)}
+                          </Select>
+                        )}
+                        {isCustom && (
+                          <Input
+                            size="sm"
+                            mono
+                            className="col-span-full max-[560px]:order-1"
+                            aria-label={t('admin.tv.buttons.custom')}
+                            placeholder={t('admin.tv.buttons.customPlaceholder')}
+                            value={action.action}
+                            onChange={(event) => update({ action: event.target.value.trim() })}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div>
+                <Button size="sm" onClick={() => set('quick_actions', [...quickActions, { label: t('admin.tv.buttons.defaultLabel'), action: 'lights_toggle', icon: 'bulb' }])}>
+                  {t('admin.tv.buttons.add')}
+                </Button>
+              </div>
+              <Check
+                label={t('admin.tv.buttons.goodnightNow')}
+                checked={cfg.goodnight_now === true}
+                onChange={(event) => set('goodnight_now', event.target.checked)}
+              />
+              <Check label={t('admin.tv.buttons.alerts')} checked={cfg.alerts !== false} onChange={(event) => set('alerts', event.target.checked)} />
+              {/* Official weather alerts (#240): each choice off until it is turned on. */}
+              <Field as="div" label={t('admin.tv.weather.label')} hint={t('admin.tv.weather.hint')}>
+                <Check
+                  label={t('admin.tv.weather.line')}
+                  checked={cfg.weather_alerts === true}
+                  onChange={(event) => set('weather_alerts', event.target.checked)}
+                />
+                <Check
+                  label={t('admin.tv.weather.wake')}
+                  checked={cfg.wake_for_weather === true}
+                  onChange={(event) => set('wake_for_weather', event.target.checked)}
+                />
+                {cfg.wake_for_weather === true ? (
+                  <Check
+                    label={t('admin.tv.weather.night')}
+                    checked={cfg.wake_for_weather_at_night === true}
+                    onChange={(event) => set('wake_for_weather_at_night', event.target.checked)}
+                  />
+                ) : null}
+              </Field>
+              <Field label={t('admin.tv.cameraMode.label')}>
+                <Select value={cfg.camera_alert_mode ?? 'pip'} onChange={(event) => set('camera_alert_mode', event.target.value)}>
+                  <option value="pip">{t('admin.tv.cameraMode.pip')}</option>
+                  <option value="pause">{t('admin.tv.cameraMode.pause')}</option>
+                </Select>
+              </Field>
+              <Field as="div" label={t('admin.tv.lights.label')} hint={t('admin.tv.lights.hint')}>
+                <EntityList label={t('admin.tv.lights.add')} entities={ofDomain('light')} value={cfg.room_lights ?? []} onChange={(next) => set('room_lights', next)} placeholder={t('admin.tv.lights.addPlaceholder')} />
+              </Field>
+              <Field label={t('admin.tv.sleepKeys.label')} hint={t('admin.tv.sleepKeys.hint')}>
+                <Input mono value={(cfg.sleep_keys ?? []).join(', ')} onChange={(event) => set('sleep_keys', asList(event.target.value))} />
+              </Field>
+              <Field label={t('admin.tv.speaker.label')} hint={t('admin.tv.speaker.hint')}>
+                <Select value={cfg.music_player ?? ''} onChange={(event) => set('music_player', event.target.value)}>
+                  <option value="">{t('admin.tv.none')}</option>
+                  {ofDomain('media_player').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
+                </Select>
+              </Field>
+              <Field as="div" label={t('admin.tv.speakers.label')} hint={t('admin.tv.speakers.hint')}>
+                <EntityList label={t('admin.tv.speakers.add')} entities={ofDomain('media_player')} value={cfg.music_players ?? []} onChange={(next) => set('music_players', next)} placeholder={t('admin.tv.speakers.addPlaceholder')} />
+              </Field>
+              <Check
+                label={t('admin.tv.voiceSearch')}
+                checked={cfg.voice_search === true}
+                onChange={(event) => set('voice_search', event.target.checked)}
+              />
+              <Field label={t('admin.tv.ha.label')} hint={t('admin.tv.ha.hint')}>
+                <Select value={cfg.ha_transport ?? 'direct'} onChange={(event) => set('ha_transport', event.target.value as 'direct' | 'proxy')}>
+                  <option value="direct">{t('admin.tv.ha.direct')}</option>
+                  <option value="proxy">{t('admin.tv.ha.proxy')}</option>
+                </Select>
+              </Field>
+              <Field label={t('admin.tv.tvSet.label')} hint={t('admin.tv.tvSet.hint')}>
+                <Input mono value={cfg.tv_set?.host ?? ''} placeholder={t('admin.tv.tvSet.placeholder')} onChange={(event) => set('tv_set', event.target.value.trim() ? { kind: 'webos', host: event.target.value.trim() } : null)} />
+              </Field>
+              <Field label={t('admin.tv.thermostat')}>
+                <Select value={cfg.climate_entity ?? ''} onChange={(event) => set('climate_entity', event.target.value)}>
+                  <option value="">{t('admin.tv.none')}</option>
+                  {ofDomain('climate').map((entity) => <option key={entity.entity_id} value={entity.entity_id}>{entity.name}</option>)}
+                </Select>
+              </Field>
+            </Section>
+
+            <OtherInputSection tvId={id} value={cfg.other_input} entities={entities} onChange={(next) => set('other_input', next)} />
+          </>) : null}
+          {tabNow === 'times' ? (<>
+            <Section title={t('admin.tv.section.morning')} hint={t('admin.tv.morning.hint')}>
+              <Field as="div" label={t('admin.tv.morning.expected')} hint={t('admin.tv.morning.expectedHint')}>
+                <EntityPicker
+                  label={t('admin.tv.morning.expectedWhen')}
+                  domains={['binary_sensor', 'input_boolean', 'schedule', 'switch']}
+                  value={cfg.morning_check?.expected || null}
+                  onChange={(entityId) => set('morning_check', { ...cfg.morning_check, expected: entityId ?? '' })}
+                />
+              </Field>
+              <Check
+                label={t('admin.tv.morning.offAfter')}
+                checked={cfg.morning_check?.off_after === true}
+                onChange={(event) => set('morning_check', { ...cfg.morning_check, off_after: event.target.checked })}
+              />
+              <Field label={t('admin.tv.morning.notes')} hint={t('admin.tv.notesHint')}>
+                <Textarea rows={4} value={(cfg.morning_notes ?? []).join('\n')} onChange={(event) => set('morning_notes', asLines(event.target.value))} />
+              </Field>
+            </Section>
+
+            <Section title={t('admin.tv.section.night')}>
+              <Field label={t('admin.tv.night.notes')} hint={t('admin.tv.notesHint')}>
+                <Textarea rows={4} value={(cfg.night_notes ?? []).join('\n')} onChange={(event) => set('night_notes', asLines(event.target.value))} />
+              </Field>
+            </Section>
+          </>) : null}
+          {tabNow === 'device' ? (<>
+            <Section title={t('admin.tv.section.install')} hint={t('admin.tv.install.hint')}>
+              <Field
+                label={t('admin.tv.address.label')}
+                hint={t('admin.tv.address.hint')}
+                error={address ? undefined : t('admin.tv.addressBad')}
               >
-                {t('admin.tv.makeDefault.button')}
-              </Button>
-              <Button
-                size="sm"
-                variant="danger"
-                disabled={adbBusy || !address}
-                onClick={async () => {
-                  if (await confirmDialog({
-                    title: t('admin.tv.rollback.title'),
-                    action: t('admin.tv.rollback.action'),
-                  })) adb('rollback', t('admin.tv.adb.step.rollback'));
-                }}
-              >
-                {t('admin.tv.rollback.action')}
-              </Button>
-            </div>
-            <p className="hda-dim hda-small">{t('admin.tv.restore.note')}</p>
-            <div><Button size="sm" disabled={adbBusy || !address} onClick={restore}>{t('admin.tv.restore.button')}</Button></div>
-            <p className="hda-dim hda-small">{t('admin.tv.connectAgainHint')}</p>
-            <div><Button size="sm" disabled={adbBusy} onClick={() => setGuide('reconnect')}>{t('admin.tv.connectAgain')}</Button></div>
-            {adbOut && <pre className="m-0 max-h-65 overflow-auto rounded-(--radius-chip) border border-rule bg-paper-3 p-xs font-mono text-xs/[1.45] break-words whitespace-pre-wrap" data-testid="adb-output">{adbOut}</pre>}
-          </Section>
+                <Input mono value={ip} placeholder={t('admin.tv.address.placeholder')} onChange={(event) => setIp(event.target.value)} />
+              </Field>
+              <div className="hda-row">
+                <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('discover', t('admin.tv.adb.step.discover'))}>{t('admin.tv.install.discover')}</Button>
+                <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('deploy', t('admin.tv.adb.step.deploy'))}>{t('admin.tv.install.deploy')}</Button>
+                <Button size="sm" disabled={adbBusy || !address} onClick={() => adb('open', t('admin.tv.adb.step.open'))}>{t('admin.tv.install.open')}</Button>
+                <Button
+                  size="sm"
+                  disabled={adbBusy || !address}
+                  onClick={async () => {
+                    if (await confirmDialog({
+                      title: t('admin.tv.makeDefault.title'),
+                      body: t('admin.tv.makeDefault.body'),
+                      action: t('admin.tv.makeDefault.action'),
+                      tone: 'default',
+                    })) adb('make-default', t('admin.tv.adb.step.makeDefault'));
+                  }}
+                >
+                  {t('admin.tv.makeDefault.button')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  disabled={adbBusy || !address}
+                  onClick={async () => {
+                    if (await confirmDialog({
+                      title: t('admin.tv.rollback.title'),
+                      action: t('admin.tv.rollback.action'),
+                    })) adb('rollback', t('admin.tv.adb.step.rollback'));
+                  }}
+                >
+                  {t('admin.tv.rollback.action')}
+                </Button>
+              </div>
+              <p className="hda-dim hda-small">{t('admin.tv.restore.note')}</p>
+              <div><Button size="sm" disabled={adbBusy || !address} onClick={restore}>{t('admin.tv.restore.button')}</Button></div>
+              <p className="hda-dim hda-small">{t('admin.tv.connectAgainHint')}</p>
+              <div><Button size="sm" disabled={adbBusy} onClick={() => setGuide('reconnect')}>{t('admin.tv.connectAgain')}</Button></div>
+              {adbOut && <pre className="m-0 max-h-65 overflow-auto rounded-(--radius-chip) border border-rule bg-paper-3 p-xs font-mono text-xs/[1.45] break-words whitespace-pre-wrap" data-testid="adb-output">{adbOut}</pre>}
+            </Section>
+          </>) : null}
         </div>
+        <aside className="hda-split__aside" aria-label={t('admin.tv.page.preview')}>
+          <TvPreview cfg={cfg} wallpaper={wallpaperPreview} labels={apps} />
+          <p className="hda-apply">{t('admin.tv.page.previewHint')}</p>
+        </aside>
       </div>
     </div>
   );

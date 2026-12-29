@@ -112,7 +112,7 @@ function joined(base: ArrangeLayer | null, shapes: Arrange['shapes']): Arrange |
 }
 
 const KINDS = ['light', 'cover', 'media', 'climate', 'fan', 'timer', 'camera', 'scene', 'page', 'custom',
-  'sensor', 'switch', 'lock', 'appliance', 'power', 'vacuum', 'alarm', 'energy', 'live_tv'];
+  'sensor', 'switch', 'lock', 'appliance', 'power', 'vacuum', 'alarm', 'energy', 'live_tv', 'sports', 'wifi', 'packages'];
 export const kindName = (kind: string | undefined) => t(`admin.arrange.kind.${KINDS.includes(kind ?? '') ? kind : 'entity'}`);
 
 /** "18:00–23:00 · someone is home · Guests is on": what a rule says, in a line. */
@@ -512,7 +512,8 @@ function TileRow({ row, index, count, canUp, canDown, context, ruleOpen, onRuleO
       className={[
         'grid gap-xs rounded-md border border-rule bg-paper-2 px-sm py-xs',
         own.hidden ? 'opacity-60' : '',
-        grabbed || dragging ? 'relative z-10 shadow-lg ring-2 ring-accent' : 'transition-transform duration-150 motion-reduce:transition-none',
+        // Lifted while it is carried (styles/primitives.css `.hda-lifted`, #373): the same lift a moved row gets on every page.
+        grabbed || dragging ? 'hda-lifted ring-2 ring-accent' : 'transition-transform duration-(--dur-micro) motion-reduce:transition-none',
       ].join(' ')}
       style={offset ? { transform: `translateY(${offset}px)` } : undefined}
       data-key={row.key}

@@ -7,6 +7,8 @@ vi.mock('../../api', async (importOriginal) => {
   return { ...real, api: { ...real.api, ...mocks } };
 });
 
+// The sheet's words are bundled with the rail's (lib/adminEnglishWords.ts CORE).
+import '../../lib/adminEnglishWords';
 import { HelpHost, HelpLink, openHelp } from './HelpSheet';
 import { articleOf, parseBlocks } from './markdown';
 
@@ -32,6 +34,27 @@ describe('the help sheet', () => {
     expect(screen.getByRole('link', { name: 'the site' }).getAttribute('rel')).toBe('noopener noreferrer');
     fireEvent.click(screen.getByRole('link', { name: 'Plex' }));
     expect(await screen.findByRole('heading', { name: 'Plex and Seasons' })).toBeTruthy();
+  });
+
+  it('lists the articles by task, with the index headings', async () => {
+    mocks.helpArticles.mockResolvedValue({ articles: [
+      { name: 'getting-started', title: 'Getting started', summary: 'First.', group: 'Start here' },
+      { name: 'raspberry-pi', title: 'Raspberry Pi', summary: 'A Pi.', group: 'Set up a screen' },
+      { name: 'android-tablet', title: 'Android tablets', summary: 'A tablet.', group: 'Set up a screen' },
+      { name: 'stray', title: 'Stray', summary: '', group: '' },
+    ] });
+    render(<HelpHost />);
+    act(() => openHelp());
+    const screens = await screen.findByRole('list', { name: 'Set up a screen' });
+    expect(screens.querySelectorAll('li')).toHaveLength(2);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Start here', 'Set up a screen', 'More']);
+  });
+
+  it("numbers an article's steps", async () => {
+    render(<><HelpHost /><HelpLink article="music-assistant">About it</HelpLink></>);
+    fireEvent.click(screen.getByRole('link', { name: 'About it' }));
+    await screen.findByRole('heading', { name: 'What Music Assistant adds' });
+    expect(screen.getByText('Install it.').closest('ol')).toBeTruthy();
   });
 
   it('searches every article', async () => {

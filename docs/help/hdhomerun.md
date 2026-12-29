@@ -13,7 +13,7 @@ An [HDHomeRun](https://www.silicondust.com/) is a TV tuner on your home network:
 1. Set up the tuner with SiliconDust's own HDHomeRun app first, and let it scan for channels there. Homeframe never scans for channels and never changes the tuner's settings.
 2. In Homeframe: **Settings → Connections → HDHomeRun**. Press **Find on the network**, then pick your tuner. If nothing is found, type the tuner's address: the address its own page opens at, shown in the HDHomeRun app. Homeframe asks the tuner who it is and only saves the address when it answers.
 3. Press **Test**: it says how many tuners it has and how many are free right now, how many channels, and whether the guide answers.
-4. The Live TV row is on for every TV. Turn it off for one TV under **Screens → the TV → Extras**. For the tile: **Rooms → a room → Tiles & scenes**, and add **On TV now**.
+4. The Live TV row is on for every TV. Turn it off for one TV under **Screens → the TV → Home screen → Extras**. For the tile: **Rooms → a room → Tiles & scenes**, and add **On TV now**.
 
 The TVs play the channels straight from the tuner, so the address must be one the TVs can reach too.
 

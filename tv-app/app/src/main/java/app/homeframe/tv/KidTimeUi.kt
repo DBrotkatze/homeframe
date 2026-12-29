@@ -1,5 +1,9 @@
 package app.homeframe.tv
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -8,6 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -146,9 +154,12 @@ fun KidTimeScreen(look: Look, activity: HomeActivity) {
                     Spacer(Modifier.height(10.dp))
                     T(stringResource(R.string.kid_time_who_body), 24, look.sub)
                     Spacer(Modifier.height(26.dp))
+                    // Who's watching fans out from the first face (#373): everyone arrives from
+                    // behind it, so the choice reads as one family of buttons, not a row that blinked in.
+                    val fan = rememberFan()
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         i.people.take(8).forEachIndexed { n, one ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.fanned(fan, n), verticalAlignment = Alignment.CenterVertically) {
                                 KidFace(one, look)
                                 Spacer(Modifier.width(10.dp))
                                 HeroButton(stringResource(R.string.kid_time_chip, one.name, kidStateWords(one, null)), look,
@@ -188,6 +199,38 @@ fun KidTimeScreen(look: Look, activity: HomeActivity) {
     }
     LaunchedEffect(why, pinFor) { delay(150); runCatching { first.requestFocus() } }
 }
+
+/** How far the who's-watching fan has opened (0 stacked behind the first face, 1 open), and where each face rests. */
+internal class Fan(val open: Animatable<Float, AnimationVector1D>) {
+    val rest = mutableStateMapOf<Int, Float>()
+}
+
+@Composable
+private fun rememberFan(): Fan {
+    val reduced = ReduceMotion.on
+    val fan = remember { Fan(Animatable(if (reduced) 1f else 0f)) }
+    LaunchedEffect(Unit) {
+        // Remove animations (ReduceMotion): the row is simply there, open.
+        if (reduced) fan.open.snapTo(1f) else fan.open.animateTo(1f, tween(FAN_MS, easing = FastOutSlowInEasing))
+    }
+    return fan
+}
+
+/** The house's base duration (tokens/root.css `--hd-motion-base`), as every screen opens a fan. */
+internal const val FAN_MS = 220
+
+/** One face of the fan: drawn from behind the first face out to its own place. A layer
+ *  transform only: the row's layout (and its focus order) is the open row's from the start. */
+private fun Modifier.fanned(fan: Fan, index: Int): Modifier = this
+    .zIndex(-index.toFloat())
+    .onPlaced { fan.rest[index] = it.positionInParent().x }
+    .graphicsLayer {
+        val open = fan.open.value
+        val first = fan.rest[0] ?: 0f
+        val mine = fan.rest[index] ?: first
+        translationX = (first - mine) * (1f - open)
+        alpha = if (index == 0) 1f else open
+    }
 
 /** The PIN pad's `pinFor` for picking a kid who has a PIN: this, then their id. */
 private const val KID_PIN = "kid:"

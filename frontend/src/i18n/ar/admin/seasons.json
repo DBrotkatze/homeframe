@@ -123,5 +123,6 @@
   "admin.seasons.edit": "تعديل",
   "admin.seasons.removeButton": "إزالة",
   "admin.seasons.save": "حفظ",
-  "admin.seasons.discard": "تجاهل التغييرات"
+  "admin.seasons.discard": "تجاهل التغييرات",
+  "admin.seasons.unsavedWhat": "المواسم"
 }

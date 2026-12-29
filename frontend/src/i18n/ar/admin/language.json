@@ -19,6 +19,14 @@
   "admin.language.miles": "أميال",
   "admin.language.km": "كيلومترات",
   "admin.language.clock_auto": "كما تكتبها اللغة",
+  "admin.language.clock.title": "الساعة",
+  "admin.language.clock.hint": "نظام 12 ساعة أو 24 ساعة، وهو نفسه على كل شاشة.",
+  "admin.language.clock.format": "تنسيق الوقت",
+  "admin.language.clock.h12": "12 ساعة · 3:30 م",
+  "admin.language.clock.h24": "24 ساعة · 15:30",
+  "admin.language.clock.seconds": "إظهار الثواني",
+  "admin.language.clock.secondsHint": "متوقفة افتراضيًا: ساعة حائط تتحرك كل ثانية تشد العين إلى الشيء الوحيد على الشاشة الذي لا يهم أبدًا.",
+  "admin.language.save": "حفظ اللغة والوحدات",
   "admin.language.coverage_title": "تغطية الترجمة",
   "admin.language.coverage_hint": "مقدار كلمات Homeframe الموجودة في كل لغة، بحسب أماكن عرضها. ما لم يُترجم يُقال بالإنجليزية.",
   "admin.language.coverage_loading": "جارٍ حساب الترجمات…",
@@ -30,8 +38,5 @@
   "admin.language.coverage_tablet": "تطبيق الجهاز اللوحي",
   "admin.language.coverage_eink": "الحبر الإلكتروني",
   "admin.language.coverage_share": "{share, number, percent}",
-  "admin.language.coverage_none": "غير مقاس",
-  "admin.language.where.hint": "لغة الشاشات والساعة (12 أو 24 ساعة) والوحدات جزء من مظهر المنزل، لذا تجدها في التصميم ← المظهر.",
-  "admin.language.where.open": "افتح اللغة والوحدات",
-  "admin.language.where.jump": "التصميم ← المظهر"
+  "admin.language.coverage_none": "غير مقاس"
 }

@@ -10,6 +10,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { _resetUnsaved, unsavedWhat } from '../hooks/useUnsavedGuard';
 
 vi.mock('../api', () => {
   class MockApiError extends Error {
@@ -355,3 +356,35 @@ describe("in the admin's language (#332)", () => {
     });
   }
 });
+
+describe('Add and Edit, where you are looking (#356)', () => {
+  afterEach(() => _resetUnsaved());
+
+  it('opens Add with the sign-in name focused, and holds what is typed until saved', async () => {
+    seedList();
+    const into = vi.spyOn(Element.prototype, 'scrollIntoView');
+    render(<Users dashboards={boards} />);
+    await screen.findAllByText('Alex');
+    fireEvent.click(screen.getByRole('button', { name: 'Add a person' }));
+    const form = document.querySelector<HTMLElement>('[data-account-form="create"]')!;
+    expect(into.mock.contexts).toContain(form);
+    expect(document.activeElement).toBe(within(form).getByLabelText('Id'));
+    expect(unsavedWhat()).toEqual([]);
+    fireEvent.change(within(form).getByLabelText('Id'), { target: { value: 'kim' } });
+    expect(unsavedWhat()).toContain('the new account');
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    expect(unsavedWhat()).toEqual([]);
+  });
+
+  it('opens Edit with the name focused, and holds a change until saved', async () => {
+    seedList();
+    render(<Users dashboards={boards} />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Edit' }))[1]!);
+    const form = document.querySelector<HTMLElement>('[data-account-form="edit"]')!;
+    const name = within(form).getByLabelText(/^Name/);
+    expect(document.activeElement).toBe(name);
+    fireEvent.change(name, { target: { value: 'Samantha' } });
+    expect(unsavedWhat()).toContain('Sam’s account');
+  });
+});
+

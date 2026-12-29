@@ -20,7 +20,8 @@
  *               cameras, lights, car (default: by context, below)
  *     cameras:  camera names, in order (default: the board's `cameras`)
  *     quick:    tiles for the Quick grid (default: the board's `tiles` that are
- *               not lights, climate or cameras, which have their own sections)
+ *               not climate or cameras, which have their own sections, nor
+ *               lights the Rooms section already switches)
  *     alarm:    an alarm panel entity for the Security section (read-only here)
  *   }
  *   phone: false — the wall face, even on a phone
@@ -37,6 +38,8 @@
  */
 
 import { lockPageScroll, trackPageScroll } from '../core/scroll-lock.js';
+import { replaceKeyed } from '../core/list-motion.js';
+import { swipeRow } from '../core/swipe.js';
 import { el, NAME, setText } from '../core/dom.js';
 import { onHaAway } from '../core/health.js';
 import { awayReason, houseGate } from './window-away.js';
@@ -45,6 +48,7 @@ import { formatList, t } from '../core/i18n.js';
 import { glyph, idOf, idsOf, snapshotFor } from './window-common.js';
 import { alertLine, alertsIn, alertsSheet } from '../core/weather-alerts.js';
 import { leaveByLine } from './window-day.js';
+import { leaveLines } from './window-leave.js';
 import { chip, chips, optimistic, row, rowLevel, rowName, rowOpen, rows, lineWords, stateWords, switchButton } from './window-parts.js';
 import { choreLine, choresIo, countingLines, screenWords, walletWords } from './window-chores-io.js';
 import { createMiniPlayer } from './window-phone-player.js';
@@ -109,6 +113,23 @@ export async function purseFor(view, personId, io = choresIo) {
   }
 }
 
+/** The leave-bys are read again this often while the page is in view (the wall's pace, #349). */
+const LEAVE_REFRESH_MS = 2 * 60_000;
+/** And their lines count down this often between reads. */
+const LEAVE_TICK_MS = 60_000;
+
+/**
+ * The phone's leave-by lines for the status card (window-leave.js, #365):
+ * `{ lead, rest }`, each a list of [icon, text, opens, class]. "Soon" and
+ * "now" lead, before everything but an official weather alert; "ahead" comes
+ * after the person's other lines. Their own needs no name (`personId`).
+ */
+export function phoneLeave(items = [], personId = '', now = new Date()) {
+  const lines = leaveLines(items, now, { count: 2, only: personId || '' });
+  const as = ({ entry: [icon, text, cls] }) => [icon, text, '', cls];
+  return { lead: lines.filter((l) => l.lead).map(as), rest: lines.filter((l) => !l.lead).map(as) };
+}
+
 /** A camera picture's refresh while the page is in view (the live picture is a tap away). */
 const CAMERA_REFRESH_MS = 10_000;
 
@@ -139,9 +160,19 @@ export function phoneCameras(config = {}) {
 export function quickTiles(config = {}) {
   if (Array.isArray(config.phone?.quick)) return config.phone.quick;
   const car = new Set(Object.values(config.car ?? {}).filter((v) => typeof v === 'string'));
+  // A light tile is in Quick unless the Rooms section switches every one of
+  // its lights: a room's own board has no house rooms, so its lights are its
+  // tiles, as on the wall (#360).
+  const roomed = phoneLayout(config).sections.includes('rooms')
+    ? new Set((Array.isArray(config.rooms) ? config.rooms : []).flatMap((r) => r?.lights ?? [])) : new Set();
+  const inRooms = (t) => {
+    const ids = t.entities ?? (t.entity ? [t.entity] : []);
+    return ids.length > 0 && ids.every((id) => roomed.has(id));
+  };
   // A tile the board's arrangement pinned (#121) leads here too, whatever its kind.
   // Custom tiles (#42) are not drawn on the phone face in v1.
-  return (config.tiles ?? []).filter((t) => t.kind !== 'custom').filter((t) => t.pinned || !['light', 'climate', 'camera'].includes(t.kind)
+  return (config.tiles ?? []).filter((t) => t.kind !== 'custom').filter((t) => t.pinned
+    || (t.kind === 'light' ? !inRooms(t) : !['climate', 'camera'].includes(t.kind))
     && !(t.kind === 'entity' && car.has(t.entity))
     && !(t.kind === 'cover' && (t.entities ?? [t.entity]).every((id) => String(id).startsWith('cover.garage'))));
 }
@@ -260,6 +291,9 @@ export function installPhone(w, doc = globalThis.document) {
       // the phone has no weather of its own here, but this is the house's news.
       const official = officialAlerts(states);
       if (official.length) out.push(['alert', alertLine(official), 'alerts']);
+      // Time to leave for their next event with a place (#365): the same words as a wall's.
+      const leave = phoneLeave(w.leave, whose?.entity_id ?? '');
+      out.push(...leave.lead);
       for (const extra of config.lines ?? []) {
         const s = states?.[extra.entity];
         const said = lineWords(s);
@@ -269,8 +303,9 @@ export function installPhone(w, doc = globalThis.document) {
         const text = leaveByLine(id, states?.[id], new Date(), states);
         if (text) out.push(['car', text]);
       }
+      out.push(...leave.rest);
       if (w.changed('phone-lines', JSON.stringify(out))) {
-        lines.replaceChildren(...out.map(([iconName, text, opens]) => (opens === 'alerts'
+        lines.replaceChildren(...out.map(([iconName, text, opens, cls = null]) => (opens === 'alerts'
           // The alert's line opens every alert in full (#240): the line has
           // room for the first one's name only.
           ? el('button', {
@@ -279,7 +314,7 @@ export function installPhone(w, doc = globalThis.document) {
             children: [glyph(iconName), el('span', { text })],
             on: { click: openAlerts },
           })
-          : el('div', { class: 'hd-ph__line', children: [glyph(iconName), el('span', { text })] }))));
+          : el('div', { class: ['hd-ph__line', cls], children: [glyph(iconName), el('span', { text })] }))));
       }
     });
     return node;
@@ -302,6 +337,8 @@ export function installPhone(w, doc = globalThis.document) {
     }
     whose = brief?.person ?? null;
     for (const paint of dayCards) await paint(brief);
+    // Their own leave-by needs no name once the phone knows whose it is.
+    if (w.leave?.length) paintPhone(w.live.states);
   }
 
   function todayCard() {
@@ -340,13 +377,15 @@ export function installPhone(w, doc = globalThis.document) {
       const purse = await purseFor(view, whose?.id);
       node.hidden = !due.length && !screen.length && !purse.length;
       if (!w.changed('phone-chores', JSON.stringify([due.map((c) => [c.id, c.state]), screen, purse]))) return;
-      const time = [...purse, ...screen].map((text) => {
+      const time = [...purse, ...screen].map((text, i) => {
         const open = rowOpen([el('span', { class: 'hd-ph__climate-text', children: [rowName(text)] })],
           () => w.openPath?.('chores'));
         open.classList.add('hd-ph__climate', 'hd-ph__screen');
+        open.dataset.key = `screen:${i}`;
         return open;
       });
-      list.replaceChildren(...time, ...due.map((c) => {
+      // A chore marked done leaves the card and the rest close up (#373).
+      replaceKeyed(list, [...time, ...due.map((c) => {
         const level = rowLevel();
         setText(level, choreLine(c, view?.money ? view.currency : null));
         const open = rowOpen([el('span', { class: 'hd-ph__climate-text', children: [rowName(c.name ?? ''), level] })],
@@ -362,8 +401,11 @@ export function installPhone(w, doc = globalThis.document) {
           }
           await paint();
         });
-        return row([open, done], ['hd-ph__lightsrow']);
-      }));
+        const line = row([open, done], ['hd-ph__lightsrow']);
+        line.dataset.key = `chore:${c.id}`;
+        // A swipe toward the row's end presses its Done (#373); Done stays.
+        return swipeRow(line, { forward: () => done.click() });
+      })]);
     };
     dayCards.push(paint);
     return node;
@@ -540,7 +582,7 @@ export function installPhone(w, doc = globalThis.document) {
         const said = decide(tile.when, states);
         if (said !== null) node.hidden = !said;
       }
-      const v = tileValue(tile, states, { frigate: w.live.frigate, speakers: w.speakers(), pets: w.pets });
+      const v = tileValue(tile, states, { frigate: w.live.frigate, speakers: w.speakers(), pets: w.pets, energy: w.energy, energyNow: w.energyNow });
       const text = `${v.value}${v.unit ?? ''}`;
       if (value.textContent !== text) value.replaceChildren(el('span', { text: v.value }), ...(v.unit ? [el('small', { text: v.unit })] : []));
       node.classList.toggle('is-on', Boolean(v.on));
@@ -647,13 +689,35 @@ export function installPhone(w, doc = globalThis.document) {
   const player = createMiniPlayer(w);
   root.replaceChildren(page, player.root);
 
+  /* Their leave-by (#365): the server decides whose (GET /api/leave/here: a
+   * phone's own person's), read every couple of minutes; the status lines
+   * count it down between reads. */
+  const hasStatus = sections.includes('status');
+  async function refreshLeave() {
+    if (!hasStatus || doc?.hidden || typeof w.live.api?.leaveBy !== 'function') return;
+    const got = await w.live.api.leaveBy();
+    w.leave = Array.isArray(got) ? got : [];
+    // Their face in the top row carries the badge too (window-glance.js).
+    w.paintQuiet?.(w.live.states);
+    paintPhone(w.live.states);
+  }
+
   // Their day: now, every few minutes, and when the phone comes back to it.
-  const onVisible = () => { if (!doc?.hidden) refreshDay(); };
+  const onVisible = () => {
+    if (doc?.hidden) return;
+    if (dayCards.length) refreshDay();
+    refreshLeave();
+  };
   if (dayCards.length) {
     refreshDay();
     timers.push(setInterval(refreshDay, DAY_REFRESH_MS));
-    doc?.addEventListener?.('visibilitychange', onVisible);
   }
+  if (hasStatus) {
+    refreshLeave();
+    timers.push(setInterval(refreshLeave, LEAVE_REFRESH_MS));
+    timers.push(setInterval(() => { if (w.leave?.length && !doc?.hidden) { w.paintQuiet?.(w.live.states); paintPhone(w.live.states); } }, LEAVE_TICK_MS));
+  }
+  if (dayCards.length || hasStatus) doc?.addEventListener?.('visibilitychange', onVisible);
 
   function paintPhone(states) {
     for (const paint of painters) paint(states);

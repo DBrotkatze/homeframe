@@ -1,5 +1,5 @@
 """The admin's API keys for the automation API, webhooks and AI assistants
-(Settings → API and assistants; docs/AUTOMATION-API.md, "Keys and scopes").
+(Settings → Advanced; docs/AUTOMATION-API.md, "Keys and scopes").
 
     GET    /api/automation/keys                 the keys, the connected assistants, the
                                                 scopes, whether MCP is on

@@ -1,5 +1,5 @@
 {
-  "admin.permissions.title": "Wer was darf",
+  "admin.permissions.title": "Was jede Person und jeder Bildschirm darf",
   "admin.permissions.hint": "Gib einem Bildschirm oder einer Person ein Profil: Kind, Gast oder Einfach. Der Server von Homeframe verweigert alles, was ein Profil nicht erlaubt, egal was der Bildschirm sendet.",
   "admin.permissions.save": "Speichern",
   "admin.permissions.saving": "Wird gespeichert…",
@@ -13,7 +13,7 @@
   "admin.permissions.profile.guest": "Gast",
   "admin.permissions.profile.simple": "Einfach",
   "admin.permissions.screens.title": "Bildschirme",
-  "admin.permissions.screens.hint": "An einem gemeinsam genutzten Bildschirm meldet sich niemand an, also zählt das Profil des Bildschirms: das Tablet im Spielzimmer, der Bildschirm im Gästezimmer.",
+  "admin.permissions.screens.hint": "Ein gemeinsam genutzter Wandbildschirm folgt seinem eigenen Profil, nicht dem Profil dessen, der davorsteht: Dort meldet sich niemand an. Gib dem Tablet im Spielzimmer oder dem Bildschirm im Gästezimmer hier sein Profil. Das Profil einer Person gilt für ihr eigenes Handy.",
   "admin.permissions.col.screen": "Bildschirm",
   "admin.permissions.col.person": "Person",
   "admin.permissions.col.profile": "Profil",
@@ -154,7 +154,7 @@
   "admin.permissions.voice.speakerHint": "Die Home-Assistant-Entität, in die deine Stimmerkennung schreibt: Ihr Zustand nennt, wer zuletzt gesprochen hat (eine Person, ein Name oder ein Name mit der Zeit). Sie kann auch ergänzen, wie sicher sie war und wo sie die Stimme gehört hat: ein Raum oder der Bildschirm oder Sprachsatellit, dessen Mikrofon sie gehört hat. Eine anderswo gehörte Stimme zählt dann als niemand. Lass es leer, wenn das Haus keine Stimmerkennung hat.",
   "admin.permissions.voice.minScore": "Niedrigster Trefferwert, der zählt",
   "admin.permissions.voice.minScoreHint": "Für eine Stimmerkennung, die schreibt, wie sicher sie war. Eine Stimme mit einem Wert darunter zählt als niemand. Nutze dieselbe Skala wie deine Stimmerkennung (zum Beispiel 0,75 von 1). 0 lässt jeden Treffer zählen.",
-  "admin.permissions.matrix.title": "Wer was kann",
+  "admin.permissions.matrix.title": "Alle auf einen Blick",
   "admin.permissions.matrix.hint": "Jede Person und jeder Bildschirm, so wie der Server von Homeframe es gerade entscheidet. Wähle einen Namen, um den Grund zu sehen, sein Profil oder seine Räume zu ändern oder ihm für eine Weile etwas zu geben.",
   "admin.permissions.matrix.who": "Wer",
   "admin.permissions.matrix.profileFor": "Profil von {name}",
@@ -283,5 +283,7 @@
   "admin.permissions.matrix.secure.locks": "Nur abschließen und schließen",
   "admin.permissions.matrix.secure.alarm": "Nur scharf schalten",
   "admin.permissions.matrix.say.locks.secure": "{name} kann die Türen abschließen und das Garagentor schließen, aber nie aufschließen oder öffnen.",
-  "admin.permissions.matrix.say.alarm.secure": "{name} kann die Alarmanlage scharf schalten, aber nie unscharf."
+  "admin.permissions.matrix.say.alarm.secure": "{name} kann die Alarmanlage scharf schalten, aber nie unscharf.",
+  "admin.permissions.unsavedWhat": "wer was darf",
+  "admin.permissions.grants.unsavedWhat": "den Zugang, den du gerade gibst"
 }

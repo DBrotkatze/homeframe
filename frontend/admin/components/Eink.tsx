@@ -33,7 +33,7 @@ import {
 } from '../api/eink';
 import { AddReader, ReaderReveal, ReaderTurn } from './eink/Reader';
 import { Section } from './Shell';
-import { Button, Check, Chip, Empty, EmptyState, Field, Input, Note, Select, Status, Textarea } from './ui/ad';
+import { Button, Check, Chip, Empty, EmptyState, Field, Input, Note, Select, Status, Textarea, Skeleton } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
 import { Copyable } from './ui/Copyable';
 import { formatRelative, isolate } from '../../src/core/format.js';
@@ -465,7 +465,7 @@ export function Eink({ dashboards, focus }: { dashboards: DashboardSummary[]; fo
             <Status status={{ tone: 'error', message: t('admin.eink.list.couldNot', { error }) }} className="hda-grow" />
             <Button onClick={load}>{t('admin.eink.list.retry')}</Button>
           </div>
-        ) : <Empty nothingToDo>{t('admin.eink.list.loading')}</Empty>}
+        ) : <Skeleton label={t('admin.eink.list.loading')} />}
       </Section>
     );
   }

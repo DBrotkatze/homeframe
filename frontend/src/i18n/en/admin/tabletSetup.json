@@ -14,7 +14,7 @@
   "admin.tabletSetup.need.switchTitle": "Switch {name} to the Homeframe app",
   "admin.tabletSetup.need.title": "What you need",
   "admin.tabletSetup.need.tablet": "The tablet, on a network this server can reach, plugged in.",
-  "admin.tabletSetup.need.android": "Android 11 or newer: the setup uses its Wireless debugging.",
+  "admin.tabletSetup.need.android": "Android 11 or newer: the setup uses its Wireless debugging. Check before you go on: on the tablet, Settings → About tablet → Android version.",
   "admin.tabletSetup.need.time": "About ten minutes with the tablet in your hand.",
   "admin.tabletSetup.need.switching": "The screen keeps its name, room and board. Fully Kiosk stays installed: going back is choosing Fully as the home app again.",
   "admin.tabletSetup.debugging.title": "Turn on Wireless debugging",
@@ -41,9 +41,8 @@
   "admin.tabletSetup.home.done": "Home screen set, and everything granted.",
   "admin.tabletSetup.screen.adding": "Adding…",
   "admin.tabletSetup.screen.added": "{name} added.",
-  "admin.tabletSetup.screen.title": "Name the tablet",
-  "admin.tabletSetup.screen.line": "The id is what the logs call it; the name is what this page calls it.",
-  "admin.tabletSetup.screen.id": "Id",
+  "admin.tabletSetup.screen.title": "Where it goes, and its name",
+  "admin.tabletSetup.screen.line": "Pick its room first: it shows that room's board, and the name follows from it.",
   "admin.tabletSetup.screen.name": "Name",
   "admin.tabletSetup.screen.namePlaceholder": "Hall tablet",
   "admin.tabletSetup.screen.room": "Room",
@@ -101,5 +100,7 @@
   "admin.tabletSetup.look.again": "Look again",
   "admin.tabletSetup.look.show": "Show the screen",
   "admin.tabletSetup.add.title": "Add an Android tablet (Homeframe app, recommended)",
-  "admin.tabletSetup.add.hint": "The Homeframe app instead of Fully Kiosk: no license, set up and updated from here. About ten minutes with the tablet in your hand."
+  "admin.tabletSetup.add.hint": "The Homeframe app instead of Fully Kiosk: no license, set up and updated from here. About ten minutes with the tablet in your hand.",
+  "admin.tabletSetup.screen.nameFor": "{room} tablet",
+  "admin.tabletSetup.screen.noRoom": "No room yet"
 }
