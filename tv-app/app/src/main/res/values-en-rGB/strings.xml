@@ -397,6 +397,9 @@
     <string name="wifi_ask">No camera? Ask for the password.</string>
     <string name="wifi_code">Code to join the Wi-Fi</string>
     <string name="wifi_hidden">The network is hidden: on a laptop, add it by its name.</string>
+    <string name="games_title">Games</string>
+    <string name="games_opening">Opening games…</string>
+    <string name="games_failed">Games couldn\'t open. Try again in a moment.</string>
     <string name="guide_none">The guide has no pages yet.</string>
     <string name="guide_page_unavailable">This page can\'t be read right now.</string>
     <string name="lists_details">Details</string>
@@ -572,8 +575,8 @@
     </string-array>
     <!-- Live TV (Tunarr, #310) -->
     <string name="settings_live_tv">Live TV row</string>
-    <string name="library_tab_favorites">Favourites</string>
     <string name="library_tab_next_up">Next up</string>
+    <string name="library_tab_favorites">Favourites</string>
     <string name="library_tab_on">%1$s · %2$s</string>
     <string name="library_install_app">Install the %1$s app on this TV to open it</string>
     <string name="library_mark_failed">Couldn\'t reach %1$s</string>

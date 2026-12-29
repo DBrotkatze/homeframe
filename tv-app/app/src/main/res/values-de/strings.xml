@@ -492,6 +492,9 @@
     <string name="wifi_ask">Keine Kamera? Frag nach dem Passwort.</string>
     <string name="wifi_code">Code für das WLAN</string>
     <string name="wifi_hidden">Das Netz ist versteckt: Am Laptop fügst du es über seinen Namen hinzu.</string>
+    <string name="games_title">Spiele</string>
+    <string name="games_opening">Spiele werden geöffnet…</string>
+    <string name="games_failed">Die Spiele ließen sich nicht öffnen. Versuch es gleich noch mal.</string>
     <string name="guide_none">Die Anleitung hat noch keine Seiten.</string>
     <string name="guide_page_unavailable">Diese Seite kann gerade nicht gelesen werden.</string>
     <string name="lists_details">Details</string>

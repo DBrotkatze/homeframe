@@ -423,6 +423,9 @@
     <string name="wifi_ask">لا توجد كاميرا؟ اطلب كلمة المرور.</string>
     <string name="wifi_code">رمز الانضمام إلى شبكة واي فاي</string>
     <string name="wifi_hidden">الشبكة مخفية: على الحاسوب المحمول، أضِفها باسمها.</string>
+    <string name="games_title">الألعاب</string>
+    <string name="games_opening">جارٍ فتح الألعاب…</string>
+    <string name="games_failed">تعذّر فتح الألعاب. حاول مرة أخرى بعد لحظة.</string>
     <string name="guide_none">لا توجد صفحات في الدليل بعد.</string>
     <string name="guide_page_unavailable">تعذّرت قراءة هذه الصفحة الآن.</string>
     <string name="lists_details">التفاصيل</string>

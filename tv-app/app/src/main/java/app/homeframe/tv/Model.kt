@@ -313,6 +313,8 @@ data class Bundle(
     val kid_time: KidTimeInfo? = null,
     /** This TV shows the guests' Wi-Fi (#370, GuestWifi.kt): Home has a Wi-Fi button; absent: none. */
     val wifi: Boolean = false,
+    /** This TV has games with phones as controllers (#355, Games.kt): Home has a Games button; absent: none. */
+    val games: Boolean = false,
 )
 
 /** Whether Search shows Seerr's results ([search]: Seerr is set up on the hub) and whether this TV
