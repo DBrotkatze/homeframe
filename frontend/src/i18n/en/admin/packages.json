@@ -51,5 +51,7 @@
   "admin.packages.alerts.after": "After a while",
   "admin.packages.alerts.after.hint": "How long a package can sit at the door before the reminder.",
   "admin.packages.alerts.hours": "{count, plural, one {# hour} other {# hours}}",
-  "admin.packages.alerts.never": "Only at dusk or in rain"
+  "admin.packages.alerts.never": "Only at dusk or in rain",
+  "admin.packages.alerts.phones": "Send these to our phones too",
+  "admin.packages.alerts.phones.hint": "Each adult whose phone is set up under People gets the alerts turned on above. A package at the door leaves their phone once it’s brought in."
 }

@@ -4,7 +4,8 @@
  * Mail and Packages, 17TRACK, and a camera that spots a package at the door.
  * Found on their own; one can be set aside, or another picked by hand. The
  * alerts (a delivery, a package at the door, a reminder to bring it in) are
- * each off until switched on. Homeframe never asks for a carrier, shop or
+ * each off until switched on, and so is sending them to the adults' phones
+ * too (#372). Homeframe never asks for a carrier, shop or
  * email sign-in itself.
  */
 
@@ -160,6 +161,9 @@ export function Packages() {
             </Select>
           </Field>
         ) : null}
+        <Check label={t('admin.packages.alerts.phones')} checked={settings.phones} aria-describedby="packages-phones-hint"
+          onChange={(event) => void save({ phones: event.target.checked }, t('admin.packages.saved'))} />
+        <p id="packages-phones-hint" className="hda-dim">{t('admin.packages.alerts.phones.hint')}</p>
       </Section>
     </>
   );

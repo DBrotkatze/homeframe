@@ -17,7 +17,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from homeframe.alerts.house import HouseActionError
-from homeframe.auth.deps import get_context, require_admin, require_viewer
+from homeframe.alerts.watcher import restricted, without_cameras
+from homeframe.auth.deps import caller_of, get_context, require_admin, require_viewer
 from homeframe.auth.users import User
 from homeframe.core.context import AppContext
 from homeframe.core.logging import get_logger
@@ -64,9 +65,10 @@ def list_rules(
 @router.get("/live")
 def live_alerts(
     ctx: AppContext = Depends(get_context),
-    _user: User = Depends(require_viewer),
+    viewer: User = Depends(require_viewer),
 ) -> dict:
-    """What is wrong right now, worst first.
+    """What is wrong right now, worst first. A screen that may not see the
+    cameras is not told which camera shows one (alerts/watcher.py `push`).
 
     The cold-start path for a panel. The socket pushes changes, because a
     panel that learned about a smoke alarm on its next poll would be a panel
@@ -76,7 +78,11 @@ def live_alerts(
     # which entities the rules actually resolved to, and it is the same
     # evaluation the panels were pushed — so this endpoint and the socket can
     # never disagree about what is wrong.
-    return {"alerts": ctx.alert_watcher.current()}
+    alerts = ctx.alert_watcher.current()
+    permissions = restricted(ctx)
+    if permissions is not None and not permissions.sees_cameras(caller_of(viewer)):
+        alerts = without_cameras(alerts)
+    return {"alerts": alerts}
 
 
 @router.post("/house/{key}/dismiss")

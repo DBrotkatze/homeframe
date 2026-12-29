@@ -284,6 +284,11 @@
 /* The chip at .66: the ink on photos at 4.5:1 or better over a white frame in every theme (#100). */
 .hd-win__tile--camera .hd-win__tile-label { align-self: flex-start; padding: .25em .7em; border-radius: var(--hd-win-r-pill); background: var(--hd-win-label-shade-a66); color: var(--hd-ink-on-photo); }
 .hd-win__tile--camera .hd-win__tile-value { font-size: 1.05em; font-weight: 400; }
+/* A package at the door with its camera's picture (#372, window-tiles.js): the
+ * picture under an even shade, so its words read as on any tile. */
+.hd-win__tile--packages.has-picture { background-size: cover; background-position: center; isolation: isolate; color: var(--hd-ink-on-photo); }
+.hd-win__tile--packages.has-picture::after { content: ''; position: absolute; inset: 0; background: var(--hd-scrim-heavy); }
+.hd-win__tile--packages.has-picture > * { position: relative; z-index: 1; color: var(--hd-ink-on-photo); }
 /* An old copy of a camera's picture says so (core/snapshot.js, UI-STANDARDS ERR-4,
    ERR-9): "Stale · Nov 23" in place of "Live", and on a Cameras cell over its
    top left. Text, not a tint, so it is not colour alone (TXT-7). */

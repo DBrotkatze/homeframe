@@ -3,11 +3,14 @@
   GET  /api/deliveries           any screen: what the walls, tiles and phones show
                                  now (deliveries/service.py `view`); `{"on": false}`
                                  with the feature off. Pushed too, as a `packages`
-                                 directive, whenever it changes.
+                                 directive, whenever it changes. A screen that
+                                 may not see the cameras (a Guest screen) is
+                                 never told which camera or its picture.
   GET  /api/deliveries/admin     the admin: the sensors found in Home Assistant,
                                  the ones set aside, the settings and the view
   PUT  /api/deliveries/settings  the admin: sensors picked by hand or set aside,
-                                 and the alerts (each off until switched on)
+                                 and the alerts (each off until switched on),
+                                 the phones too (`phones`)
 
 Everything comes from the house's own Home Assistant (deliveries/sources.py):
 Homeframe never asks for a carrier, shop or email sign-in of its own.
@@ -20,7 +23,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from homeframe.auth.deps import get_context, require_admin, require_viewer
+from homeframe.auth.deps import caller_of, get_context, require_admin, require_viewer
 from homeframe.core.context import AppContext
 from homeframe.deliveries.service import MAX_PICKED, deliveries_of
 
@@ -40,19 +43,20 @@ class SettingsBody(BaseModel):
     alert_porch: bool | None = None
     remind: bool | None = None
     remind_after_minutes: int | None = Field(default=None, ge=0, le=24 * 60)
+    phones: bool | None = None
 
 
 @router.get("")
 async def now(
     ctx: AppContext = Depends(get_context),
-    _viewer: Any = Depends(require_viewer),
+    viewer: Any = Depends(require_viewer),
 ) -> dict[str, Any]:
     service = deliveries_of(ctx)
     if service.on() != bool(service.view().get("on")):
         # Switched on or off under Features since the last look: read now, not
         # at the next tick.
         await service.refresh()
-    return {"packages": service.view()}
+    return {"packages": service.view_for(caller_of(viewer))}
 
 
 @router.get("/admin")

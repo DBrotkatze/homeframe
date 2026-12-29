@@ -15,7 +15,7 @@ import {
 import { brightnessToPercent, formatTime, isolate } from '../core/format.js';
 import { t as tr } from '../core/i18n.js';
 import { petMeal } from '../core/pets.js';
-import { getPackages } from '../core/packages.js';
+import { getPackages, porchPicture } from '../core/packages.js';
 import { avatarStyle } from '../core/people.js';
 import { getJson, postJson } from '../runtime/api.js';
 import { groupOf, playerPhase } from '../core/playing.js';
@@ -187,11 +187,14 @@ export function tileValue(tile, states, ctx = {}) {
       return { value: tr('window.tile.live'), image: frigate && tile.camera ? snapshotFor(frigate, tile.camera, ctx.snapTick) : null };
     case 'packages': {
       // Packages (#348, backend deliveries/): one at the door lights the tile
-      // (a tap opens its camera, window-open.js), else today's count, else what
-      // was delivered; "—" until the first read.
+      // (a tap opens its camera, window-open.js) with its picture (#372:
+      // Frigate's of the package, else the camera's latest, new each tick),
+      // else today's count, else what was delivered; "—" until the first read.
+      // A screen that may not see the cameras is sent neither (the server's
+      // `without_camera`).
       const view = ctx.packages ?? getPackages();
       if (!view?.on) return { value: '—' };
-      if (view.porch) return { value: tr('packages.tile.porch'), on: true, attention: true };
+      if (view.porch) return { value: tr('packages.tile.porch'), on: true, attention: true, image: porchPicture(view.porch, ctx.snapTick) };
       const today = Number(view.today);
       const delivered = Number(view.delivered_count) || 0;
       if (Number.isFinite(today) && today > delivered) return { value: tr('packages.tile.coming', { count: today - delivered }), on: true };
@@ -542,6 +545,22 @@ export function installTiles(w) {
         // The same level for a theme's ring or dial (window-viz.js).
         t.node.style.setProperty('--hd-win-level', String((v.bar || 0) / 100));
         t.node.classList.toggle('has-level', Boolean(v.bar));
+      }
+      if (t.tile.kind === 'packages') {
+        // The package's picture (#372) comes and goes with the package: gone,
+        // the tile is a plain tile again.
+        t.node.classList.toggle('has-picture', Boolean(v.image));
+        if (!v.image && t.image) {
+          t.image = null;
+          t.node.style.backgroundImage = '';
+          t.node.querySelectorAll(':scope > .hd-still-fade').forEach((layer) => layer.remove());
+          if (t.objectUrl) {
+            releaseStill(t.objectUrl);
+            URL.revokeObjectURL(t.objectUrl);
+            t.objectUrl = null;
+          }
+          markStale(t.node, null);
+        }
       }
       if (v.image && t.image !== v.image) {
         // Decoded off-screen first: swapping a background to a URL still

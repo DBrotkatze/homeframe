@@ -95,6 +95,9 @@ class Face:
     # Trash day, as every screen says it (standalone/trash.py): "Trash goes
     # out tomorrow". Under the date, with the trip.
     trash: str | None = None
+    # Packages (#348, #372), as the TVs say them (deliveries/words.py `line`):
+    # "A package is at the door", "2 packages today". Under the date, after trash.
+    packages: str | None = None
     # The room's ok-to-wake clock (#136): a moon or a sun and its words,
     # first under the date: in a child's room it is what matters.
     okwake: OkWake | None = None

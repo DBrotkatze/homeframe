@@ -170,11 +170,14 @@ def _bins(facts: Mapping[str, Any], *, short: bool) -> str | None:
 
 
 def _packages(facts: Mapping[str, Any], *, short: bool) -> str | None:
-    """"2 packages come today. Delivered: UPS." (deliveries/words.py), in English
-    as the rest of the brief is said."""
+    """"2 packages come today. Delivered: UPS." (deliveries/words.py), in the
+    house's language as the server said it (`said`, deliveries/service.py
+    `brief_facts`); English for a brief kept before it said one."""
     from homeframe.deliveries.words import brief
 
-    return brief("en", facts.get("packages")) or None
+    packages = facts.get("packages") or {}
+    said = packages.get("said") if isinstance(packages, Mapping) else None
+    return (said if isinstance(said, str) and said else brief("en", packages)) or None
 
 
 _SAY = {

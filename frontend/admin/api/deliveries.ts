@@ -30,6 +30,8 @@ export interface PackageSettings {
   alert_porch: boolean;
   remind: boolean;
   remind_after_minutes: number;
+  /** The alerts on each adult's phone too (#372); off until switched on. */
+  phones: boolean;
 }
 
 export interface PackagesView {
