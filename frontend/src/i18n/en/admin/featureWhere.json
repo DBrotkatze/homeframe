@@ -11,6 +11,7 @@
   "admin.featureWhere.backup": "Settings → Backups",
   "admin.featureWhere.community_gallery": "Design → Gallery",
   "admin.featureWhere.custom_tiles": "Features → Custom tiles, then Design → Custom tiles",
+  "admin.featureWhere.custom_links": "Features → Custom links, then Boards → a board → Settings → Links",
   "admin.featureWhere.wall_screens": "Screens → Add a screen → Raspberry Pi",
   "admin.featureWhere.tablet_app": "Screens → Add a screen → Tablet",
   "admin.featureWhere.battery_care": "Screens → the tablet → Device → Battery care",

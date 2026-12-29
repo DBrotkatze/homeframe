@@ -336,6 +336,20 @@ export interface NamedPages {
   pages: NamedPage[];
 }
 
+/** A picture a custom link wears in the menu (#339, src/core/custom-links.js LINK_ICONS). */
+export type LinkIcon = 'link' | 'home' | 'chart' | 'list' | 'calendar' | 'checkboxMarked' | 'tune' | 'food' | 'music' | 'camera' | 'car' | 'leaf';
+/** A page opened full screen from the board's menu (#339): any http or https address. */
+export interface CustomLink {
+  id: string;
+  label: string;
+  url: string;
+  icon?: LinkIcon | null;
+  /** Shown on Kid screens too (off by default). */
+  kids?: boolean;
+  /** Shown on Guest screens too (off by default). */
+  guests?: boolean;
+}
+
 export interface Dashboard {
   id: string;
   name: string;
@@ -390,6 +404,8 @@ export interface Dashboard {
   custom_tiles?: CustomTilePlacement[];
   /** Named pages of tiles (#305): Home, Cameras, Kids, with a rail or tabs; null: one page, as before. */
   named_pages?: NamedPages | null;
+  /** Custom links in the menu (#339); empty or absent: none. */
+  links?: CustomLink[];
   pages: Page[];
   version: number;
   /** Increments on every write; used for optimistic concurrency. */

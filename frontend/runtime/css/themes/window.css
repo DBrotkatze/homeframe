@@ -236,7 +236,7 @@
 :root[data-th-window='theme']:is(:not(.hd-win-night), [data-phase='night']) .hd-win .hd-win__switch::after { background: var(--hd-surface); }
 :root[data-th-world]:not([data-th-sheets='window']):is(:not(.hd-win-night), [data-phase='night']) .hd-win__sheet .hd-win__chip.is-solid { color: var(--hd-surface); }
 /* A camera's name over its picture keeps the picture's ink; its type is the theme's. */
-:root[data-th-world]:not([data-th-sheets='window']) :is(.hd-win__camcell, .hd-detail--musicmode > .hd-detail__close) { font-family: inherit; }
+:root[data-th-world]:not([data-th-sheets='window']) :is(.hd-win__camcell, .hd-detail--musicmode > .hd-detail__close, .hd-detail--link > .hd-detail__close) { font-family: inherit; }
 /* The stage is the theme's ground, not a blurred album: its art stays as a
    faint wash under the surface. */
 :root[data-th-world]:not([data-th-sheets='window']) .hd-win__stage { background: var(--hd-bg); }

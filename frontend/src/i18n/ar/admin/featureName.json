@@ -11,6 +11,7 @@
   "admin.featureName.backup": "النسخ الاحتياطي والاستعادة",
   "admin.featureName.community_gallery": "معرض المجتمع",
   "admin.featureName.custom_tiles": "المربعات المخصصة",
+  "admin.featureName.custom_links": "الروابط المخصصة",
   "admin.featureName.wall_screens": "شاشات Raspberry Pi الجدارية",
   "admin.featureName.tablet_app": "تطبيق Homeframe للأجهزة اللوحية",
   "admin.featureName.battery_care": "العناية ببطارية الجهاز اللوحي",

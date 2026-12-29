@@ -203,7 +203,12 @@ const ctx = {
   frigate: frigateFor(),
   panelId: null,
   // `?arrange=1`: the board as its household arranged it (#121, core/arrange.js).
-  dashboard: { ...scopedBoard(board.config.speakers?.entities ?? []), arrange: params.get('arrange') === '1' ? arrangedLayer(board.config.tiles ?? []) : null },
+  dashboard: {
+    ...scopedBoard(board.config.speakers?.entities ?? []),
+    arrange: params.get('arrange') === '1' ? arrangedLayer(board.config.tiles ?? []) : null,
+    // Its custom links (#339), under its name: the screen asks about a link by board and id.
+    ...(board.links ? { id: name, links: board.links } : {}),
+  },
   // An activity clock whose idle comes at once: the menu's heavy pages are
   // built ahead and parked as on a wall left alone (window-open.js warmNext),
   // so a crawl opens them as a person does, not as a first-ever open.

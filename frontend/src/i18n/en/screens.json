@@ -676,5 +676,12 @@
   "air.outside.sun": "Hat and sunscreen to play outside",
   "air.outside.pollen": "Lots of pollen outside today",
   "chores.screen.paused": "{what} · paused",
-  "chores.internet.counting": "Counting now: {device}"
+  "chores.internet.counting": "Counting now: {device}",
+  "link.opening": "Opening the page",
+  "link.frame": "{name}, a page from another site",
+  "link.refused.title": "This page can't be shown here",
+  "link.refused.why": "The site only lets its own pages show it. Open it in a browser on a phone or a computer, or change the site's settings so other pages may show it.",
+  "link.address": "Address",
+  "link.haName": "Home Assistant",
+  "link.refused.help": "Help: Custom links says what to change for a {app} page."
 }

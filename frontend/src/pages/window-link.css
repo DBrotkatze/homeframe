@@ -1,0 +1,70 @@
+/* A custom link, opened (#339, pages/window-link.js): the page in a frame as
+   large as the glass allows under the detail screen's header (Back, its name,
+   the corner close), or a plain message when the page refuses to be shown
+   here. Fetched with its code, only when a link is opened (NFR-2). */
+
+.hd-detail--link {
+  padding: calc(var(--hd-safe-top) + 10px) 10px 10px;
+  gap: 10px;
+}
+.hd-detail--link .hd-detail__body { overflow: hidden; }
+
+.hd-link {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hd-link__frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 1px solid var(--hd-border);
+  border-radius: var(--hd-radius, 12px);
+  /* A page that sets no background of its own is drawn on white, as in a browser tab. */
+  background: #fff;
+}
+.hd-link__frame:focus-visible { outline: 3px solid var(--hd-accent); outline-offset: 2px; }
+
+.hd-link__wait {
+  margin: auto;
+  color: var(--hd-text-dim);
+  font-size: var(--hd-font);
+}
+
+.hd-link__refused {
+  margin: auto;
+  width: 100%;
+  max-width: calc(760px * var(--hd-scale));
+  max-height: 100%;
+  overflow-y: auto;
+  padding: calc(24px * var(--hd-scale));
+  border: 1px solid var(--hd-border);
+  border-radius: var(--hd-radius, 12px);
+  background: var(--hd-surface);
+  color: var(--hd-text);
+  font-size: var(--hd-font);
+  line-height: 1.4;
+}
+.hd-link__refused p { margin: 0 0 calc(12px * var(--hd-scale)); }
+.hd-link__refused p:last-child { margin-block-end: 0; }
+.hd-link__title {
+  margin: 0 0 calc(12px * var(--hd-scale));
+  font-size: calc(26px * var(--hd-scale) * var(--hd-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hd-link__label {
+  color: var(--hd-text-dim);
+  font-size: var(--hd-font-sm, var(--hd-font));
+  font-weight: 650;
+}
+.hd-link__address {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  text-align: start;
+}
+.hd-link__help { color: var(--hd-text-dim); }

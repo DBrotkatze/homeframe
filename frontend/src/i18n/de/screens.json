@@ -676,5 +676,12 @@
   "air.outside.sun": "Mit Hut und Sonnencreme nach draußen",
   "air.outside.pollen": "Heute viele Pollen draußen",
   "chores.screen.paused": "{what} · pausiert",
-  "chores.internet.counting": "Zählt gerade: {device}"
+  "chores.internet.counting": "Zählt gerade: {device}",
+  "link.opening": "Die Seite wird geöffnet",
+  "link.frame": "{name}, eine Seite einer anderen Website",
+  "link.refused.title": "Diese Seite kann hier nicht gezeigt werden",
+  "link.refused.why": "Die Website lässt sich nur von ihren eigenen Seiten zeigen. Öffne sie im Browser auf einem Handy oder Computer, oder ändere die Einstellungen der Website, damit andere Seiten sie zeigen dürfen.",
+  "link.address": "Adresse",
+  "link.haName": "Home Assistant",
+  "link.refused.help": "Die Hilfe „Eigene Links“ sagt, was du bei einer {app}-Seite ändern musst."
 }

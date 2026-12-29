@@ -676,5 +676,12 @@
   "air.outside.sun": "قبعة وواقي شمس للعب في الخارج",
   "air.outside.pollen": "حبوب لقاح كثيرة في الخارج اليوم",
   "chores.screen.paused": "{what} · متوقف مؤقتًا",
-  "chores.internet.counting": "يُحتسب الآن: {device}"
+  "chores.internet.counting": "يُحتسب الآن: {device}",
+  "link.opening": "جارٍ فتح الصفحة",
+  "link.frame": "{name}، صفحة من موقع آخر",
+  "link.refused.title": "لا يمكن عرض هذه الصفحة هنا",
+  "link.refused.why": "لا يسمح الموقع بعرضه إلا داخل صفحاته. افتحه في متصفح على هاتف أو حاسوب، أو غيّر إعدادات الموقع لتسمح لصفحات أخرى بعرضه.",
+  "link.address": "العنوان",
+  "link.haName": "Home Assistant",
+  "link.refused.help": "تشرح المساعدة «الروابط المخصصة» ما الذي يجب تغييره لصفحة من {app}."
 }

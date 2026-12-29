@@ -41,6 +41,7 @@ import { integrationsApi } from './api/integrations';
 import { themesApi } from './api/themes';
 import { packagesApi } from './api/packages';
 import { customTilesApi } from './api/customTiles';
+import { customLinksApi } from './api/customLinks';
 import { galleryApi } from './api/gallery';
 import { systemApi } from './api/system';
 import { standaloneApi } from './api/standalone';
@@ -102,6 +103,7 @@ export const api = {
   ...packagesApi,
   ...galleryApi,
   ...customTilesApi,
+  ...customLinksApi,
   ...systemApi,
   ...standaloneApi,
   ...byoApi,
@@ -110,6 +112,7 @@ export const api = {
   ...permissionsApi,
 };
 
+export type { HaPanel } from './api/customLinks';
 export type { EspBoard, EspKeyed, EspListing, EspScreen, EspSummary } from './api/esp';
 export type {
   CustomTilesListing,

@@ -66,9 +66,16 @@ const WALL_TILES = [
   { kind: 'media', label: 'Kitchen speaker', entity: 'media_player.kitchen' },
 ];
 
+/** A board's custom links (#339, core/custom-links.js): an app's page with a long name. */
+const CRAWL_LINKS = [
+  { id: 'upkeep', label: 'Maintenance and repairs', url: 'https://example.com/a-long-path/to-the-maintenance-app?view=all-the-things', icon: 'list' },
+];
+
 /** Boards by name: the config, the device it is served to, its tier. */
 export const BOARDS = {
-  kitchen: { config: { ...COMMON, glance: 'full', tiles: WALL_TILES }, tier: 'high' },
+  // Its menu ends with a custom link (#339) whose page refuses to be shown
+  // here (apiFor `linkFraming`): the crawl opens the message and its way back.
+  kitchen: { config: { ...COMMON, glance: 'full', tiles: WALL_TILES }, tier: 'high', links: CRAWL_LINKS },
   bedroom: {
     config: {
       ...COMMON, glance: 'full', menu_hide: ['recipes', 'meals'],
@@ -87,7 +94,7 @@ export const BOARDS = {
     tier: 'standard',
   },
   livingtab: { config: { ...COMMON, glance: 'full', tiles: WALL_TILES }, tier: 'standard' },
-  phone: { config: { ...COMMON, phone: { context: 'home', cameras: ['front', 'yard'] } }, tier: 'standard', held: 'phone' },
+  phone: { config: { ...COMMON, phone: { context: 'home', cameras: ['front', 'yard'] } }, tier: 'standard', held: 'phone', links: CRAWL_LINKS },
   'phone-away': { config: { ...COMMON, menu_hide: ['recipes', 'meals', 'chores'], phone: { context: 'away', cameras: ['front'] } }, tier: 'standard', held: 'phone' },
   // A Frame (pages/frame.js): display only, photos with every corner extra on,
   // on a portrait monitor (a landscape still gets the blurred fill).
@@ -309,6 +316,9 @@ export function apiFor(extra = {}) {
       })),
     }),
     getPhotoInfo: async () => ({ taken: '2024-07-04', place: 'A long place name, Somewhere' }),
+    // A custom link's page refuses to be shown here (#339): the message, never a frame
+    // to load a page from the network.
+    linkFraming: async () => ({ frames: false }),
     // Music mode's endpoints, when the harness runs a stand-in session (?mm=).
     ...extra,
   };

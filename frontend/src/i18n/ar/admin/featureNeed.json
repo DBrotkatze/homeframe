@@ -168,5 +168,6 @@
   "admin.featureNeed.library_rows.overseerr": "اربط Jellyseerr أو Overseerr لترى ما هو قادم.",
   "admin.featureNeed.twitch_live.ha_twitch": "يحتاج إلى تكامل Twitch في Home Assistant، مسجَّل الدخول إلى حساب Twitch الذي تريد قنواته المتابَعة.",
   "admin.featureNeed.internet_time.home_assistant": "تأتي أجهزة جهاز التوجيه ومفاتيحه عبر Home Assistant.",
-  "admin.featureNeed.internet_time.ha_companion_app": "ثبّت تطبيق Home Assistant على هاتف الطفل ليصله التنبيه المسبق."
+  "admin.featureNeed.internet_time.ha_companion_app": "ثبّت تطبيق Home Assistant على هاتف الطفل ليصله التنبيه المسبق.",
+  "admin.featureNeed.custom_links.home_assistant": "اختر صفحة من الشريط الجانبي في Home Assistant بدلًا من كتابة عنوانها."
 }
