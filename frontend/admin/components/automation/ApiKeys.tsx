@@ -71,6 +71,9 @@ function revealedOf(made: AutomationKeyMade, origin: string): Secret[] {
   return out;
 }
 
+/** docs/AUTOMATION-API.md on the docs site (mkdocs.yml `site_url`). */
+export const API_DOCS = 'https://homeframe.github.io/homeframe/AUTOMATION-API/';
+
 export function ApiKeys({ state, reload }: { state: AutomationKeys | null; reload: () => void }) {
   const origin = useServerOrigin();
   const [name, setName] = useState('');
@@ -143,6 +146,10 @@ export function ApiKeys({ state, reload }: { state: AutomationKeys | null; reloa
 
   return (
     <Section id="automation-keys" title={t('admin.automation.keys.title')} hint={t('admin.automation.keys.hint')}>
+      {/* The whole reference (#359): every call a key can make, with examples. */}
+      <p className="m-0 text-sm">
+        <a href={API_DOCS} target="_blank" rel="noreferrer" data-api-docs="">{t('admin.automation.apiDocs')}</a>
+      </p>
       {state === null ? null : state.keys.length === 0 ? (
         <EmptyState
           title={t('admin.automation.keys.emptyTitle')}

@@ -692,7 +692,7 @@ class AppContext:
             snapshot = context.dashboards.get_version(dashboard_id, version)
             if snapshot is None or not is_window_board(snapshot):
                 return
-            context.dashboards.rollback(dashboard_id, version)
+            context.dashboards.rollback(dashboard_id, version, by="publish-watch")
             _push_reload(context, {dashboard_id})
             context.audit.record(
                 actor="publish-watch", action="dashboard.auto_rollback", target=dashboard_id

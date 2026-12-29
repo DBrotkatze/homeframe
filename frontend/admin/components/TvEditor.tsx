@@ -872,7 +872,7 @@ export function TvEditor({ id, onBack, tab }: {
       <div className="hda-savebar" data-tv-save="">
         <Status status={save.status} className="hda-grow" />
         {dirty && !save.busy ? <span className="hda-savebar__mark">{t('admin.tv.notSaved')}</span> : null}
-        <Button variant="primary" onClick={onSave} disabled={save.busy} state={save.busy ? 'loading' : 'idle'}>
+        <Button variant="primary" onClick={onSave} disabled={save.busy} state={save.busy ? 'loading' : 'idle'} data-save-shortcut="">
           {save.busy ? t('admin.tv.saving') : dirty ? t('admin.tv.save') : t('admin.tv.saveResend')}
         </Button>
       </div>

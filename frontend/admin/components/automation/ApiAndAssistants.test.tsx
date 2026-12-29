@@ -228,3 +228,14 @@ describe('ApiAndAssistants', () => {
     expect(within(list).queryByText(/person\./)).toBeNull();
   });
 });
+
+describe('the API reference (#359)', () => {
+  it('links the keys to every call they can make, in a new tab', async () => {
+    render(<ApiAndAssistants />);
+    await screen.findByText('No keys yet');
+    const link = screen.getByRole('link', { name: 'Every call a key can make, with examples' }) as HTMLAnchorElement;
+    expect(link.href).toBe('https://homeframe.github.io/homeframe/AUTOMATION-API/');
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toBe('noreferrer');
+  });
+});

@@ -184,11 +184,13 @@ export type {
 export { isStagedTheme } from './api/packages';
 export type { GalleryEntry, GalleryListing } from './api/gallery';
 export type { Brief, BriefPreview, BriefSectionId, BriefTrigger, BriefTriggerKind, BriefGuardKind, ShadowEntry } from './api/briefs';
-export type { AuditEntry, AdminUser, BackupExport, RestoreResult } from './api/session';
+export type { AuditEntry, AdminUser, BackupCopy, BackupExport, BackupSchedule, RestoreResult } from './api/session';
 export type {
   BoardProposal,
   DashboardSummary,
   VersionSummary,
+  VersionChanges,
+  VersionPreview,
   ValidationIssue,
   DashboardValidation,
   PluginInfo,
@@ -208,6 +210,7 @@ export type {
   KeyedConnectionStatus,
   HaTestResult,
   HaStatus,
+  DeviceUse,
 } from './api/connections';
 export type { SetupStepId, SetupStepState, SetupProgress, AreaChoice, NetworkSettings, TvConnection, ProxyMapping, ProxySignIn, ProxySignInSettings, OidcEmailLink, OidcSettings, OidcSignIn, OidcTest } from './api/setup';
 export type {

@@ -12,6 +12,7 @@ import { Account } from './Account';
 import { Alarms } from './Alarms';
 import { CalendarFeed } from './CalendarFeed';
 import { AuditTrail, Backup, DashboardTransfer } from './Backup';
+import { BackupSchedule } from './BackupSchedule';
 import { ConnectionsPage } from './connections/ConnectionsPage';
 import { CoverLimits } from './CoverLimits';
 import { Groups } from './Groups';
@@ -169,6 +170,7 @@ export function SettingsSection({
         return (
           <>
             <Backup onRestored={onDashboardsChanged} />
+            <BackupSchedule />
             <DashboardTransfer dashboards={dashboards} onImported={onDashboardsChanged} />
           </>
         );

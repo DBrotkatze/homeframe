@@ -154,5 +154,18 @@
   "admin.arrange.pageSaid": "{label} ist jetzt auf Seite {page}.",
   "admin.arrange.onlyWhenRule": "nur {rule}",
   "admin.arrange.kind.live_tv": "Jetzt im TV",
-  "admin.arrange.mode.tiles": "Kacheln & Szenen"
+  "admin.arrange.mode.tiles": "Kacheln & Szenen",
+  "admin.arrange.swap.button": "Gerät ändern",
+  "admin.arrange.swap.open": "Gerät hinter {label} ändern",
+  "admin.arrange.swap.label": "Neues Gerät für {label}",
+  "admin.arrange.swap.hint": "Die genaue ID aus Home Assistant, dieselbe Art Gerät. Die Kachel behält Platz, Größe und Regel.",
+  "admin.arrange.swap.apply": "Ändern",
+  "admin.arrange.swap.cancel": "Abbrechen",
+  "admin.arrange.swap.done": "{label} zeigt jetzt das neue Gerät. Speichere, um es zu behalten.",
+  "admin.arrange.swap.refused.notAnId": "Das ist keine Geräte-ID. Sie sieht aus wie light.kitchen.",
+  "admin.arrange.swap.refused.otherKind": "Das ist eine andere Art Gerät. Eine Kachel tauscht nur gegen eines derselben Art.",
+  "admin.arrange.swap.refused.same": "Die Kachel zeigt dieses Gerät schon.",
+  "admin.arrange.swap.refused.onBoard": "Das Board hat schon eine Kachel für dieses Gerät.",
+  "admin.arrange.swap.refused.noTile": "Diese Kachel ist nicht mehr auf dem Board.",
+  "admin.arrange.swap.refused.unknown": "Home Assistant hat kein Gerät mit dieser ID."
 }

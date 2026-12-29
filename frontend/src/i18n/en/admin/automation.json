@@ -221,5 +221,6 @@
   "admin.automation.alerts.enabled": "{name} enabled",
   "admin.automation.alerts.close": "Close",
   "admin.automation.alerts.edit": "Edit",
-  "admin.automation.alerts.shapes": "Start from an example"
+  "admin.automation.alerts.shapes": "Start from an example",
+  "admin.automation.apiDocs": "Every call a key can make, with examples"
 }

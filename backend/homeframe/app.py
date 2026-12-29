@@ -139,6 +139,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.house_records import remind as warranty_reminders
 
     warranties = asyncio.create_task(warranty_reminders.run(ctx))
+    # Homeframe's own nightly backup (system/auto_backup.py, #359).
+    from homeframe.system import auto_backup
+
+    nightly_backup = asyncio.create_task(auto_backup.run(ctx))
     # Realtime voice's connections opened ahead for the screens (#241,
     # voice/realtime/warm.py): nothing is opened while it is off.
     from homeframe.voice.realtime import warm as realtime_warm
@@ -380,6 +384,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         warranties.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await warranties
+        nightly_backup.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await nightly_backup
         warm_voice.cancel()
         with contextlib.suppress(asyncio.CancelledError, Exception):
             await warm_voice

@@ -69,9 +69,16 @@ _SAID: dict[str, str] = {
     "user.invite": "invited somebody to sign in",
     "backup.export": "downloaded a backup",
     "backup.restore": "restored a backup",
+    "backup.schedule": "turned the nightly backup {state}{at}",
     "screensaver.create": "added a screensaver",
     "screensaver.delete": "deleted a screensaver",
-    "window.publish": "published a board",
+    "window.publish": "published the board “{target}”",
+    # The board editor's own (the audit middleware's line for each route, #359).
+    "POST /api/dashboards/{dashboard_id}/publish": "published the board “{target}”",
+    "POST /api/dashboards/{dashboard_id}/rollback/{version}":
+        "put the board “{target}” back to version {version}",
+    "PUT /api/dashboards/{dashboard_id}": "saved changes to the board “{target}”",
+    "dashboard.duplicate": "made “{target}”, a copy of the board “{copied_from}”",
     "dashboard.proposal.publish": "published an assistant’s changes to the board “{target}”",
     "dashboard.proposal.discard": "discarded an assistant’s changes to the board “{target}”",
     "package.install": "added the template “{target}” {source}",
@@ -115,6 +122,11 @@ _HAPPENED: dict[str, str] = {
     "screens.test_build_done": "The screen “{target}” installed the test build {version}.",
     "screens.test_build_failed": "The screen “{target}” did not install the test build. {message}",
     "server.auto_update": "Homeframe started installing {version}, a security fix, by itself.",
+    "dashboard.auto_rollback": (
+        "The board “{target}” went back to the version before: "
+        "its screens could not show the new one."
+    ),
+    "backup.auto": "Homeframe made its nightly backup.",
     "device.crash": "The {kind} “{name}” crashed.",
     "assistant.approver_gone":
         "The assistant “{name}” was disconnected: the admin who approved it is no longer one.",
@@ -131,6 +143,11 @@ _HAPPENED: dict[str, str] = {
 
 #: How a crash names the device's kind (system/crashes.py).
 _CRASH_KIND = {"tv": "TV app on", "tablet": "tablet app on", "screen": "screen"}
+
+
+def actor_name(ctx: AppContext, actor: str | None) -> str:
+    """Who did something, by name (the board's history says it too, core/board_history.py)."""
+    return _actor(ctx, actor)
 
 
 def _actor(ctx: AppContext, actor: str | None) -> str:
@@ -153,9 +170,36 @@ def _actor(ctx: AppContext, actor: str | None) -> str:
     return name or "Somebody"
 
 
+#: Actions whose target is a board, said by its name (#359); for a rollback the
+#: middleware's target is "<board>/<version>".
+_BOARD_ACTIONS = frozenset({
+    "window.publish",
+    "dashboard.duplicate",
+    "dashboard.auto_rollback",
+    "dashboard.proposal.publish",
+    "dashboard.proposal.discard",
+    "POST /api/dashboards/{dashboard_id}/publish",
+    "POST /api/dashboards/{dashboard_id}/rollback/{version}",
+    "PUT /api/dashboards/{dashboard_id}",
+})
+
+
+def board_name(ctx: AppContext, board_id: str | None) -> str:
+    """A board by its name: its draft's, else what the screens show, else its id."""
+    if not board_id:
+        return ""
+    try:
+        board = ctx.dashboards.get_draft(board_id) or ctx.dashboards.get_published(board_id)
+    except Exception:  # noqa: BLE001
+        board = None
+    return getattr(board, "name", None) or board_id
+
+
 def _target_name(ctx: AppContext, action: str, target: str | None) -> str:
     if not target:
         return ""
+    if action in _BOARD_ACTIONS:
+        return board_name(ctx, target.split("/", 1)[0])
     if action.startswith(("panel.", "screens.update", "screens.test_build")) and action not in (
         "screens.update_all",
         "screens.test_builds",
@@ -285,12 +329,14 @@ def _sentence(ctx: AppContext, entry: dict[str, Any]) -> str | None:
     if said is None or entry.get("outcome", "ok") != "ok":
         return None
     detail = entry.get("detail") or {}
+    target = entry.get("target") or ""
     text = said.format(
         target=detail.get("name") or _target_name(ctx, action, entry.get("target")),
+        copied_from=board_name(ctx, detail.get("from")),
         state="on" if detail.get("enabled") else "off",
         noun=NOUN.get(str(detail.get("kind") or ""), "thing"),
         at=f", at {detail['at']}" if detail.get("enabled") and detail.get("at") else "",
-        version=detail.get("version") or "",
+        version=detail.get("version") or (target.split("/", 1)[1] if "/" in target else ""),
         for_an_hour=" for an hour" if detail.get("enabled") else "",
         for_hours=f" for {detail['hours']} hours" if detail.get("hours") else "",
         source="from the community gallery" if detail.get("source") == "gallery" else "from a file",

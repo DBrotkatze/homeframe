@@ -45,6 +45,10 @@ log = get_logger(__name__)
 # Keep a bounded history: enough to undo a bad afternoon, not enough to fill
 # the volume on a dashboard someone publishes in a loop.
 MAX_VERSIONS_PER_DASHBOARD = 50
+# Kept in a version snapshot's record beside the board (#359): who published
+# it, and the version a rollback put back.
+VERSION_BY = "published_by"
+VERSION_RESTORED_FROM = "restored_from"
 
 
 class ProfileStore:
@@ -234,8 +238,15 @@ class DashboardStore:
     def is_published(self, dashboard_id: str) -> bool:
         return self._published.exists(dashboard_id)
 
-    def publish(self, dashboard_id: str) -> Dashboard:
-        """Copy draft → published and snapshot the version (FR-B-6)."""
+    def publish(
+        self, dashboard_id: str, *, by: str | None = None, restored_from: int | None = None
+    ) -> Dashboard:
+        """Copy draft → published and snapshot the version (FR-B-6).
+
+        `by` is who published it (an account id, `apikey:<id>`, or a name the
+        house gives itself, `publish-watch`), kept beside the snapshot so the
+        history can say who changed what (#359); `restored_from` is the
+        version a rollback put back. Neither is part of the board."""
         draft = self.get_draft(dashboard_id)
         if draft is None:
             raise RecordNotFound(f"No draft for dashboard {dashboard_id!r}")
@@ -244,9 +255,14 @@ class DashboardStore:
             update={"version": draft.version, "updated_at": utcnow_iso()}
         )
         self._published.put(dashboard_id, published.to_record())
-        self._versions.put(
-            self._version_id(dashboard_id, published.version), published.to_record()
-        )
+        snapshot = published.to_record()
+        # Beside the board in the snapshot's record, never in the model: a
+        # snapshot read back as a board drops them (`_load_snapshot`).
+        if by:
+            snapshot[VERSION_BY] = by
+        if restored_from is not None:
+            snapshot[VERSION_RESTORED_FROM] = restored_from
+        self._versions.put(self._version_id(dashboard_id, published.version), snapshot)
         self._prune_versions(dashboard_id)
 
         # The next edit becomes the next version, so a published version number
@@ -298,6 +314,26 @@ class DashboardStore:
                 log.warning("version_load_failed", version_id=version_id, error=str(exc))
         return sorted(versions, key=lambda d: d.version, reverse=True)
 
+    def version_notes(self, dashboard_id: str) -> dict[int, dict[str, Any]]:
+        """Who published each kept version and what a rollback put back (#359),
+        by version number; a version from before either was kept says nothing."""
+        notes: dict[int, dict[str, Any]] = {}
+        for version_id in self._version_ids(dashboard_id):
+            try:
+                record = self._versions.get(version_id)
+            except (RecordNotFound, StorageError):
+                continue
+            number = record.get("version")
+            if not isinstance(number, int):
+                continue
+            notes[number] = {
+                "by": record.get(VERSION_BY) if isinstance(record.get(VERSION_BY), str) else None,
+                "restored_from": record.get(VERSION_RESTORED_FROM)
+                if isinstance(record.get(VERSION_RESTORED_FROM), int)
+                else None,
+            }
+        return notes
+
     def get_version(self, dashboard_id: str, version: int) -> Dashboard | None:
         try:
             return self._load_snapshot(
@@ -306,7 +342,7 @@ class DashboardStore:
         except (RecordNotFound, StorageError):
             return None
 
-    def rollback(self, dashboard_id: str, version: int) -> Dashboard:
+    def rollback(self, dashboard_id: str, version: int, *, by: str | None = None) -> Dashboard:
         """Restore a prior version into the draft and publish it (FR-B-6)."""
         snapshot = self.get_version(dashboard_id, version)
         if snapshot is None:
@@ -320,7 +356,7 @@ class DashboardStore:
             update={"version": next_version, "updated_at": utcnow_iso()}
         )
         self.save_draft(restored, preserve_version=False)
-        published = self.publish(dashboard_id)
+        published = self.publish(dashboard_id, by=by, restored_from=version)
         log.info(
             "dashboard_rolled_back",
             dashboard_id=dashboard_id,

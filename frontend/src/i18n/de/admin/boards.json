@@ -5,5 +5,9 @@
   "admin.boards.showingNow": "{name} wird gerade angezeigt",
   "admin.boards.proposal": "Änderungen des Assistenten zur Prüfung",
   "admin.boards.delete": "Board löschen",
-  "admin.boards.share": "Teilen…"
+  "admin.boards.share": "Teilen…",
+  "admin.boards.duplicate": "Duplizieren",
+  "admin.boards.copying": "{name} wird kopiert…",
+  "admin.boards.copied": "{name} erstellt. Es bleibt ein Entwurf, bis du es veröffentlichst.",
+  "admin.boards.copyFailed": "Das Board ließ sich nicht kopieren: {error}"
 }

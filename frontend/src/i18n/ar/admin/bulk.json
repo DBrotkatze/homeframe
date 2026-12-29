@@ -1,0 +1,20 @@
+{
+  "admin.bulk.region": "تغيير عدة شاشات",
+  "admin.bulk.hint": "حدّد الشاشات لتغييرها كلها مرة واحدة.",
+  "admin.bulk.ticked": "{count, plural, zero {لا شاشات محددة} one {شاشة واحدة محددة} two {شاشتان محددتان} few {# شاشات محددة} many {# شاشة محددة} other {# شاشة محددة}}",
+  "admin.bulk.tickAll": "{count, plural, zero {لا شيء لتحديده} one {حدّد الشاشة} two {حدّد الشاشتين} few {حدّد الـ# كلها} many {حدّد الـ# كلها} other {حدّد الـ# كلها}}",
+  "admin.bulk.clear": "إلغاء تحديد الكل",
+  "admin.bulk.tick": "تحديد {name}",
+  "admin.bulk.title": "{count, plural, zero {لا شاشات للتغيير} one {تغيير شاشة واحدة} two {تغيير شاشتين} few {تغيير # شاشات} many {تغيير # شاشة} other {تغيير # شاشة}}",
+  "admin.bulk.what": "ما الذي يتغير",
+  "admin.bulk.kind.night": "ساعات الليل",
+  "admin.bulk.kind.theme": "السمة",
+  "admin.bulk.kind.text": "حجم النص",
+  "admin.bulk.kind.profile": "من يستخدمها",
+  "admin.bulk.theme.follow": "اتباع غرفتها والمنزل",
+  "admin.bulk.profile.hint": "ما يمكن لشخص عند هذه الشاشات فعله. تبقى مهلة الضيف كما هي.",
+  "admin.bulk.apply": "{count, plural, zero {لا شاشات} one {تغيير شاشة واحدة} two {تغيير شاشتين} few {تغيير # شاشات} many {تغيير # شاشة} other {تغيير # شاشة}}",
+  "admin.bulk.applying": "{count, plural, zero {لا شيء} one {جارٍ تغيير شاشة واحدة…} two {جارٍ تغيير شاشتين…} few {جارٍ تغيير # شاشات…} many {جارٍ تغيير # شاشة…} other {جارٍ تغيير # شاشة…}}",
+  "admin.bulk.applied": "{count, plural, zero {لم تتغير أي شاشة.} one {تغيّرت شاشة واحدة.} two {تغيّرت شاشتان.} few {تغيّرت # شاشات.} many {تغيّرت # شاشة.} other {تغيّرت # شاشة.}}",
+  "admin.bulk.someFailed": "{count, plural, zero {لم تتغير أي شاشة.} one {تغيّرت شاشة واحدة.} two {تغيّرت شاشتان.} few {تغيّرت # شاشات.} many {تغيّرت # شاشة.} other {تغيّرت # شاشة.}} لم تتغير: {names}"
+}
