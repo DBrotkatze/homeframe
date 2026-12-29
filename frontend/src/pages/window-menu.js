@@ -34,7 +34,6 @@ import { lazyPart } from '../core/lazy.js';
 import { awayReason, awayWords, houseGate } from './window-away.js';
 import { chip } from './window-parts.js';
 import { linksOf } from '../core/custom-links.js';
-import { featureOn } from '../core/features.js';
 
 /* The Intercom sheet (window-intercom.js: rooms, people, missed calls) is code
  * loaded on demand: opened by a person, fetched ahead in idle time (core/lazy.js). */
