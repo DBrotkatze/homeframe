@@ -20,7 +20,8 @@
  *               cameras, lights, car (default: by context, below)
  *     cameras:  camera names, in order (default: the board's `cameras`)
  *     quick:    tiles for the Quick grid (default: the board's `tiles` that are
- *               not lights, climate or cameras, which have their own sections)
+ *               not climate or cameras, which have their own sections, nor
+ *               lights the Rooms section already switches)
  *     alarm:    an alarm panel entity for the Security section (read-only here)
  *   }
  *   phone: false — the wall face, even on a phone
@@ -119,9 +120,19 @@ export function phoneCameras(config = {}) {
 export function quickTiles(config = {}) {
   if (Array.isArray(config.phone?.quick)) return config.phone.quick;
   const car = new Set(Object.values(config.car ?? {}).filter((v) => typeof v === 'string'));
+  // A light tile is in Quick unless the Rooms section switches every one of
+  // its lights: a room's own board has no house rooms, so its lights are its
+  // tiles, as on the wall (#360).
+  const roomed = phoneLayout(config).sections.includes('rooms')
+    ? new Set((Array.isArray(config.rooms) ? config.rooms : []).flatMap((r) => r?.lights ?? [])) : new Set();
+  const inRooms = (t) => {
+    const ids = t.entities ?? (t.entity ? [t.entity] : []);
+    return ids.length > 0 && ids.every((id) => roomed.has(id));
+  };
   // A tile the board's arrangement pinned (#121) leads here too, whatever its kind.
   // Custom tiles (#42) are not drawn on the phone face in v1.
-  return (config.tiles ?? []).filter((t) => t.kind !== 'custom').filter((t) => t.pinned || !['light', 'climate', 'camera'].includes(t.kind)
+  return (config.tiles ?? []).filter((t) => t.kind !== 'custom').filter((t) => t.pinned
+    || (t.kind === 'light' ? !inRooms(t) : !['climate', 'camera'].includes(t.kind))
     && !(t.kind === 'entity' && car.has(t.entity))
     && !(t.kind === 'cover' && (t.entities ?? [t.entity]).every((id) => String(id).startsWith('cover.garage'))));
 }
