@@ -2252,6 +2252,26 @@ class ChoreService:
         self.refresh()
         return entry
 
+    def game_points(self, person_id: str, points: int, *, cap: int, label: str, ref: str,
+                    approver: str | None) -> int:
+        """A game's points for a kid (#355, games/payouts.py), at most `cap`
+        game points a day in all: what was given (0 once the day's are used).
+        `approver`: the grown-up who set what games pay."""
+        with self._lock:
+            now = self._clock()
+            entries, _carried = self._store.ledger()
+            today = now.date().isoformat()
+            had = sum(e.points for e in entries
+                      if e.kind == "game" and e.person == person_id and e.day == today)
+            given = max(0, min(points, cap - had))
+            if not given:
+                return 0
+            self._append(self._entry(now, person=person_id, points=given, kind="game",
+                                     ref=ref, label=label, by=f"game:{ref}",
+                                     approved_by=approver))
+        self.refresh()
+        return given
+
     def save_setup(self, setup: ChoreSetup) -> ChoreSetup:
         with self._lock:
             earlier = self._store.setup().chores

@@ -92,5 +92,6 @@
   "admin.featureAdds.guest_wifi.home_assistant": "A password your router changes, read from Home Assistant each time the card opens.",
   "admin.featureAdds.energy_screens.car_integration": "\"The car is done charging\" on the screens.",
   "admin.featureAdds.library_rows.overseerr": "A Coming soon tab with what was requested and is on its way.",
-  "admin.featureAdds.internet_time.ha_companion_app": "The heads-up on the kid's phone before their internet goes off."
+  "admin.featureAdds.internet_time.ha_companion_app": "The heads-up on the kid's phone before their internet goes off.",
+  "admin.featureAdds.party_games.home_assistant": "Household trivia's questions about your rooms and lights."
 }

@@ -251,7 +251,8 @@ BETA = {"tablet_app", "tablet_presence", "eink_displays", "esp_touchscreens",
         "music_follow", "kids_drawings", "trash_day", "pets_fed", "inbox_wall", "screen_sound",
         "custom_tiles", "live_tv", "sports", "packages",
         "house_guide", "library_rows", "event_leave_by", "allowance_money", "guest_wifi",
-        "air_quality", "sensor_chores", "energy_screens", "internet_time"}
+        "air_quality", "sensor_chores", "energy_screens", "internet_time",
+        "party_games"}
 
 
 def test_every_feature_declares_its_maturity() -> None:

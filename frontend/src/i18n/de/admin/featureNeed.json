@@ -166,5 +166,6 @@
   "admin.featureNeed.library_rows.jellyfin": "Homeframe baut die Reihen aus deinem Jellyfin- oder Emby-Server (seine Adresse und sein API-Schlüssel, einmal eingestellt unter Einstellungen → Verbindungen).",
   "admin.featureNeed.library_rows.overseerr": "Verbinde Jellyseerr oder Overseerr, um zu sehen, was kommt.",
   "admin.featureNeed.internet_time.home_assistant": "Die Geräte und Schalter deines Routers kommen über Home Assistant.",
-  "admin.featureNeed.internet_time.ha_companion_app": "Installiere die Home-Assistant-App auf dem Handy des Kindes für die Vorwarnung."
+  "admin.featureNeed.internet_time.ha_companion_app": "Installiere die Home-Assistant-App auf dem Handy des Kindes für die Vorwarnung.",
+  "admin.featureNeed.party_games.home_assistant": "Räume und Lichter kommen aus Home Assistant."
 }
