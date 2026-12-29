@@ -86,5 +86,6 @@
   "admin.featureName.event_leave_by": "Losfahren für Termine",
   "admin.featureName.air_quality": "Luftqualität, Pollen und UV",
   "admin.featureName.sensor_chores": "Aufgaben von Sensoren",
-  "admin.featureName.energy_screens": "Energie auf den Bildschirmen"
+  "admin.featureName.energy_screens": "Energie auf den Bildschirmen",
+  "admin.featureName.game_mode": "Spielmodus und „Spielt gerade“"
 }

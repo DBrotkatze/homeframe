@@ -86,5 +86,6 @@
   "admin.featureName.air_quality": "جودة الهواء وحبوب اللقاح والأشعة فوق البنفسجية",
   "admin.featureName.packages": "الطرود",
   "admin.featureName.sensor_chores": "مهام تنشئها المستشعرات",
-  "admin.featureName.energy_screens": "الطاقة على الشاشات"
+  "admin.featureName.energy_screens": "الطاقة على الشاشات",
+  "admin.featureName.game_mode": "وضع الألعاب ومن يلعب الآن"
 }

@@ -1080,5 +1080,11 @@
   "packages.tile.coming": "{count} في الطريق اليوم",
   "packages.tile.delivered": "سُلِّم {count}",
   "packages.tile.onTheWay": "{count} في الطريق",
-  "packages.tile.none": "لا شيء اليوم"
+  "packages.tile.none": "لا شيء اليوم",
+  "playing.title": "من يلعب الآن",
+  "playing.line": "{person}: {game} على {console}",
+  "playing.lineNoGame": "{person} على {console}",
+  "playing.lineNobody": "{game} على {console}",
+  "playing.lineOn": "{console} يعمل",
+  "playing.since": "منذ {time}"
 }

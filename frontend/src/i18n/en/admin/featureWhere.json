@@ -86,5 +86,6 @@
   "admin.featureWhere.guest_wifi": "Settings → On its own → The guests' Wi-Fi",
   "admin.featureWhere.air_quality": "Settings → Calendars & weather → Air, pollen and UV",
   "admin.featureWhere.sensor_chores": "Household → Chores → Chores made by sensors",
-  "admin.featureWhere.energy_screens": "Household → Energy"
+  "admin.featureWhere.energy_screens": "Household → Energy",
+  "admin.featureWhere.game_mode": "Features → Game mode and playing now; Screens → the TV → Game mode"
 }

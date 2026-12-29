@@ -2715,6 +2715,26 @@ features:
         user_explanation: The sensors come from Home Assistant, such as a plant sensor, a litter box, a water filter or a dishwasher.
         when_missing: No chores are made by sensors. A sensor that stops answering changes nothing until it answers again.
 
+  - id: game_mode
+    name: Game mode and playing now
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested with stand-ins for Home Assistant; not yet run with a real console in a real house. Playing now and game mode read the consoles set up for console time, and a game's name only when the console's integration gives one. If a scene does not come on, is not put back as it was, or an alert waits that should not, tell us on GitHub which console and integration it was."
+    standalone: "no"
+    summary: See who is playing what on the consoles, on the walls, the People sheet and the admin's TV page. Per TV, a game mode dims the lights, sets an HDMI switch and holds alerts that can wait while a console in the room plays, and puts it all back as it was when the game stops. Rules can start on a game starting or stopping. Off until you turn it on.
+    devices: [wall, tablet, phone, tv, admin]
+    builds_on: [chores]
+    enable:
+      admin: "Features → Game mode and playing now; Screens → the TV → Game mode"
+    help_article: game-mode
+    depends_on:
+      - id: home_assistant
+        required: true
+        user_explanation: The consoles, the lights and the HDMI switch come from Home Assistant, such as a PlayStation or Xbox integration, or a smart plug a console is plugged into.
+        when_missing: Nothing is shown and nothing changes. A console that stops answering reads as off.
+
   - id: pets_fed
     name: Pets and Pets fed
     tier: optional

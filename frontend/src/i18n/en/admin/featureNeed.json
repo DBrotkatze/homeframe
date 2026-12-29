@@ -162,5 +162,6 @@
   "admin.featureNeed.air_quality.air_sensors": "Add an air quality, pollen or UV integration in Home Assistant (AirNow, Google Pollen, OpenUV), or a PM2.5 or CO2 sensor.",
   "admin.featureNeed.sensor_chores.home_assistant": "The sensors come from Home Assistant, such as a plant sensor, a litter box, a water filter or a dishwasher.",
   "admin.featureNeed.energy_screens.ha_energy": "Set up Home Assistant's energy dashboard first, with your grid, and solar or a battery if you have them.",
-  "admin.featureNeed.energy_screens.car_integration": "Add your car's or charger's integration in Home Assistant."
+  "admin.featureNeed.energy_screens.car_integration": "Add your car's or charger's integration in Home Assistant.",
+  "admin.featureNeed.game_mode.home_assistant": "The consoles, the lights and the HDMI switch come from Home Assistant, such as a PlayStation or Xbox integration, or a smart plug a console is plugged into."
 }
