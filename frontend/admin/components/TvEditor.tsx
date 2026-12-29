@@ -44,7 +44,7 @@ const LAYOUTS = ['frame', 'panel', 'minimal'];
 const OPTION = 'flex cursor-pointer rounded-(--radius-chip) border border-rule bg-paper-2 px-sm py-xs text-start text-ink [font:inherit] focus-visible:[box-shadow:var(--ring-offset)] focus-visible:outline-none aria-pressed:border-accent aria-pressed:shadow-[inset_0_0_0_1px_var(--color-accent)]';
 
 /** The info card's lines, by id; each one's label is admin.tv.info.<id> (said when drawn, in the admin's language). */
-const INFO = ['people', 'doors', 'dogs', 'packages', 'laundry', 'timers', 'now_playing', 'alerts', 'leave_by', 'sun', 'alarms', 'tomorrow', 'trash'];
+const INFO = ['people', 'doors', 'dogs', 'packages', 'laundry', 'timers', 'now_playing', 'alerts', 'leave_by', 'sun', 'alarms', 'tomorrow', 'trash', 'energy'];
 /**
  * One-press buttons the server runs from this TV's own entities (backend tv/actions.py): id
  * (its label is admin.tv.quick.<id>), default icon. "Your script's action" passes any name to the house's own one-press

@@ -104,7 +104,8 @@ describe('a phone', () => {
   it('leads its Quick grid with a pinned tile of any kind', () => {
     const config = { tiles: [{ kind: 'light', label: 'Lights', pinned: true }, { kind: 'fan', label: 'Fan' }] };
     expect(quickTiles(config).map((t) => t.label)).toEqual(['Lights', 'Fan']);
-    expect(quickTiles({ tiles: [{ kind: 'light', label: 'Lights' }] })).toEqual([]);
+    const rooms = [{ label: 'Den', lights: ['light.den'] }];
+    expect(quickTiles({ rooms, tiles: [{ kind: 'light', label: 'Lights', entity: 'light.den' }] })).toEqual([]);
   });
 });
 

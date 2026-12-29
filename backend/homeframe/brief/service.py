@@ -367,6 +367,17 @@ class BriefService:
             packages = None
         if packages:
             brief["packages"] = packages
+        # Yesterday's power against a normal day, and the solar made (energy/, #347),
+        # when the feature is on and Home Assistant's statistics say it.
+        try:
+            from homeframe.energy.service import energy_of
+
+            energy = await energy_of(self._ctx).for_brief()
+        except Exception as exc:  # noqa: BLE001 - a brief without energy is still a brief
+            log.info("brief_energy_failed", error=str(exc))
+            energy = None
+        if energy:
+            brief["energy"] = energy
         return brief
 
     async def _house_trip(self) -> dict[str, Any] | None:

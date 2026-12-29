@@ -76,5 +76,6 @@
   "admin.nav.design.tab.night.label": "Night",
   "admin.nav.household.tab.trash.label": "Trash day",
   "admin.nav.automations.tab.moments.label": "Ready-made",
-  "admin.nav.settings.tab.language.label": "Language and units"
+  "admin.nav.settings.tab.language.label": "Language and units",
+  "admin.nav.household.tab.energy.label": "Energy"
 }

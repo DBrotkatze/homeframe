@@ -85,5 +85,6 @@
   "admin.featureName.house_guide": "Hausanleitung",
   "admin.featureName.event_leave_by": "Losfahren für Termine",
   "admin.featureName.air_quality": "Luftqualität, Pollen und UV",
-  "admin.featureName.sensor_chores": "Aufgaben von Sensoren"
+  "admin.featureName.sensor_chores": "Aufgaben von Sensoren",
+  "admin.featureName.energy_screens": "Energie auf den Bildschirmen"
 }

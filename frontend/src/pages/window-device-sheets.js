@@ -14,6 +14,7 @@ import { friendlyName } from '../core/format.js';
 import { t as tr } from '../core/i18n.js';
 import { chip, chips, label, row, rowLevel, rowName, rows, sheetNote, stateWords } from './window-parts.js';
 import { bigValue } from './window-sheet-values.js';
+import { carText, hintText, percentText, powerText, todayText } from './window-energy.js';
 
 const call = (live, domain, service, entityId, serviceData = {}) =>
   live.callService?.(domain, service, { target: { entity_id: entityId }, serviceData });
@@ -162,24 +163,63 @@ const money = (value, currency) => {
   return n.toFixed(2);
 };
 
-/** Today and this week, from Home Assistant's energy dashboard (`/api/ha/energy/summary`). */
-export function energySheet(summaryOf) {
+/**
+ * Today and this week, from Home Assistant's energy dashboard
+ * (`/api/ha/energy/summary`). With Energy on the screens on (#347,
+ * `/api/energy/now`), the power now leads: the house's use, solar, what goes
+ * to the grid, the home battery, today against a normal day, a good time to
+ * run the dishwasher or laundry and the car done charging, each row only
+ * when it is known.
+ */
+export function energySheet(summaryOf, nowOf = () => null) {
   const big = bigValue();
   const weekLevel = rowLevel();
   const week = row([rowName(tr('tiles.energy.week')), weekLevel], ['hd-win__row--solo']);
+  const live = (name) => {
+    const level = rowLevel();
+    const node = row([rowName(tr(name)), level], ['hd-win__row--solo']);
+    node.hidden = true;
+    return { node, level };
+  };
+  const nowRow = live('energy.sheet.now');
+  const solarRow = live('energy.sheet.solar');
+  const exportRow = live('energy.sheet.export');
+  const batteryRow = live('energy.sheet.battery');
+  const todayNote = sheetNote('');
+  const hintNote = sheetNote('');
+  const carNote = sheetNote('');
   const note = sheetNote('');
+  const show = (one, text) => {
+    one.node.hidden = !text;
+    setText(one.level, text);
+  };
   return {
     title: tr('tiles.energy.title'),
     icon: 'flash',
-    sections: [label(tr('tiles.energy.today')), big.root, rows([week]), note],
+    sections: [
+      rows([nowRow.node, solarRow.node, exportRow.node, batteryRow.node]), hintNote, carNote,
+      label(tr('tiles.energy.today')), big.root, todayNote, rows([week]), note,
+    ],
     paint() {
       const summary = summaryOf();
+      const now = nowOf();
       const configured = Boolean(summary?.configured);
       const unit = summary?.consumption?.unit ?? 'kWh';
       setText(big.value, configured ? kwh(summary.consumption?.today, unit) : '—');
       setText(big.caption, configured ? money(summary.cost?.today, summary.cost?.currency) : '');
       setText(weekLevel, configured ? [kwh(summary.consumption?.week, unit), money(summary.cost?.week, summary.cost?.currency)].filter(Boolean).join(' · ') : '—');
       setText(note, summary && !configured ? tr('tiles.energy.notSetUp') : '');
+      const on = Boolean(now?.on);
+      const power = on ? now.power ?? {} : {};
+      show(nowRow, powerText(power.house));
+      show(solarRow, powerText(power.solar));
+      show(exportRow, power.export > 0 ? powerText(power.export) : '');
+      show(batteryRow, on ? percentText(now.battery?.percent) : '');
+      for (const [node, text] of [[todayNote, on ? todayText(now.today) : ''], [hintNote, on ? hintText(now.hint) : ''],
+        [carNote, on ? carText(now.car) : '']]) {
+        node.hidden = !text;
+        setText(node, text);
+      }
     },
   };
 }

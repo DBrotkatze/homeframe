@@ -6,6 +6,7 @@
 
 import { alertLine, alertsOf } from '../core/weather-alerts.js';
 import { airLines } from './window-air.js';
+import { energyLines } from './window-energy.js';
 import { previewPins } from '../runtime/preview-pins.js';
 import { settleRepaint } from '../core/motion.js';
 import { el, setText } from '../core/dom.js';
@@ -162,6 +163,9 @@ export function installGlance(w) {
     const packages = packagesLine(getPackages());
     const packagesEntry = packages ? ['package', packages.text] : null;
     if (packagesEntry) out.push(packagesEntry);
+    // Energy on the screens (#347): the car done charging and a good time to run
+    // the dishwasher or laundry while they hold; in the morning, yesterday's use.
+    for (const entry of energyLines(w.energyNow, morning ? w.brief?.energy : null).slice(0, w.roomy() ? 2 : 1)) out.push(entry);
     // Tonight's dinner from the meal plan (window-meals.js), morning and evening.
     for (const text of w.mealLines?.(morning) ?? []) out.push(['food', text]);
     // What this room is playing leads the lines, at rest too.
@@ -355,6 +359,7 @@ export function installGlance(w) {
     const got = await w.live.api.leaveBy();
     w.leave = Array.isArray(got) ? got : [];
     await w.refreshPackages?.();
+    if (typeof w.live.api?.energyNow === 'function') w.energyNow = await w.live.api.energyNow();
     paintLines(w.live.states);
     paintQuiet(w.live.states);
   }

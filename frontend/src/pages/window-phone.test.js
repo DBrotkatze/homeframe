@@ -68,9 +68,23 @@ describe('the phone face', () => {
       { kind: 'timer', entity: 'timer.k' }, { kind: 'media', entity: 'media_player.k' },
       { kind: 'entity', entity: 'sensor.car_battery' }, { kind: 'cover', entities: ['cover.blind'] },
     ];
-    const kinds = quickTiles({ tiles, car: { battery: 'sensor.car_battery' } }).map((t) => t.kind);
+    const rooms = [{ label: 'A', lights: ['light.a'] }];
+    const kinds = quickTiles({ tiles, rooms, car: { battery: 'sensor.car_battery' } }).map((t) => t.kind);
     expect(kinds).toEqual(['timer', 'media', 'cover']);
     expect(quickTiles({ tiles, phone: { quick: [] } })).toEqual([]);
+  });
+
+  it("shows a room board's lights in Quick, as the wall does (#360)", () => {
+    const lights = { kind: 'light', label: 'Lights', entity: 'light.a', entities: ['light.a', 'light.b'] };
+    // A room's own board: no house rooms, so its light tile is its lights.
+    expect(quickTiles({ tiles: [lights] })).toEqual([lights]);
+    // Rooms switches only one of them: the tile stays.
+    expect(quickTiles({ tiles: [lights], rooms: [{ label: 'A', lights: ['light.a'] }] })).toEqual([lights]);
+    // Rooms switches them all: Rooms is where they are.
+    expect(quickTiles({ tiles: [lights], rooms: [{ label: 'A', lights: ['light.a', 'light.b'] }] })).toEqual([]);
+    // An away phone has no Rooms section: the tile is its only switch.
+    const away = { tiles: [lights], rooms: [{ label: 'A', lights: ['light.a', 'light.b'] }], phone: { context: 'away' } };
+    expect(quickTiles(away)).toEqual([lights]);
   });
 
   it('says who is home in words', () => {

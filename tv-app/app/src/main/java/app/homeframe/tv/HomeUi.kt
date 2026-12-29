@@ -677,9 +677,11 @@ fun AtHome(cfg: TvConfig, look: Look, states: Map<String, EntityState>, guest: B
     // packages (#348) as the server reads them; in place of the house's packages entity when sent
     val packages = InfoPanel.packages(Repo.bundle.collectAsState().value.packages, cfg.info_panel)
     val shown = if (packages != null) cfg.info_panel - "packages" else cfg.info_panel
+    // energy (#347): the car done charging, a good time to run the dishwasher; only when ticked
+    val energy = InfoPanel.energy(Repo.bundle.collectAsState().value.energy, cfg.info_panel)
     // a followed team on now or playing today (#311, Sports.kt), from the server
     val sport = if (cfg.show_sports) sportsLines() else emptyList()
-    val lines = (listOfNotNull(official, packages?.takeIf { it.alert }, trash, rainSoon) + sport + listOfNotNull(packages?.takeIf { !it.alert }) +
+    val lines = (listOfNotNull(official, packages?.takeIf { it.alert }, trash, energy, rainSoon) + sport + listOfNotNull(packages?.takeIf { !it.alert }) +
         InfoPanel.lines(shown, states, guest, cfg, Prefs.room) + listOfNotNull(tomorrow)).take(max)
     if (lines.isEmpty()) return
     Column(Modifier.width(380.dp).glass(look).padding(22.dp, 18.dp)) {

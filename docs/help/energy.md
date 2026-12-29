@@ -14,6 +14,8 @@ Then add the tile: Rooms → open a room → **Tiles & scenes**, and press **+ E
 
 For the power the house (or one plug) uses right now, add its power sensor with **Add a device**. It becomes a **Power now** tile. See [Tiles for any device](tiles-for-any-device.md).
 
+For the power now, solar, the home battery, a good time to run the dishwasher and the car done charging, turn on [Energy on the screens](energy-on-screens.md).
+
 ## How Homeframe finds it
 
 Homeframe reads the energy settings and statistics from Home Assistant.

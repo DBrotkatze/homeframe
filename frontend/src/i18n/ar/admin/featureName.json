@@ -85,5 +85,6 @@
   "admin.featureName.event_leave_by": "موعد المغادرة للأحداث",
   "admin.featureName.air_quality": "جودة الهواء وحبوب اللقاح والأشعة فوق البنفسجية",
   "admin.featureName.packages": "الطرود",
-  "admin.featureName.sensor_chores": "مهام تنشئها المستشعرات"
+  "admin.featureName.sensor_chores": "مهام تنشئها المستشعرات",
+  "admin.featureName.energy_screens": "الطاقة على الشاشات"
 }

@@ -36,6 +36,7 @@ import { activityApi } from './api/activity';
 import { messagesApi } from './api/messages';
 import { momentsApi } from './api/moments';
 import { airApi } from './api/air';
+import { energyApi } from './api/energy';
 import { integrationsApi } from './api/integrations';
 import { themesApi } from './api/themes';
 import { packagesApi } from './api/packages';
@@ -95,6 +96,7 @@ export const api = {
   ...messagesApi,
   ...momentsApi,
   ...airApi,
+  ...energyApi,
   ...integrationsApi,
   ...themesApi,
   ...packagesApi,
@@ -164,6 +166,8 @@ export type {
 } from './api/permissions';
 export type { FoundDoorbell, GuestWifiBody, GuestWifiView, MomentSettings, MomentsOverview, WifiSecurity, WifiWords } from './api/moments';
 export type { AirMeasure, AirNotice, AirOverview, AirRole, AirSensor, AirSettings } from './api/air';
+export type { EnergyFound, EnergyNow, EnergyOverview, EnergyRole, EnergySettings } from './api/energy';
+export { ENERGY_ROLES } from './api/energy';
 export type {
   DeliveryPerson, Integration, IntegrationCompat, IntegrationPower, IntegrationProblem, IntegrationState, IntegrationsView,
 } from './api/integrations';

@@ -160,5 +160,7 @@
   "admin.featureNeed.event_leave_by.bermuda": "Mit Raumerkennung sagen dir die Bildschirme in deiner Nähe, wann du losmusst.",
   "admin.featureNeed.guest_wifi.home_assistant": "Wähle eine Home-Assistant-Entität mit dem Gästepasswort, dann hat die Karte immer das aktuelle.",
   "admin.featureNeed.air_quality.air_sensors": "Füge in Home Assistant eine Integration für Luftqualität, Pollen oder UV hinzu (AirNow, Google Pollen, OpenUV) oder einen PM2.5- oder CO2-Sensor.",
-  "admin.featureNeed.sensor_chores.home_assistant": "Die Sensoren kommen aus Home Assistant, etwa ein Pflanzensensor, ein Katzenklo, ein Wasserfilter oder eine Spülmaschine."
+  "admin.featureNeed.sensor_chores.home_assistant": "Die Sensoren kommen aus Home Assistant, etwa ein Pflanzensensor, ein Katzenklo, ein Wasserfilter oder eine Spülmaschine.",
+  "admin.featureNeed.energy_screens.ha_energy": "Richte zuerst das Energie-Dashboard von Home Assistant ein, mit deinem Netz und, falls vorhanden, Solar oder einer Batterie.",
+  "admin.featureNeed.energy_screens.car_integration": "Füge in Home Assistant die Integration deines Autos oder deiner Wallbox hinzu."
 }

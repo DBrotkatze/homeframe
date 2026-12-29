@@ -10,6 +10,7 @@ A brief is a dict, the same one a wall, a phone and a TV are sent:
       "leave_by": [{"at", "at_ms", "event", "minutes", "name"}],
       "sleep":    {"minutes"},
       "notes":    ["Call the plumber"],
+      "energy":   {"used_kwh", "normal_kwh", "band", "percent", "solar_kwh"},  # yesterday's
     }
 
 A screen in a room with several people (the bedroom, both of them in bed) is

@@ -76,5 +76,6 @@
   "admin.nav.design.tab.night.label": "Nacht",
   "admin.nav.household.tab.trash.label": "Mülltag",
   "admin.nav.automations.tab.moments.label": "Fertig eingebaut",
-  "admin.nav.settings.tab.language.label": "Sprache und Einheiten"
+  "admin.nav.settings.tab.language.label": "Sprache und Einheiten",
+  "admin.nav.household.tab.energy.label": "Energie"
 }

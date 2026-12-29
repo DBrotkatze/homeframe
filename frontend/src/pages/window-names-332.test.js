@@ -45,13 +45,13 @@ const quickNames = (root) => [...root.querySelectorAll('.hd-ph__tile .hd-win__ti
 describe('the phone Quick grid on a room’s board', () => {
   it('says "TV" and "Fan", not the room again', async () => {
     const root = await mount({ face: 'phone' });
-    // Lights have the rooms card on a phone; the grid holds the rest.
-    expect(quickNames(root)).toEqual(['TV', 'Fan']);
+    // A room's board has no house rooms: its lights are in the grid, as on the wall (#360).
+    expect(quickNames(root)).toEqual(['TV', 'Lights', 'Fan']);
   });
 
   it('keeps every name whole where the tiles are in no one area', async () => {
     const root = await mount({ face: 'phone', registry: {} });
-    expect(quickNames(root)).toEqual(['Den TV', 'Den Fan']);
+    expect(quickNames(root)).toEqual(['Den TV', 'Den lights', 'Den Fan']);
   });
 });
 

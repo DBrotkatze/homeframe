@@ -85,5 +85,6 @@
   "admin.featureWhere.event_leave_by": "قائمة الميزات؛ الأشخاص ← شخص ← متقدم ← تقويماته",
   "admin.featureWhere.guest_wifi": "الإعدادات → من تلقاء نفسه → واي فاي الضيوف",
   "admin.featureWhere.air_quality": "الإعدادات → التقويمات والطقس → الهواء وحبوب اللقاح والأشعة فوق البنفسجية",
-  "admin.featureWhere.sensor_chores": "الأسرة → المهام المنزلية → مهام تنشئها المستشعرات"
+  "admin.featureWhere.sensor_chores": "الأسرة → المهام المنزلية → مهام تنشئها المستشعرات",
+  "admin.featureWhere.energy_screens": "الأسرة → الطاقة"
 }

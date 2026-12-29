@@ -85,5 +85,6 @@
   "admin.featureWhere.event_leave_by": "die Liste der Funktionen; Personen → eine Person → Erweitert → Ihre Kalender",
   "admin.featureWhere.guest_wifi": "Einstellungen → Von selbst → Das WLAN für Gäste",
   "admin.featureWhere.air_quality": "Einstellungen → Kalender & Wetter → Luft, Pollen und UV",
-  "admin.featureWhere.sensor_chores": "Haushalt → Aufgaben → Aufgaben von Sensoren"
+  "admin.featureWhere.sensor_chores": "Haushalt → Aufgaben → Aufgaben von Sensoren",
+  "admin.featureWhere.energy_screens": "Haushalt → Energie"
 }
