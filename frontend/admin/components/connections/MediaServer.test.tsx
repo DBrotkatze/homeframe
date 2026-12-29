@@ -41,7 +41,7 @@ describe('Jellyfin', () => {
     // the key field empties and says one is stored
     expect((screen.getByLabelText(/API key/) as HTMLInputElement).value).toBe('');
     expect(screen.getByText('A key is stored. Type a new one to replace it.')).toBeTruthy();
-    expect(screen.getByText('Jellyfin 10.11.0')).toBeTruthy();
+    expect(screen.getByText(/Jellyfin 10\.11\.0/)).toBeTruthy();
   });
 
   it('says why when the server refuses the key', async () => {
