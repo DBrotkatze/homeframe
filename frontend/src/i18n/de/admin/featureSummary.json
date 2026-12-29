@@ -81,5 +81,6 @@
   "admin.featureSummary.household_report": "Ein privater Bericht für dich, auf diesem Server gespeichert und nie irgendwohin gesendet: welche Bildschirme in den letzten 7 und 30 Tagen an waren, wie oft sich jeder von selbst erholt hat, ob Updates funktioniert haben und welche Funktionen das Haus nutzt. Aus, bis du ihn einschaltest.",
   "admin.featureSummary.remote_access": "Öffne deine Boards und die Verwaltung von überall, über HTTPS.",
   "admin.featureSummary.network_discovery": "Home Assistant, Bildschirme und TVs finden Homeframe von selbst und finden es weiter, auch nachdem sich seine Adresse geändert hat.",
-  "admin.featureSummary.event_leave_by": "„In 10 Min. losfahren“ an den Wänden, am Gesicht der Person und auf dem Fernseher vor einem Termin mit Ort, aus der Fahrzeit mit dem Verkehr gerade; nur für die, die hingehen."
+  "admin.featureSummary.event_leave_by": "„In 10 Min. losfahren“ an den Wänden, am Gesicht der Person und auf dem Fernseher vor einem Termin mit Ort, aus der Fahrzeit mit dem Verkehr gerade; nur für die, die hingehen.",
+  "admin.featureSummary.guest_wifi": "Eine Gäste-WLAN-Karte mit einem Code, mit dem sich das Handy eines Gastes verbindet, auf Gast-Bildschirmen und den Wand-Bildschirmen und Tablets, die du wählst. Nie auf einem Bildschirm, den du nicht gewählt hast, und nie dein Hauptnetz."
 }

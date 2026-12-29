@@ -55,7 +55,8 @@ export interface MomentsOverview {
     at: number | null;
     why: 'settling' | 'never' | 'changed' | 'occupied' | 'no_sensor' | 'empty';
   }[];
-  wifi: { ssid: string; security: WifiSecurity; has_password: boolean } | null;
+  /** The guests' Wi-Fi (backend moments/wifi.py `admin_view`): never the password. */
+  wifi: GuestWifiView | null;
   rooms: { id: string; name: string }[];
   /** Every screen, for ringing just one ("Try it"). */
   screens: { id: string; name: string }[];
@@ -85,6 +86,30 @@ export interface DoorbellTest {
 }
 
 export type WifiSecurity = 'WPA' | 'WEP' | 'nopass';
+/** Who sees the password in words: not Kid or Guest screens, or every screen that shows the card. */
+export type WifiWords = 'household' | 'everyone';
+export interface GuestWifiView {
+  ssid: string;
+  security: WifiSecurity;
+  has_password: boolean;
+  /** The screens (panel ids) that show it besides every Guest screen. */
+  screens: string[];
+  words: WifiWords;
+  /** A Home Assistant entity holding the password; '' for the typed one. */
+  source_entity: string;
+  /** Its feature (`guest_wifi`) is switched on. */
+  on: boolean;
+}
+export interface GuestWifiBody {
+  ssid: string;
+  password?: string;
+  security?: WifiSecurity;
+  /** "This is the guest network": asked whenever the name changes. */
+  guest_network?: boolean;
+  screens?: string[];
+  words?: WifiWords;
+  source_entity?: string;
+}
 
 export const momentsApi = {
   moments: () => request<MomentsOverview>('GET', '/api/moments'),
@@ -104,6 +129,6 @@ export const momentsApi = {
   takeLightsBack: (room: string) =>
     request<MomentsOverview>('POST', `/api/moments/lights/${encodeURIComponent(room)}/take-back`),
   /** `password` undefined keeps the one kept; '' removes it. An empty `ssid` forgets it all. */
-  saveWifi: (body: { ssid: string; password?: string; security: WifiSecurity }) =>
+  saveWifi: (body: GuestWifiBody) =>
     request<MomentsOverview>('PUT', '/api/moments/wifi', body),
 };

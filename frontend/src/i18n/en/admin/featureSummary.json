@@ -81,5 +81,6 @@
   "admin.featureSummary.household_report": "A private report for you, kept on this server and never sent anywhere: which screens were on over the last 7 and 30 days, how often each one recovered by itself, whether updates worked, and which features the house uses. Off until you turn it on.",
   "admin.featureSummary.remote_access": "Open your boards and the admin from anywhere, over HTTPS.",
   "admin.featureSummary.network_discovery": "Home Assistant, screens and TVs find Homeframe by itself, and keep finding it after its address changes.",
-  "admin.featureSummary.event_leave_by": "\"Leave in 10 min\" on the walls, the person's face and the TV before a calendar event with a place, from the drive with traffic now; only for the people going."
+  "admin.featureSummary.event_leave_by": "\"Leave in 10 min\" on the walls, the person's face and the TV before a calendar event with a place, from the drive with traffic now; only for the people going.",
+  "admin.featureSummary.guest_wifi": "A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network."
 }

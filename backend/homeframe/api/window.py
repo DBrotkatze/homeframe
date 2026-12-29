@@ -77,6 +77,16 @@ def _has_teams(ctx: AppContext) -> bool:
         return False
 
 
+def _has_guest_wifi(ctx: AppContext) -> bool:
+    """Whether the guests' Wi-Fi is set and switched on (moments/wifi.py)."""
+    from homeframe.moments import wifi
+
+    try:
+        return wifi.feature_on(ctx) and wifi.configured(ctx)
+    except Exception:  # noqa: BLE001 - the room's tiles do not wait on the Wi-Fi
+        return False
+
+
 async def _inputs(ctx: AppContext, room_id: str) -> dict[str, Any]:
     room = ctx.panels.get_room(room_id)
     area = ctx.registry.get_area(room_id)
@@ -140,6 +150,13 @@ async def _inputs(ctx: AppContext, room_id: str) -> dict[str, Any]:
         sports = Candidate("sports", "sports", "Sports", default=False)
         plan["_objects"].append(sports)
         plan["candidates"].append(sports.to_dict())
+    if _has_guest_wifi(ctx):
+        # The guests' Wi-Fi (#351): one Guest Wi-Fi tile, offered once it is
+        # set, and never picked for anybody. It is drawn only on the screens
+        # that show the card (moments/wifi.py), whatever board it is on.
+        wifi = Candidate("wifi", "wifi", "Guest Wi-Fi", default=False)
+        plan["_objects"].append(wifi)
+        plan["candidates"].append(wifi.to_dict())
     return {
         "name": name,
         "plan": plan,

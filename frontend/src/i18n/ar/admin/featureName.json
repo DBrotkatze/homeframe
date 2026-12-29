@@ -40,6 +40,7 @@
   "admin.featureName.energy": "استهلاك الطاقة",
   "admin.featureName.rules": "القواعد",
   "admin.featureName.guest_board": "لوحة الضيوف",
+  "admin.featureName.guest_wifi": "واي فاي الضيوف",
   "admin.featureName.room_presence": "أين الجميع",
   "admin.featureName.sleep_detection": "النوم والإشغال",
   "admin.featureName.tablet_presence": "أشخاص وحيوانات يراها جهاز لوحي",

@@ -137,6 +137,11 @@ export function installOpen(w) {
       if (tile.page) w.live.navigate?.(tile.page);
       return;
     }
+    if (tile.kind === 'wifi') {
+      // The guests' Wi-Fi card (#351, window-wifi.js), as the menu opens it.
+      w.openPath?.('wifi');
+      return;
+    }
     if (tile.kind === 'pets') {
       void w.feedPets?.();
       return;

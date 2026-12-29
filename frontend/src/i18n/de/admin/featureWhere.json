@@ -81,5 +81,6 @@
   "admin.featureWhere.household_report": "Einstellungen → System → Haushaltsbericht",
   "admin.featureWhere.remote_access": "Einstellungen → Netzwerk & Anmeldung",
   "admin.featureWhere.network_discovery": "an mit Host-Netzwerk oder dem Add-on",
-  "admin.featureWhere.event_leave_by": "die Liste der Funktionen; Personen → eine Person → Erweitert → Ihre Kalender"
+  "admin.featureWhere.event_leave_by": "die Liste der Funktionen; Personen → eine Person → Erweitert → Ihre Kalender",
+  "admin.featureWhere.guest_wifi": "Einstellungen → Von selbst → Das WLAN für Gäste"
 }

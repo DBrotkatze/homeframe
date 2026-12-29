@@ -234,17 +234,26 @@ describe('What Homeframe does on its own', () => {
     await waitFor(() => expect(mocked.takeLightsBack).toHaveBeenCalledWith('hall'));
   });
 
-  it('keeps the Wi-Fi password write-only', async () => {
-    mocked.moments!.mockResolvedValue(overview({ wifi: { ssid: 'Guest', security: 'WPA', has_password: true } }));
-    mocked.saveWifi!.mockResolvedValue(overview({ wifi: { ssid: 'Guests', security: 'WPA', has_password: true } }));
+  it('keeps the Wi-Fi password write-only and asks again that a new name is the guest network', async () => {
+    const kept = { ssid: 'Guest', security: 'WPA' as const, has_password: true, screens: [], words: 'household' as const, source_entity: '', on: true };
+    mocked.moments!.mockResolvedValue(overview({ wifi: kept }));
+    mocked.saveWifi!.mockResolvedValue(overview({ wifi: { ...kept, ssid: 'Guests', screens: ['kitchen-wall'] } }));
     render(<Moments />);
     const name = await screen.findByLabelText('Network name');
     expect((name as HTMLInputElement).value).toBe('Guest');
     expect((screen.getByLabelText(/^Password/) as HTMLInputElement).value).toBe('');
     expect(screen.getByText(/A password is kept/)).toBeTruthy();
     fireEvent.change(name, { target: { value: 'Guests' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save the Wi-Fi' }));
+    const save = screen.getByRole('button', { name: 'Save the Wi-Fi' }) as HTMLButtonElement;
+    // A new name: never the main network, so the admin says it is the guest one first.
+    expect(save.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /This is my guest network/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Kitchen wall' }));
+    fireEvent.click(save);
     // No password typed: the kept one stays (none is sent).
-    await waitFor(() => expect(mocked.saveWifi).toHaveBeenCalledWith({ ssid: 'Guests', security: 'WPA' }));
+    await waitFor(() => expect(mocked.saveWifi).toHaveBeenCalledWith({
+      ssid: 'Guests', security: 'WPA', screens: ['kitchen-wall'], words: 'household',
+      guest_network: true, source_entity: '',
+    }));
   });
 });

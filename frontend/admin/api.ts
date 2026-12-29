@@ -160,7 +160,7 @@ export type {
   NewGrant, OverrideCapability, OverrideEffect, PermissionPerson, PermissionScreen, PermissionsConfig, PermissionsView, ProfileId,
   ProfileOptions, SceneStatus, SceneWhy, SentenceAutomation, VoiceCategory, VoiceOptions, VoiceTablet, VoiceView,
 } from './api/permissions';
-export type { FoundDoorbell, MomentSettings, MomentsOverview, WifiSecurity } from './api/moments';
+export type { FoundDoorbell, GuestWifiBody, GuestWifiView, MomentSettings, MomentsOverview, WifiSecurity, WifiWords } from './api/moments';
 export type {
   DeliveryPerson, Integration, IntegrationCompat, IntegrationPower, IntegrationProblem, IntegrationState, IntegrationsView,
 } from './api/integrations';

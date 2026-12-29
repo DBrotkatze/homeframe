@@ -6,6 +6,8 @@
  * feature is off is simply not drawn, so switching it back on restores it.
  */
 
+import { hasWifiCard } from './wifi-card.js';
+
 /** A tile kind and the feature it belongs to (registry.yaml ids). */
 // A media tile can be a TV as well as a speaker, so it is not gated by music.
 const KIND_FEATURE = {
@@ -15,6 +17,7 @@ const KIND_FEATURE = {
   pets: 'pets_fed',
   sports: 'sports',
   custom: 'custom_tiles',
+  wifi: 'guest_wifi',
 };
 
 let off = null;
@@ -36,6 +39,9 @@ export function featureOn(id) {
 
 /** Whether a board tile is drawn: only when the feature it belongs to is on. */
 export function tileAllowed(tile) {
+  // The Guest Wi-Fi tile (#351) only on a screen that shows the card: a board
+  // shared with the porch's wall must not hand the Wi-Fi to the street.
+  if (tile?.kind === 'wifi' && !hasWifiCard()) return false;
   const feature = KIND_FEATURE[tile?.kind];
   return !feature || featureOn(feature);
 }

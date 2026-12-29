@@ -81,5 +81,6 @@
   "admin.featureWhere.household_report": "الإعدادات → النظام → تقرير البيت",
   "admin.featureWhere.remote_access": "الإعدادات → الشبكة وتسجيل الدخول",
   "admin.featureWhere.network_discovery": "مفعّلة مع شبكة المضيف أو الوظيفة الإضافية",
-  "admin.featureWhere.event_leave_by": "قائمة الميزات؛ الأشخاص ← شخص ← متقدم ← تقويماته"
+  "admin.featureWhere.event_leave_by": "قائمة الميزات؛ الأشخاص ← شخص ← متقدم ← تقويماته",
+  "admin.featureWhere.guest_wifi": "الإعدادات → من تلقاء نفسه → واي فاي الضيوف"
 }
