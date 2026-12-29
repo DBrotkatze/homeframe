@@ -80,5 +80,6 @@
   "admin.featureName.remote_access": "Homeframe unterwegs nutzen",
   "admin.featureName.network_discovery": "Im Netzwerk gefunden",
   "admin.featureName.live_tv": "Live-TV-Kanäle",
-  "admin.featureName.house_guide": "Hausanleitung"
+  "admin.featureName.house_guide": "Hausanleitung",
+  "admin.featureName.event_leave_by": "Losfahren für Termine"
 }

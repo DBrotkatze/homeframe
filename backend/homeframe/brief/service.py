@@ -105,17 +105,17 @@ class BriefService:
             return await self.for_person(entity_id)
         return await self.for_house()
 
-    async def _for_screen(
-        self, room: str | None, *, viewer: str | None, calendars: list[str], weather: str | None
-    ) -> dict[str, Any]:
-        rooms = self._rooms()
-        subjects = []
+    def shown_here(self, room: str | None, *, viewer: str | None) -> list[str]:
+        """Whose brief a screen in `room` shows (its viewer, the people in its
+        room, the kitchen's everyone in the morning); [] for the house's. The
+        leave-by (leave/) shows the same people's."""
         shared = self._everyone_here(room, viewer)
         if shared is not None:
             # The kitchen in the morning: everyone at home's (moments/, #142).
-            subjects = shared
-        for subject in ([] if shared is not None else
-                        assemble.subjects_for_screen(room, viewer=viewer, rooms=rooms)):
+            return shared
+        rooms = self._rooms()
+        subjects = []
+        for subject in assemble.subjects_for_screen(room, viewer=viewer, rooms=rooms):
             record = self._record(subject)
             if assemble.may_show(
                 subject,
@@ -125,6 +125,20 @@ class BriefService:
                 viewer=viewer,
             ):
                 subjects.append(subject)
+        return subjects
+
+    def panel_viewer(self, panel: Any) -> str | None:
+        """The person this screen recognized, if anyone."""
+        presence = getattr(self._ctx, "presence", None)
+        try:
+            return presence.panel_viewer(panel.id) if presence is not None else None
+        except Exception:  # noqa: BLE001 - nobody recognized
+            return None
+
+    async def _for_screen(
+        self, room: str | None, *, viewer: str | None, calendars: list[str], weather: str | None
+    ) -> dict[str, Any]:
+        subjects = self.shown_here(room, viewer=viewer)
         if len(subjects) == 1:
             return await self.for_person(subjects[0], weather=weather)
         if subjects:
@@ -231,6 +245,10 @@ class BriefService:
             sleep=self._state(record.brief.sleep_duration if record else None),
             notes=notes,
         )
+
+    async def hold(self, records: Iterable[Person | None]) -> None:
+        """Ask Home Assistant for these people's brief sensors, once each (leave/ too)."""
+        await self._hold(records)
 
     async def _hold(self, records: Iterable[Person | None]) -> None:
         """Ask Home Assistant for these people's brief sensors, once each."""
@@ -346,6 +364,10 @@ class BriefService:
         except Exception:  # noqa: BLE001
             return None
 
+    def name(self, entity_id: str, record: Person | None) -> str:
+        """What the screens call them: their display name, else Home Assistant's."""
+        return self._name(entity_id, record)
+
     def _name(self, entity_id: str, record: Person | None) -> str:
         if record is not None and record.display_name:
             return record.display_name
@@ -356,6 +378,10 @@ class BriefService:
         state = self._state(entity_id)
         friendly = ((state or {}).get("attributes") or {}).get("friendly_name")
         return friendly or entity_id.split(".", 1)[-1].replace("_", " ").title()
+
+    def rooms(self) -> dict[str, str | None]:
+        """Each household person's room (where is everyone); away is no room."""
+        return self._rooms()
 
     def _rooms(self) -> dict[str, str | None]:
         """Each household person's room (where is everyone); away is no room."""

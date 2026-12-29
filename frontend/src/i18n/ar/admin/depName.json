@@ -68,5 +68,6 @@
   "admin.depName.smart_plug": "مقبس ذكي لشاحن الجهاز اللوحي",
   "admin.depName.builtin_charge_limit": "حد الشحن المدمج في الجهاز اللوحي",
   "admin.depName.eink_device": "شاشة حبر إلكتروني (TRMNL أو ESPHome)",
-  "admin.depName.esp_touch_panel": "شاشة لمس ESP32 صغيرة"
+  "admin.depName.esp_touch_panel": "شاشة لمس ESP32 صغيرة",
+  "admin.depName.waze_route_lookup": "البحث عن المسار في Waze"
 }
