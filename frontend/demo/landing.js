@@ -770,6 +770,12 @@ async function openRoomDrawer(pane, roomId, which) {
     const field = doc && [...doc.querySelectorAll('input')].find((input) => input.value.trim() === name);
     let row = field?.parentElement ?? null;
     while (row && row.querySelectorAll('button[aria-expanded]').length < 2) row = row.parentElement;
+    // A room with a board picks its tiles in the board's editor (#356): its Tiles & scenes is a link there.
+    const editor = which === 1 ? row?.querySelector('a[data-room-tiles]') : null;
+    if (editor) {
+      editor.click();
+      return true;
+    }
     const buttons = row ? [...row.querySelectorAll('button[aria-expanded]')] : [];
     // The first is the starter board (when the room's board is still its own starter), then Tiles & scenes.
     const button = which === 0 ? buttons[0] : buttons[buttons.length >= 3 ? 1 : 0];
