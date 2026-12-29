@@ -44,8 +44,8 @@ describe('games in chores', () => {
     await screen.findByText("The Kids' quiz pays nothing yet.");
     // Only the children have a level.
     expect(screen.queryByLabelText('Quiz level for Alex')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Chore points a right answer'), { target: { value: '2' } });
-    fireEvent.change(screen.getByLabelText('TV minutes for a pass'), { target: { value: '15' } });
+    fireEvent.change(screen.getByLabelText(/^Chore points a right answer/), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/^TV minutes for a pass/), { target: { value: '15' } });
     fireEvent.change(screen.getByLabelText('Quiz level for Robin'), { target: { value: '3' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocks.saveSettings).toHaveBeenCalledWith({ ...nothing, points_per_right: 2, tv_minutes: 15, levels: { local_robin: 3 } }));
@@ -55,7 +55,7 @@ describe('games in chores', () => {
   it('holds an amount to its limits', async () => {
     on(true);
     render(<Games people={people} />);
-    const pass = await screen.findByLabelText('A pass is this much right (%)');
+    const pass = await screen.findByLabelText(/^A pass is this much right/);
     fireEvent.change(pass, { target: { value: '30' } });
     expect(screen.getByText('From 50 to 100.')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);

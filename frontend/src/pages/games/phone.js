@@ -20,6 +20,7 @@ import { gameSocket } from './io.js';
 import { VIEWS } from './catalog.js';
 import { ranked } from './screen.js';
 import { styles } from './sheet.js';
+import * as hg from './parts.js';
 
 const KEY = 'hd.games.player';
 const CODE = /^[A-Z0-9]{4,8}$/;
@@ -71,7 +72,7 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
   let busy = false;
   let askName = false;
 
-  const root = el('main', { class: ['hd-games', 'hd-games--phone'], attrs: { 'data-surface': 'phone' } });
+  const root = hg.frame('main', { class: 'hd-games--phone', attrs: { 'data-surface': 'phone' } });
 
   const keep = (value) => {
     kept = value;
@@ -138,7 +139,7 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
       class: ['hd-input', 'hd-games__input'],
       attrs: { type: 'text', autocomplete: 'nickname', maxlength: '20', 'aria-label': t('games.phone.name'), placeholder: t('games.phone.name'), dir: 'auto' },
     });
-    const go = el('button', { class: ['hd-games__btn', 'is-primary'], attrs: { type: 'submit', disabled: busy }, text: busy ? t('games.phone.joining') : t('games.phone.join') });
+    const go = hg.btn('button', { class: ['is-primary'], attrs: { type: 'submit', disabled: busy }, text: busy ? t('games.phone.joining') : t('games.phone.join') });
     const form = el('form', { class: 'hd-games__form', children: [secret ? null : code, askName || !secret ? name : null, go] });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -155,15 +156,15 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
 
   function lobby(session, you) {
     const parts = [
-      el('p', { class: 'hd-games__big', text: t('games.phone.welcome', { name: you.name }) }),
-      el('p', { class: 'hd-games__sub', text: t(`games.${session.game}.name`) }),
-      el('p', { class: 'hd-games__label', text: t('games.players', { count: session.players.length }) }),
+      hg.big('p', { text: t('games.phone.welcome', { name: you.name }) }),
+      hg.sub('p', { text: t(`games.${session.game}.name`) }),
+      hg.label('p', { text: t('games.players', { count: session.players.length }) }),
       el('ul', { class: 'hd-games__names', children: session.players.map((p) => el('li', { attrs: { dir: 'auto' }, text: p.name })) }),
     ];
     if (session.may_start) {
-      parts.push(el('button', { class: ['hd-games__btn', 'is-primary'], attrs: { type: 'button' }, text: t('games.start'), on: { click: () => conn?.send({ type: 'start' }) } }));
+      parts.push(hg.btn('button', { class: ['is-primary'], attrs: { type: 'button' }, text: t('games.start'), on: { click: () => conn?.send({ type: 'start' }) } }));
     } else {
-      parts.push(el('p', { class: 'hd-games__sub', attrs: { role: 'status' }, text: t('games.phone.waiting') }));
+      parts.push(hg.sub('p', { attrs: { role: 'status' }, text: t('games.phone.waiting') }));
     }
     return parts;
   }
@@ -173,20 +174,20 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
     const place = order.findIndex((p) => p.id === you.id) + 1;
     const mine = order[place - 1];
     const parts = [
-      el('p', { class: 'hd-games__big', text: t('games.phone.score', { score: mine?.score ?? 0 }) }),
-      place ? el('p', { class: 'hd-games__sub', text: t('games.phone.place', { place, count: order.length }) }) : null,
-      session.paid?.points ? el('p', { class: 'hd-games__note', text: t('games.paidPoints', { name: you.name, count: session.paid.points }) }) : null,
-      session.paid?.minutes ? el('p', { class: 'hd-games__note', text: t('games.paidMinutes', { name: you.name, count: session.paid.minutes }) }) : null,
+      hg.big('p', { text: t('games.phone.score', { score: mine?.score ?? 0 }) }),
+      place ? hg.sub('p', { text: t('games.phone.place', { place, count: order.length }) }) : null,
+      session.paid?.points ? hg.note('p', { text: t('games.paidPoints', { name: you.name, count: session.paid.points }) }) : null,
+      session.paid?.minutes ? hg.note('p', { text: t('games.paidMinutes', { name: you.name, count: session.paid.minutes }) }) : null,
     ];
     if (session.may_start) {
-      parts.push(el('button', { class: ['hd-games__btn', 'is-primary'], attrs: { type: 'button' }, text: t('games.again'), on: { click: () => conn?.send({ type: 'start' }) } }));
+      parts.push(hg.btn('button', { class: ['is-primary'], attrs: { type: 'button' }, text: t('games.again'), on: { click: () => conn?.send({ type: 'start' }) } }));
     }
     return parts.filter(Boolean);
   }
 
   function draw() {
-    const parts = [el('h1', { class: 'hd-games__heading', text: t('games.title') })];
-    if (status === 'lost') parts.push(el('p', { class: 'hd-games__status', attrs: { role: 'status' }, text: t('games.lost') }));
+    const parts = [hg.heading('h1', { text: t('games.title') })];
+    if (status === 'lost') parts.push(hg.status('p', { attrs: { role: 'status' }, text: t('games.lost') }));
     if (state && kept) {
       const { session, you, view } = state;
       if (session.phase === 'lobby') parts.push(...lobby(session, you));
@@ -194,17 +195,17 @@ export function createPlayPage({ search = '', storage = globalThis.localStorage,
         const module = VIEWS[session.game];
         if (module) parts.push(module.phone(view, { session, send: (move) => conn?.send({ type: 'move', move }), speak }));
       } else parts.push(...results(session, you));
-      parts.push(el('button', {
-        class: ['hd-games__btn', 'is-quiet'], attrs: { type: 'button' }, text: t('games.phone.leave'),
+      parts.push(hg.btn('button', {
+        class: ['is-quiet'], attrs: { type: 'button' }, text: t('games.phone.leave'),
         on: { click: () => { conn?.send({ type: 'leave' }); conn?.close(); conn = null; keep(null); state = null; status = 'idle'; draw(); } },
       }));
     } else if (kept && status === 'connecting') {
-      parts.push(el('p', { class: 'hd-games__status', attrs: { role: 'status' }, text: t('games.connecting') }));
+      parts.push(hg.status('p', { attrs: { role: 'status' }, text: t('games.connecting') }));
     } else {
-      if (status === 'ended') parts.push(el('p', { class: 'hd-games__note', attrs: { role: 'status' }, text: t('games.phone.ended') }));
-      parts.push(el('p', { class: 'hd-games__sub', text: t('games.phone.title') }), joinForm());
+      if (status === 'ended') parts.push(hg.note('p', { attrs: { role: 'status' }, text: t('games.phone.ended') }));
+      parts.push(hg.sub('p', { text: t('games.phone.title') }), joinForm());
     }
-    if (said) parts.push(el('p', { class: 'hd-games__note is-error', attrs: { role: 'alert' }, text: said }));
+    if (said) parts.push(hg.note('p', { class: 'is-error', attrs: { role: 'alert' }, text: said }));
     root.replaceChildren(...parts);
     root.dataset.phase = state?.session?.phase ?? 'join';
   }

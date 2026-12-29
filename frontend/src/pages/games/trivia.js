@@ -8,6 +8,7 @@
 import { el } from '../../core/dom.js';
 import { formatDate, formatNumber, t } from '../../core/i18n.js';
 import { MARKS, face } from './parts.js';
+import * as hg from './parts.js';
 
 const KINDS = new Set(['mostLights', 'lightsIn', 'mostChores', 'mostPoints', 'birthdayMonth', 'roomCount']);
 
@@ -24,8 +25,7 @@ export function answerText(q, option) {
 }
 
 function answers(q, { mine = null, onPick = null } = {}) {
-  return el(onPick ? 'div' : 'ol', {
-    class: 'hd-games__options',
+  return hg.options(onPick ? 'div' : 'ol', {
     attrs: { role: onPick ? 'group' : null },
     children: q.options.map((option, i) => {
       const cls = ['hd-games__option', `is-mark${i}`,
@@ -50,21 +50,21 @@ export function shared(view, ctx) {
   if (!q) return el('div', { class: 'hd-games__trivia' });
   const total = (ctx.session.players ?? []).length;
   const head = el('div', { class: 'hd-games__head', children: [
-    el('span', { class: 'hd-games__sub', text: t('games.trivia.question', { n: q.n, of: q.of }) }),
+    hg.sub('span', { text: t('games.trivia.question', { n: q.n, of: q.of }) }),
     view.phase === 'question'
       ? el('span', { class: 'hd-games__clock', attrs: { role: 'timer' }, text: t('games.trivia.left', { seconds: q.left }) })
       : null,
   ] });
   const who = view.phase === 'reveal'
-    ? el('ul', { class: 'hd-games__chips', children: (ctx.session.players ?? []).map((p) => el('li', {
-      class: ['hd-games__chip', view.gained?.[p.id] ? 'is-right' : null],
+    ? hg.chips('ul', { children: (ctx.session.players ?? []).map((p) => hg.chip('li', {
+      class: view.gained?.[p.id] ? 'is-right' : null,
       children: [face(p), el('span', { attrs: { dir: 'auto' }, text: p.name }),
         view.gained?.[p.id] ? el('b', { text: `+${formatNumber(view.gained[p.id])}` }) : null],
     })) })
-    : el('p', { class: 'hd-games__sub', text: t('games.trivia.answered', { count: view.answered?.length ?? 0, total }) });
+    : hg.sub('p', { text: t('games.trivia.answered', { count: view.answered?.length ?? 0, total }) });
   return el('div', { class: 'hd-games__trivia', children: [
     head,
-    el('h3', { class: 'hd-games__ask', text: questionText(q) }),
+    hg.ask('h3', { text: questionText(q) }),
     answers(q),
     who,
   ] });
@@ -72,10 +72,10 @@ export function shared(view, ctx) {
 
 export function phone(view, ctx) {
   const q = view?.q;
-  if (!q) return el('div', { class: 'hd-games__mine' });
+  if (!q) return hg.mine('div');
   const parts = [
-    el('p', { class: 'hd-games__sub', text: t('games.trivia.question', { n: q.n, of: q.of }) }),
-    el('p', { class: 'hd-games__ask', text: questionText(q) }),
+    hg.sub('p', { text: t('games.trivia.question', { n: q.n, of: q.of }) }),
+    hg.ask('p', { text: questionText(q) }),
     answers(q, { mine: view.mine ?? null, onPick: (i) => ctx.send({ choice: i, n: q.n }) }),
   ];
   let said = null;
@@ -85,6 +85,6 @@ export function phone(view, ctx) {
   } else if (view.mine !== null && view.mine !== undefined) {
     said = t('games.trivia.waiting');
   }
-  if (said) parts.push(el('p', { class: 'hd-games__said', attrs: { role: 'status' }, text: said }));
-  return el('div', { class: 'hd-games__mine', children: parts });
+  if (said) parts.push(hg.said('p', { attrs: { role: 'status' }, text: said }));
+  return hg.mine('div', { children: parts });
 }

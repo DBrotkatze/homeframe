@@ -20,6 +20,7 @@ import { t } from '../../core/i18n.js';
 import { gameSocket, joinUrl, shortAddress } from './io.js';
 import { VIEWS, optionLabel, optionWords } from './catalog.js';
 import { face } from './parts.js';
+import * as hg from './parts.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -77,11 +78,11 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
   let qrFor = null;
   let qrNode = null;
 
-  const root = el('div', { class: 'hd-games', attrs: { 'data-surface': 'screen' } });
+  const root = hg.frame('div', { attrs: { 'data-surface': 'screen' } });
 
   const send = (msg) => conn?.send(msg);
-  const button = (key, text, onClick, { primary = false, disabled = false } = {}) => el('button', {
-    class: ['hd-games__btn', primary ? 'is-primary' : null],
+  const button = (key, text, onClick, { primary = false, disabled = false } = {}) => hg.btn('button', {
+    class: [primary ? 'is-primary' : null],
     attrs: { type: 'button', disabled }, dataset: { key }, text,
     on: { click: onClick },
   });
@@ -110,9 +111,9 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
       const groups = Object.entries(manifest?.options ?? {}).map(([key, values]) => el('div', {
         class: 'hd-games__choice', attrs: { role: 'group', 'aria-label': optionLabel(key) },
         children: [
-          el('span', { class: 'hd-games__label', text: optionLabel(key) }),
-          el('div', { class: 'hd-games__chips', children: values.map((value) => el('button', {
-            class: ['hd-games__chip', (chosen[key] ?? values[0]) === value ? 'is-on' : null],
+          hg.label('span', { text: optionLabel(key) }),
+          hg.chips('div', { children: values.map((value) => hg.chip('button', {
+            class: (chosen[key] ?? values[0]) === value ? 'is-on' : null,
             attrs: { type: 'button', 'aria-pressed': String((chosen[key] ?? values[0]) === value) },
             dataset: { key: `opt-${key}-${value}` }, text: optionWords(key, value),
             on: { click: () => { chosen = { ...chosen, [key]: value }; draw(); } },
@@ -120,7 +121,7 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
         ],
       }));
       return [
-        el('h3', { class: 'hd-games__heading', text: t(`games.${picked}.name`) }),
+        hg.heading('h3', { text: t(`games.${picked}.name`) }),
         ...groups,
         el('div', { class: 'hd-games__actions', children: [
           button('open', t('games.open'), () => send({ type: 'open', game: picked, options: chosen }), { primary: true }),
@@ -129,14 +130,14 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
       ];
     }
     return [
-      el('h3', { class: 'hd-games__heading', text: t('games.pick') }),
+      hg.heading('h3', { text: t('games.pick') }),
       el('div', { class: 'hd-games__cards', children: (games ?? []).map((g) => el('button', {
         class: ['hd-games__card', g.offered ? null : 'is-off'],
         attrs: { type: 'button', disabled: !g.offered }, dataset: { key: `game-${g.id}` },
         on: { click: () => { picked = g.id; chosen = {}; failed = null; draw(); } },
         children: [
-          el('span', { class: 'hd-games__name', text: t(`games.${g.id}.name`) }),
-          el('span', { class: 'hd-games__sub', text: g.offered ? t(`games.${g.id}.about`) : t('games.notHere') }),
+          hg.name('span', { text: t(`games.${g.id}.name`) }),
+          hg.sub('span', { text: g.offered ? t(`games.${g.id}.about`) : t('games.notHere') }),
         ],
       })) }),
     ];
@@ -145,12 +146,12 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
   function players() {
     const list = session.players ?? [];
     return el('div', { class: 'hd-games__players', children: [
-      el('p', { class: 'hd-games__label', attrs: { role: 'status' }, text: t('games.players', { count: list.length }) }),
-      el('ul', { class: 'hd-games__chips', children: list.map((p) => el('li', {
-        class: ['hd-games__chip', p.here ? null : 'is-away'],
+      hg.label('p', { attrs: { role: 'status' }, text: t('games.players', { count: list.length }) }),
+      hg.chips('ul', { children: list.map((p) => hg.chip('li', {
+        class: [p.here ? null : 'is-away'],
         children: [
           face(p),
-          el('span', { class: 'hd-games__name', attrs: { dir: 'auto' }, text: p.name }),
+          hg.name('span', { attrs: { dir: 'auto' }, text: p.name }),
           p.guest ? el('span', { class: 'hd-games__tag', text: t('games.guest') }) : null,
           p.here ? null : el('span', { class: 'hd-games__tag', text: t('games.away') }),
         ],
@@ -174,8 +175,8 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
     return el('div', { class: 'hd-games__join', children: [
       holder,
       el('div', { class: 'hd-games__joinwords', children: [
-        el('p', { class: 'hd-games__big', text: t('games.join.scan') }),
-        el('p', { class: 'hd-games__sub', text: t('games.join.code', { address: shortAddress(origin), code: session.code }) }),
+        hg.big('p', { text: t('games.join.scan') }),
+        hg.sub('p', { text: t('games.join.code', { address: shortAddress(origin), code: session.code }) }),
         el('p', { class: 'hd-games__typed', attrs: { dir: 'ltr' }, text: session.code }),
       ] }),
     ] });
@@ -183,7 +184,7 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
 
   function drawSession() {
     const name = t(`games.${session.game}.name`);
-    const parts = [el('h3', { class: 'hd-games__heading', text: name })];
+    const parts = [hg.heading('h3', { text: name })];
     if (session.phase === 'lobby') {
       parts.push(qr(), players(), el('div', { class: 'hd-games__actions', children: [
         button('start', t('games.start'), () => send({ type: 'start' }), { primary: true, disabled: !(session.players ?? []).length }),
@@ -201,17 +202,17 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
       const paid = session.paid ?? {};
       const names = Object.fromEntries((session.players ?? []).map((p) => [p.id, p.name]));
       parts.push(
-        el('p', { class: 'hd-games__label', text: t('games.results') }),
-        el('ol', { class: 'hd-games__rows', children: ranked(session.players).map((p) => el('li', {
-          class: 'hd-games__row', children: [
+        hg.label('p', { text: t('games.results') }),
+        hg.rows('ol', { children: ranked(session.players).map((p) => hg.row('li', {
+           children: [
             face(p),
-            el('span', { class: 'hd-games__name', attrs: { dir: 'auto' }, text: p.name }),
-            el('span', { class: 'hd-games__score', text: session.game === 'quiz' ? t('games.quiz.right', { count: p.score ?? 0 }) : t('games.points', { count: p.score ?? 0 }) }),
+            hg.name('span', { attrs: { dir: 'auto' }, text: p.name }),
+            hg.score('span', { text: session.game === 'quiz' ? t('games.quiz.right', { count: p.score ?? 0 }) : t('games.points', { count: p.score ?? 0 }) }),
           ],
         })) }),
         ...Object.entries(paid).flatMap(([id, given]) => [
-          given.points ? el('p', { class: 'hd-games__note', text: t('games.paidPoints', { name: names[id] ?? '', count: given.points }) }) : null,
-          given.minutes ? el('p', { class: 'hd-games__note', text: t('games.paidMinutes', { name: names[id] ?? '', count: given.minutes }) }) : null,
+          given.points ? hg.note('p', { text: t('games.paidPoints', { name: names[id] ?? '', count: given.points }) }) : null,
+          given.minutes ? hg.note('p', { text: t('games.paidMinutes', { name: names[id] ?? '', count: given.minutes }) }) : null,
         ]).filter(Boolean),
         el('div', { class: 'hd-games__actions', children: [
           button('again', t('games.again'), () => send({ type: 'start' }), { primary: true }),
@@ -227,10 +228,10 @@ export function createGameScreen({ pass, socket = gameSocket, origin = globalThi
     const focusKey = root.contains(document.activeElement) ? document.activeElement?.dataset?.key : null;
     const parts = [];
     if (status !== 'open') {
-      parts.push(el('p', { class: 'hd-games__status', attrs: { role: 'status' }, text: t(status === 'lost' ? 'games.lost' : 'games.connecting') }));
+      parts.push(hg.status('p', { attrs: { role: 'status' }, text: t(status === 'lost' ? 'games.lost' : 'games.connecting') }));
     }
     const error = session?.error ?? failed;
-    if (error) parts.push(el('p', { class: 'hd-games__note is-error', attrs: { role: 'alert' }, text: t(`games.error.${error}`) }));
+    if (error) parts.push(hg.note('p', { class: 'is-error', attrs: { role: 'alert' }, text: t(`games.error.${error}`) }));
     if (session) parts.push(...drawSession());
     else if (games) parts.push(...drawPick());
     root.replaceChildren(...parts);
