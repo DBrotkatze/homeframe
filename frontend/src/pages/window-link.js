@@ -28,6 +28,7 @@
  */
 
 import { el, setText } from '../core/dom.js';
+import { isolate } from '../core/format.js';
 import { t } from '../core/i18n.js';
 import { lazySheet } from '../core/lazy.js';
 import { linkHref } from '../core/custom-links.js';
@@ -81,7 +82,8 @@ export function linkRefused(link) {
       el('p', { class: 'hd-link__why', text: t('link.refused.why') }),
       el('p', { class: 'hd-link__label', text: t('link.address') }),
       el('p', { class: 'hd-link__address', text: link.url, attrs: { dir: 'ltr' } }),
-      el('p', { class: 'hd-link__help', text: t('link.refused.help') }),
+      // The product's name isolated: on an Arabic page it is a left-to-right name in a right-to-left sentence.
+      el('p', { class: 'hd-link__help', text: t('link.refused.help', { app: isolate('Home Assistant') }) }),
     ],
   });
 }
