@@ -7,3 +7,11 @@ import type { DashboardSummary } from '../api';
  * server too old to say is a window board, which is all such a server serves.
  */
 export const isWindowBoard = (board: Pick<DashboardSummary, 'kind'>) => board.kind !== 'grid';
+
+/** What a board's editor is showing (#356): its room's tiles and scenes, its settings, or Arrange. */
+export type BoardMode = 'tiles' | 'settings' | 'arrange';
+
+/** A board's editor at one of its modes; the settings are its plain address (`#/design/board/<id>`). */
+export function boardModeHash(id: string, mode: BoardMode): string {
+  return `#/design/board/${encodeURIComponent(id)}${mode === 'settings' ? '' : `/${mode}`}`;
+}

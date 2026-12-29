@@ -25,7 +25,7 @@ A line on the screen's glance, with the weather and the calendar:
 
 Nothing shows on other days.
 
-The same line shows on [e-ink displays](eink-displays.md), under the date, and on the basic view for very old tablets. On a TV it is a line on the info card, for a TV whose editor ticked **Trash day** under **Info panel** (Screens → TVs → the TV). It is off on TVs until you tick it.
+The same line shows on [e-ink displays](eink-displays.md), under the date, and on the basic view for very old tablets. On a TV it is a line on the info card, for a TV whose editor ticked **Trash day** under **Info panel** (Screens → the TV → Home screen). It is off on TVs until you tick it.
 
 ## Holidays
 

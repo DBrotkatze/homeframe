@@ -105,6 +105,21 @@ describe('a screen’s page', () => {
     expect(within(preview).getByRole('button', { name: 'Resting' })).toBeTruthy();
   });
 
+  it('edits what it shows in one place: its room’s board at its tiles, or its own board (#356)', async () => {
+    page();
+    const edit = await screen.findByRole('link', { name: 'Edit what this shows' });
+    // Following its room: the room's board, opened at the room's tiles and scenes.
+    await waitFor(() => expect(edit.getAttribute('href')).toBe('#/design/board/kitchen/tiles'));
+    expect(document.body.textContent).not.toMatch(/picked (somewhere|for its room) else/);
+  });
+
+  it('opens its own board’s settings when it picks one of its own (#356)', async () => {
+    mocks.getPanel.mockResolvedValue({ ...KITCHEN, dashboard_id: 'draft' });
+    page();
+    const edit = await screen.findByRole('link', { name: 'Edit what this shows' });
+    await waitFor(() => expect(edit.getAttribute('href')).toBe('#/design/board/draft'));
+  });
+
   it('wears its room’s theme until it picks its own, with Undo and a way back', async () => {
     mocks.assignTheme.mockResolvedValue({
       house: 'artifact', rooms: { kitchen: 'linen' }, screens: { kitchen: 'artifact' },

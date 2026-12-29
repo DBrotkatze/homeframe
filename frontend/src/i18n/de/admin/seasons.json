@@ -123,5 +123,6 @@
   "admin.seasons.edit": "Bearbeiten",
   "admin.seasons.removeButton": "Entfernen",
   "admin.seasons.save": "Speichern",
-  "admin.seasons.discard": "Änderungen verwerfen"
+  "admin.seasons.discard": "Änderungen verwerfen",
+  "admin.seasons.unsavedWhat": "die Jahreszeiten"
 }

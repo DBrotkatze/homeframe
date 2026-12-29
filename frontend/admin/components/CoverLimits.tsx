@@ -21,6 +21,7 @@ import { api, ApiError, type CoverLimits as Limits, type PositionRange } from '.
 import { Button, Input, Status, Table } from './ui/ad';
 import { Section } from './Shell';
 import { EntityPicker } from './EntityPicker';
+import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 
@@ -112,6 +113,8 @@ export function CoverLimits() {
   };
 
   const dirty = draft !== null && saved !== null && !sameLimits(draft, saved);
+  // Typed limits wait for "Save limits": leaving with one asks (#356).
+  useUnsaved(dirty, t('admin.coverLimits.unsavedWhat'));
   const invalid = draft !== null && (
     draft.default.min >= draft.default.max
     || Object.values(draft.per_entity).some((range) => range.min >= range.max)

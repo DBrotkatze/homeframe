@@ -248,6 +248,24 @@ export function ChipButton({
 }
 
 /**
+ * A form a button opened, brought to where somebody is looking (#331, #356):
+ * scrolled into view and its first field focused when it opens, so the press
+ * visibly did something. RowForm's `reveal`; a form drawn some other way
+ * passes its own box. Wear `hda-surface--reveal` (or its scroll margin) so it
+ * stops clear of the phone's top bar.
+ */
+export function useReveal(box: React.RefObject<HTMLElement | null>, on = true): void {
+  useEffect(() => {
+    if (!on) return;
+    const form = box.current;
+    if (!form) return;
+    form.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() });
+    const first = form.querySelector<HTMLElement>('input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)');
+    first?.focus({ preventScroll: true });
+  }, [box, on]);
+}
+
+/**
  * A form that opens under the row it edits (a screen's settings, an install, a
  * profile): the one box, a heading and a hint, then its fields.
  */
@@ -262,14 +280,7 @@ export function RowForm({ title, hint, inset = false, reveal = false, children, 
   children: ReactNode;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, 'title'>) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!reveal) return;
-    const form = box.current;
-    if (!form) return;
-    form.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() });
-    const first = form.querySelector<HTMLElement>('input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)');
-    first?.focus({ preventScroll: true });
-  }, [reveal]);
+  useReveal(box, reveal);
   return (
     <div ref={box} className={`hda-surface${inset ? ' hda-surface--inset' : ''}${reveal ? ' hda-surface--reveal' : ''} grid grid-cols-1 gap-lg`} {...rest}>
       <div className="grid gap-2xs">

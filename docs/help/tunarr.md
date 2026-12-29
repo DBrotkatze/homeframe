@@ -21,8 +21,8 @@ Homeframe itself only reads Tunarr's guide: about once a minute, and again just 
 
 1. Install Tunarr ([Tunarr's docs](https://tunarr.com/)) and connect it to your Plex, Jellyfin or Emby server there. Make a channel or two in Tunarr.
 2. In Homeframe: **Settings → Connections → Tunarr**, with Tunarr's address (for example `http://tunarr.local:8000`, the address its web page opens at, without `/web`). Homeframe asks Tunarr for its version and only saves the address when Tunarr answers.
-3. The Live TV row is on for every TV once Tunarr has channels. Turn it off for one TV under **Screens → the TV → Extras**, or on the TV under Settings.
-4. The rows on the TV's home screen are Plex, then Live TV, then the apps. Pick any of the six orders for every TV under **Settings → System → TV home screen**. A TV can have its own under **Screens → the TV → Extras → Order of the home screen's rows**, or on the TV under Settings → Row order; **Use the house default** there puts it back on the house's order.
+3. The Live TV row is on for every TV once Tunarr has channels. Turn it off for one TV under **Screens → the TV → Home screen → Extras**, or on the TV under Settings.
+4. The rows on the TV's home screen are Plex, then Live TV, then the apps. Pick any of the six orders for every TV under **Settings → System → TV home screen**. A TV can have its own under **Screens → the TV → Home screen → Extras → Order of the home screen's rows**, or on the TV under Settings → Row order; **Use the house default** there puts it back on the house's order.
 5. For the tile: **Rooms → a room → Tiles & scenes**, and add **On TV now**.
 
 The TVs fetch the channels' logos from Tunarr, and with sound conversion off they play the channels straight from Tunarr too, so the address you give must be one the TVs can reach, not a name only the server knows (a container's name, `localhost`).
@@ -46,7 +46,7 @@ Homeframe reads Tunarr's version (when you save, and when you press Test under S
 
 - **"Tunarr is not answering at that address"**: check the address and port in a browser on the same network. The default port is 8000.
 - **"That address answered, but not as Tunarr"**: the address is another service's. Use the one Tunarr's web page opens at, without `/web`.
-- **No Live TV row**: Tunarr has no channels yet, or the row is off for that TV (Screens → the TV → Extras). A Guest TV does not show it.
+- **No Live TV row**: Tunarr has no channels yet, or the row is off for that TV (Screens → the TV → Home screen → Extras). A Guest TV does not show it.
 - **A channel stays on "Tuning in…"**: the TV cannot reach Tunarr's address, or Tunarr cannot read the file from your media server. Open the channel in Tunarr's own web player to check.
 - **The tile offers no TV**: a channel can only be put on a TV that runs the Homeframe TV app.
 - **A movie channel plays with no sound**: check that [Sound conversion](#sound-conversion) is on. With it off, a movie keeps its own soundtrack, and many TVs can't decode Dolby TrueHD or DTS; Dolby TrueHD can't be read out of Tunarr's direct stream at all. If more than 4 TVs watch at once, the fifth plays with the movie's own sound.

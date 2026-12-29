@@ -9,7 +9,10 @@ import { Appearance } from './Appearance';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, api, type BoardProposal, type DashboardValidation, type VersionSummary } from '../api';
 import { confirmDialog } from './ui/confirm';
-import { Button, Input, Segmented, Select, Status } from './ui/ad';
+import { Button, Input, Segmented, Select, Skeleton, Status } from './ui/ad';
+import { ArrowLeft } from 'lucide-react';
+import { RoomWindow } from './RoomWindow';
+import { boardModeHash, type BoardMode } from '../lib/boards';
 import { since } from './PanelHealth';
 import { DevicePreview, StageStrip, type DeviceKind, type Stage } from './ui/DevicePreview';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
@@ -43,12 +46,7 @@ const previewQuery = (shape: Shape): Record<string, string> => ({
 });
 
 
-/**
- * The bar: three zones on one row at the small density (34px controls, so a
- * laptop fits them) — identity, how you are looking at the board (the zone that
- * scrolls), and the verbs.
- */
-const BAR = 'flex min-h-15 flex-nowrap items-center gap-sm border-b border-rule bg-paper-2 px-lg py-xs max-[1000px]:px-md [&_.hda-btn]:whitespace-nowrap [&_.hda-btn--icon]:w-[34px] [&_.hda-select]:min-h-[34px] [&_.hda-select]:w-auto [&_.hda-select]:max-w-[30ch] [&_.hda-select]:min-w-[9ch] [&_.hda-select]:overflow-hidden [&_.hda-select]:text-ellipsis [&_.hda-select]:whitespace-nowrap [&_.hda-select]:text-sm [&_.hda-segmented]:p-0.5 [&_.hda-segmented>button]:min-h-7 [&_.hda-segmented>button]:px-2.5';
+const boardMode = (value: string | undefined): BoardMode => (value === 'tiles' || value === 'arrange' ? value : 'settings');
 
 /** The board name's width in `ch`: its own length (and the field's padding), within reason. */
 export const nameWidth = (name: string) => Math.max(12, Math.min(40, [...name].length + 4));
@@ -59,7 +57,7 @@ const profileTitle = (profile: DeviceProfile | undefined) =>
   (profile ? t('admin.board.screenSizeTitle', { name: profile.name, width: String(profile.width), height: String(profile.height) }) : t('admin.board.screenSize'));
 
 /** A note in the frame — validate's verdict, the history, what the board is: one line and a list. */
-const NOTE = 'mx-lg mt-xs mb-0 max-w-none items-start justify-between max-[1000px]:mx-md';
+const NOTE = 'm-0 max-w-none items-start justify-between';
 /** Capped, so a board with forty dead entities cannot push the page off the screen. */
 const NOTE_BODY = 'grid max-h-[28vh] min-w-0 flex-[1_1_auto] gap-2xs overflow-auto [&>p]:m-0 [&>p]:flex [&>p]:flex-wrap [&>p]:items-baseline [&>p]:gap-x-sm';
 const NOTE_LIST = 'm-0 flex list-none flex-wrap gap-x-md gap-y-2xs p-0 text-sm';
@@ -74,10 +72,13 @@ export function BoardEditor({
   profiles,
   onClose,
   onOpen,
+  initialMode,
 }: {
   initial: Dashboard;
   profiles: DeviceProfile[];
   onClose: () => void;
+  /** The mode in the address (`#/design/board/<id>/<mode>`): `tiles` from a room or a screen. */
+  initialMode?: string;
   /** Open another board in the editor (a copy just made). */
   onOpen?: (id: string) => void;
 }) {
@@ -100,8 +101,8 @@ export function BoardEditor({
   const [status, setStatus] = useState<{ tone: 'busy' | 'ok' | 'error'; message: string } | null>(null);
   const [validation, setValidation] = useState<DashboardValidation | null>(null);
   const [versions, setVersions] = useState<VersionSummary[] | null>(null);
-  /** Arrange mode (#121) or the board's settings. */
-  const [mode, setMode] = useState<'settings' | 'arrange'>('settings');
+  /** The room's tiles and scenes, the board's settings, or Arrange mode (#121); in the address (#356). */
+  const [mode, setMode] = useState<BoardMode>(boardMode(initialMode));
   /** The glass Arrange mode previews on. */
   const [shape, setShape] = useState<Shape>('board');
   /** Which screens Arrange mode is arranging (#149): all of them, or one shape's own arrangement. */
@@ -128,16 +129,34 @@ export function BoardEditor({
     }
   }, [boardId]);
   useEffect(() => { void loadProposal(); }, [loadProposal]);
-  /** The room whose board this is, for the one button over to its tiles in Rooms (#332). */
-  const [roomId, setRoomId] = useState<string | null>(null);
+  /** The room whose board this is, whose tiles and scenes are picked here too (#356);
+   *  `undefined` until the rooms are read, `null` for a board no room has. */
+  const [roomId, setRoomId] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    // Through a promise, so a missing or failing read only leaves the button on Rooms.
+    // Through a promise, so a missing or failing read only leaves out the Tiles mode.
     Promise.resolve().then(() => api.listRooms())
       .then(({ rooms }) => { if (live) setRoomId(rooms.find((room) => room.board_id === boardId)?.id ?? null); })
-      .catch(() => undefined);
+      .catch(() => { if (live) setRoomId(null); });
     return () => { live = false; };
   }, [boardId]);
+  /** Tiles without a room to pick them for: the settings. */
+  const shownMode: BoardMode = mode === 'tiles' && roomId === null ? 'settings' : mode;
+  /** The Tiles mode, once opened, stays mounted while another mode shows. */
+  const [tilesSeen, setTilesSeen] = useState(mode === 'tiles');
+  /** Another mode: the address says it (Back from elsewhere returns to it), without a new history entry. */
+  const chooseMode = (next: BoardMode) => {
+    setMode(next);
+    if (next === 'tiles') setTilesSeen(true);
+    window.history.replaceState(window.history.state, '', boardModeHash(boardId, next));
+  };
+  /** The room published its tiles: the board here is read again unless it holds changes of its own. */
+  const tilesPublished = () => {
+    setDraftSaved((n) => n + 1);
+    setPublished((n) => n + 1);
+    if (editor.dirty) return;
+    api.getDashboard(boardId).then((board) => editor.replaceDocument(board)).catch(() => undefined);
+  };
   /** What a tile's rule can name, read when Arrange mode first opens. */
   const [named, setNamed] = useState<ArrangeContext | null>(null);
   useEffect(() => {
@@ -334,83 +353,35 @@ export function BoardEditor({
   }, [editor, save]);
 
   return (
-    // Every row of the frame may be narrower than its content (min-w-0): a bar of
-    // controls has a min-content width wider than a laptop, which once pushed the
-    // whole page wider than the window and Publish past its edge.
-    <div className="grid h-full min-h-0 min-w-0 content-start overflow-auto bg-paper text-ink [&>*]:min-w-0">
+    // The normal page's anatomy (#356, ADMIN-UX-PLAN §9.1): Back above the
+    // board's name, the same place and size as a screen's page, inside the
+    // shell, so the menu and ⌘K stay. Every row wraps rather than scrolling
+    // sideways: at a phone's width Save and Publish stay on the screen.
+    <div className="hda-object" data-board-editor="">
+      <a className="hda-back" href="#/design" onClick={(event) => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); void leave(onClose); }}>
+        <ArrowLeft className="hda-flip-rtl" aria-hidden="true" />{t('admin.board.back')}
+      </a>
       {/* Two zones, in the order the questions are asked: what am I editing,
-          what am I doing. The row never wraps: Publish — the one irreversible
-          action here — stays at the end, beside nothing unrelated to it. */}
-      <header className={BAR}>
-        {/* The lead shrinks only to its own content — never under the controls beside it.
-            The name is as wide as it is long (#149: a fixed 9rem cut "Living room
-            window" off on a laptop); past its cap, or squeezed, it ends in an
-            ellipsis and its title says the whole of it. */}
-        <div className="flex flex-[0_1_auto] items-center gap-xs">
-          <Button
-            variant="quiet"
-            size="sm"
-            className="flex-none"
-            onClick={() => void leave(onClose)}
-          >
-            <span className="hda-flip-rtl" aria-hidden="true">←</span> {t('admin.board.back')}
-          </Button>
-
-          <Input
-            className="hda-input--title min-h-[34px] max-w-[22rem] min-w-28 flex-[0_1_auto] text-ellipsis"
-            style={{ width: `${nameWidth(editor.dashboard.name)}ch` }}
-            aria-label={t('admin.board.name')}
-            title={editor.dashboard.name}
-            value={editor.dashboard.name}
-            onChange={(event) => editor.setMeta({ name: event.target.value })}
-          />
-        </div>
-
-        {/* How the board is looked at. Each choice is as wide as its words and
-            gives before anything is cut: squeezed, it ends in an ellipsis (its title
-            says the choice whole). Only under a laptop's width does the zone scroll,
-            with a fade at the trailing edge on the control that is cut off. */}
-        <div className="flex min-w-0 flex-[1_1_auto] items-center gap-xs overflow-x-auto px-xs [scrollbar-width:none] max-[1100px]:[mask-image:linear-gradient(to_right,currentColor_calc(100%-22px),transparent)] [&::-webkit-scrollbar]:hidden [&>*]:flex-[0_1_auto]">
-          <Select
-            value={editor.dashboard.profile_id}
-            onChange={(event) => editor.setMeta({ profile_id: event.target.value })}
-            aria-label={t('admin.board.screenSize')}
-            title={profileTitle(profiles.find((candidate) => candidate.id === editor.dashboard.profile_id))}
-          >
-            {profiles.map((candidate) => (
-              <option key={candidate.id} value={candidate.id}>
-                {candidate.name} · {candidate.width}×{candidate.height}
-              </option>
-            ))}
-          </Select>
-
-          {/* NFR-9: a dashboard is what a room's panel shows, so its theme *is*
-              the per-room theme. `auto` follows the clock. */}
-          <Select
-            value={editor.dashboard.theme ?? 'auto'}
-            onChange={(event) => editor.setMeta({ theme: event.target.value })}
-            aria-label={t('admin.board.theme')}
-            title={t('admin.board.themeTitle', { name: themeLabel(editor.dashboard.theme ?? 'auto') })}
-          >
-            {THEME_NAMES.map((name) => (
-              <option key={name} value={name}>
-                {themeLabel(name)}
-              </option>
-            ))}
-          </Select>
-        </div>
-
-        {/* The verbs keep their size; what the editor says gives first (it wraps to a
-            second line, and past that ends in an ellipsis with its title saying it whole, #183), so a long message never
-            squeezes the name or the theme. */}
-        <div className="ms-auto flex flex-[0_1000_auto] items-center gap-xs [&>.hda-btn]:flex-none">
-          {status ? (
-            <span className="max-w-[26rem] min-w-[8ch] flex-[0_1_auto]" title={status.message}>
-              <Status status={status} className="line-clamp-2 min-h-0 leading-tight break-words" />
-            </span>
-          ) : null}
-          {editor.dirty && !status ? <span className="text-sm whitespace-nowrap text-ink-2">{t('admin.board.unsavedMark')}</span> : null}
-
+          what am I doing. Publish, the one irreversible action here, stays
+          at the end, beside nothing unrelated to it. */}
+      <header className="hda-objhead">
+        {/* The name is as wide as it is long (#149), never wider than the column. */}
+        <Input
+          className="hda-input--title hda-objhead__rename max-w-full min-w-28 text-ellipsis"
+          style={{ width: `${nameWidth(editor.dashboard.name)}ch` }}
+          aria-label={t('admin.board.name')}
+          title={editor.dashboard.name}
+          value={editor.dashboard.name}
+          onChange={(event) => editor.setMeta({ name: event.target.value })}
+        />
+        {status ? (
+          <span className="hda-objhead__status max-w-[26rem] min-w-0" title={status.message}>
+            <Status status={status} className="line-clamp-2 min-h-0 leading-tight break-words" />
+          </span>
+        ) : editor.dirty ? (
+          <span className="hda-objhead__status text-sm whitespace-nowrap text-ink-2">{t('admin.board.unsavedMark')}</span>
+        ) : null}
+        <div className="hda-objhead__actions flex-wrap items-center [&>.hda-btn]:flex-none">
           {/* Icons, because the verbs are on the keyboard (Ctrl+Z) and the bar
               has to stay one row on a laptop; the name is on the button for
               anyone who cannot see the arrow. */}
@@ -465,6 +436,39 @@ export function BoardEditor({
         </div>
       </header>
 
+      {/* How the board is looked at: the screen it is made for and its theme. */}
+      <div className="flex flex-wrap items-center gap-xs">
+          <Select
+            value={editor.dashboard.profile_id}
+            onChange={(event) => editor.setMeta({ profile_id: event.target.value })}
+            className="w-auto min-w-0"
+            aria-label={t('admin.board.screenSize')}
+            title={profileTitle(profiles.find((candidate) => candidate.id === editor.dashboard.profile_id))}
+          >
+            {profiles.map((candidate) => (
+              <option key={candidate.id} value={candidate.id}>
+                {candidate.name} · {candidate.width}×{candidate.height}
+              </option>
+            ))}
+          </Select>
+
+          {/* NFR-9: a dashboard is what a room's panel shows, so its theme *is*
+              the per-room theme. `auto` follows the clock. */}
+          <Select
+            value={editor.dashboard.theme ?? 'auto'}
+            onChange={(event) => editor.setMeta({ theme: event.target.value })}
+            className="w-auto min-w-0"
+            aria-label={t('admin.board.theme')}
+            title={t('admin.board.themeTitle', { name: themeLabel(editor.dashboard.theme ?? 'auto') })}
+          >
+            {THEME_NAMES.map((name) => (
+              <option key={name} value={name}>
+                {themeLabel(name)}
+              </option>
+            ))}
+          </Select>
+      </div>
+
       {proposal && (
         <BoardProposalNote
           proposal={proposal}
@@ -514,19 +518,20 @@ export function BoardEditor({
         />
       )}
 
-      {/* The board's settings beside the signature move (§10.3): the device
-          frame with the board as the screens show it now. */}
-      <main className="hda-split px-lg pt-md pb-xl max-[1000px]:px-md" aria-label={t('admin.board.main')}>
-        <div className="hda-split__main">
-          <div className="mb-sm flex flex-wrap items-center gap-xs">
+      {/* One place for the whole board (#356): its room's tiles and scenes,
+          its settings, and Arrange, beside the signature move (§10.3): the
+          device frame with the board as the screens show it now. */}
+      <section className="grid min-w-0 gap-md" aria-label={t('admin.board.main')}>
+          <div className="flex flex-wrap items-center gap-xs">
             <Segmented
               label={t('admin.arrange.mode')}
-              value={mode}
+              value={shownMode}
               options={[
-                { value: 'settings', label: t('admin.arrange.mode.settings') },
-                { value: 'arrange', label: t('admin.arrange.mode.arrange') },
+                ...(roomId ? [{ value: 'tiles' as const, label: t('admin.arrange.mode.tiles') }] : []),
+                { value: 'settings' as const, label: t('admin.arrange.mode.settings') },
+                { value: 'arrange' as const, label: t('admin.arrange.mode.arrange') },
               ]}
-              onChange={setMode}
+              onChange={chooseMode}
             />
             {mode === 'arrange' && (
               <div className="ms-auto flex flex-wrap items-center gap-xs">
@@ -564,6 +569,17 @@ export function BoardEditor({
               </div>
             )}
           </div>
+          {/* The room's tiles and scenes (RoomWindow.tsx), kept while another mode
+              shows: picks not published yet are not dropped by a look at Arrange. */}
+          {roomId && tilesSeen ? (
+            <div hidden={shownMode !== 'tiles'} data-board-tiles="">
+              <RoomWindow roomId={roomId} onPublished={tilesPublished} />
+            </div>
+          ) : null}
+          {shownMode === 'tiles' && roomId === undefined ? <Skeleton label={t('admin.board.tilesLoading')} /> : null}
+          {shownMode !== 'tiles' && (
+      <div className="hda-split">
+        <div className="hda-split__main">
           {mode === 'arrange' ? (
             <>
             <BoardArrange
@@ -589,15 +605,7 @@ export function BoardEditor({
             />
             </>
           ) : (
-            <>
-              <div className={`hda-note ${NOTE} flex flex-wrap items-center gap-sm`} data-to-rooms="">
-                <span className="min-w-0 flex-[1_1_20rem]">{t('admin.roomWindow.toRoomsNote')}</span>
-                <a className="hda-btn hda-btn--sm" href={roomId ? `#/rooms/${encodeURIComponent(roomId)}/tiles` : '#/rooms'}>
-                  {t('admin.roomWindow.toRooms')}
-                </a>
-              </div>
-              <Appearance dashboard={editor.dashboard} onChange={(patch) => editor.setMeta(patch)} />
-            </>
+            <Appearance dashboard={editor.dashboard} onChange={(patch) => editor.setMeta(patch)} />
           )}
         </div>
         {mode === 'arrange' ? (
@@ -660,7 +668,9 @@ export function BoardEditor({
           </p>
         </aside>
         )}
-      </main>
+      </div>
+          )}
+      </section>
     </div>
   );
 }

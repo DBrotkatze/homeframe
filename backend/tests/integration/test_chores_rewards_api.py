@@ -258,7 +258,7 @@ def test_a_parent_keeps_a_wallet_and_pays_it_out(admin_client, family) -> None:
     setup = admin_client.get("/api/chores/setup").json()
     assert setup["wallets"] == [{"person": family, "active": True, "point_value": 20,
                                  "allowance": 500, "every": "weekly", "day": 5,
-                                 "needs_share": 50}]
+                                 "needs_share": 50, "goal_name": "", "goal_amount": 0}]
     assert (setup["currency"], setup["wallets_on_walls"]) == (None, False)
     assert admin_client.put("/api/chores/setup/wallets/person_nobody", json={
         "person": "person_nobody"}).status_code == 422

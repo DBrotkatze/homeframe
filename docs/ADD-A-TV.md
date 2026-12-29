@@ -73,7 +73,7 @@ follows it: when the port it knows is refused, it tries network debugging on
 switches the TV to 5555, which keeps through a Wi-Fi drop until the next
 restart. If it still can't reach the TV (Wireless debugging turned off, a
 reset, another network), Diagnose says so; turn Wireless debugging back on, or
-press **Connect again** under **Install and manage** on the TV's page to pair
+press **Connect again** under **Device → Install and manage** on the TV's page to pair
 it again.
 
 ## Updating the app
@@ -82,6 +82,22 @@ A Homeframe update brings the TV app it was released with (on a server built
 from source, upload the new `.apk` under **Screens → TV app**). Then press **Update when idle**
 (each TV updates when nobody is watching and it is not on its morning screen)
 or **Update all now**.
+
+## The TV's page
+
+Screens → the TV opens its page, laid out like a wall screen's: **Screens**
+to go back, the TV's name and whether it is working, then five tabs.
+**Look** has the layout, theme, text size, language, background and
+screensaver. **Home screen** has the apps, the information card, what its
+lines read and the extras (Plex rows, row order, bedtime). **Buttons** has the
+room controls, cameras, one-press buttons and alerts while another input is
+on. **Morning and night** has those two screens. **Device** installs and
+manages Homeframe on the TV. The preview of the home screen sits beside the
+fields (above them on a phone) and shows your changes before you save.
+
+Changes wait for **Save**, which stays at the top of the page as you scroll,
+with *Not saved* beside it while something is waiting. Moving between the tabs
+keeps them; leaving the page asks first.
 
 ## What the server reads from Home Assistant
 
@@ -207,7 +223,7 @@ Only TV apps from 0.20 on answer. The server doesn't wait for older ones.
 
 Alerts come up over other apps on the Homeframe box, but not over another
 HDMI input: a console, a cable box or a second streamer. On the TV's page,
-**Alerts while another input is on** sends this TV's alerts somewhere else
+under **Buttons**, **Alerts while another input is on** sends this TV's alerts somewhere else
 while Homeframe isn't the picture. No console mods are needed.
 
 How Homeframe knows:

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const confirm = vi.hoisted(() => vi.fn());
 vi.mock('../components/ui/confirm', () => ({ confirmDialog: confirm }));
 
-import { _resetUnsaved, installUnsavedGuard, okToLeave, useUnsaved } from './useUnsavedGuard';
+import { _resetUnsaved, installUnsavedGuard, okToLeave, passDraft, useUnsaved } from './useUnsavedGuard';
 import { registerCatalog, setLocale } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
 import { translatedAdmin } from '../../src/i18n/translated-admin';
@@ -72,5 +72,29 @@ describe('the unsaved-changes guard', () => {
     rerender(<Form dirty />);
     unmount();
     await act(async () => { expect(await okToLeave()).toBe(true); });
+  });
+
+  it('moves between the tabs of the page holding the draft without asking (#356)', async () => {
+    function Tabs() {
+      useUnsaved(true, 'the TV settings');
+      return (
+        <>
+          <a href="#/screens/tv/office/home" data-keeps-draft="" onClick={(event) => { event.preventDefault(); passDraft('#/screens/tv/office/home'); }}>Home screen</a>
+          <a href="#/rooms">Rooms</a>
+        </>
+      );
+    }
+    confirm.mockResolvedValue(false);
+    render(<Tabs />);
+    fireEvent.click(screen.getByRole('link', { name: 'Home screen' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/screens/tv/office/home'));
+    // The hash change has been seen, and let through.
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(window.location.hash).toBe('#/screens/tv/office/home');
+    expect(confirm).not.toHaveBeenCalled();
+    // Leaving the page still asks.
+    fireEvent.click(screen.getByRole('link', { name: 'Rooms' }));
+    await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+    expect(window.location.hash).toBe('#/screens/tv/office/home');
   });
 });

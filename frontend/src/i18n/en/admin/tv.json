@@ -346,5 +346,16 @@
   "admin.tv.otherInput.tryAction": "Send a test",
   "admin.tv.otherInput.tried": "Sent to {reached} of {total}.",
   "admin.tv.otherInput.triedFailed": "These didn't take it: {targets}",
-  "admin.tv.otherInput.tryWait": "Wait a minute before trying again."
+  "admin.tv.otherInput.tryWait": "Wait a minute before trying again.",
+  "admin.tv.tab.look": "Look",
+  "admin.tv.tab.home": "Home screen",
+  "admin.tv.tab.buttons": "Buttons",
+  "admin.tv.tab.times": "Morning and night",
+  "admin.tv.tab.device": "Device",
+  "admin.tv.page.kind": "TV · Homeframe {version}",
+  "admin.tv.page.kindNotYet": "TV · Homeframe is not installed yet",
+  "admin.tv.page.tabs": "{name} pages",
+  "admin.tv.page.preview": "Preview",
+  "admin.tv.page.previewHint": "The home screen with your changes. The TV gets them when you save.",
+  "admin.tv.notSaved": "Not saved"
 }

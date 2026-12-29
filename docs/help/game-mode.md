@@ -39,7 +39,7 @@ Who sees what:
 
 ## Game mode on a TV
 
-Open the TV under **Screens**, then **Game mode**, and tick **Use game mode on this TV**. It's off for every TV until you do.
+Open the TV under **Screens**, then its **Buttons** tab and **Game mode**, and tick **Use game mode on this TV**. It's off for every TV until you do.
 
 - **Consoles**: pick none for any console in this TV's room, or pick the ones that are plugged into this TV.
 - **Lights to dim**, and the percent to dim them to (0 turns them off). Only lights that are on are dimmed; a light that is off stays off.

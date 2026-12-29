@@ -30,10 +30,10 @@
  * The table is the list — no card per rule, no card around the list.
  */
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { confirmDialog } from './ui/confirm';
-import { Button, Check, Chip, Empty, EmptyState, Field, Input, Segmented, Status, Table, type ChipTone, Skeleton } from './ui/ad';
+import { Button, Check, Chip, Empty, EmptyState, Field, Input, Segmented, Status, Table, type ChipTone, Skeleton, useReveal } from './ui/ad';
 import { Section } from './Shell';
 import { RowMenu } from './RowMenu';
 import { EntityName, EntityPicker } from './EntityPicker';
@@ -236,6 +236,9 @@ function Editor({
 }) {
   const [draft, setDraft] = useState<AlertRule>(rule);
   const [saving, setSaving] = useState(false);
+  // Opened by Add or Edit: brought to where somebody is looking, the name focused (#356).
+  const box = useRef<HTMLDivElement>(null);
+  useReveal(box);
   // Error text is for a field somebody has emptied, not for a blank form they
   // have not reached yet — so "no states" is a hint until the field is touched.
   const [statesTouched, setStatesTouched] = useState(rule.states.length > 0);
@@ -254,7 +257,7 @@ function Editor({
   };
 
   return (
-    <div className="hda-surface hda-surface--inset grid gap-lg">
+    <div ref={box} className="hda-surface hda-surface--inset hda-surface--reveal grid gap-lg" data-alert-editor="">
       <div className="hda-fields">
         <div className="hda-fields hda-fields--pair">
           <Field label={t('admin.automation.alerts.name')}>

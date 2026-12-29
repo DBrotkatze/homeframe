@@ -183,3 +183,35 @@ describe('in German and Arabic (#332)', () => {
     }
   });
 });
+
+describe('one place for the whole board (#356)', () => {
+  const rooms = api.listRooms as unknown as ReturnType<typeof vi.fn>;
+
+  it('picks a room’s tiles and scenes here, beside its settings and Arrange, and says so in the address', async () => {
+    rooms.mockResolvedValueOnce({ rooms: [{ id: 'kitchen', name: 'Kitchen', board_id: 'kitchen' }] });
+    window.location.hash = '#/design/board/kitchen/tiles';
+    render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} initialMode="tiles" />);
+    const modes = within(await waitFor(() => screen.getByRole('group', { name: 'What you are editing' })));
+    await waitFor(() => expect(modes.getByRole('button', { name: 'Tiles & scenes' }).getAttribute('aria-pressed')).toBe('true'));
+    const tiles = document.querySelector<HTMLElement>('[data-board-tiles]')!;
+    expect(tiles.hidden).toBe(false);
+    // Nothing says the tiles are picked somewhere else.
+    expect(document.body.textContent).not.toMatch(/picked for its room under Rooms|Tiles and scenes in Rooms/);
+    fireEvent.click(modes.getByRole('button', { name: 'Settings' }));
+    expect(window.location.hash).toBe('#/design/board/kitchen');
+    // The room's picks stay while another mode shows (not dropped by a look at Settings).
+    expect(document.querySelector<HTMLElement>('[data-board-tiles]')!.hidden).toBe(true);
+    fireEvent.click(modes.getByRole('button', { name: 'Arrange tiles' }));
+    expect(window.location.hash).toBe('#/design/board/kitchen/arrange');
+  });
+
+  it('has no Tiles mode for a board no room has, and opens its settings instead', async () => {
+    rooms.mockResolvedValueOnce({ rooms: [] });
+    render(<BoardEditor initial={BOARD} profiles={[]} onClose={() => undefined} initialMode="tiles" />);
+    const modes = within(screen.getByRole('group', { name: 'What you are editing' }));
+    await waitFor(() => expect(modes.getByRole('button', { name: 'Settings' }).getAttribute('aria-pressed')).toBe('true'));
+    expect(modes.queryByRole('button', { name: 'Tiles & scenes' })).toBeNull();
+    expect(document.querySelector('[data-board-tiles]')).toBeNull();
+  });
+});
+

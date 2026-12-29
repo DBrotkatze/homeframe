@@ -299,5 +299,6 @@
   "admin.screen.textSize.houseOwn": "The house’s",
   "admin.screen.textSize.savedHouse": "{name} draws at the house’s text size now.",
   "admin.screen.diagnostics.health": "How it is doing and what it reports about itself, beside every other screen:",
-  "admin.screen.diagnostics.healthLink": "Device health"
+  "admin.screen.diagnostics.healthLink": "Device health",
+  "admin.screen.board.edit": "Edit what this shows"
 }
