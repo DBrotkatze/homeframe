@@ -199,7 +199,7 @@ describe('adding a TV, a step at a time', () => {
     expect(screen.getByRole('heading', { name: 'Turn on Wireless debugging and pair' })).toBeTruthy();
     // Not until it is paired.
     expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByRole('textbox', { name: 'IP address & Port' }), { target: { value: '10.0.0.7:41234' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'IP address & Port: address' }), { target: { value: '10.0.0.7:41234' } });
     fireEvent.change(screen.getByRole('textbox', { name: 'Wi-Fi pairing code' }), { target: { value: '12 34 56' } });
     fireEvent.click(screen.getByRole('button', { name: 'Pair' }));
     await waitFor(() =>
@@ -208,7 +208,7 @@ describe('adding a TV, a step at a time', () => {
     expect(await screen.findByText(/Paired\./)).toBeTruthy();
     next();
     expect(screen.getByRole('heading', { name: "Find the TV's IP address & Port" })).toBeTruthy();
-    const address = screen.getByRole('textbox', { name: /^IP address & Port/ }) as HTMLInputElement;
+    const address = screen.getByRole('textbox', { name: 'IP address & Port: address' }) as HTMLInputElement;
     // The pairing's IP is carried over; the connect port is the TV's to say.
     expect(address.value).toBe('10.0.0.7');
     expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
@@ -225,7 +225,7 @@ describe('adding a TV, a step at a time', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Google TV/ }));
     next();
     next();
-    fireEvent.change(screen.getByRole('textbox', { name: 'IP address & Port' }), { target: { value: '10.0.0.7:41234' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'IP address & Port: address' }), { target: { value: '10.0.0.7:41234' } });
     fireEvent.change(screen.getByRole('textbox', { name: 'Wi-Fi pairing code' }), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: 'Pair' }));
     expect(await screen.findByText(/did not accept that code/)).toBeTruthy();
@@ -386,7 +386,8 @@ describe('resuming', () => {
     window.localStorage.setItem('hda-tv-setup:office', JSON.stringify({ step: 'address', device: 'google', address: '10.0.0.7:37123' }));
     render(<TvSetup tv={NEW_TV} />);
     expect(screen.getByRole('heading', { name: "Find the TV's IP address & Port" })).toBeTruthy();
-    expect((screen.getByRole('textbox', { name: /^IP address & Port/ }) as HTMLInputElement).value).toBe('10.0.0.7:37123');
+    expect((screen.getByRole('textbox', { name: 'IP address & Port: address' }) as HTMLInputElement).value).toBe('10.0.0.7');
+    expect((screen.getByRole('textbox', { name: 'IP address & Port: port' }) as HTMLInputElement).value).toBe('37123');
   });
 
   it('starts a TV never reached at the device step, with a way out', () => {

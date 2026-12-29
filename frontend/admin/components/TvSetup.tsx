@@ -22,6 +22,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { api, ApiError, type RoomInfo } from '../api';
 import { tvHub, type AdbAction, type AdbCheck, type TvInfo } from '../tvhub';
+import { AddressPort } from './ui/AddressPort';
 import { Button, Field, Input, Note, Select, Status } from './ui/ad';
 import { Section } from './Shell';
 import { GuideStep, On } from './guide/GuideStep';
@@ -355,6 +356,7 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
           nextDisabled={!address}
         >
           <Field
+            as={device === 'shield' ? undefined : 'div'}
             label={device === 'shield' ? t('admin.tvSetup.menu.ipAddress') : t('admin.tvSetup.menu.ipAndPort')}
             // Just the IP so far (carried over from pairing) is a step short, not a mistake.
             hint={!address && parseAddress(addressText, 1) ? t('admin.tvSetup.address.addPort') : undefined}
@@ -362,17 +364,21 @@ export function TvSetup({ tv, foundAt, start, onAdded, onClose }: {
               ? device === 'shield' ? t('admin.tvSetup.address.badIp') : t('admin.tvSetup.address.badIpPort')
               : undefined}
           >
-            <Input
-              mono
-              // A port needs a colon, which an iPhone's number pad lacks (#357).
-              inputMode={device === 'shield' ? 'decimal' : 'url'}
-              autoCapitalize="off"
-              spellCheck={false}
-              autoComplete="off"
-              value={addressText}
-              placeholder={device === 'shield' ? '192.0.2.120' : '192.0.2.120:37123'}
-              onChange={(event) => setAddressText(event.target.value)}
-            />
+            {device === 'shield' ? (
+              <Input
+                mono
+                inputMode="decimal"
+                autoCapitalize="off"
+                spellCheck={false}
+                autoComplete="off"
+                value={addressText}
+                placeholder="192.0.2.120"
+                onChange={(event) => setAddressText(event.target.value)}
+              />
+            ) : (
+              // The address and its port, each with a keyboard that fits it (#357, #366).
+              <AddressPort label={t('admin.tvSetup.menu.ipAndPort')} value={addressText} hostPlaceholder="192.0.2.120" portPlaceholder="37123" onChange={setAddressText} />
+            )}
           </Field>
         </Step>
       )}
@@ -539,9 +545,9 @@ function PairStep({ number, id, onAddress, back, next }: {
       nextDisabled={!paired}
     >
       <div className="hda-fields hda-fields--pair">
-        <Field label={t('admin.tvSetup.menu.ipAndPort')} error={where.trim() && !target ? t('admin.tvSetup.pair.badAddress') : undefined}>
-          {/* An address and its port: a keyboard with a colon (#357). */}
-          <Input mono inputMode="url" autoCapitalize="off" spellCheck={false} autoComplete="off" value={where} placeholder="192.0.2.120:41234" onChange={(event) => setWhere(event.target.value)} />
+        <Field as="div" label={t('admin.tvSetup.menu.ipAndPort')} error={where.trim() && !target ? t('admin.tvSetup.pair.badAddress') : undefined}>
+          {/* The address and its port, each with a keyboard that fits it (#357, #366). */}
+          <AddressPort label={t('admin.tvSetup.menu.ipAndPort')} value={where} hostPlaceholder="192.0.2.120" portPlaceholder="41234" onChange={setWhere} />
         </Field>
         <Field label={t('admin.tvSetup.menu.pairingCode')}>
           <Input

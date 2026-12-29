@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { Appearance as AppearanceSettings } from '../types';
 import { EntityPicker } from './EntityPicker';
+import { HouseCalendarGoers } from './HouseCalendarGoers';
 import { horizonError, HouseTrips } from './HouseTrips';
 import { Button, Check, Field, Input, Segmented, Select, Status } from './ui/ad';
 import { choiceFor, languageChoices } from './languages';
@@ -350,6 +351,9 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
           />
         </Field>
       </Section>
+
+      {/* Who a shared calendar's events are for, for the leave-by (#365). */}
+      <HouseCalendarGoers settings={settings} patch={patch} />
 
       {/* The trip countdown: chosen beside the calendar's other house-wide rule. */}
       {saved && <HouseTrips settings={settings} saved={saved} patch={patch} />}

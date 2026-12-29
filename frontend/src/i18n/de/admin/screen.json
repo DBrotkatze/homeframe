@@ -207,6 +207,7 @@
   "admin.screen.list.retired": "Ein ausgemustertes Board",
   "admin.screen.list.roomBoard": "{name} (das des Raums)",
   "admin.screen.list.nothing": "Noch nichts",
+  "admin.screen.list.einkShows": "Seine E-Ink-Seite",
   "admin.screen.list.fully": "Tablet (Fully Kiosk)",
   "admin.screen.list.noRoom": "Kein Raum",
   "admin.screen.list.open": "{name} öffnen",

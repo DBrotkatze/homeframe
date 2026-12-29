@@ -12,9 +12,17 @@ In Home Assistant: [Waze Travel Time](https://www.home-assistant.io/integrations
 
 ## Leave-by for calendar events
 
-Turn on **Leave-by for events** in the Features list. Before an event with a place on someone's calendar, the walls, that person's face in the top row and the TV in their room say when to leave: a quiet line an hour ahead, first in the lines with the face marked from 15 minutes before, and "time to leave" at the time. Five minutes past it, it goes: a late start is not nagged. A chip put away on the TV stays away.
+Turn on **Leave-by for events** in the Features list. Before an event with a place on someone's calendar, the walls, that person's face in the top row, their own phone and the TV in their room say when to leave: a quiet line an hour ahead, first in the lines with the face marked from 15 minutes before, and "time to leave" at the time. Five minutes past it, it goes: a late start is not nagged. A chip put away on the TV stays away.
 
-Who is told: the people the event's title names ("Alex: dentist"), with the calendar's owner when it is one person's; with nobody named, everyone whose calendar it is. Someone Home Assistant says is out is not told. A wall shows it for the same people the morning brief would: the person it recognized, the people in its room, and anyone who shares their brief everywhere.
+Who is told: the people the event's title names ("Alex: dentist"), with the calendar's owner when it is one person's; with nobody named, everyone whose calendar it is. Someone Home Assistant says is out is not told.
+
+Home Assistant's calendar events don't say who is going, so a calendar the whole house shares (one that is nobody's own under People) needs a word on who it is for. In the admin, under Design → Look → **Shared calendars**, add the calendar and pick one:
+
+- **Everyone in People**: everyone gets the leave-by, unless the title names someone.
+- **The people chosen here**: those people, unless the title names someone.
+- **Only the people named in the title**: "Alex: dentist" reaches Alex, "Picnic" reaches nobody.
+
+A shared calendar that isn't added there gives nobody a leave-by. A wall shows it for the same people the morning brief would: the person it recognized, the people in its room, and anyone who shares their brief everywhere.
 
 How long the drive is, the first that answers:
 
@@ -32,5 +40,5 @@ A sensor from either integration; for the lookup, the Waze Travel Time integrati
 
 - **"Not configured"** on the tile: pick the sensor.
 - **No leave-by line**: the person's first event has no place, or their travel-time sensor is not picked.
-- **No leave-by for an event**: the event has no place, is more than three hours away, is on a calendar that is nobody's own under People, or Waze could not find the place. Write the place the way a map would find it.
+- **No leave-by for an event**: the event has no place, is more than three hours away, is on a calendar that is nobody's own under People and not added under Design → Look → Shared calendars, or Waze could not find the place. Write the place the way a map would find it.
 - **Leave times far off**: Home Assistant's home location is still the one it started with; set it under Settings → System → General.

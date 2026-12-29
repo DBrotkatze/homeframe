@@ -207,6 +207,7 @@
   "admin.screen.list.retired": "لوحة متقاعدة",
   "admin.screen.list.roomBoard": "{name} (لوحة الغرفة)",
   "admin.screen.list.nothing": "لا شيء بعد",
+  "admin.screen.list.einkShows": "صفحته بالحبر الإلكتروني",
   "admin.screen.list.fully": "جهاز لوحي (Fully Kiosk)",
   "admin.screen.list.noRoom": "بلا غرفة",
   "admin.screen.list.open": "فتح {name}",

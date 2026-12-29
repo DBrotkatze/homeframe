@@ -46,6 +46,7 @@ import { formatList, t } from '../core/i18n.js';
 import { glyph, idOf, idsOf, snapshotFor } from './window-common.js';
 import { alertLine, alertsIn, alertsSheet } from '../core/weather-alerts.js';
 import { leaveByLine } from './window-day.js';
+import { leaveLines } from './window-leave.js';
 import { chip, chips, optimistic, row, rowLevel, rowName, rowOpen, rows, lineWords, stateWords, switchButton } from './window-parts.js';
 import { choreLine, choresIo } from './window-chores-io.js';
 import { createMiniPlayer } from './window-phone-player.js';
@@ -88,6 +89,23 @@ export function eventLine(event, now = new Date()) {
 export function choresFor(view, personId) {
   const mine = (view?.people ?? []).find((p) => p.id === personId);
   return (mine?.chores ?? []).filter((c) => c.state !== 'done');
+}
+
+/** The leave-bys are read again this often while the page is in view (the wall's pace, #349). */
+const LEAVE_REFRESH_MS = 2 * 60_000;
+/** And their lines count down this often between reads. */
+const LEAVE_TICK_MS = 60_000;
+
+/**
+ * The phone's leave-by lines for the status card (window-leave.js, #365):
+ * `{ lead, rest }`, each a list of [icon, text, opens, class]. "Soon" and
+ * "now" lead, before everything but an official weather alert; "ahead" comes
+ * after the person's other lines. Their own needs no name (`personId`).
+ */
+export function phoneLeave(items = [], personId = '', now = new Date()) {
+  const lines = leaveLines(items, now, { count: 2, only: personId || '' });
+  const as = ({ entry: [icon, text, cls] }) => [icon, text, '', cls];
+  return { lead: lines.filter((l) => l.lead).map(as), rest: lines.filter((l) => !l.lead).map(as) };
 }
 
 /** A camera picture's refresh while the page is in view (the live picture is a tap away). */
@@ -251,6 +269,9 @@ export function installPhone(w, doc = globalThis.document) {
       // the phone has no weather of its own here, but this is the house's news.
       const official = officialAlerts(states);
       if (official.length) out.push(['alert', alertLine(official), 'alerts']);
+      // Time to leave for their next event with a place (#365): the same words as a wall's.
+      const leave = phoneLeave(w.leave, whose?.entity_id ?? '');
+      out.push(...leave.lead);
       for (const extra of config.lines ?? []) {
         const s = states?.[extra.entity];
         const said = lineWords(s);
@@ -260,8 +281,9 @@ export function installPhone(w, doc = globalThis.document) {
         const text = leaveByLine(id, states?.[id], new Date(), states);
         if (text) out.push(['car', text]);
       }
+      out.push(...leave.rest);
       if (w.changed('phone-lines', JSON.stringify(out))) {
-        lines.replaceChildren(...out.map(([iconName, text, opens]) => (opens === 'alerts'
+        lines.replaceChildren(...out.map(([iconName, text, opens, cls = null]) => (opens === 'alerts'
           // The alert's line opens every alert in full (#240): the line has
           // room for the first one's name only.
           ? el('button', {
@@ -270,7 +292,7 @@ export function installPhone(w, doc = globalThis.document) {
             children: [glyph(iconName), el('span', { text })],
             on: { click: openAlerts },
           })
-          : el('div', { class: 'hd-ph__line', children: [glyph(iconName), el('span', { text })] }))));
+          : el('div', { class: ['hd-ph__line', cls], children: [glyph(iconName), el('span', { text })] }))));
       }
     });
     return node;
@@ -293,6 +315,8 @@ export function installPhone(w, doc = globalThis.document) {
     }
     whose = brief?.person ?? null;
     for (const paint of dayCards) await paint(brief);
+    // Their own leave-by needs no name once the phone knows whose it is.
+    if (w.leave?.length) paintPhone(w.live.states);
   }
 
   function todayCard() {
@@ -630,13 +654,35 @@ export function installPhone(w, doc = globalThis.document) {
   const player = createMiniPlayer(w);
   root.replaceChildren(page, player.root);
 
+  /* Their leave-by (#365): the server decides whose (GET /api/leave/here: a
+   * phone's own person's), read every couple of minutes; the status lines
+   * count it down between reads. */
+  const hasStatus = sections.includes('status');
+  async function refreshLeave() {
+    if (!hasStatus || doc?.hidden || typeof w.live.api?.leaveBy !== 'function') return;
+    const got = await w.live.api.leaveBy();
+    w.leave = Array.isArray(got) ? got : [];
+    // Their face in the top row carries the badge too (window-glance.js).
+    w.paintQuiet?.(w.live.states);
+    paintPhone(w.live.states);
+  }
+
   // Their day: now, every few minutes, and when the phone comes back to it.
-  const onVisible = () => { if (!doc?.hidden) refreshDay(); };
+  const onVisible = () => {
+    if (doc?.hidden) return;
+    if (dayCards.length) refreshDay();
+    refreshLeave();
+  };
   if (dayCards.length) {
     refreshDay();
     timers.push(setInterval(refreshDay, DAY_REFRESH_MS));
-    doc?.addEventListener?.('visibilitychange', onVisible);
   }
+  if (hasStatus) {
+    refreshLeave();
+    timers.push(setInterval(refreshLeave, LEAVE_REFRESH_MS));
+    timers.push(setInterval(() => { if (w.leave?.length && !doc?.hidden) { w.paintQuiet?.(w.live.states); paintPhone(w.live.states); } }, LEAVE_TICK_MS));
+  }
+  if (dayCards.length || hasStatus) doc?.addEventListener?.('visibilitychange', onVisible);
 
   function paintPhone(states) {
     for (const paint of painters) paint(states);
