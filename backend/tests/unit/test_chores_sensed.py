@@ -334,6 +334,9 @@ def test_presets_come_from_the_houses_own_entities(home) -> None:
         "sensor.litter_robot_status": entity("sensor.litter_robot_status", "Litter-Robot Status"),
         "sensor.litter_robot_last_seen": entity(
             "sensor.litter_robot_last_seen", "Litter-Robot Last seen", device_class="timestamp"),
+        "sensor.litter_robot_litter_level": entity(
+            "sensor.litter_robot_litter_level", "Litter-Robot Litter level",
+            unit_of_measurement="%"),
         "sensor.litter_robot_total_cycles": entity(
             "sensor.litter_robot_total_cycles", "Litter-Robot Total cycles"),
         "sensor.fridge_water_filter_remaining": entity(

@@ -175,6 +175,9 @@ def _kind(entity_id: str, info: Any, attributes: dict[str, Any]) -> str | None:
     if domain == "sensor" and words & {"moisture", "soil"} and unit == "%":
         return "plant"
     if words & {"litter", "litterbox", "litterrobot"}:
+        if "level" in words and not words & {"waste", "drawer"}:
+            # How much litter is left: a refill, not a clean, and high is good.
+            return None
         return "litter"
     if words & {"filter"} and (words & {"life", "remaining", "left"} or unit in ("%", "d", "days")):
         return "filter"
@@ -187,7 +190,7 @@ def _number_rule(kind: str, entity_id: str, unit: str, attributes: dict[str, Any
                                                  "due_minutes")}
     if kind == "litter":
         words = _words(entity_id, getattr(info, "name", ""))
-        if unit == "%" or words & {"level", "drawer", "full"}:
+        if unit == "%" or words & {"drawer", "full"}:
             # How full its waste drawer is, in percent.
             rule.update(value=80.0, margin=10.0)
     if kind == "filter" and unit in ("d", "days"):
