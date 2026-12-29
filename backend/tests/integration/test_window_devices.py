@@ -164,6 +164,28 @@ def test_a_rooms_own_kinds_come_from_the_list_too(connected: AdminClient) -> Non
     assert _tiles(connected) == tiles
 
 
+def test_a_light_the_rooms_lights_hold_stays_its_own_tile(connected: AdminClient) -> None:
+    """A light picked from the list that the room's Lights tile also holds is
+    its own tile on a re-read, not folded back into the Lights (#366)."""
+    keys = ["lights", "device:light.kitchen_group"]
+    out = connected.put("/api/window/rooms/kitchen", json={"tiles": [{"key": k} for k in keys]})
+    assert out.status_code == 200, out.text
+    tiles = _tiles(connected)
+    assert [(t["kind"], t.get("picked")) for t in tiles] == [("light", None), ("light", True)]
+    again = connected.get("/api/window/rooms/kitchen").json()
+    assert [p["key"] for p in again["pick"]["tiles"]] == keys
+    picked = [{"key": p["key"], "label": p.get("label")} for p in again["pick"]["tiles"]]
+    out = connected.put("/api/window/rooms/kitchen", json={"tiles": picked})
+    assert out.status_code == 200, out.text
+    assert _tiles(connected) == tiles
+
+    # On its own, without the room's Lights tile: still the one light.
+    out = connected.put("/api/window/rooms/kitchen", json={"tiles": [{"key": keys[1]}]})
+    assert out.status_code == 200, out.text
+    again = connected.get("/api/window/rooms/kitchen").json()
+    assert [p["key"] for p in again["pick"]["tiles"]] == [keys[1]]
+
+
 def test_a_devices_kind_can_be_changed_to_another_it_suits(connected: AdminClient) -> None:
     out = connected.put(
         "/api/window/rooms/kitchen",

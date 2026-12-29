@@ -1,4 +1,4 @@
-"""A message for a person or a room, as it is kept (messages/service.py)."""
+"""A message for a person, a room or the whole house, as it is kept (messages/service.py)."""
 
 from __future__ import annotations
 
@@ -22,10 +22,15 @@ Status = Literal["waiting", "showing", "seen", "expired", "canceled"]
 LIVE: frozenset[str] = frozenset({"waiting", "showing"})
 
 
+# A message for everyone (#368): `to` is this, on every screen and phone.
+HOUSE = "house"
+
+
 class Message(BaseModel):
     id: str = Field(pattern=r"^[a-f0-9]{12}$")
-    to_kind: Literal["person", "room"]
-    # A `person.*` entity id, or a room id.
+    # "house": everyone (#368), on every screen, TV and phone with Homeframe.
+    to_kind: Literal["person", "room", "house"]
+    # A `person.*` entity id, a room id, or HOUSE.
     to: str = Field(min_length=1, max_length=128)
     # The person's or room's name when it was sent: the history still reads
     # right after a rename.

@@ -92,6 +92,45 @@ def test_the_people_named_go_with_the_owner_of_a_personal_calendar() -> None:
                        [ALEX_G, SAM_G]) == [ALEX, SAM]
 
 
+def test_a_shared_calendar_is_for_whom_the_admin_says() -> None:
+    from homeframe.models.appearance import CalendarGoers
+
+    house = {"title": "Picnic", "calendars": ["calendar.house"]}
+    named = {"title": "Alex: haircut", "calendars": ["calendar.house"]}
+    both = [ALEX_G, SAM_G]
+    # Not chosen: nobody, as before (#349).
+    assert model.goers(house, model.with_shared(both, {})) == []
+    everyone = model.with_shared(both, {"calendar.house": CalendarGoers(who="everyone")})
+    assert model.goers(house, everyone) == [ALEX, SAM]
+    # A name in the title still says who.
+    assert model.goers(named, everyone) == [ALEX]
+    chosen = model.with_shared(both, {"calendar.house": CalendarGoers(who="people", people=[SAM])})
+    assert model.goers(house, chosen) == [SAM]
+    # One chosen person: like their own calendar, they go with whoever is named.
+    assert model.goers(named, chosen) == [ALEX, SAM]
+    title = model.with_shared(both, {"calendar.house": {"who": "title", "people": []}})
+    assert model.goers(house, title) == []
+    assert model.goers(named, title) == [ALEX]
+    # Their own calendars stay theirs.
+    assert everyone[0].calendars == ("calendar.alex", "calendar.family", "calendar.house")
+
+
+def test_calendar_goers_take_only_calendars_and_people() -> None:
+    from pydantic import ValidationError
+
+    from homeframe.models.appearance import Appearance, CalendarGoers
+
+    a = Appearance(calendar_goers={" calendar.house ": {"who": "people", "people": [SAM, SAM]}})
+    assert a.calendar_goers == {"calendar.house": CalendarGoers(who="people", people=[SAM])}
+    assert Appearance().calendar_goers == {}
+    with pytest.raises(ValidationError):
+        Appearance(calendar_goers={"sensor.x": {"who": "everyone"}})
+    with pytest.raises(ValidationError):
+        Appearance(calendar_goers={"calendar.house": {"who": "people", "people": ["light.x"]}})
+    with pytest.raises(ValidationError):
+        Appearance(calendar_goers={"calendar.house": {"who": "somebody"}})
+
+
 # --- how loud ---------------------------------------------------------------------------
 
 
@@ -328,7 +367,7 @@ def house(tmp_path):
         held=lambda tv_id, key: (tv_id, key) in held, enabled=lambda: True,
     )
     return SimpleNamespace(service=service, clock=clock, states=states, sent=sent, held=held,
-                           asked=asked, rooms=rooms, ctx=ctx)
+                           asked=asked, rooms=rooms, ctx=ctx, events=events)
 
 
 async def test_everyone_going_gets_their_leave_by(house) -> None:
@@ -339,6 +378,23 @@ async def test_everyone_going_gets_their_leave_by(house) -> None:
     ]
     assert house.service.for_people([ALEX])[0]["event"] == "Dentist"
     assert house.service.for_people([]) == []
+
+
+async def test_a_shared_house_calendar_reaches_whom_it_is_for(house) -> None:
+    from homeframe.models.appearance import CalendarGoers
+
+    house.events.append(_event("Recital", 9, 45, location="9 Oak Ave", calendar="calendar.house"))
+    # Nobody's and not chosen: not even read.
+    assert [i["event"] for i in await house.service.refresh()] == ["Dentist", "Swim"]
+    goers = {"calendar.house": CalendarGoers(who="everyone")}
+    look = SimpleNamespace(calendar_hide=[], calendar_goers=goers)
+    house.ctx.appearance = SimpleNamespace(get=lambda: look)
+    house.clock.now = NOW + timedelta(minutes=30)
+    house.service._read_at = None  # noqa: SLF001
+    items = await house.service.refresh()
+    assert sorted((i["name"], i["event"]) for i in items if i["event"] == "Recital") == [
+        ("Alex", "Recital"), ("Sam", "Recital"),
+    ]
 
 
 async def test_someone_already_out_is_not_told(house) -> None:

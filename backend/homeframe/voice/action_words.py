@@ -221,6 +221,7 @@ WORDS: dict[str, dict[str, str]] = {
         # The messages service's own refusals, as far as a voice says them.
         "message.noPhone": "{name} has no phone with Homeframe.",
         "message.noScreens": "{name} has no screens to show a message on.",
+        "message.noScreensAnywhere": "There are no screens or phones to show a message on.",
         "message.phoneRoom": (
             "A message to a room shows on its screens: send it to a person for their phone."),
         "message.noRoom": "There is no room called {name} here.",
@@ -406,6 +407,7 @@ WORDS: dict[str, dict[str, str]] = {
         "song.inLine": "{ordinal} في الانتظار",
         "message.noPhone": "{name} ليس لديه هاتف مرتبط بـ Homeframe.",
         "message.noScreens": "{name} ليس فيها شاشات لعرض رسالة.",
+        "message.noScreensAnywhere": "لا توجد شاشات أو هواتف لعرض رسالة.",
         "message.phoneRoom": "الرسالة إلى غرفة تظهر على شاشاتها: أرسلها إلى شخص لتصل إلى هاتفه.",
         "message.noRoom": "لا توجد غرفة باسم {name} هنا.",
         "message.noPerson": "لا يوجد أحد باسم {name} هنا.",
@@ -604,6 +606,8 @@ WORDS: dict[str, dict[str, str]] = {
         "message.noPhone": "{name} hat kein Telefon mit Homeframe.",
         "message.noScreens": (
             "{name} hat keine Bildschirme, auf denen eine Nachricht erscheinen kann."),
+        "message.noScreensAnywhere": (
+            "Es gibt keine Bildschirme oder Telefone, auf denen eine Nachricht erscheinen kann."),
         "message.phoneRoom": (
             "Eine Nachricht an einen Raum erscheint auf dessen Bildschirmen: Schick sie an eine "
             "Person, damit sie aufs Telefon kommt."),

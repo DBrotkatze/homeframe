@@ -22,7 +22,7 @@ from __future__ import annotations
 import secrets
 import threading
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from homeframe.allowance.model import (
@@ -41,6 +41,9 @@ log = get_logger(__name__)
 #: The most one report may say was used: a TV that was off the network for a
 #: while sends what it counted in one go, but never more than an hour of it.
 MOST_PER_REPORT = 3600
+#: How many days back a report may name: a TV that was offline over midnight
+#: sends yesterday's part as yesterday's. Older than this counts for nothing.
+MOST_DAYS_BACK = 1
 
 Listener = Callable[[str, str | None], None]
 
@@ -153,6 +156,12 @@ class AllowanceService:
         left_s = max(0, allowed * 60 - used_s)
         gate_by = slot.get("gate")
         gate_open = not rule.chores_first or chores_left == 0 or bool(gate_by)
+        ends = AllowanceService._ends(rule, now, added, setup.warn_minutes)
+        bedtime_up = False
+        if ends is not None:
+            until_s = max(0, int((ends - now).total_seconds()))
+            bedtime_up = until_s == 0
+            left_s = min(left_s, until_s)
         return {
             "person": rule.person,
             "kind": rule.kind,
@@ -173,7 +182,37 @@ class AllowanceService:
             **({"gate_by": gate_by} if gate_by else {}),
             "open": gate_open and left_s > 0,
             "warn_minutes": setup.warn_minutes,
+            # Bedtime (#367): when today's time ends whatever is left, and
+            # whether it has; `ends_at` is later than bedtime when a grown-up
+            # added minutes after it.
+            **({"bedtime": rule.bedtime, "ends_at": ends.isoformat(timespec="seconds"),
+                "bedtime_up": bedtime_up} if ends is not None else {}),
         }
+
+    @staticmethod
+    def _ends(rule: Allowance, now: datetime, added: list[AllowanceEntry],
+              warn_minutes: int) -> datetime | None:
+        """When `rule`'s bedtime ends today's time: bedtime itself, or later
+        when a grown-up added minutes in the heads-up before it or after it.
+        Those move the end later by as many minutes, from the end or from when
+        they were added, whichever is later. None without a bedtime."""
+        if not rule.bedtime:
+            return None
+        hours, mins = (int(part) for part in rule.bedtime.split(":"))
+        ends = datetime.combine(now.date(), time(hours, mins), tzinfo=now.tzinfo)
+        bedtime = ends
+        for entry in sorted(added, key=lambda e: e.at):
+            if entry.source == "reward" or entry.minutes <= 0:
+                continue
+            try:
+                at = datetime.fromisoformat(entry.at)
+            except ValueError:
+                continue
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=now.tzinfo)
+            if at >= bedtime - timedelta(minutes=warn_minutes):
+                ends = max(ends, at) + timedelta(minutes=entry.minutes)
+        return ends
 
     def summary(self, person: str, *, chores_left: int | None = None) -> dict[str, dict[str, Any]]:
         """Every limited kind of `person`'s, by kind: what the chores chart shows."""
@@ -182,14 +221,35 @@ class AllowanceService:
 
     # --- what changes it ---------------------------------------------------
 
-    def use(self, person: str, kind: str, seconds: int, *, by: str = "") -> dict[str, Any]:
-        """`seconds` of `kind` used by `person` just now. A person with no
-        allowance of the kind has nothing counted."""
+    def _day_of(self, day: str | None) -> str | None:
+        """The day a report counts on: the one it names when that is today or
+        up to `MOST_DAYS_BACK` before (a future one is today's), else None."""
+        today = self._clock().date()
+        if day is None:
+            return today.isoformat()
+        try:
+            named = date.fromisoformat(day)
+        except ValueError:
+            return None
+        if named >= today:
+            return today.isoformat()
+        if (today - named).days > MOST_DAYS_BACK:
+            return None
+        return named.isoformat()
+
+    def use(self, person: str, kind: str, seconds: int, *, by: str = "",
+            day: str | None = None) -> dict[str, Any]:
+        """`seconds` of `kind` used by `person`, today or on the local `day` it
+        names (time counted offline over midnight). A person with no allowance
+        of the kind has nothing counted, and neither has a day long gone."""
         seconds = max(0, min(int(seconds), MOST_PER_REPORT))
-        if seconds and self._store.setup().rule(person, kind) is not None:
+        on = self._day_of(day)
+        if on is None:
+            log.info("allowance_use_too_old", person=person, kind=kind, day=day, seconds=seconds)
+        elif seconds and self._store.setup().rule(person, kind) is not None:
             with self._lock:
                 days = self._store.days()
-                slot = self._slot(days, self._clock().date().isoformat(), person, kind)
+                slot = self._slot(days, on, person, kind)
                 slot["used"] = int(slot.get("used") or 0) + seconds
                 self._store.save_days(days)
             log.debug("allowance_used", person=person, kind=kind, seconds=seconds, by=by)

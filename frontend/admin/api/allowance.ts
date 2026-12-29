@@ -14,6 +14,8 @@ export interface Allowance {
   /** Saturday's and Sunday's, when they differ; null: the same as every day. */
   weekend_minutes: number | null;
   chores_first: boolean;
+  /** Bedtime (#367): "HH:MM", after which the kind is over for the day; null: none. */
+  bedtime?: string | null;
   active: boolean;
 }
 
@@ -36,6 +38,8 @@ export interface KidApps {
 export interface TvTime {
   tvs: string[];
   apps: Record<string, KidApps>;
+  /** The kids who need their PIN to be picked on a TV (#364); never the PINs. Read only. */
+  pins?: string[];
 }
 
 /** A console (#341): what says it is on, its room, its default player, and the end-of-time action. */
@@ -50,7 +54,8 @@ export interface Console {
   room: string;
   /** Who plays it unless someone picks another on the chore chart; '' nobody. */
   player: string;
-  action: 'none' | 'turn_off' | 'script';
+  /** limit (#367): the console's own parental controls' "Max screentime today" set to 0. */
+  action: 'none' | 'turn_off' | 'script' | 'limit';
   action_entity: string;
   active: boolean;
 }
@@ -90,6 +95,11 @@ export const allowanceApi = {
   adjust: (person: string, kind: string, minutes: number, note: string) =>
     request<AllowanceDay>('POST', `${rule(person, kind)}/adjust`, { minutes, note }),
   saveOptions: (warn_minutes: number) => request<{ warn_minutes: number }>('PUT', '/api/allowance/options', { warn_minutes }),
-  saveTv: (tv: TvTime) => request<TvTime>('PUT', '/api/allowance/tv', tv),
+  saveTv: (tv: TvTime) => request<TvTime>('PUT', '/api/allowance/tv', { tvs: tv.tvs, apps: tv.apps }),
+  /** A kid's PIN for the TV's "Who's watching?" (#364), or none. */
+  setKidPin: (person: string, pin: string) =>
+    request<{ person: string; pin: boolean }>('PUT', `/api/allowance/tv/pins/${encodeURIComponent(person)}`, { pin }),
+  removeKidPin: (person: string) =>
+    request<{ person: string; pin: boolean }>('DELETE', `/api/allowance/tv/pins/${encodeURIComponent(person)}`),
   saveConsoles: (consoles: Console[]) => request<ConsoleSetup>('PUT', '/api/allowance/consoles', { consoles }),
 };

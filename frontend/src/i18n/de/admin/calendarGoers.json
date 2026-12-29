@@ -1,0 +1,15 @@
+{
+  "admin.calendarGoers.title": "Gemeinsame Kalender",
+  "admin.calendarGoers.hint": "Die Kalendertermine von Home Assistant sagen nicht, wer hingeht. Lege für einen Kalender, den das ganze Haus teilt, fest, für wen seine Termine sind, damit sie erfahren, wann sie losfahren müssen. Ein Name im Titel („Alex: Zahnarzt“) sagt immer, wer.",
+  "admin.calendarGoers.who": "Für wen die Termine sind",
+  "admin.calendarGoers.who.everyone": "Alle unter Personen",
+  "admin.calendarGoers.who.people": "Die hier gewählten Personen",
+  "admin.calendarGoers.who.title": "Nur die im Titel genannten Personen",
+  "admin.calendarGoers.people": "Wer hingeht",
+  "admin.calendarGoers.nobody": "Niemand ist gewählt, also sagt dieser Kalender niemandem, wann er losfahren muss, außer ein Titel nennt jemanden.",
+  "admin.calendarGoers.noPeople": "Unter Personen ist noch niemand.",
+  "admin.calendarGoers.owned": "Schon ein Kalender von {names} unter Personen: Deren Termine erreichen sie sowieso.",
+  "admin.calendarGoers.remove": "{calendar} nicht mehr als gemeinsamen Kalender nutzen",
+  "admin.calendarGoers.removeShort": "Entfernen",
+  "admin.calendarGoers.add": "Gemeinsamen Kalender hinzufügen"
+}

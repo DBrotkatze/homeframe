@@ -13,22 +13,30 @@ first". This module is only what is the console's own:
 - **Who is playing?** The console's default player, unless someone picked
   another on the chore chart. That pick lasts until the console goes off;
   the next game starts with the default again. A grown-up picks themself
-  with their PIN, and then nothing counts.
+  with their PIN, and then nothing counts. The pick is kept in the config
+  collection (`PICKS_ID`), so a restart mid-game keeps it, for that day only.
 - **Counting.** While it is on, the seconds go to the player's day
-  (`use`), every `TICK_SECONDS` and when it goes off.
+  (`use`), every `TICK_SECONDS` and when it goes off. A kid on two consoles
+  at once is counted once (`_credited`): the time is theirs, not the
+  consoles'. Two kids on two consoles are each counted. A game over midnight
+  splits: the part before it is the day before's.
 - **The heads-up.** `warn_minutes` before the end (the ledger's setting,
   shared with the TV): an alert on the walls and TVs of the console's room
   (alerts/house.py `raise_alert`, which is the TV's chip too) and a note on
   the kid's phone, if they have one. At the end, the same again saying the
   time is up, or that chores come first.
+- **Bedtime** (the ledger's, allowance/): the time left stops at it, so the
+  same heads-up comes before it and "bedtime" at it, then the action.
 - **The action, off by default.** A minute after "time is up", turn off a
-  switch (the console's smart plug) or its media player, or run a script.
+  switch (the console's smart plug), its media player or remote, run a
+  script, or set its own parental controls' limit for today to 0 (a
+  Nintendo Switch through Nintendo Switch Parental Controls: `limit`). Time
+  added afterward puts that limit back as it was.
   Cutting a plug's power mid-game can lose unsaved progress: the admin says
   so before turning it on. Done once each time the time runs out; time added
   (a reward, a grown-up) arms it again.
 
-What is in memory only: who was picked on the chart, and what each console
-was told. A restart goes back to each console's default player.
+What is in memory only: what each console was told.
 """
 
 from __future__ import annotations
@@ -37,6 +45,7 @@ import asyncio
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeframe.allowance.service import allowance_of
@@ -48,6 +57,10 @@ from homeframe.storage.json_store import RecordNotFound, StorageError
 log = get_logger(__name__)
 
 SETUP_ID = "console_time"
+#: Who was picked on the chart, by console, and the day they were picked.
+PICKS_ID = "console_time_picks"
+#: Each console's own limit before "limit" set it to 0, and that day.
+LIMITS_ID = "console_time_limits"
 #: How often a console that is on is counted and looked at.
 TICK_SECONDS = 15.0
 #: How long "time is up" shows before the admin's action is taken.
@@ -86,8 +99,13 @@ class ConsoleTime:
         self.ledger = allowance_of(ctx)
         # Console id -> when its seconds were last counted, while it is on.
         self._since: dict[str, float] = {}
-        # Console id -> who was picked on the chart, until it goes off.
-        self._picked: dict[str, str] = {}
+        # Console id -> who was picked on the chart, until it goes off (kept: `PICKS_ID`).
+        self._picked: dict[str, str] = self._read_picks()
+        # Console id -> its own limit before "limit" set it to 0 (kept: `LIMITS_ID`).
+        self._limits_day, self._limits = self._read_limits()
+        # Player -> up to when (on `clock`) their play is counted: one kid on two
+        # consoles at once is counted once.
+        self._credited: dict[str, float] = {}
         self._told: dict[str, _Told] = {}
         self._interest: set[str] = set()
         self._unlisten: Callable[[], None] | None = None
@@ -134,6 +152,63 @@ class ConsoleTime:
     def player_of(self, console: Console) -> str:
         return self._picked.get(console.id) or console.player
 
+    def _today(self) -> str:
+        return self.ledger.now().date().isoformat()
+
+    def _read_picks(self) -> dict[str, str]:
+        """The chart's picks as last kept: today's only (a pick lasts one game)."""
+        try:
+            record = self._col.get(PICKS_ID)
+        except RecordNotFound:
+            return {}
+        except StorageError as exc:
+            log.error("console_picks_unreadable", error=str(exc))
+            return {}
+        picks = record.get("picks")
+        if record.get("day") != self._today() or not isinstance(picks, dict):
+            return {}
+        return {str(k): str(v) for k, v in picks.items() if isinstance(v, str) and v}
+
+    def _read_limits(self) -> tuple[str, dict[str, str]]:
+        """The limits to put back, today's only: Nintendo's own day starts
+        over with the parents' own setting."""
+        today = self._today()
+        try:
+            record = self._col.get(LIMITS_ID)
+        except RecordNotFound:
+            return today, {}
+        except StorageError as exc:
+            log.error("console_limits_unreadable", error=str(exc))
+            return today, {}
+        values = record.get("values")
+        if record.get("day") != today or not isinstance(values, dict):
+            return today, {}
+        return today, {str(k): str(v) for k, v in values.items()
+                       if isinstance(v, str | int | float)}
+
+    def _fresh_limits(self) -> bool:
+        """False, with them dropped, when the kept limits are another day's."""
+        if self._limits_day == self._today():
+            return True
+        if self._limits:
+            self._limits.clear()
+            self._keep_limits()
+        self._limits_day = self._today()
+        return False
+
+    def _keep_limits(self) -> None:
+        self._limits_day = self._today()
+        try:
+            self._col.put(LIMITS_ID, {"day": self._limits_day, "values": dict(self._limits)})
+        except StorageError as exc:
+            log.error("console_limits_unsaved", error=str(exc))
+
+    def _keep_picks(self) -> None:
+        try:
+            self._col.put(PICKS_ID, {"day": self._today(), "picks": dict(self._picked)})
+        except StorageError as exc:
+            log.error("console_picks_unsaved", error=str(exc))
+
     def set_player(self, console_id: str, person: str) -> dict[str, Any]:
         """`person` plays `console_id` now (until it goes off). The time so
         far goes to whoever was playing until now."""
@@ -143,6 +218,7 @@ class ConsoleTime:
             self._picked.pop(console.id, None)
         else:
             self._picked[console.id] = person
+        self._keep_picks()
         log.info("console_player_set", console=console.id, person=person)
         self.poke()
         return self.chart_row(console)
@@ -173,8 +249,11 @@ class ConsoleTime:
     # --- reading Home Assistant --------------------------------------------
 
     def _state_of(self, console: Console) -> str:
+        return self._state_of_entity(console.entity_id)
+
+    def _state_of_entity(self, entity_id: str) -> str:
         states = getattr(self._ctx, "states", None)
-        got = states.get(console.entity_id) if states is not None else None
+        got = states.get(entity_id) if states is not None else None
         return str((got or {}).get("state") or "")
 
     def _on_states(self, changes: dict[str, Any]) -> None:
@@ -210,18 +289,47 @@ class ConsoleTime:
         seconds = int(now - since)
         if seconds <= 0:
             return
-        self._since[console.id] = since + seconds
+        end = since + seconds
+        self._since[console.id] = end
         player = self.player_of(console)
-        if player:
-            try:
-                self.ledger.use(player, KIND, seconds, by=f"console:{console.id}")
-            except Exception:  # noqa: BLE001 - the next count tries again
-                log.exception("console_time_unsaved", console=console.id)
-                self._since[console.id] = since
+        if not player:
+            return
+        # What another console of theirs already counted is not counted again.
+        was = self._credited.get(player)
+        start = max(since, was) if was is not None else since
+        credit = int(end - start)
+        if credit <= 0:
+            return
+        self._credited[player] = start + credit
+        try:
+            self._use(player, credit, console)
+        except Exception:  # noqa: BLE001 - the next count tries again
+            log.exception("console_time_unsaved", console=console.id)
+            self._since[console.id] = since
+            if was is None:
+                self._credited.pop(player, None)
+            else:
+                self._credited[player] = was
+
+    def _use(self, player: str, seconds: int, console: Console) -> None:
+        """`seconds` just played by `player`: the part before midnight, if the
+        game began yesterday, on yesterday."""
+        by = f"console:{console.id}"
+        now = self.ledger.now()
+        began = now - timedelta(seconds=seconds)
+        if began.date() < now.date():
+            midnight = datetime.combine(now.date(), datetime.min.time(), tzinfo=now.tzinfo)
+            before = min(seconds, int((midnight - began).total_seconds()))
+            if before > 0:
+                self.ledger.use(player, KIND, before, by=by, day=began.date().isoformat())
+            seconds -= before
+        if seconds > 0:
+            self.ledger.use(player, KIND, seconds, by=by)
 
     def _stop_counting(self, console_id: str) -> None:
         self._since.pop(console_id, None)
-        self._picked.pop(console_id, None)
+        if self._picked.pop(console_id, None) is not None:
+            self._keep_picks()
         told = self._told.get(console_id)
         if told is not None:
             # Off: the next time it goes on with no time left says so again.
@@ -268,11 +376,13 @@ class ConsoleTime:
             if told.shown:
                 told.shown = ""
                 self._clear_alert(console.id)
+            self._unlimit(console)
             told.warned = False
             told.up_at = None
             told.acted = False
             return
         if day.get("open"):
+            self._unlimit(console)
             told.up_at = None
             told.acted = False
             if not told.warned:
@@ -282,13 +392,21 @@ class ConsoleTime:
         now = self._clock()
         if told.up_at is None:
             told.up_at = now
-            chores = not day.get("gate_open", True)
-            self._say(console, player, "chores" if chores else "up",
-                      phone=not told.up_phone)
+            what = ("chores" if not day.get("gate_open", True)
+                    else "bedtime" if day.get("bedtime_up") else "up")
+            self._say(console, player, what, phone=not told.up_phone)
             told.up_phone = True
             return
         if console.action != "none" and not told.acted and now - told.up_at >= GRACE_SECONDS:
             told.acted = True
+            self._fresh_limits()
+            if console.action == "limit" and console.id not in self._limits:
+                # Kept, so a restart still puts it back; a second time up
+                # today (the limit at 0 already) keeps the first value.
+                was = self._state_of_entity(console.action_entity)
+                if was:
+                    self._limits[console.id] = was
+                    self._keep_limits()
             self._act(console, player)
 
     def _tag(self) -> str:
@@ -310,6 +428,9 @@ class ConsoleTime:
         if what == "chores":
             return (phrase(tag, "console_chores", **values),
                     phrase(tag, "console_chores_say", **values))
+        if what == "bedtime":
+            say = "console_up_off" if console.action != "none" else "console_bedtime_say"
+            return phrase(tag, "console_bedtime", **values), phrase(tag, say, **values)
         say = "console_up_off" if console.action != "none" else "console_up_say"
         return phrase(tag, "console_up", **values), phrase(tag, say, **values)
 
@@ -367,6 +488,11 @@ class ConsoleTime:
         if console.action == "script":
             call = services.call("script", entity.split(".", 1)[1], service_data={
                 "console": console.id, "person": player}, caller=CALLER)
+        elif console.action == "limit":
+            # The console's own "Max screentime today" at 0: its parental
+            # controls put the game to rest (with their "Suspend software" on).
+            call = services.call("number", "set_value", service_data={"value": 0},
+                                 target={"entity_id": entity}, caller=CALLER)
         else:
             call = services.call(entity.split(".", 1)[0], "turn_off",
                                  target={"entity_id": entity}, caller=CALLER)
@@ -391,6 +517,36 @@ class ConsoleTime:
                                          "person": player})
                 except Exception:  # noqa: BLE001 - the audit never stops it
                     log.exception("console_time_audit_failed")
+
+        self._spawn(run())
+
+    def _unlimit(self, console: Console) -> None:
+        """Time was added after "limit" set the console's own limit to 0: its
+        limit as it was before (kept in `LIMITS_ID`, so a restart in between
+        still knows it), so the game can go on. Nothing to put back when it
+        wasn't known, or was another day's."""
+        if console.id not in self._limits or not self._fresh_limits():
+            return
+        was = self._limits.pop(console.id)
+        self._keep_limits()
+        if console.action != "limit":
+            return
+        try:
+            value = float(was)
+        except ValueError:
+            return
+        services = getattr(self._ctx, "services", None)
+        if services is None:
+            return
+        call = services.call("number", "set_value", service_data={"value": value},
+                             target={"entity_id": console.action_entity}, caller=CALLER)
+
+        async def run() -> None:
+            try:
+                await call
+                log.info("console_time_limit_back", console=console.id, value=value)
+            except Exception as exc:  # noqa: BLE001 - the parents can set it on the console
+                log.warning("console_time_limit_back_failed", console=console.id, error=str(exc))
 
         self._spawn(run())
 

@@ -7,7 +7,7 @@
  */
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { PanelInfo } from '../../api';
 import { registerCatalog, setLocale } from '../../../src/core/i18n.js';
@@ -431,6 +431,27 @@ describe('its diagnostics', () => {
   });
 });
 
+describe('a screen’s own text size, or the house’s (#368)', () => {
+  it('follows the house’s until it has its own, and can be set smaller than the house', async () => {
+    // Every read of the house's settings on the page sees it on Larger, for this test only.
+    const larger = { hour12: null, show_seconds: false, accent_light: '#c97a10', accent_dark: '#eda63f',
+      night_ink: '#b9ab95', night_hide_cameras: true, home_stay_open: [], text_size: 'larger' } as never;
+    const usual = mocks.getAppearance.getMockImplementation();
+    mocks.getAppearance.mockImplementation(async () => larger);
+    onTestFinished(() => { mocks.getAppearance.mockImplementation(usual!); });
+    mocks.updatePanel.mockImplementation(async (_id: string, patch: Partial<PanelInfo>) => ({ ...KITCHEN, ...patch, text_size: patch.text_size === 'house' ? null : patch.text_size, revision: 6 }));
+    page();
+    const sizes = await screen.findByRole('group', { name: 'Text size' });
+    const house = await within(sizes).findByRole('button', { name: 'The house’s (Larger)' });
+    expect(house.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(within(sizes).getByRole('button', { name: 'Standard' }));
+    await waitFor(() => expect(mocks.updatePanel).toHaveBeenCalledWith('kitchen', { text_size: 'standard' }, 5));
+    expect(await screen.findByText('Kitchen draws its standard text now.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(mocks.updatePanel).toHaveBeenLastCalledWith('kitchen', { text_size: 'house' }, 6));
+  });
+});
+
 describe('small wall screens are offered Large text (#332)', () => {
   const report = (w: number, h: number) => ({
     screensaver: null, face: null, dashboard_id: null, page_id: null, active: null, idle_ms: null,
@@ -445,6 +466,11 @@ describe('small wall screens are offered Large text (#332)', () => {
     expect(suggestsLargeText({ text_size: 'large', browser_report: report(800, 480) })).toBeNull();
     expect(suggestsLargeText({ text_size: 'standard', form: 'phone', browser_report: report(393, 852) })).toBeNull();
     expect(suggestsLargeText({ text_size: 'standard', browser_report: null })).toBeNull();
+  });
+  it('asks only when it draws at standard: its own, or the house’s (#368)', () => {
+    expect(suggestsLargeText({ text_size: null, browser_report: report(800, 480) }, 'large')).toBeNull();
+    expect(suggestsLargeText({ text_size: null, browser_report: report(800, 480) }, 'standard')).toEqual({ width: 800, height: 480 });
+    expect(suggestsLargeText({ text_size: 'standard', browser_report: report(800, 480) }, 'larger')).toEqual({ width: 800, height: 480 });
   });
 });
 

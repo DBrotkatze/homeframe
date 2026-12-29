@@ -1,0 +1,15 @@
+{
+  "admin.calendarGoers.title": "Shared calendars",
+  "admin.calendarGoers.hint": "Home Assistant’s calendar events don’t say who is going. For a calendar the whole house shares, say who its events are for, so the leave-by reaches them. A name in the title (“Alex: dentist”) always says who.",
+  "admin.calendarGoers.who": "Who its events are for",
+  "admin.calendarGoers.who.everyone": "Everyone in People",
+  "admin.calendarGoers.who.people": "The people chosen here",
+  "admin.calendarGoers.who.title": "Only the people named in the title",
+  "admin.calendarGoers.people": "Who goes",
+  "admin.calendarGoers.nobody": "Nobody is chosen, so this calendar gives nobody a leave-by unless a title names someone.",
+  "admin.calendarGoers.noPeople": "Nobody is in People yet.",
+  "admin.calendarGoers.owned": "Already a calendar of {names} under People: their events reach them anyway.",
+  "admin.calendarGoers.remove": "Stop using {calendar} as a shared calendar",
+  "admin.calendarGoers.removeShort": "Remove",
+  "admin.calendarGoers.add": "Add a shared calendar"
+}

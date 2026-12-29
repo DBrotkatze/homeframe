@@ -14,8 +14,10 @@ export function NamedList({ children }: { children: ReactNode }) {
   return <ul className="m-0 grid min-w-0 list-none p-0">{children}</ul>;
 }
 
-export function NamedRow({ id, name, onRename, holds, actions, children }: {
+export function NamedRow({ id, rowId, name, onRename, holds, actions, children }: {
   id: string;
+  /** The row's element id, for Jump to to bring it into view (lib/spotlight.ts). */
+  rowId?: string;
   name: string;
   /** Called on blur with a changed, non-blank name; false (refused) puts the old one back. */
   onRename: (name: string) => Promise<boolean>;
@@ -47,7 +49,7 @@ export function NamedRow({ id, name, onRename, holds, actions, children }: {
   };
 
   return (
-    <li className="grid min-w-0 gap-sm border-b border-rule py-sm last:border-b-0">
+    <li id={rowId} className="grid min-w-0 gap-sm border-b border-rule py-sm last:border-b-0">
       {/* Name · holds · actions; narrower, the actions stay beside the name and
           what it holds takes a line of its own. On a phone the actions take at
           most 60% of the row and wrap there, rather than push the row's last

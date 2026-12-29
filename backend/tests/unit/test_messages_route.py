@@ -355,3 +355,45 @@ def test_a_rooms_message_shows_only_on_its_own_chosen_screens() -> None:
     found = route(chosen("kitchen-wall", "office-tab", to_room="kitchen"),
                   world(sam("office", True)))
     assert keys(found) == [("kitchen-wall", False)], "a room's message is never private"
+
+
+# --- everyone (#368) --------------------------------------------------------------------
+
+
+def to_everyone(urgent: bool = False, screens=()) -> Addressed:
+    return Addressed("house", "house", "Everyone", urgent, None, tuple(screens))
+
+
+def test_everyone_shows_on_every_awake_screen_tv_and_phone_with_its_words() -> None:
+    tv = Tv("lounge-tv", "Kitchen TV", "kitchen")
+    robin = PersonView("person.robin", "Robin", AWAY, False, ("viewer:robin",))
+    house = World(
+        (KITCHEN, OFFICE, BEDROOM), (tv,), ROOMS,
+        {"person.sam": sam("kitchen", True, [SAM_PHONE]), "person.robin": robin}, "always",
+    )
+    found = route(to_everyone(), house)
+    # Never masked, even with privacy "always": it is for everyone. The bedroom is asleep.
+    assert [(d.key, d.kind, d.masked) for d in found.deliveries] == [
+        ("kitchen-wall", "screen", False),
+        ("office-tab", "screen", False),
+        ("lounge-tv", "tv", False),
+        (SAM_PHONE, "phone", False),
+        ("viewer:robin", "phone", False),
+    ]
+    assert found.reason == "On every screen in the house, and on everyone's phones"
+    assert not found.pushed
+
+
+def test_everyone_urgent_wakes_the_quiet_screens_and_chosen_screens_narrow_it() -> None:
+    urgent = route(to_everyone(urgent=True), world(sam("kitchen", True)))
+    assert [d.key for d in urgent.deliveries] == ["kitchen-wall", "office-tab", "bed-wall"]
+    chosen = route(to_everyone(screens=["office-tab"]), world(sam("kitchen", True)))
+    assert keys(chosen) == [("office-tab", False)] and chosen.reason == "On Office tablet"
+
+
+def test_everyone_waits_for_morning_when_every_screen_is_quiet_and_no_phone() -> None:
+    found = route(to_everyone(), world(sam("kitchen", True), screens=(BEDROOM,)))
+    assert not found.showing and found.reason == "Waiting for morning: every screen is quiet"
+    assert route(to_everyone(), world(sam(), screens=())).reason == "Waiting for a screen to open"
+    phones = route(to_everyone(), world(sam(AWAY, False, [SAM_PHONE]), screens=()))
+    assert keys(phones) == [(SAM_PHONE, False)] and phones.reason == "On everyone's phones"

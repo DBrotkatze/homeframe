@@ -21,6 +21,7 @@ import { wearFace } from './components/HouseAppearance';
 import { PageHead, SECTIONS, SectionTabs, Shell, useSection, useSubRoute, type JumpTarget, type Vitals } from './components/Shell';
 import { isWindowBoard } from './lib/boards';
 import { HouseStatusContext, oneNeedingAttention } from './lib/houseStatus';
+import { rowId, spotlight } from './lib/spotlight';
 import type { Dashboard, DeviceProfile } from './types';
 import { BoardEditor } from './components/BoardEditor';
 import { DashboardList } from './components/Boards';
@@ -43,20 +44,21 @@ setPersonalDevice();
  * Jump to's rooms, people and help articles (#358), read when the palette
  * first opens rather than with every page. One that cannot be read is left out.
  */
-async function loadJumpTargets(): Promise<JumpTarget[]> {
+export async function loadJumpTargets(): Promise<JumpTarget[]> {
   const [rooms, people, help] = await Promise.all([
     api.listRooms().then((body) => body.rooms, () => []),
     api.listPeople().then((body) => body.people, () => []),
     api.helpArticles().then((body) => body.articles, () => []),
   ]);
   return [
+    // A room or a person opens its page at its own row, marked for a moment (#368).
     ...rooms.map((room) => ({
       group: t('admin.jump.group.rooms'), label: room.name,
-      onPick: () => { window.location.hash = '#/rooms'; },
+      onPick: () => { window.location.hash = '#/rooms'; spotlight(rowId('room', room.id)); },
     })),
     ...people.map((person) => ({
       group: t('admin.jump.group.people'), label: person.name,
-      onPick: () => { window.location.hash = '#/people'; },
+      onPick: () => { window.location.hash = '#/people'; spotlight(rowId('person', person.id)); },
     })),
     { group: t('admin.jump.group.help'), label: t('admin.jump.help.all'), detail: t('admin.jump.help.allWhere'), onPick: () => openHelp() },
     ...help.map((article) => ({

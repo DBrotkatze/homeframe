@@ -513,7 +513,7 @@ Birthdays, holidays and big days you type in, counted down on the screens ("Mia'
 - **Tier:** Recommended · **Shows on:** wall, tablet, tv, phone
 - **Without Home Assistant:** Needs Home Assistant
 - **Beta:** Built and unit-tested; not yet run on a real screen or TV. Before a calendar event with a place, the walls, the person's face and the TV in their room say when to leave, from the drive with traffic now. Report anything odd on GitHub.
-- **Turn it on:** the Features list; People → a person → Advanced → Their calendars
+- **Turn it on:** the Features list; People → a person → Advanced → Their calendars; Design → Look → Shared calendars
 - **Needs:**
   - Waze route lookup (`waze_route_lookup`) or a travel-time sensor (`travel_time`). Missing: No leave-by for events.
   - Calendars in Home Assistant (`ha_calendar`). Missing: No leave-by for events.

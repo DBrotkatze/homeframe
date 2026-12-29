@@ -1,8 +1,10 @@
 /**
  * Screen time (#344), on the Chores page: each kid's daily TV minutes, a
  * different amount on weekends if wanted, "chores first", and the apps that
- * are blocked for them or don't count. Below, the TVs that ask "Who's
- * watching?" and how early the heads-up comes. A reward can add minutes
+ * are blocked for them or don't count, and (#364) a PIN so a sibling can't
+ * pick their face on the TV, and (#367) a bedtime after which it's over
+ * for the day. Below, the TVs that ask "Who's watching?" (the
+ * TV's own page links here) and how early the heads-up comes. A reward can add minutes
  * (the reward form's "Adds TV time"); a grown-up's PIN on the TV adds more.
  *
  * The minutes are the shared allowance ledger's (backend allowance/): TV, and
@@ -19,7 +21,7 @@ import { RowMenu } from '../RowMenu';
 import { Consoles } from './Consoles';
 import { Section } from '../Shell';
 import { Button, Check, EmptyState, Field, FIELD_FLOW, Input, RowForm, Select, Status, Table } from '../ui/ad';
-import { isolate } from '../../../src/core/format.js';
+import { formatTime, isolate } from '../../../src/core/format.js';
 import { t } from '../../../src/core/i18n.js';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
@@ -51,10 +53,23 @@ function minutesFrom(value: string): number | null {
   return Number.isFinite(n) ? Math.max(0, Math.min(1440, n)) : null;
 }
 
-/** A kid's daily minutes of one kind. TV's has their apps too; a console's has none. */
-export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel, kind = KIND }: {
+/** A change to a kid's TV PIN from the form: a new one, taking it away, or neither. */
+export type PinChange = { pin: string } | { remove: true } | null;
+
+/** 4 to 12 digits, as the server takes a PIN; '' is no change. */
+/** " · Bedtime 8:00 PM" after a rule's minutes (#367), or nothing. */
+export function bedtimeWords(bedtime?: string | null): string {
+  if (!bedtime) return '';
+  const [h, m] = bedtime.split(':').map(Number);
+  return ` · ${t('admin.chores.screen.bedtime.short', { time: formatTime(new Date(2000, 0, 1, h, m)) })}`;
+}
+
+export const pinOk = (pin: string) => pin === '' || /^[0-9]{4,12}$/.test(pin);
+
+/** A kid's daily minutes of one kind. TV's has their apps and their PIN too; a console's has neither. */
+export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel, kind = KIND, hasPin = false }: {
   initial: Allowance; isNew: boolean; kids: { id: string; name: string }[]; apps: App[]; kidApps: KidApps;
-  onSave: (rule: Allowance, apps: KidApps) => void; onCancel: () => void; kind?: string;
+  onSave: (rule: Allowance, apps: KidApps, pin: PinChange) => void; onCancel: () => void; kind?: string; hasPin?: boolean;
 }) {
   const tvKind = kind === KIND;
   const words = (key: string) => (tvKind ? `admin.chores.screen.${key}` : `admin.chores.screen.console.${key}`);
@@ -62,8 +77,11 @@ export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel
   const [daily, setDaily] = useState(String(initial.daily_minutes));
   const [weekend, setWeekend] = useState(initial.weekend_minutes === null ? '' : String(initial.weekend_minutes));
   const [chosen, setChosen] = useState(kidApps);
+  const [pin, setPin] = useState('');
+  const [dropPin, setDropPin] = useState(false);
   const dailyMinutes = minutesFrom(daily);
-  const ok = Boolean(draft.person) && dailyMinutes !== null;
+  const ok = Boolean(draft.person) && dailyMinutes !== null && pinOk(pin);
+  const pinChange: PinChange = pin ? { pin } : dropPin ? { remove: true } : null;
   const name = isolate(kids.find((k) => k.id === draft.person)?.name ?? draft.person);
   const mark = (pkg: string, as: 'counts' | 'free' | 'blocked') => setChosen({
     blocked: as === 'blocked' ? [...new Set([...chosen.blocked, pkg])] : chosen.blocked.filter((p) => p !== pkg),
@@ -87,6 +105,9 @@ export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel
         </Field>
         <Field label={t('admin.chores.screen.weekend')} hint={t('admin.chores.screen.weekend.hint')}>
           <Input type="number" inputMode="numeric" min={0} max={1440} value={weekend} onChange={(event) => setWeekend(event.target.value)} />
+        </Field>
+        <Field label={t('admin.chores.screen.bedtime')} hint={t(words('bedtime.hint'))}>
+          <Input type="time" value={draft.bedtime ?? ''} onChange={(event) => setDraft({ ...draft, bedtime: event.target.value || null })} />
         </Field>
       </div>
       <Field as="div" label={t('admin.chores.screen.choresFirst')} hint={t(words('choresFirst.hint'))}>
@@ -115,9 +136,16 @@ export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel
           </Table>
         )}
       </Field>}
+      {tvKind && <Field label={t('admin.chores.screen.pin')} hint={t(hasPin ? 'admin.chores.screen.pin.hintSet' : 'admin.chores.screen.pin.hint')}
+        error={pinOk(pin) ? undefined : t('admin.chores.screen.pin.bad')}>
+        <Input type="password" inputMode="numeric" autoComplete="new-password" maxLength={12} value={pin}
+          placeholder={hasPin ? t('admin.chores.screen.pin.placeholderSet') : ''}
+          onChange={(event) => { setPin(event.target.value.trim()); if (event.target.value) setDropPin(false); }} />
+      </Field>}
+      {tvKind && hasPin && !pin && <Check label={t('admin.chores.screen.pin.remove')} checked={dropPin} onChange={(event) => setDropPin(event.target.checked)} />}
       <div className="flex flex-wrap gap-xs">
         <Button variant="primary" disabled={!ok}
-          onClick={() => onSave({ ...draft, kind, daily_minutes: dailyMinutes ?? 0, weekend_minutes: minutesFrom(weekend) }, chosen)}>
+          onClick={() => onSave({ ...draft, kind, daily_minutes: dailyMinutes ?? 0, weekend_minutes: minutesFrom(weekend) }, chosen, tvKind ? pinChange : null)}>
           {t('admin.chores.house.action.save')}
         </Button>
         <Button variant="quiet" onClick={onCancel}>{t('admin.chores.house.action.cancel')}</Button>
@@ -173,10 +201,13 @@ export function ScreenTime({ version }: { version: number }) {
     }
   }
 
-  const save = (rule: Allowance, kidApps: KidApps) => run(async () => {
+  const save = (rule: Allowance, kidApps: KidApps, pin: PinChange) => run(async () => {
     await allowanceApi.saveRule(rule);
     await allowanceApi.saveTv({ ...tv, apps: { ...tv.apps, [rule.person]: kidApps } });
+    if (pin && 'pin' in pin) await allowanceApi.setKidPin(rule.person, pin.pin);
+    else if (pin) await allowanceApi.removeKidPin(rule.person);
   }, t('admin.chores.screen.saved', { name: isolate(nameOf(rule.person)) }));
+  const pins = new Set(tv.pins ?? []);
 
   const toggleTv = (id: string, on: boolean) => run(
     () => allowanceApi.saveTv({ ...tv, tvs: on ? [...new Set([...tv.tvs, id])] : tv.tvs.filter((x) => x !== id) }),
@@ -211,9 +242,9 @@ export function ScreenTime({ version }: { version: number }) {
                 const name = nameOf(rule.person);
                 return (
                   <tr key={rule.person}>
-                    <td><span className="hda-table__name" dir="auto">{name}</span>{rule.chores_first ? ` · ${t('admin.chores.screen.choresFirst.short')}` : ''}</td>
+                    <td><span className="hda-table__name" dir="auto">{name}</span>{rule.chores_first ? ` · ${t('admin.chores.screen.choresFirst.short')}` : ''}{pins.has(rule.person) ? ` · ${t('admin.chores.screen.pin.short')}` : ''}</td>
                     <td>{rule.weekend_minutes === null ? minutesWords(rule.daily_minutes)
-                      : t('admin.chores.screen.withWeekend', { daily: minutesWords(rule.daily_minutes), weekend: minutesWords(rule.weekend_minutes) })}</td>
+                      : t('admin.chores.screen.withWeekend', { daily: minutesWords(rule.daily_minutes), weekend: minutesWords(rule.weekend_minutes) })}{bedtimeWords(rule.bedtime)}</td>
                     <td>{day?.limited ? t('admin.chores.screen.today', { used: minutesWords(day.used), left: minutesWords(day.left) }) : '—'}</td>
                     <td>{t('admin.chores.screen.appsCount', { blocked: own.blocked.length, free: own.free.length })}</td>
                     <td><div className="hda-table__actions">
@@ -230,7 +261,8 @@ export function ScreenTime({ version }: { version: number }) {
           </Table>
         )}
       {edited && <RuleForm key={editing?.person ?? 'new'} initial={edited} isNew={!editing?.person} kids={kids.filter((k) => k.id === edited.person || without.some((w) => w.id === k.id))}
-        apps={apps} kidApps={tv.apps[edited.person] ?? NO_APPS} onCancel={() => setEditing(null)} onSave={(rule, kidApps) => void save(rule, kidApps)} />}
+        apps={apps} kidApps={tv.apps[edited.person] ?? NO_APPS} hasPin={pins.has(edited.person)}
+        onCancel={() => setEditing(null)} onSave={(rule, kidApps, pin) => void save(rule, kidApps, pin)} />}
       <Field as="div" label={t('admin.chores.screen.tvs')} hint={tvs.length ? t('admin.chores.screen.tvs.hint') : t('admin.chores.screen.tvs.none')}>
         <div className="flex flex-wrap gap-sm">
           {tvs.map((one) => <Check key={one.id} label={one.name || one.room} checked={tv.tvs.includes(one.id)} onChange={(event) => void toggleTv(one.id, event.target.checked)} />)}

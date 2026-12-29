@@ -67,5 +67,13 @@
   "admin.home.goneDevice.where.car": "Car",
   "admin.home.goneDevice.where.scenes": "Scenes",
   "admin.home.goneDevice.where.rooms": "Rooms menu",
+  "admin.home.goneDevice.where.cameras": "Cameras",
+  "admin.home.goneDevice.where.media": "Media",
+  "admin.home.goneDevice.where.handheld": "Handheld view",
+  "admin.home.goneDevice.where.lines": "Extra lines",
+  "admin.home.goneDevice.where.phone": "Phone view",
+  "admin.home.goneDevice.where.todo": "Shopping list",
+  "admin.home.goneDevice.where.setting": "The board’s “{name}” setting",
+  "admin.home.goneDevice.where.widget": "The “{name}” widget",
   "admin.home.goneDevice.where.other": "Board settings"
 }
