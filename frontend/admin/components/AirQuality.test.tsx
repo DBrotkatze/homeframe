@@ -100,12 +100,15 @@ describe('Air, pollen and UV', () => {
     // A humidity sensor is in its room or left out: never the air outside.
     const role = screen.getByLabelText('Read it as', { selector: '#air-role-sensor\\.bath_humidity' }) as HTMLSelectElement;
     expect([...role.options].map((o) => o.textContent)).toEqual(['As found', 'In its room', 'Leave it out']);
-    fireEvent.change(screen.getByLabelText('Damp, from (%)'), { target: { value: '65' } });
-    fireEvent.change(screen.getByLabelText('Dry, under (%)'), { target: { value: '99' } });
+    // Each level's label holds its hint as well: found by its box, and its label read.
+    const damp = document.getElementById('air-damp') as HTMLInputElement;
+    expect(damp.closest('label')?.querySelector('.hda-field__label')?.textContent).toBe('Damp, from (%)');
+    fireEvent.change(damp, { target: { value: '65' } });
+    fireEvent.change(document.getElementById('air-dry')!, { target: { value: '99' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocked.saveAir).toHaveBeenCalledWith(expect.objectContaining({ damp_from: 65, dry_from: 45, humidity: true })));
     fireEvent.click(screen.getByRole('checkbox', { name: "Say when a room's air is too dry or too damp" }));
-    expect(screen.queryByLabelText('Damp, from (%)')).toBeNull();
+    expect(document.getElementById('air-damp')).toBeNull();
   });
 
   it('is not shown in a house without Home Assistant', async () => {

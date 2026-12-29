@@ -29,7 +29,7 @@ object InfoPanel {
     /** The air's line (#371) when the server sent one and this TV shows it; null otherwise. */
     fun air(a: AirLine?, shown: List<String>): Line? =
         a?.text?.trim()?.takeIf { it.isNotEmpty() && "air" in shown }?.let {
-            Line(it, icon = when (a.kind) { "pollen" -> "🌼"; "uv" -> "☀"; "damp", "dry" -> "💧"; else -> "🌫" })
+            Line(it, icon = when (a?.kind) { "pollen" -> "🌼"; "uv" -> "☀"; "damp", "dry" -> "💧"; else -> "🌫" })
         }
 
     /** A leave-by that is still worth showing: whose (may be empty), the time, minutes until it. */

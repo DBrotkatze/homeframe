@@ -245,7 +245,9 @@ async def test_the_screen_is_sent_the_game_of_the_moment(monkeypatch) -> None:
     assert "sports" not in await esp_state.state_for(SimpleNamespace(), screen, NOW)
 
 
-def test_the_air_takes_the_line_of_the_moment_on_a_screen_without_a_game(monkeypatch) -> None:
+async def test_the_air_takes_the_line_of_the_moment_on_a_screen_without_a_game(
+    monkeypatch,
+) -> None:
     """#371: with the air on, a screen gets the line under the weather even
     without a Sports tile; the game comes first, the air while none is on."""
     air_only = yaml.load(config_yaml(EspSpec(  # noqa: S506 - a SafeLoader subclass
