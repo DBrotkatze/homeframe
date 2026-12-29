@@ -49,12 +49,12 @@ def when(text: Any) -> float | None:
     if not isinstance(text, str) or not text:
         return None
     raw = text.strip().replace("Z", "+00:00")
-    # .NET writes seven fractional digits; Python reads up to six.
+    # .NET writes seven fractional digits; Python 3.10 reads exactly three or six.
     if "." in raw:
         head, _, rest = raw.partition(".")
-        digits = "".join(c for c in rest if c.isdigit())
-        zone = rest[len(digits):]
-        raw = f"{head}.{digits[:6]}{zone}"
+        zone_at = next((i for i, c in enumerate(rest) if not c.isdigit()), len(rest))
+        digits, zone = rest[:zone_at], rest[zone_at:]
+        raw = f"{head}.{digits[:6].ljust(6, '0')}{zone}"
     try:
         found = datetime.fromisoformat(raw)
     except ValueError:

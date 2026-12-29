@@ -162,7 +162,7 @@ describe('resuming', () => {
     // The step list says where this is.
     const current = screen.getByRole('button', { name: /Connections/ });
     expect(current.getAttribute('aria-current')).toBe('step');
-    expect(heading().textContent).toMatch(/2 of 6/);
+    expect(heading().textContent).toMatch(/2 of 7/);
   });
 
   it('still opens, from the top, when the saved place cannot be read', async () => {

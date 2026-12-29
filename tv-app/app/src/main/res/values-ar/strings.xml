@@ -595,6 +595,15 @@
     </string-array>
     <!-- Live TV (Tunarr, #310) -->
     <string name="settings_live_tv">صف البث المباشر</string>
+    <string name="library_tab_next_up">التالي</string>
+    <string name="library_tab_favorites">المفضلة</string>
+    <string name="library_tab_on">%1$s · %2$s</string>
+    <string name="library_install_app">ثبّت تطبيق %1$s على هذا التلفاز لفتحه</string>
+    <string name="library_mark_failed">تعذّر الوصول إلى %1$s</string>
+    <string name="library_open_app">افتح %1$s</string>
+    <string name="search_in_library">في %1$s</string>
+    <string name="search_nothing_in_library">لا شيء في %2$s عن «%1$s»</string>
+    <string name="settings_library_rows">صفوف Jellyfin وEmby</string>
     <string name="settings_sports">الرياضة على الشاشة الرئيسية</string>
     <string name="live_row">بث مباشر</string>
     <string name="live_next">التالي %1$s · %2$s</string>

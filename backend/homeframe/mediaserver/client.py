@@ -216,8 +216,8 @@ class MediaServerClient:
 
     async def search(self, words: str, limit: int, kinds: str = "Movie,Series"
                      ) -> list[dict[str, Any]]:
-        return await self.query(Recursive="true", IncludeItemTypes=kinds, SearchTerm=words,
-                                Limit=limit)
+        return await self.query(Recursive="true", IncludeItemTypes=kinds,
+                                SearchTerm=" ".join(words.split()), Limit=limit)
 
     async def find_playable(
         self, media_type: str, title: str, year: int | None = None

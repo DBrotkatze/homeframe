@@ -492,7 +492,7 @@ class WatchOrchestrator:
             "title": str(found),
         }
         if server:
-            # The TV opens it in that server's app (Apps.kt `openLibrary`).
+            # The TV opens it in that server's app (LibraryRows.kt `LibraryLinks.open`).
             play["server"] = server
         sent = await tvs.play(target.tv_id, play)
         if not sent:

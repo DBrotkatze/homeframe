@@ -652,6 +652,15 @@
         <item>Süße Träume.</item>
     </string-array>
     <string name="settings_live_tv">Live-TV-Reihe</string>
+    <string name="library_tab_next_up">Als Nächstes</string>
+    <string name="library_tab_favorites">Favoriten</string>
+    <string name="library_tab_on">%1$s · %2$s</string>
+    <string name="library_install_app">Installiere die %1$s-App auf diesem TV, um es zu öffnen</string>
+    <string name="library_mark_failed">%1$s war nicht erreichbar</string>
+    <string name="library_open_app">%1$s öffnen</string>
+    <string name="search_in_library">In %1$s</string>
+    <string name="search_nothing_in_library">Nichts in %2$s für „%1$s“</string>
+    <string name="settings_library_rows">Jellyfin- und Emby-Reihen</string>
     <string name="live_row">Live-TV</string>
     <string name="live_next">Danach %1$s · %2$s</string>
     <string name="live_season_episode">S%1$s · F%2$s</string>

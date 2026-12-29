@@ -14,7 +14,8 @@ import okhttp3.Request
  * from Home Assistant.
  */
 object PlexSource {
-    fun onHub(p: String) = p.startsWith("/plex/") || p.startsWith("/api/tv/")
+    /** The hub's own paths, which a TV reads with its token: Jellyfin's and Emby's artwork is /media/ (#354). */
+    fun onHub(p: String) = p.startsWith("/plex/") || p.startsWith("/api/tv/") || p.startsWith("/media/")
 
     /** A path the publisher named, as a URL: a full URL as is, a hub path on the hub, else Home Assistant. */
     fun url(p: String, hub: String = Prefs.hubUrl, ha: String = Prefs.haUrl): String = when {
