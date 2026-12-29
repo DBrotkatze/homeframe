@@ -1,0 +1,15 @@
+{
+  "admin.calendarGoers.title": "التقويمات المشتركة",
+  "admin.calendarGoers.hint": "لا تذكر مواعيد تقويم Home Assistant من سيذهب. لتقويم يشترك فيه البيت كله، حدّد لمن مواعيده، لكي يصلهم وقت المغادرة. الاسم في العنوان («Alex: طبيب الأسنان») يحدد دائمًا من سيذهب.",
+  "admin.calendarGoers.who": "لمن مواعيده",
+  "admin.calendarGoers.who.everyone": "كل من في الأشخاص",
+  "admin.calendarGoers.who.people": "الأشخاص المختارون هنا",
+  "admin.calendarGoers.who.title": "فقط الأشخاص المذكورون في العنوان",
+  "admin.calendarGoers.people": "من سيذهب",
+  "admin.calendarGoers.nobody": "لم يُختر أحد، فلا يعطي هذا التقويم أحدًا وقت مغادرة إلا إذا ذكر العنوان أحدًا.",
+  "admin.calendarGoers.noPeople": "لا أحد في الأشخاص بعد.",
+  "admin.calendarGoers.owned": "هذا تقويم {names} في الأشخاص أصلًا: مواعيده تصلهم على أي حال.",
+  "admin.calendarGoers.remove": "التوقف عن استخدام {calendar} تقويمًا مشتركًا",
+  "admin.calendarGoers.removeShort": "إزالة",
+  "admin.calendarGoers.add": "إضافة تقويم مشترك"
+}
