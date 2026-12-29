@@ -31,6 +31,7 @@ import { calendarPart, houseSheetsPart } from './window-house.js';
 import { lazyPart } from '../core/lazy.js';
 import { awayReason, awayWords, houseGate } from './window-away.js';
 import { chip } from './window-parts.js';
+import { linksOf } from '../core/custom-links.js';
 
 /* The Intercom sheet (window-intercom.js: rooms, people, missed calls) is code
  * loaded on demand: opened by a person, fetched ahead in idle time (core/lazy.js). */
@@ -59,6 +60,8 @@ export const choresPart = lazyPart('chores', () => import('./window-chores.js')
 const speakerTalkPart = lazyPart('speaker talk', () => import('./window-speaker-talk.js'));
 /* The car (window-car.js): on few boards, opened by a person. */
 const carCode = lazyPart('car', () => import('./window-car.js'));
+/* A custom link opened full screen (window-link.js, #339): only a press on one fetches it. */
+export const linkPart = lazyPart('custom link', () => import('./window-link.js'));
 /** How long an answer about the wall's sound stands before the menu asks again. */
 const WALL_SOUND_ASK_MS = 30_000;
 /** How often, at most, a wall asks whether the household inbox is offered here. */
@@ -491,6 +494,9 @@ export function installMenu(w) {
     w.openBuilt(wallSoundPart.loaded.wallSoundSheet(w, { sound: wallSound, onChange: (s) => { wallSound = s; } }), { back: openHouse, route: 'volume' });
   }
   const hasWallSound = () => Boolean(wallSound && (wallSound.speaker || wallSound.microphone));
+  const boardLinks = () => linksOf(w.live.dashboard);
+  const openLink = (link) => withPart(linkPart, ({ openLink: open }) => open(w, link));
+
   const openWifi = () => withMenuSheets(({ wifiSheet }) => w.openBuilt(wifiSheet(w), { back: openHouse, route: 'wifi' }));
 
   const openVolume = () => withPart(volumePart, ({ volumeSheet }) => w.openBuilt(
@@ -542,6 +548,9 @@ export function installMenu(w) {
       // `house`: what it opens is all Home Assistant's, so it grays while that is away (window-away.js).
       w.houseClimate().length && entry(t('window.menu.climate'), 'climate', () => w.openClimate(), 'climate', { house: true }),
       w.houseRooms().length && entry(t('window.menu.rooms'), 'home', () => openRooms(), 'rooms', { house: true }),
+      // The board's own links (#339, core/custom-links.js): pages the household
+      // added, each full screen. Not Home Assistant's to gray: a page may be any site.
+      ...boardLinks().map((link) => entry(link.label, link.icon, () => openLink(link), `link-${link.id}`)),
       // Someone's own Homeframe app only (core/app-bridge.js): its Settings screen,
       // last and quiet. A room's screen has no bridge, so never this entry.
       canOpenAppSettings() && entry(t('app.settings'), 'tune', () => openAppSettings(), 'app-settings'),
@@ -656,6 +665,9 @@ export function installMenu(w) {
       if (name === 'room' && arg) {
         const room = w.houseRooms().find((r) => r.label === decodeURIComponent(arg));
         if (room) w.openRoom(room, () => openRooms());
+      } else if (name === 'link' && arg) {
+        const link = boardLinks().find((l) => l.id === decodeURIComponent(arg));
+        if (link) openLink(link);
       } else if (name === 'camera' && arg) {
         w.openCamera(decodeURIComponent(arg), openCameraGrid);
       } else routes[name]?.();

@@ -90,5 +90,6 @@
   "admin.featureAdds.remote_access.forward_auth": "تسجيل دخول واحد لكل تطبيقات بيتك، مع التحقق بخطوتين.",
   "admin.featureAdds.event_leave_by.bermuda": "يقولها التلفاز والشاشات في الغرفة التي أنت فيها، لا فقط لمن يشارك موجزه في كل مكان.",
   "admin.featureAdds.guest_wifi.home_assistant": "كلمة مرور يغيّرها جهاز التوجيه، تُقرأ من Home Assistant في كل مرة تُفتح فيها البطاقة.",
-  "admin.featureAdds.energy_screens.car_integration": "«اكتمل شحن السيارة» على الشاشات."
+  "admin.featureAdds.energy_screens.car_integration": "«اكتمل شحن السيارة» على الشاشات.",
+  "admin.featureAdds.custom_links.home_assistant": "صفحات الشريط الجانبي في Home Assistant مقترحة كروابط، بجانب أي عنوان تكتبه."
 }

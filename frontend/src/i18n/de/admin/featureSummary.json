@@ -11,6 +11,7 @@
   "admin.featureSummary.backup": "Exportiere die ganze Einrichtung in eine Datei und stelle sie auf einem neuen Server wieder her.",
   "admin.featureSummary.community_gallery": "Stöbere in Boards und Designs, die andere geteilt haben, probiere sie in der Demo aus und installiere eines mit einem Klick. Liest eine Liste von der Homeframe-Website.",
   "admin.featureSummary.custom_tiles": "Füge einem Board Kacheln hinzu, die andere geschrieben haben. Jede läuft in einer Sandbox, sieht nur die Dinge, die du für sie auswählst, und darf nur tun, was du erlaubst. Schlösser, Garagentore und Alarmanlagen sind nie erreichbar.",
+  "admin.featureSummary.custom_links": "Füge dem Menü eines Boards Links hinzu: die eigene Seite einer Home-Assistant-App oder eine beliebige Website, im Vollbild geöffnet, mit einer Schließen-Taste in der Ecke. Kinder- und Gast-Bildschirme zeigen nur die Links, die du für sie auswählst.",
   "admin.featureSummary.wall_screens": "Ein Raspberry Pi hinter einem Monitor oder Touchscreen wird zum Wandbildschirm, der sich ausschaltet, bei Berührung aufwacht und über die Verwaltung gesteuert wird.",
   "admin.featureSummary.tablet_app": "Ein Android-Tablet wird zum Bildschirm, der sich ausschaltet, aufwacht, wenn du herantrittst oder hinsiehst, und auf seinen Akku achtet.",
   "admin.featureSummary.battery_care": "Hält ein dauerhaft angeschlossenes Tablet bei etwa 40 bis 80 Prozent und warnt bei Hitze oder einem schwächelnden Akku.",

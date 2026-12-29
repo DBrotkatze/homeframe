@@ -11,6 +11,7 @@
   "admin.featureWhere.backup": "الإعدادات → النسخ الاحتياطية",
   "admin.featureWhere.community_gallery": "التصميم → المعرض",
   "admin.featureWhere.custom_tiles": "الميزات → المربعات المخصصة، ثم التصميم → مربعات مخصصة",
+  "admin.featureWhere.custom_links": "الميزات → الروابط المخصصة، ثم اللوحات → لوحة → الإعدادات → الروابط",
   "admin.featureWhere.wall_screens": "الشاشات → إضافة شاشة → Raspberry Pi",
   "admin.featureWhere.tablet_app": "الشاشات → إضافة شاشة → جهاز لوحي",
   "admin.featureWhere.battery_care": "الشاشات → الجهاز اللوحي → الجهاز → العناية بالبطارية",

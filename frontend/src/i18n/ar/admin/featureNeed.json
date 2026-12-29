@@ -162,5 +162,6 @@
   "admin.featureNeed.air_quality.air_sensors": "أضف في Home Assistant تكاملًا لجودة الهواء أو حبوب اللقاح أو الأشعة فوق البنفسجية (AirNow أو Google Pollen أو OpenUV)، أو مستشعر PM2.5 أو CO2.",
   "admin.featureNeed.sensor_chores.home_assistant": "تأتي المستشعرات من Home Assistant، مثل مستشعر نبتة أو صندوق فضلات أو فلتر ماء أو غسالة صحون.",
   "admin.featureNeed.energy_screens.ha_energy": "أعدّ لوحة الطاقة في Home Assistant أولًا، مع الشبكة، والطاقة الشمسية أو البطارية إن كانت لديك.",
-  "admin.featureNeed.energy_screens.car_integration": "أضف تكامل سيارتك أو شاحنها في Home Assistant."
+  "admin.featureNeed.energy_screens.car_integration": "أضف تكامل سيارتك أو شاحنها في Home Assistant.",
+  "admin.featureNeed.custom_links.home_assistant": "اختر صفحة من الشريط الجانبي في Home Assistant بدلًا من كتابة عنوانها."
 }

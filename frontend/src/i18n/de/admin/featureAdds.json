@@ -90,5 +90,6 @@
   "admin.featureAdds.remote_access.forward_auth": "Eine Anmeldung für alle deine Heim-Apps, mit Zwei-Faktor-Authentifizierung.",
   "admin.featureAdds.event_leave_by.bermuda": "Der Fernseher und die Bildschirme in deinem Raum sagen es, nicht nur bei Personen, die ihr Briefing überall teilen.",
   "admin.featureAdds.guest_wifi.home_assistant": "Ein Passwort, das dein Router ändert, bei jedem Öffnen der Karte aus Home Assistant gelesen.",
-  "admin.featureAdds.energy_screens.car_integration": "„Das Auto ist fertig geladen“ auf den Bildschirmen."
+  "admin.featureAdds.energy_screens.car_integration": "„Das Auto ist fertig geladen“ auf den Bildschirmen.",
+  "admin.featureAdds.custom_links.home_assistant": "Die eigenen Seiten aus der Seitenleiste von Home Assistant als Links zur Auswahl, neben jeder Adresse, die du eintippst."
 }

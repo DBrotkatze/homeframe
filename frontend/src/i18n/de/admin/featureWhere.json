@@ -11,6 +11,7 @@
   "admin.featureWhere.backup": "Einstellungen → Backups",
   "admin.featureWhere.community_gallery": "Design → Galerie",
   "admin.featureWhere.custom_tiles": "Funktionen → Eigene Kacheln, dann Design → Eigene Kacheln",
+  "admin.featureWhere.custom_links": "Funktionen → Eigene Links, dann Boards → ein Board → Einstellungen → Links",
   "admin.featureWhere.wall_screens": "Bildschirme → Bildschirm hinzufügen → Raspberry Pi",
   "admin.featureWhere.tablet_app": "Bildschirme → Bildschirm hinzufügen → Tablet",
   "admin.featureWhere.battery_care": "Bildschirme → das Tablet → Gerät → Akkupflege",

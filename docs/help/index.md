@@ -40,7 +40,7 @@
 - [Found on the network](network-discovery.md) · [An address speakers can reach](speaker-address.md) · [Your home network](home-network.md) · [HTTPS and a domain](https-and-domain.md) · [Single sign-on](single-sign-on.md) · [Sign in with your own provider](sign-in-with-your-provider.md)
 
 ## Design boards and tiles
-- [Community gallery](community-gallery.md) · [Custom tiles](custom-tiles.md)
+- [Community gallery](community-gallery.md) · [Custom tiles](custom-tiles.md) · [Custom links](custom-links.md)
 
 ## Keep it running
 - [Updating Homeframe](server-updates.md) · [Screen updates](screen-updates.md) · [Reporting a problem](report-a-problem.md) · [Household report](household-report.md)

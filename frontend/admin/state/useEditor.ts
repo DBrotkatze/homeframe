@@ -110,6 +110,7 @@ export function useEditor(initial: Dashboard) {
         | 'presence_rules'
         | 'arrange'
         | 'named_pages'
+        | 'links'
       >
     >) => {
       commit((draft) => Object.assign(draft, patch));

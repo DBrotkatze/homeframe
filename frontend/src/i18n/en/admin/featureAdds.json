@@ -90,5 +90,6 @@
   "admin.featureAdds.remote_access.forward_auth": "One sign-in for all your home apps, with two-factor.",
   "admin.featureAdds.event_leave_by.bermuda": "The TV and screens in the room you are in say it, not only those of people who share their brief everywhere.",
   "admin.featureAdds.guest_wifi.home_assistant": "A password your router changes, read from Home Assistant each time the card opens.",
-  "admin.featureAdds.energy_screens.car_integration": "\"The car is done charging\" on the screens."
+  "admin.featureAdds.energy_screens.car_integration": "\"The car is done charging\" on the screens.",
+  "admin.featureAdds.custom_links.home_assistant": "Home Assistant's own sidebar pages offered as links, beside any address you type."
 }

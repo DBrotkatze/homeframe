@@ -1242,6 +1242,35 @@ features:
         user_explanation: A custom tile shows and switches things from Home Assistant.
         when_missing: Custom tiles have nothing to show.
 
+  - id: custom_links
+    name: Custom links
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: only a person, here.
+    # It shows pages that did not come with Homeframe.
+    opt_in: true
+    maturity: beta
+    maturity_note: >-
+      Built and tested in a browser, with the frame, its close and the "can't
+      be shown here" message checked there; not yet used for weeks on real
+      wall screens with Home Assistant apps. If a page will not open or a
+      screen gets stuck on one, tell us on GitHub which page and which screen
+      it was.
+    standalone: full
+    summary: >-
+      Add links to a board's menu: a Home Assistant app's own page or any
+      site, opened full screen with a close button in the corner. Kid and
+      Guest screens show only the links you choose for them.
+    devices: [wall, tablet, phone]
+    enable:
+      admin: "Features → Custom links, then Boards → a board → Settings → Links"
+    help_article: custom-links
+    depends_on:
+      - id: home_assistant
+        required: false
+        adds: Home Assistant's own sidebar pages offered as links, beside any address you type.
+        user_explanation: Pick a page from Home Assistant's sidebar instead of typing its address.
+        when_missing: You type each address yourself.
+
   # ==========================================================================
   # Screens (device classes)
   # ==========================================================================
