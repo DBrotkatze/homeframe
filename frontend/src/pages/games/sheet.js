@@ -9,6 +9,7 @@
 import { lazySheet } from '../../core/lazy.js';
 import { t } from '../../core/i18n.js';
 import { postJson } from '../../runtime/api.js';
+import { gameSocket } from './io.js';
 import { createGameScreen } from './screen.js';
 import sheetUrl from './games.css?url';
 
@@ -31,8 +32,11 @@ export function forgetPass() {
   kept = null;
 }
 
-export function gamesSheet({ pass = wallPass, origin } = {}) {
-  const screen = createGameScreen({ pass, origin, onEnded: forgetPass });
+/** How the sheet reaches the server: the crawl's page swaps in a made-up game (harness/crawl-games.js). */
+export const gamesIo = { pass: () => wallPass(), socket: gameSocket };
+
+export function gamesSheet({ pass = () => gamesIo.pass(), socket = (options) => gamesIo.socket(options), origin } = {}) {
+  const screen = createGameScreen({ pass, socket, origin, onEnded: forgetPass });
   return {
     title: t('games.title'),
     icon: 'gamepad',
