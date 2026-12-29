@@ -159,5 +159,6 @@
   "admin.featureNeed.event_leave_by.ha_calendar": "اختر تقويمات كل شخص ضمن الأشخاص؛ موعد المغادرة للأشخاص الذين يذكرهم الحدث أو الذين هو في تقويمهم.",
   "admin.featureNeed.event_leave_by.bermuda": "مع معرفة الغرفة، تخبرك الشاشات القريبة منك متى تغادر.",
   "admin.featureNeed.guest_wifi.home_assistant": "اختر كيانًا في Home Assistant يحفظ كلمة مرور الضيوف، فتحمل البطاقة دائمًا الكلمة الحالية.",
-  "admin.featureNeed.air_quality.air_sensors": "أضف في Home Assistant تكاملًا لجودة الهواء أو حبوب اللقاح أو الأشعة فوق البنفسجية (AirNow أو Google Pollen أو OpenUV)، أو مستشعر PM2.5 أو CO2."
+  "admin.featureNeed.air_quality.air_sensors": "أضف في Home Assistant تكاملًا لجودة الهواء أو حبوب اللقاح أو الأشعة فوق البنفسجية (AirNow أو Google Pollen أو OpenUV)، أو مستشعر PM2.5 أو CO2.",
+  "admin.featureNeed.sensor_chores.home_assistant": "تأتي المستشعرات من Home Assistant، مثل مستشعر نبتة أو صندوق فضلات أو فلتر ماء أو غسالة صحون."
 }

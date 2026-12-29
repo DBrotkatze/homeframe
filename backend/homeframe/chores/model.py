@@ -176,6 +176,67 @@ class Trigger(BaseModel):
         return state.strip().lower() in self.to
 
 
+RuleOp = Literal["below", "above", "equals", "state"]
+#: What a rule is for, so the admin can say it in words and draw its icon. A
+#: rule written by hand is "custom"; the rest come from the presets (#352).
+RulePreset = Literal["plant", "litter", "filter", "dishwasher", "custom"]
+ATTRIBUTE_PATTERN = r"^[a-z0-9_]{1,64}$"
+
+
+class SensorRule(BaseModel):
+    """A sensor makes the chore while something needs doing (#352), and the
+    chore clears itself once the sensor is back to normal.
+
+    Unlike a `Trigger`, which opens a chore on a change *into* a state and
+    leaves it for somebody to tick, a rule is a condition: the fern's moisture
+    `below` 20, the litter box's count `above` 8, the filter's life `below` 10,
+    the dishwasher's `state` "clean". Read from the entity's state, or from
+    one of its attributes.
+
+    Flapping is kept out twice over. The condition must hold for
+    `hold_minutes` before a chore is made, and normal must hold as long before
+    it clears; and a number is only back to normal once it is `margin` past
+    the line (moisture back above 25 for a line at 20 with a margin of 5).
+    Once made, no second chore comes until the sensor has been normal for the
+    hold, even if somebody ticks it while the sensor still says otherwise.
+    """
+
+    entity_id: str = Field(pattern=ENTITY_ID_PATTERN)
+    attribute: str | None = Field(default=None, pattern=ATTRIBUTE_PATTERN)
+    op: RuleOp = "below"
+    value: float | None = Field(default=None, ge=-1_000_000, le=1_000_000)
+    states: list[str] = Field(default_factory=list, max_length=6)
+    margin: float = Field(default=0, ge=0, le=1_000_000)
+    hold_minutes: int = Field(default=10, ge=0, le=1440)
+    due_minutes: int = Field(default=240, ge=5, le=1440)
+    preset: RulePreset = "custom"
+
+    @field_validator("states")
+    @classmethod
+    def _rule_states(cls, value: list[str]) -> list[str]:
+        states = sorted({state.strip().lower() for state in value if state.strip()})
+        if any(len(state) > 40 for state in states):
+            raise ValueError("a state is at most 40 characters")
+        if set(states) & {"unavailable", "unknown"}:
+            raise ValueError("unavailable and unknown are not states a chore can wait for")
+        return states
+
+    @model_validator(mode="after")
+    def _complete(self) -> SensorRule:
+        if self.op == "state":
+            if not self.states:
+                raise ValueError("a rule on a state needs one to six states")
+            self.value = None
+            self.margin = 0
+        else:
+            if self.value is None:
+                raise ValueError("a rule on a number needs the number")
+            self.states = []
+            if self.op == "equals":
+                self.margin = 0
+        return self
+
+
 class Chore(BaseModel):
     id: str = Field(pattern=ITEM_ID_PATTERN)
     name: str = Field(min_length=1, max_length=60)
@@ -196,6 +257,9 @@ class Chore(BaseModel):
     window: Window = Field(default_factory=Window)
     # Made by a sensor instead of the calendar; the schedule is then unused.
     trigger: Trigger | None = None
+    # Made by a sensor rule (#352): while the sensor says it needs doing, and
+    # cleared when it is back to normal. Never with a `trigger`.
+    sensor_rule: SensorRule | None = None
     # The pet it is for ("feed the dog" belongs to the dog), and whether doing
     # it is a feeding: the board then says "Fed at 7:12 by Sam".
     pet: str | None = Field(default=None, pattern=ITEM_ID_PATTERN)
@@ -217,6 +281,8 @@ class Chore(BaseModel):
 
     @model_validator(mode="after")
     def _pet(self) -> Chore:
+        if self.trigger is not None and self.sensor_rule is not None:
+            raise ValueError("a chore is made by a trigger or by a sensor rule, not both")
         if self.feeds and not self.pet:
             raise ValueError("a feeding needs the pet it feeds")
         if self.assignee == ANYONE:
@@ -225,6 +291,16 @@ class Chore(BaseModel):
             self.rotation = []
             self.skip_away = False
         return self
+
+    @property
+    def sensed(self) -> bool:
+        """Made by the house (a trigger or a sensor rule), not by the calendar."""
+        return self.trigger is not None or self.sensor_rule is not None
+
+    @property
+    def sensor_entity(self) -> str | None:
+        made = self.trigger or self.sensor_rule
+        return made.entity_id if made is not None else None
 
     @property
     def open(self) -> bool:

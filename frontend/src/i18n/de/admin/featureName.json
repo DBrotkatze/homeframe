@@ -84,5 +84,6 @@
   "admin.featureName.live_tv": "Live-TV-Kanäle",
   "admin.featureName.house_guide": "Hausanleitung",
   "admin.featureName.event_leave_by": "Losfahren für Termine",
-  "admin.featureName.air_quality": "Luftqualität, Pollen und UV"
+  "admin.featureName.air_quality": "Luftqualität, Pollen und UV",
+  "admin.featureName.sensor_chores": "Aufgaben von Sensoren"
 }

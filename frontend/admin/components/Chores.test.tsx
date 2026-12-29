@@ -34,6 +34,8 @@ const mocks = vi.hoisted(() => ({
   setAway: vi.fn(async (person: string, days: string[]) => ({ person, days })),
   history: vi.fn(),
   confirmDialog: vi.fn(async () => true),
+  // #352: chores made by sensors, its own section with its own tests (chores/SensorChores.test.tsx).
+  sensorChores: vi.fn(async () => ({ on: false, rules: [], presets: [] })),
 }));
 
 vi.mock('../api/chores', () => ({ choresApi: mocks }));

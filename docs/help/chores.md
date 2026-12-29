@@ -47,6 +47,8 @@ The chore appears when the entity *changes to* that state. One is open at a time
 
 For trash day, use a calendar or a schedule helper that is `on` that day, or use an ordinary weekly chore with **Takes turns**.
 
+For a condition that lasts and should clear itself (dry soil, a full litter box, a worn filter), see [Chores made by sensors](sensor-chores.md).
+
 ## Whose turn it is
 
 In a chore's form, tick two or more people under **Takes turns**. The chore goes round them in the order you tick them, and is on the chart of whoever has the turn. Its row says who is next. This works for sensor chores and scheduled chores.
@@ -209,6 +211,7 @@ Homeframe fires these events, for your own automations (a phone notification whe
 | Event | When | Data |
 | --- | --- | --- |
 | `homeframe_chore_created` | A sensor created a chore | `chore_id`, `chore`, `person`, `entity_id`, `due` |
+| `homeframe_chore_cleared` | A [sensor rule's](sensor-chores.md) chore cleared itself | `chore_id`, `chore`, `entity_id` |
 | `homeframe_chore_completed` | A chore was ticked | `chore_id`, `chore`, `person`, `person_name`, `points`, `balance`, `due`, `by` |
 | `homeframe_routine_completed` | A routine's last step was ticked | `routine_id`, `routine`, `person`, `points`, `by` |
 | `homeframe_reward_redeemed` | Points were spent | `reward_id`, `reward`, `person`, `cost`, `approved_by`, `points` |

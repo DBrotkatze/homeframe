@@ -2670,6 +2670,26 @@ features:
         user_explanation: Connect an MQTT broker to use points in automations.
         when_missing: Chores work inside Homeframe only.
 
+  - id: sensor_chores
+    name: Chores made by sensors
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet run in a real house. A sensor makes a chore when something needs doing (a dry plant, a full litter box, a worn filter, a clean dishwasher), and the chore clears itself when the sensor is back to normal. Sensors named in unusual ways may not be suggested; add a rule by hand. Report anything odd on GitHub."
+    standalone: "no"
+    summary: Your sensors make chores when something needs doing, such as a dry plant, a full litter box, a worn-out filter or a clean dishwasher, for a person or up for grabs, with points. The chore clears itself when the sensor is back to normal. Off until you turn it on.
+    devices: [wall, tablet, phone]
+    builds_on: [chores]
+    enable:
+      admin: "Household → Chores → Chores made by sensors"
+    help_article: sensor-chores
+    depends_on:
+      - id: home_assistant
+        required: true
+        user_explanation: The sensors come from Home Assistant, such as a plant sensor, a litter box, a water filter or a dishwasher.
+        when_missing: No chores are made by sensors. A sensor that stops answering changes nothing until it answers again.
+
   - id: pets_fed
     name: Pets and Pets fed
     tier: optional

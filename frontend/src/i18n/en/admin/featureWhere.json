@@ -84,5 +84,6 @@
   "admin.featureWhere.network_discovery": "on with host networking or the add-on",
   "admin.featureWhere.event_leave_by": "the Features list; People → a person → Advanced → Their calendars",
   "admin.featureWhere.guest_wifi": "Settings → On its own → The guests' Wi-Fi",
-  "admin.featureWhere.air_quality": "Settings → Calendars & weather → Air, pollen and UV"
+  "admin.featureWhere.air_quality": "Settings → Calendars & weather → Air, pollen and UV",
+  "admin.featureWhere.sensor_chores": "Household → Chores → Chores made by sensors"
 }
