@@ -113,6 +113,13 @@ export function contrastRatio(a: string, b: string): number {
  */
 export type AppearancePart = 'look' | 'language' | 'night';
 
+/** Each part's own Save (#368): what it saves, in its own words. */
+const SAVE_WORDS: Record<AppearancePart, string> = {
+  look: 'admin.appearance.save.look',
+  language: 'admin.language.save',
+  night: 'admin.appearance.save.night',
+};
+
 export function HouseAppearance({ part }: { part: AppearancePart }) {
   const [saved, setSaved] = useState<AppearanceSettings | null>(null);
   const [settings, setSettings] = useState<AppearanceSettings | null>(null);
@@ -130,15 +137,11 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
         setSettings(body);
         setCalendarText((body.calendar_hide ?? []).join(', '));
       })
-      .catch((cause: Error) => setStatus({ tone: 'error', message: cause?.message ?? 'Could not load appearance' }));
+      .catch((cause: Error) => setStatus({ tone: 'error', message: cause?.message ?? t('admin.appearance.loadFailed') }));
   }, []);
 
   if (!settings) {
-    return (
-      <Section id="clock" title="Clock">
-        {status ? <Status status={status} /> : <p className="hda-empty">Loading…</p>}
-      </Section>
-    );
+    return status ? <Status status={status} /> : <p className="hda-empty">{t('admin.appearance.loading')}</p>;
   }
 
   const patch = (change: Partial<AppearanceSettings>) => {
@@ -148,7 +151,7 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
   const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
   const save = async () => {
     setSaving(true);
-    setStatus({ tone: 'busy', message: 'Saving…' });
+    setStatus({ tone: 'busy', message: t('admin.appearance.saving') });
     try {
       // The reply is the record plus a count; only the record is state.
       const { panels_reloaded, ...next } = await api.saveAppearance(settings);
@@ -162,14 +165,9 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
       await applyHouseLanguage(next);
       // The count, not just "saved". A change that reached no panel is something
       // the user needs told, rather than left to discover at a wall.
-      setStatus({
-        tone: 'ok',
-        message: panels_reloaded === 1
-          ? 'Saved. 1 screen reloaded.'
-          : `Saved — ${panels_reloaded ?? 0} panels reloaded.`,
-      });
+      setStatus({ tone: 'ok', message: t('admin.appearance.saved', { count: panels_reloaded ?? 0 }) });
     } catch (cause) {
-      setStatus({ tone: 'error', message: (cause as Error)?.message ?? 'Could not save' });
+      setStatus({ tone: 'error', message: (cause as Error)?.message ?? t('admin.appearance.saveFailed') });
     } finally {
       setSaving(false);
     }
@@ -209,38 +207,32 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
 
       <Section
         id="clock"
-        title="Clock"
-        hint="12-hour or 24-hour, the same on every screen."
+        title={t('admin.language.clock.title')}
+        hint={t('admin.language.clock.hint')}
       >
         {/* Not a `Field`: a label wrapping a group of buttons would press the
             first one whenever somebody clicked the words "Time format". */}
         <div className="hda-field">
-          <span className="hda-field__label" id="hda-house-time-format">Time format</span>
+          <span className="hda-field__label" id="hda-house-time-format">{t('admin.language.clock.format')}</span>
           <div>
             <Segmented
-              label="Time format"
+              label={t('admin.language.clock.format')}
               value={settings.hour12 === null ? 'locale' : settings.hour12 ? '12' : '24'}
               options={[
-                { value: '12', label: '12-hour · 3:30 PM' },
-                { value: '24', label: '24-hour · 15:30' },
+                { value: '12', label: t('admin.language.clock.h12') },
+                { value: '24', label: t('admin.language.clock.h24') },
                 { value: 'locale', label: t('admin.language.clock_auto') },
               ]}
               onChange={(value) => patch({ hour12: value === 'locale' ? null : value === '12' })}
             />
           </div>
-          <span className="hda-field__hint">
-            12-hour or 24-hour, the same on every screen.
-          </span>
         </div>
         <Check
-          label="Show seconds"
+          label={t('admin.language.clock.seconds')}
           checked={settings.show_seconds}
           onChange={(event) => patch({ show_seconds: event.target.checked })}
         />
-        <p className="hda-field__hint">
-          Off by default: a wall clock ticking every second draws the eye to the one thing on
-          the screen that never matters.
-        </p>
+        <p className="hda-field__hint">{t('admin.language.clock.secondsHint')}</p>
       </Section>
 
       <Section
@@ -367,7 +359,7 @@ export function HouseAppearance({ part }: { part: AppearancePart }) {
           disabled={!dirty || saving || Boolean(horizonError(settings.trip_horizon_days))}
           onClick={() => void save()}
         >
-          {saving ? 'Saving…' : 'Save appearance'}
+          {saving ? t('admin.appearance.saving') : t(SAVE_WORDS[part])}
         </Button>
         <Status status={status} />
       </div>

@@ -254,4 +254,22 @@ describe('the token is shown exactly once (FR-SEC-2)', () => {
     expect(document.body.innerHTML).not.toContain('tok-once');
   });
 
+  it('asks for the room first and names the screen from it (#368)', async () => {
+    mocks.listPanels.mockResolvedValue({ panels: [] });
+    mocks.createPanel.mockResolvedValue({
+      panel: { id: 'the_kitchen_screen', name: 'The kitchen screen', dashboard_id: null, has_token: true },
+      token: 'tok-once', kiosk_url: 'http://server/panel?token=tok-once', note: '',
+    });
+    render(<AddScreen arg="browser" />);
+    const form = screen.getByRole('region', { name: 'Set one up by hand' });
+    const room = within(form).getByLabelText('Room');
+    const name = within(form).getByLabelText('Name for the new screen') as HTMLInputElement;
+    expect(room.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await within(room).findByRole('option', { name: 'The kitchen' });
+    fireEvent.change(room, { target: { value: 'kitchen' } });
+    expect(name.value).toBe('The kitchen screen');
+    fireEvent.click(screen.getByRole('button', { name: 'Add screen' }));
+    await waitFor(() => expect(mocks.createPanel).toHaveBeenCalledWith({ id: 'the_kitchen_screen', name: 'The kitchen screen', room_id: 'kitchen' }));
+  });
+
 });

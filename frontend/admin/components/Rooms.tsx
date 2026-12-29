@@ -26,6 +26,7 @@ import { confirmDialog } from './ui/confirm';
 import { api, ApiError, type DashboardSummary, type RoomInfo } from '../api';
 import { isWindowBoard } from '../lib/boards';
 import { slugify } from '../lib/ids';
+import { rowId } from '../lib/spotlight';
 import { Button, Chip, Empty, EmptyState, Field, Input, SavedTick, Select, Status, Table, useSavedTick } from './ui/ad';
 import { AddRow, NamedList, NamedRow, RowDrawer } from './NamedRow';
 import { Section } from './Shell';
@@ -116,6 +117,7 @@ function RoomRow({
   return (
     <NamedRow
       id={room.id}
+      rowId={rowId('room', room.id)}
       name={room.name}
       onRename={rename}
       holds={<>

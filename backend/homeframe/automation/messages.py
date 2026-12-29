@@ -20,13 +20,15 @@ log = get_logger(__name__)
 
 
 class NotifyPersonBody(BaseModel):
-    """One of `person` (a `person.*`, its object id or its name) or `room` (a
-    room id or name)."""
+    """One of `person` (a `person.*`, its object id or its name), `room` (a
+    room id or name) or `everyone` (#368)."""
 
     person: str | None = Field(default=None, max_length=128,
                                description="Who it is for: a person's name or id.")
     room: str | None = Field(default=None, max_length=128,
                              description="Or a room's name or id, instead of a person.")
+    everyone: bool = Field(default=False,
+                           description="Or everyone: every screen, TV and phone in the house.")
     message: str = Field(min_length=1, max_length=300)
     urgent: bool = Field(default=False, description="Shown even at night.")
     hours: float | None = Field(default=None, ge=0, le=7 * 24,
@@ -48,18 +50,20 @@ class NotifyPersonBody(BaseModel):
     description="""A short message for one person (or one room): shown on the screen in
     the room they are in, else on their phone, else it waits until they are home. Quiet
     at night unless urgent; private on shared screens until tapped. Name a person or a
-    room, not both. `deliver` phone sends it only to their phone, both to their room
-    and their phone. `screens` picks the screens it shows on instead.""",
-    said="sent a message", target=lambda b: b.person or b.room,
+    room, not both; or everyone, for every screen, TV and phone. `deliver` phone sends
+    it only to their phone, both to their room and their phone. `screens` picks the
+    screens it shows on instead.""",
+    said="sent a message",
+    target=lambda b: b.person or b.room or ("everyone" if b.everyone else None),
 )
 async def notify_person(ctx: Any, body: NotifyPersonBody, caller: Caller) -> dict[str, Any]:
     from homeframe.messages.service import messages_of
 
     try:
         message = messages_of(ctx).send(
-            text=body.message, person=body.person, room=body.room, urgent=body.urgent,
-            hours=body.hours, sender=caller.token.name, deliver=body.deliver, silent=body.silent,
-            screens=body.screens,
+            text=body.message, person=body.person, room=body.room, everyone=body.everyone,
+            urgent=body.urgent, hours=body.hours, sender=caller.token.name,
+            deliver=body.deliver, silent=body.silent, screens=body.screens,
         )
     except ServiceError as exc:
         raise ActionError(exc.detail, status=int(exc.status)) from exc

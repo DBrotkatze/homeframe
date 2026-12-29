@@ -12,5 +12,12 @@
   "admin.pair.board": "Board",
   "admin.pair.byHand.name": "Name für den neuen Bildschirm",
   "admin.pair.address.host": "{field}: Adresse",
-  "admin.pair.address.port": "{field}: Port"
+  "admin.pair.address.port": "{field}: Port",
+  "admin.pair.nameFor.screen": "Bildschirm {room}",
+  "admin.pair.nameFor.frame": "Rahmen {room}",
+  "admin.pair.roomPick": "Raum wählen",
+  "admin.pair.noRoom": "Kein Raum",
+  "admin.pair.idWillBe": "Die ID wird {id}.",
+  "admin.pair.namePlaceholder.tv": "Fernseher Arbeitszimmer",
+  "admin.pair.namePlaceholder.screen": "Bildschirm Flur"
 }

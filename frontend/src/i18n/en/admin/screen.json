@@ -293,8 +293,11 @@
   "admin.screen.nightMode.hint.night": "It switches to its board’s night screen.",
   "admin.screen.nightMode.hint.dim": "It keeps showing its board, with the brightness turned down.",
   "admin.screen.nightMode.hint.black": "The screen stays on but shows nothing, so it wakes at once.",
-  "admin.screen.textSize.house": "Every screen draws at least the house’s size.",
+  "admin.screen.textSize.house": "A screen draws at the house’s size unless it has its own here, smaller or larger.",
   "admin.screen.textSize.houseLink": "The house’s text size",
+  "admin.screen.textSize.houseIs": "The house’s ({size})",
+  "admin.screen.textSize.houseOwn": "The house’s",
+  "admin.screen.textSize.savedHouse": "{name} draws at the house’s text size now.",
   "admin.screen.diagnostics.health": "How it is doing and what it reports about itself, beside every other screen:",
   "admin.screen.diagnostics.healthLink": "Device health"
 }

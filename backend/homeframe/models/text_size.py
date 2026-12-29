@@ -8,8 +8,8 @@ screen's profile made them, and what no longer fits is shed by the fit
 ladder's tiers (core/fit.js), never clipped.
 
 Who decides, most particular first: a person's own step on a screen that is
-theirs (a signed-in phone), else the screen's. A phone also multiplies by
-the text size its OS asks for.
+theirs (a signed-in phone), else the screen's own, else the house's (Design →
+Look). A phone also multiplies by the text size its OS asks for.
 """
 
 from __future__ import annotations
@@ -23,10 +23,10 @@ TextSize = Literal["standard", "large", "larger"]
 TEXT_SCALES: dict[str, float] = {"standard": 1.0, "large": 1.2, "larger": 1.4}
 
 
-def at_least(step: str | None, floor: str | None) -> str:
-    """The larger of a screen's step and the house's (#358: the house's is
-    the least every screen draws at). Unknown steps count as standard."""
-    order = list(TEXT_SCALES)
-    a = step if step in TEXT_SCALES else "standard"
-    b = floor if floor in TEXT_SCALES else "standard"
-    return a if order.index(a) >= order.index(b) else b
+def screen_step(own: str | None, house: str | None) -> str:
+    """The step a screen draws at: its own when it has one, smaller than the
+    house's or larger (#368), else the house's (#358). Unknown steps count as
+    standard."""
+    if own in TEXT_SCALES:
+        return own  # type: ignore[return-value]
+    return house if house in TEXT_SCALES else "standard"  # type: ignore[return-value]

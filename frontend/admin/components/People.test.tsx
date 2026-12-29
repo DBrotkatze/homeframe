@@ -88,7 +88,9 @@ describe('People', () => {
   it('lists the household by name, and initials where there is no photo', async () => {
     mocked.listPeople?.mockResolvedValue({ people: [blank, withPhoto] });
     render(<People />);
-    expect(await screen.findByRole('listitem', { name: 'Sam' })).toBeTruthy();
+    const sam = await screen.findByRole('listitem', { name: 'Sam' });
+    // Jump to finds the row by its id (#368).
+    expect(sam.id).toBe(`person-row-${blank.id}`);
     expect(screen.getByRole('listitem', { name: 'G' })).toBeTruthy();
     // Entity ids are the code's, not the household's (ADMIN-UX-PLAN §10.4).
     expect(screen.queryByText('person.sam')).toBeNull();

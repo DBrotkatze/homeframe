@@ -74,6 +74,20 @@ describe('Send a message', () => {
     expect(mocked.sendMessage).toHaveBeenCalledWith({ room: 'kitchen', text: 'Dinner', urgent: false, hours: 24 });
   });
 
+  it('sends to everyone and says what that means (#368)', async () => {
+    mocked.messages!.mockResolvedValue(overview());
+    mocked.sendMessage!.mockResolvedValue({ ok: true, message: message({ to_kind: 'house', to: 'house', to_name: 'Everyone', reason: 'On every screen in the house' }) });
+    render(<SendMessage />);
+    await screen.findByRole('option', { name: 'Everyone' });
+    fireEvent.change(screen.getByLabelText(/^To/), { target: { value: 'house:everyone' } });
+    expect(screen.getByText(/Every screen and TV in the house shows it/)).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Where' })).toBeNull();
+    fireEvent.change(screen.getByLabelText(/^Message/), { target: { value: 'Dinner' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Showing. On every screen in the house.')).toBeTruthy();
+    expect(mocked.sendMessage).toHaveBeenCalledWith({ everyone: true, text: 'Dinner', urgent: false, hours: 24 });
+  });
+
   it('sends only to the screens chosen, and a room offers its own (#127)', async () => {
     mocked.messages!.mockResolvedValue({
       ...overview(),
@@ -197,6 +211,12 @@ describe('the message history', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Take back' }));
     expect(await screen.findByText('Taken off every screen.')).toBeTruthy();
     expect(mocked.cancelMessage).toHaveBeenCalledWith('aaaaaaaaaaaa');
+  });
+
+  it('names a message for everyone in the screen’s language (#368)', async () => {
+    mocked.messages!.mockResolvedValue(overview([message({ to_kind: 'house', to: 'house', to_name: 'Everyone', text: 'Dinner' })]));
+    render(<MessageHistory />);
+    expect(await screen.findByText(/To everyone: “Dinner”/)).toBeTruthy();
   });
 
   it('has a quiet empty state', async () => {

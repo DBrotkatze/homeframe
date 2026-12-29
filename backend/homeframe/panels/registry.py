@@ -20,6 +20,7 @@ from homeframe.fully.client import FullyError
 from homeframe.models.panel import APP_PLATFORMS, Panel, ScreenPolicy, looking_of
 from homeframe.models.profile import PerformanceTier
 from homeframe.models.rotation import page_rotation, turned_by
+from homeframe.models.text_size import screen_step
 from homeframe.panels import basic_face, charge_limit, devices, home_link, looking_camera, personal
 from homeframe.panels.auth import kiosk_url
 from homeframe.storage.json_store import Edit, RecordNotFound
@@ -463,6 +464,9 @@ def update(
             "The tablet app turns with its own orientation (Display care), and "
             "Android cannot mirror the picture"
         )
+    if "text_size" in patch and patch["text_size"] in ("house", None):
+        # The house's (#368): kept as no step of its own.
+        patch["text_size"] = None
     if "screensaver_id" in patch:
         wanted = patch["screensaver_id"] or None
         if wanted in (None, "default"):
@@ -548,8 +552,11 @@ def update(
             ctx.directives.send(panel_id, {"type": "agent_config"})
     # Larger text changes the type every tile was fitted at: the screen
     # reloads and fits again at the new size, rather than shedding live.
-    if "text_size" in patch and patch["text_size"] != panel.text_size:
-        ctx.directives.reload(panel_id, text_size={"screen": updated.text_size}, by="person")
+    if "text_size" in patch and updated.text_size != panel.text_size:
+        house = ctx.appearance.get().text_size if getattr(ctx, "appearance", None) else None
+        ctx.directives.reload(
+            panel_id, text_size={"screen": screen_step(updated.text_size, house)}, by="person"
+        )
     # Its own language: the screen switches its words (and its direction)
     # where it stands, with no reload (runtime/screen-language.js).
     if "locale" in patch and updated.locale != panel.locale:

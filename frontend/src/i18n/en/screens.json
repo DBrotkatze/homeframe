@@ -359,6 +359,8 @@
   "messages.for": "For {name}",
   "messages.forFrom": "For {name}, from {from}",
   "messages.forRoom": "For everyone in {room}",
+  "messages.forEveryone": "For everyone",
+  "messages.forEveryoneFrom": "For everyone, from {from}",
   "messages.privateFor": "Message for {name}",
   "messages.privateHint": "Private: tap Show to read it",
   "messages.show": "Show",

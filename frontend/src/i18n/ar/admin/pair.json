@@ -12,5 +12,12 @@
   "admin.pair.board": "اللوحة",
   "admin.pair.byHand.name": "اسم الشاشة الجديدة",
   "admin.pair.address.host": "{field}: العنوان",
-  "admin.pair.address.port": "{field}: المنفذ"
+  "admin.pair.address.port": "{field}: المنفذ",
+  "admin.pair.nameFor.screen": "شاشة {room}",
+  "admin.pair.nameFor.frame": "إطار {room}",
+  "admin.pair.roomPick": "اختر غرفة",
+  "admin.pair.noRoom": "بلا غرفة",
+  "admin.pair.idWillBe": "سيكون معرّفها {id}.",
+  "admin.pair.namePlaceholder.tv": "تلفاز غرفة الجلوس",
+  "admin.pair.namePlaceholder.screen": "شاشة الممر"
 }

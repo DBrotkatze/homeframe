@@ -11,7 +11,7 @@ from homeframe.core.timezone import house_zone_name
 from homeframe.mealie.boards import without_mealie
 from homeframe.models.person import person_id_for
 from homeframe.models.rotation import page_rotation
-from homeframe.models.text_size import at_least
+from homeframe.models.text_size import screen_step
 from homeframe.models.tiers import capabilities_for
 
 log = get_logger(__name__)
@@ -109,10 +109,10 @@ class HelloMixin:
         if self._simple():
             # A Simple screen (docs/PERMISSIONS.md): the largest step, whoever looks.
             return {"screen": "larger", "person": "larger"}
-        # The house's step is the least any screen draws at (#358).
+        # The screen's own step, else the house's (#358, #368).
         appearance = getattr(self._ctx, "appearance", None)
         house = appearance.get().text_size if appearance is not None else "standard"
-        return {"screen": at_least(getattr(panel, "text_size", None), house), "person": person}
+        return {"screen": screen_step(getattr(panel, "text_size", None), house), "person": person}
 
     def _page_rotation(self) -> str | None:
         panel = self._ctx.panels.get(self._panel_id) if self._panel_id else None

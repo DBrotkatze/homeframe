@@ -1367,8 +1367,14 @@ class Panel(BaseModel):
     # the house's own setting and a silent message still win.
     message_chime: bool = True
     # Larger text (models/text_size.py): how big this screen draws its words.
-    # A person's own step wins on a screen that is theirs (a signed-in phone).
-    text_size: TextSize = "standard"
+    # None is the house's (Design → Look, #368); a step is this screen's own,
+    # smaller than the house's or larger. A person's own step wins on a screen
+    # that is theirs (a signed-in phone).
+    text_size: TextSize | None = None
+    # Written by a build where a null `text_size` is the house's (#368). A
+    # record without it is older: its "standard" was the house's, and is read
+    # as such (`_text_size_of_old`); "large" and "larger" were its own.
+    text_size_null_is_house: bool = True
     # The language this screen says its words in (core/languages.py
     # `screen_choice`): None uses the house's. A person's own wins on a
     # screen that is theirs.
@@ -1565,6 +1571,19 @@ class Panel(BaseModel):
         if isinstance(data, dict) and "battery_care" not in data:
             mode = "smart_plug" if data.get("charger_switch") else "builtin"
             return {**data, "battery_care": mode}
+        return data
+
+    @model_validator(mode="before")
+    @classmethod
+    def _text_size_of_old(cls, data: Any) -> Any:
+        # Before #368 a screen's "standard" meant "at least the house's": it
+        # follows the house, as it did.
+        if (
+            isinstance(data, dict)
+            and "text_size_null_is_house" not in data
+            and data.get("text_size") == "standard"
+        ):
+            return {**data, "text_size": None}
         return data
 
     @field_validator("locale", mode="before")
