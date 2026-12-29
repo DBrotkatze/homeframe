@@ -367,7 +367,7 @@ describe('the TV editor', () => {
     const tryButton = section.getByRole('button', { name: 'Send a test' }) as HTMLButtonElement;
     // Nothing to send to yet.
     expect(tryButton.disabled).toBe(true);
-    await waitFor(() => section.getByRole('option', { name: 'Kitchen speaker' }));
+    await waitFor(() => expect(section.getAllByRole('option', { name: 'Kitchen speaker' }).length).toBeGreaterThan(0));
     fireEvent.change(section.getByRole('combobox', { name: /Announce on a speaker/ }), { target: { value: 'media_player.kitchen' } });
     const engine = section.getByRole('combobox', { name: /Text-to-speech engine/ }) as HTMLSelectElement;
     // Left alone, the first one Home Assistant has, as before.
