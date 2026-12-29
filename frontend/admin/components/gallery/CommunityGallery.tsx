@@ -23,7 +23,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { api, ApiError, isStagedTheme, type GalleryEntry, type GalleryListing, type InspectedTile, type Staged } from '../../api';
 import { withBase } from '../../lib/base';
-import { Button, Chip, EmptyState, Note, Segmented, Select, Status } from '../ui/ad';
+import { Button, Chip, EmptyState, Note, Segmented, Select, Status, Skeleton } from '../ui/ad';
 import { ImportTemplate } from '../templates/ImportTemplate';
 import { ThemeReview } from '../templates/ThemeReview';
 import { TileReview } from '../tiles/TileReview';
@@ -84,7 +84,7 @@ function Listing({ go }: { go: (path: string) => void }) {
           <div><Button onClick={() => load(true)}>{t('admin.gallery.retry')}</Button></div>
         </div>
       ) : null}
-      {!listing && !error ? <p className="hda-empty" data-nothing-to-do="">{t('admin.gallery.loading')}</p> : null}
+      {!listing && !error ? <Skeleton label={t('admin.gallery.loading')} /> : null}
 
       {listing && (
         <>

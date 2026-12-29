@@ -1,7 +1,8 @@
 """The leave-by's one provider (`leave_of(ctx)`): every screen asks here.
 
 Every `TICK_SECONDS` (while the feature is on) it reads the household's own
-calendars (each person's, People → their calendars; at most every
+calendars (each person's, People → their calendars, and the shared ones the
+admin says who they are for, Appearance `calendar_goers`; at most every
 `READ_SECONDS`), finds the events with a place in the next few hours, who is
 going to each, and how long their drive is now (travel.py). The result is kept:
 
@@ -127,6 +128,13 @@ class LeaveService:
         except Exception:  # noqa: BLE001
             return []
 
+    def _shared(self) -> dict[str, Any]:
+        """The shared calendars and who each is for (Appearance `calendar_goers`, #365)."""
+        try:
+            return dict(self._ctx.appearance.get().calendar_goers)
+        except Exception:  # noqa: BLE001
+            return {}
+
     async def _read(self, calendars: list[str], now: datetime) -> None:
         fresh = (
             self._read_for == tuple(calendars)
@@ -160,7 +168,10 @@ class LeaveService:
             people = self._people()
             brief = self._brief()
             await brief.hold(people)
-            calendars = list(dict.fromkeys(c for p in people for c in p.own_calendars))
+            shared = self._shared()
+            calendars = list(dict.fromkeys(
+                [*(c for p in people for c in p.own_calendars), *shared]
+            ))
             await self._read(calendars, now)
             goers = []
             for p in people:
@@ -172,6 +183,8 @@ class LeaveService:
                     words=tuple(dict.fromkeys(w for w in (first, full) if w)),
                     calendars=tuple(p.own_calendars),
                 ))
+            # The house's shared calendars count as theirs where the admin says so (#365).
+            goers = model.with_shared(goers, shared)
             records = {p.entity_id: p for p in people}
             names = {g.entity_id: g.name for g in goers}
             out: list[dict[str, Any]] = []

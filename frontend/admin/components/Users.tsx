@@ -30,7 +30,8 @@ import { api, ApiError, type AccessConfig, type AccountInfo, type DashboardSumma
 import { isWindowBoard } from '../lib/boards';
 import { copyText } from '../lib/utils';
 import { confirmDialog } from './ui/confirm';
-import { Button, Chip, Field, Input, Note, Select, Status, Table } from './ui/ad';
+import { Button, Chip, Field, Input, Note, Select, Status, Table, useReveal } from './ui/ad';
+import { useUnsaved } from '../hooks/useUnsavedGuard';
 import { Section } from './Shell';
 import { EntityName, EntityPicker } from './EntityPicker';
 import { isolate } from '../../src/core/format.js';
@@ -225,9 +226,17 @@ function EditAccount({
   const [board, setBoard] = useState<string>(account.dashboard_id ?? '');
   const [away, setAway] = useState<string>(account.away_dashboard_id ?? '');
   const [busy, setBusy] = useState(false);
+  // Opened by Edit: where somebody is looking, the name focused; leaving with changes asks (#356).
+  const box = useRef<HTMLDivElement>(null);
+  useReveal(box);
+  useUnsaved(
+    name !== account.name || person !== account.person_entity_id
+      || board !== (account.dashboard_id ?? '') || away !== (account.away_dashboard_id ?? ''),
+    t('admin.accounts.unsaved.edit', { name: account.name }),
+  );
 
   return (
-    <div className="grid gap-md border-t border-rule pt-md">
+    <div ref={box} className="hda-surface--reveal grid gap-md border-t border-rule pt-md" data-account-form="edit">
       <h3 className="hda-h3">
         <bdi>{account.name}</bdi> <span className="hda-dim text-sm font-normal">{t('admin.personal.signsInAs', { id: account.id })}</span>
       </h3>
@@ -321,9 +330,13 @@ function CreateViewer({
   const [board, setBoard] = useState('');
   const [away, setAway] = useState('');
   const [busy, setBusy] = useState(false);
+  // Opened by Add: where somebody is looking, the sign-in name focused; leaving with typing asks (#356).
+  const box = useRef<HTMLDivElement>(null);
+  useReveal(box);
+  useUnsaved(Boolean(id.trim() || name.trim() || person || board || away), t('admin.accounts.unsaved.create'));
 
   return (
-    <div className="grid gap-md border-t border-rule pt-md">
+    <div ref={box} className="hda-surface--reveal grid gap-md border-t border-rule pt-md" data-account-form="create">
       <h3 className="hda-h3">{t('admin.accounts.create.title')}</h3>
       <p className="hda-section__hint">
         {t('admin.accounts.create.hint')}
@@ -439,6 +452,7 @@ function GuestAccess({ boards }: { boards: DashboardSummary[] }) {
   }, []);
 
   const dirty = access !== null && choice !== (access.guest_dashboard_id ?? '');
+  useUnsaved(dirty, t('admin.accounts.unsaved.guest'));
 
   const save = async () => {
     setSaving(true);

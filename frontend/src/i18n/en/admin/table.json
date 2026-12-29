@@ -1,4 +1,8 @@
 {
   "admin.table.scrolls": "Table, scrolls sideways",
-  "admin.table.scrollsNamed": "{name}, scrolls sideways"
+  "admin.table.scrollsNamed": "{name}, scrolls sideways",
+  "admin.table.undo": "Undo",
+  "admin.table.undone": "Undone.",
+  "admin.table.saved": "Saved",
+  "admin.table.loading": "Loading…"
 }

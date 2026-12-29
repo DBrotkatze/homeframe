@@ -153,5 +153,6 @@
   "admin.arrange.pageSaid": "{label} في الصفحة {page} الآن.",
   "admin.arrange.onlyWhenRule": "بشرط {rule}",
   "admin.arrange.kind.sports": "الرياضة",
-  "admin.arrange.kind.packages": "الطرود"
+  "admin.arrange.kind.packages": "الطرود",
+  "admin.arrange.mode.tiles": "المربعات والمشاهد"
 }

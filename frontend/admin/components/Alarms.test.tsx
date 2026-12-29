@@ -170,6 +170,18 @@ describe('Alarms', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Add' })).toBeNull());
   });
 
+  it('opens Add where you are looking, with the time focused (#356)', async () => {
+    const into = vi.spyOn(Element.prototype, 'scrollIntoView');
+    render(<Alarms />);
+    await screen.findByText('Work');
+    await screen.findByRole('button', { name: 'Save defaults' });
+    fireEvent.click(screen.getByRole('button', { name: 'Add an alarm' }));
+    const f = form();
+    expect(into.mock.contexts).toContain(f);
+    expect(document.activeElement).toBe(within(f).getByLabelText('Time'));
+    into.mockRestore();
+  });
+
   it('plays a sound from the form, one preview at a time, and stops when the form closes', async () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});

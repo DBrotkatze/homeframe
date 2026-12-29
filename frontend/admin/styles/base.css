@@ -21,6 +21,17 @@ html {
    the page's left edge (the More tab cut off at 390px). */
 :root[dir='rtl'] { scrollbar-gutter: auto; }
 
+/* A menu or dialog that holds the page still (Radix's More… menus, confirms,
+   Help) locks scrolling with `overflow: hidden` on the body. Here the root
+   scrolls, and its `overflow-x: clip` keeps the body's overflow from reaching
+   the window, so the body itself turned into a clipped box the window's
+   height: the page jumped to its top and the menu opened out of sight (#356).
+   The lock goes on the root instead, which keeps the page where it was. The
+   lock's margin for the scrollbar goes too: the gutter above already keeps it. */
+html:has(> body[data-scroll-locked]) { overflow: hidden; }
+html > body[data-scroll-locked] { overflow: visible !important; }
+html:not([dir='rtl']) > body[data-scroll-locked] { margin-right: 0 !important; } /* rtl-physical: undoes the lock's own margin-right, which is physical */
+
 html, body, #admin-root {
   height: 100%;
   margin: 0;

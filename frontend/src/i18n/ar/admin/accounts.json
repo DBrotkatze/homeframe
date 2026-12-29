@@ -62,5 +62,8 @@
   "admin.accounts.guest.off": "متوقف: يُرفض الضيوف",
   "admin.accounts.guest.save": "حفظ وصول الضيوف",
   "admin.accounts.guest.savedBoard": "تم الحفظ: يحصل الهاتف المتصل بشبكة البيت على {board}.",
-  "admin.accounts.guest.savedOff": "تم الحفظ: تُرفض الهواتف غير المسجَّلة الدخول."
+  "admin.accounts.guest.savedOff": "تم الحفظ: تُرفض الهواتف غير المسجَّلة الدخول.",
+  "admin.accounts.unsaved.edit": "حساب {name}",
+  "admin.accounts.unsaved.create": "الحساب الجديد",
+  "admin.accounts.unsaved.guest": "لوحة الضيوف"
 }

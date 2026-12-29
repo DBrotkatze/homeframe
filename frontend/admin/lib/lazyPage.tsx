@@ -9,11 +9,14 @@
  * Opened, it should still be there at once: every page is fetched ahead, in
  * idle time after the admin first shows (`prefetchPages`), one at a time. Only
  * a visit that beats the fetch (a bookmark straight to the page, a click in
- * the first moments) waits for the chunk, and shows nothing in the page's
- * place until it is in. A failed fetch is forgotten: the next visit asks again.
+ * the first moments) waits for the chunk, and shows skeleton rows in the
+ * page's place until it is in — after a short wait, so a quick fetch never
+ * flashes them (#373). A failed fetch is forgotten: the next visit asks again.
  */
 
 import { lazy, Suspense, type ComponentType } from 'react';
+
+import { Skeleton } from '../components/ui/ad';
 
 /** Every page's loader, in the order they are fetched ahead. */
 const loaders: Array<() => Promise<unknown>> = [];
@@ -34,7 +37,7 @@ export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>
   loaders.push(once);
   const Page = lazy(once) as unknown as ComponentType<P>;
   return function LazyPage(props: P) {
-    return <Suspense fallback={null}><Page {...props} /></Suspense>;
+    return <Suspense fallback={<Skeleton wait />}><Page {...props} /></Suspense>;
   };
 }
 

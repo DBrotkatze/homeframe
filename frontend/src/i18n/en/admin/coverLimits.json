@@ -16,5 +16,6 @@
   "admin.coverLimits.openAtFor": "{name} — open at",
   "admin.coverLimits.useDefault": "Use the default",
   "admin.coverLimits.addOne": "Give one blind its own limit",
-  "admin.coverLimits.invalid": "A closed position has to be below its open position."
+  "admin.coverLimits.invalid": "A closed position has to be below its open position.",
+  "admin.coverLimits.unsavedWhat": "the blind limits"
 }

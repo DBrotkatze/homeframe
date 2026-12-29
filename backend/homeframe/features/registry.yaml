@@ -1415,7 +1415,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → One-press buttons and pop-ups"
+      admin: "Screens → the TV → Buttons → One-press buttons and pop-ups"
     help_article: home-assistant-helpers
     depends_on:
       - id: ha_helpers
@@ -1813,7 +1813,7 @@ features:
     devices: [wall, tablet, tv, phone]
     builds_on: [calendar]
     enable:
-      admin: "the Features list; People → a person → Advanced → Their calendars"
+      admin: "the Features list; People → a person → Advanced → Their calendars; Design → Look → Shared calendars"
     help_article: travel-time
     depends_on:
       - any_of: [waze_route_lookup, travel_time]
@@ -1822,7 +1822,7 @@ features:
         when_missing: No leave-by for events.
       - id: ha_calendar
         required: true
-        user_explanation: Pick each person's calendars under People; the leave-by is for the people an event names, or whose calendar it is on.
+        user_explanation: Pick each person's calendars under People, and say who a shared house calendar is for under Design → Look; the leave-by is for the people an event names, or whose calendar it is on.
         when_missing: No leave-by for events.
       - id: bermuda
         required: false
@@ -1839,7 +1839,7 @@ features:
     summary: The car's battery, range, charging and lock on screens and the TV.
     devices: [wall, tablet, tv, phone]
     enable:
-      admin: "on from Home Assistant's car; Screens → the TV → What the info lines read → Car"
+      admin: "on from Home Assistant's car; Screens → the TV → Home screen → What the info lines read → Car"
     help_article: car
     depends_on:
       - id: car_integration
@@ -2496,7 +2496,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → One-press buttons and pop-ups → Speakers on the music card"
+      admin: "Screens → the TV → Buttons → One-press buttons and pop-ups → Speakers on the music card"
     help_article: music-assistant
     depends_on:
       - id: ha_music_assistant
@@ -2565,7 +2565,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → Extras → Plex row (Plex itself: Settings → Connections → Plex)"
+      admin: "Screens → the TV → Home screen → Extras → Plex row (Plex itself: Settings → Connections → Plex)"
     help_article: plex-rows-publisher
     depends_on:
       - id: plex
@@ -2601,7 +2601,7 @@ features:
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Screens → the TV → Extras → Jellyfin and Emby rows (the server itself: Settings → Connections → Jellyfin or Emby)"
+      admin: "Screens → the TV → Home screen → Extras → Jellyfin and Emby rows (the server itself: Settings → Connections → Jellyfin or Emby)"
     help_article: jellyfin-emby
     depends_on:
       - any_of: [jellyfin, emby]
@@ -2648,7 +2648,7 @@ features:
     devices: [tv, wall, tablet, phone]
     builds_on: [tv_app]
     enable:
-      admin: "Settings → Connections → HDHomeRun or Tunarr (the row: Screens → the TV → Extras; the tile: Rooms → a room → Tiles & scenes)"
+      admin: "Settings → Connections → HDHomeRun or Tunarr (the row: Screens → the TV → Home screen → Extras; the tile: Rooms → a room → Tiles & scenes)"
     help_article: tunarr
     depends_on:
       - any_of: [hdhomerun, tunarr]
@@ -2664,7 +2664,7 @@ features:
     summary: Request a film from the TV or a screen, and see what is on its way.
     devices: [tv, wall, tablet, phone]
     enable:
-      admin: "Settings → Connections → Overseerr; Screens → the TV → Extras → Coming soon"
+      admin: "Settings → Connections → Overseerr; Screens → the TV → Home screen → Extras → Coming soon"
     help_article: overseerr
     depends_on:
       - id: overseerr
@@ -2851,6 +2851,23 @@ features:
     enable:
       admin: "Household → Chores → Add a kid profile"
     help_article: getting-started
+    depends_on: []
+
+  - id: allowance_money
+    name: Allowance money
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: the switch under
+    # Household → Chores → Allowance wallets, or here, does it.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet used for weeks on a real wall screen or phone. Chores that pay a set amount, a savings goal with a bar, a child's balance and recent earnings on the chart and their phone, and a grown-up marking money paid out (cash or a transfer) with their PIN at a wall. Bookkeeping only: no money moves. Report anything odd on GitHub."
+    standalone: full
+    summary: Chore points turn into money in each child's allowance wallet, at a rate per point, or from chores that pay a set amount. The balance, recent earnings and a savings goal show on the chart and the child's phone, and a grown-up marks money paid out. Bookkeeping only. Off until you turn it on.
+    devices: [wall, tablet, phone, admin]
+    builds_on: [chores]
+    enable:
+      admin: "Household → Chores → Allowance wallets → Allowance money"
+    help_article: allowance-money
     depends_on: []
 
   - id: ok_to_wake

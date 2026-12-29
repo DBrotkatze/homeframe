@@ -25,7 +25,7 @@ To see it on a wall, add the **Energy** tile to a room's board (Rooms → the ro
 - **The tile's card** (tap the tile) adds solar making now, what goes to the grid, the home battery's charge, today against a normal day ("Today 9.2 kWh so far, 12% more than usual"), and today's and this week's use and cost.
 - **A line on the wall's glance** while it holds: "Good time to run the dishwasher or laundry: the sun is covering it", or "…: power is cheap now", and "The car is done charging".
 - **The morning brief** adds yesterday: "Yesterday 18 kWh, about normal · solar made 12 kWh".
-- **On a TV**, a line on the info card for a TV whose editor ticked **Energy** under **Info panel** (Screens → TVs → the TV). It says the most timely thing: the car done charging, then a good time to run the machines, then a day well over normal. It is off on TVs until you tick it.
+- **On a TV**, a line on the info card for a TV whose editor ticked **Energy** under **Info panel** (Screens → the TV → Home screen). It says the most timely thing: the car done charging, then a good time to run the machines, then a day well over normal. It is off on TVs until you tick it.
 
 Nothing shows when it is not known: a sensor that does not answer, or not enough history to say what normal is.
 

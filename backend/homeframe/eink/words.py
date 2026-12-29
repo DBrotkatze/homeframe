@@ -221,6 +221,8 @@ WORDS: dict[str, dict[str, str]] = {
         "console_up_off": "Save now. The {console} turns off in a minute.",
         "console_chores": "{person}: chores first, then the {console}",
         "console_chores_say": "Finish today’s chores first. Then the {console} is yours.",
+        "console_bedtime": "{person}: bedtime, console time is over",
+        "console_bedtime_say": "It’s bedtime. Time to save and stop playing the {console}.",
     },
     "ar": {
         "coming_up": "القادم",
@@ -356,6 +358,8 @@ WORDS: dict[str, dict[str, str]] = {
         "console_up_off": "احفظ الآن. سيُطفأ {console} بعد دقيقة.",
         "console_chores": "{person}: المهام أولًا، ثم {console}",
         "console_chores_say": "أنهِ مهام اليوم أولًا. بعدها يصبح {console} لك.",
+        "console_bedtime": "{person}: حان وقت النوم، انتهى وقت اللعب",
+        "console_bedtime_say": "حان وقت النوم. احفظ اللعبة وتوقف عن اللعب على {console}.",
     },
     # Simplified Chinese: a MACHINE TRANSLATION no native speaker has read yet
     # (docs/TRANSLATING.md invites corrections).
@@ -495,6 +499,8 @@ WORDS: dict[str, dict[str, str]] = {
         "console_up_off": "现在存档。{console} 将在一分钟后关闭。",
         "console_chores": "{person}：先做家务，再玩 {console}",
         "console_chores_say": "先完成今天的家务，然后就可以玩 {console}。",
+        "console_bedtime": "{person}：该睡觉了，游戏机时间结束",
+        "console_bedtime_say": "该睡觉了。存档并停止玩 {console}。",
     },
     # Traditional Chinese (Taiwan, Hong Kong, Macau): a MACHINE TRANSLATION no
     # native speaker has read yet.
@@ -634,6 +640,8 @@ WORDS: dict[str, dict[str, str]] = {
         "console_up_off": "現在存檔。{console} 將在一分鐘後關閉。",
         "console_chores": "{person}：先做家務，再玩 {console}",
         "console_chores_say": "先完成今天的家務，然後就可以玩 {console}。",
+        "console_bedtime": "{person}：該睡覺了，遊戲機時間結束",
+        "console_bedtime_say": "該睡覺了。存檔並停止玩 {console}。",
     },
     # Japanese: a MACHINE TRANSLATION no native speaker has read yet.
     "ja": {
@@ -778,6 +786,8 @@ WORDS: dict[str, dict[str, str]] = {
         "console_up_off": "今すぐセーブしてね。{console} は1分後に切れます。",
         "console_chores": "{person}：先にお手伝い、それから {console}",
         "console_chores_say": "まず今日のお手伝いを終わらせてね。そのあと {console} で遊べます。",
+        "console_bedtime": "{person}：寝る時間です。ゲーム時間は終わり",
+        "console_bedtime_say": "寝る時間です。セーブして {console} をやめましょう。",
     },
     "de": {
         # German, machine-drafted (informal "du"); native review welcome
@@ -921,6 +931,8 @@ WORDS: dict[str, dict[str, str]] = {
         "console_up_off": "Speichere jetzt. Die {console} geht in einer Minute aus.",
         "console_chores": "{person}: Erst die Aufgaben, dann die {console}",
         "console_chores_say": "Mach erst die Aufgaben von heute. Dann gehört die {console} dir.",
+        "console_bedtime": "{person}: Schlafenszeit, die Konsolenzeit ist um",
+        "console_bedtime_say": "Es ist Schlafenszeit. Speichere und hör auf an der {console}.",
     },
 }
 

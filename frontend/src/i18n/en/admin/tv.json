@@ -116,6 +116,9 @@
   "admin.tv.people.add": "Add a person",
   "admin.tv.people.addPlaceholder": "Add a person…",
   "admin.tv.people.room": "Which room {name} is in",
+  "admin.tv.whoWatching.on": "This TV asks \"Who's watching?\" and counts kids' TV time.",
+  "admin.tv.whoWatching.off": "TV time for kids: this TV doesn't ask who's watching.",
+  "admin.tv.whoWatching.open": "Screen time",
   "admin.tv.alarms.label": "Alarms",
   "admin.tv.alarms.add": "Add an alarm",
   "admin.tv.alarms.addPlaceholder": "Add an alarm time…",
@@ -344,5 +347,16 @@
   "admin.tv.otherInput.tried": "Sent to {reached} of {total}.",
   "admin.tv.otherInput.triedFailed": "These didn't take it: {targets}",
   "admin.tv.otherInput.tryWait": "Wait a minute before trying again.",
-  "admin.tv.extras.library_rows": "Jellyfin and Emby rows: New, Continue, Next up, Favorites (opens in their TV app)"
+  "admin.tv.extras.library_rows": "Jellyfin and Emby rows: New, Continue, Next up, Favorites (opens in their TV app)",
+  "admin.tv.tab.look": "Look",
+  "admin.tv.tab.home": "Home screen",
+  "admin.tv.tab.buttons": "Buttons",
+  "admin.tv.tab.times": "Morning and night",
+  "admin.tv.tab.device": "Device",
+  "admin.tv.page.kind": "TV · Homeframe {version}",
+  "admin.tv.page.kindNotYet": "TV · Homeframe is not installed yet",
+  "admin.tv.page.tabs": "{name} pages",
+  "admin.tv.page.preview": "Preview",
+  "admin.tv.page.previewHint": "The home screen with your changes. The TV gets them when you save.",
+  "admin.tv.notSaved": "Not saved"
 }

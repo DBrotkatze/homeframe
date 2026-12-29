@@ -52,6 +52,7 @@
   "admin.account.pin.replaced": "تم استبدال رمز PIN.",
   "admin.account.pin.setDone": "تم ضبط رمز PIN. تطلبه الشاشات الآن قبل الإجراءات الحساسة.",
   "admin.account.pin.setFailed": "تعذّر ضبط رمز PIN",
+  "admin.account.pin.taken": "هذا الرمز مستخدم بالفعل في المنزل، أو هو رمز التلفاز لأحد الأطفال. اختر رمزًا آخر.",
   "admin.account.pin.confirm.title": "مسح رمز PIN؟",
   "admin.account.pin.confirm.body": "تتوقف الشاشات عن طلب رمز قبل الإجراءات الحساسة، ولن تتمكن شاشات الحائط من فتح الأبواب أو البوابات أو المرآب أو إيقاف الإنذار حتى يعيّن أحد رمزًا من جديد.",
   "admin.account.pin.clear": "مسح رمز PIN",

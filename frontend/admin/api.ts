@@ -266,6 +266,7 @@ export type {
   FoundScreen,
   FoundScreens,
   TextSize,
+  ScreenTextSize,
   ScreenTransform,
   StayOpen,
   ScreenNow,

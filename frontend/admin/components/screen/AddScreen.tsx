@@ -19,9 +19,9 @@
  */
 
 import { ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { api } from '../../api';
+import { api, type RoomInfo } from '../../api';
 import { freeId } from '../../lib/ids';
 import { useAction } from '../action';
 import { FoundOnNetwork, type Prefill } from '../FoundOnNetwork';
@@ -33,7 +33,7 @@ import { Section } from '../Shell';
 import { AddTablet } from '../TabletSetup';
 import { TokenReveal, type Issued } from '../TokenReveal';
 import { AddTv } from '../TvSetup';
-import { Button, Check, Field, Input, Status } from '../ui/ad';
+import { Button, Check, Field, Input, Select, Status } from '../ui/ad';
 import { DevicePreview, type DeviceKind } from '../ui/DevicePreview';
 import { GetTheApp } from './GetTheApp';
 import { PairQr } from './PairQr';
@@ -168,7 +168,16 @@ function FullyTablet() {
 
 /** A screen set up by hand, for a browser that cannot open /pair. The token is shown once. */
 function BrowserByHand() {
-  const [name, setName] = useState('');
+  // The room first, then the name it suggests ("Hall screen"), until somebody types their own (#368).
+  const [rooms, setRooms] = useState<RoomInfo[]>([]);
+  const [room, setRoom] = useState('');
+  const [typed, setTyped] = useState<string | null>(null);
+  useEffect(() => {
+    Promise.resolve().then(() => api.listRooms()).then((body) => setRooms(body?.rooms ?? []), () => undefined);
+  }, []);
+  const roomName = rooms.find((entry) => entry.id === room)?.name ?? '';
+  const name = typed ?? (roomName ? t('admin.pair.nameFor.screen', { room: roomName }).replace(/[\u2066-\u2069]/g, '') : '');
+  const setName = (value: string) => setTyped(value);
   const [frame, setFrame] = useState(false);
   const [issued, setIssued] = useState<Issued | null>(null);
   const add = useAction();
@@ -181,8 +190,14 @@ function BrowserByHand() {
     >
       {issued ? <TokenReveal issued={issued} onDone={() => setIssued(null)} /> : null}
       <div className="hda-row flex-wrap items-end gap-sm">
+        <Field label={t('admin.pair.room')} className="max-w-[16rem] flex-[1_1_12rem]">
+          <Select value={room} onChange={(event) => setRoom(event.target.value)}>
+            <option value="">{t('admin.pair.noRoom')}</option>
+            {rooms.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          </Select>
+        </Field>
         <Field label={t('admin.pair.byHand.name')} className="max-w-[24rem] flex-[1_1_16rem]">
-          <Input value={name} placeholder="Hall screen" onChange={(event) => setName(event.target.value)} />
+          <Input value={name} placeholder={t('admin.pair.namePlaceholder.screen')} onChange={(event) => setName(event.target.value)} />
         </Field>
         <Button
           variant="primary"
@@ -191,9 +206,10 @@ function BrowserByHand() {
           onClick={() => add.run('Making it…', async () => {
             const { panels } = await api.listPanels();
             const id = freeId(name.trim(), panels.map((panel) => panel.id), 'screen');
-            const result = await api.createPanel({ id, name: name.trim() });
+            const result = await api.createPanel({ id, name: name.trim(), ...(room ? { room_id: room } : {}) });
             setIssued({ id: result.panel.id, token: result.token, url: result.kiosk_url, note: result.note });
-            setName('');
+            setTyped(null);
+            setRoom('');
             if (frame) {
               // A Frame starts from the defaults; its page then chooses the photos.
               const { defaults } = await api.getFrame(result.panel.id);

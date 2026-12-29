@@ -8,6 +8,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { unsavedWhat } from '../hooks/useUnsavedGuard';
 
 vi.mock('../api', () => {
   class MockApiError extends Error {
@@ -216,6 +217,8 @@ describe('Who can do what', () => {
     expect(door.checked).toBe(false);
     expect((within(section).getByRole('checkbox', { name: 'Garage door' }) as HTMLInputElement).checked).toBe(false);
     fireEvent.click(door);
+    // Picked, not given yet: leaving asks (#356).
+    expect(unsavedWhat()).toContain('the access you were giving');
     fireEvent.click(within(section).getByRole('button', { name: 'Give' }));
     await waitFor(() => expect(mocked.createGrant).toHaveBeenCalledOnce());
     expect(mocked.createGrant.mock.lastCall?.[0]).toMatchObject({
@@ -226,6 +229,8 @@ describe('Who can do what', () => {
     fireEvent.click(within(section).getByRole('button', { name: 'Yes, give this access' }));
     await waitFor(() => expect(mocked.createGrant).toHaveBeenCalledTimes(2));
     expect(mocked.createGrant.mock.lastCall?.[0]).toMatchObject({ confirm: 'tok123', entities: ['lock.front_door'] });
+    // Given: nothing is held back any more.
+    await waitFor(() => expect(unsavedWhat()).not.toContain('the access you were giving'));
   });
 
   it('lists what is given and ends it on request', async () => {

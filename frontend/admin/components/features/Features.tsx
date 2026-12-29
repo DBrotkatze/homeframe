@@ -15,7 +15,7 @@ import { api, ApiError } from '../../api';
 import type { FeatureInfo, Tier } from '../../api/features';
 import { HelpLink } from '../help/HelpSheet';
 import { Section } from '../Shell';
-import { Chip, Empty, Input, Status, Switch } from '../ui/ad';
+import { Chip, Empty, Input, Status, Switch, Skeleton } from '../ui/ad';
 import { BetaBadge, BetaNote } from './BetaBadge';
 import { inSentence, NeedLine } from './DependencyBadge';
 import { featureName, featureSummary, featureWhere, soloNote } from './names';
@@ -204,7 +204,7 @@ export function Features({ focus }: { focus?: string } = {}) {
     <>
       {/* The page head names the page; the tools need no heading of their own. */}
       <div className="hda-feature__tools-wrap">
-        {catalog === null ? <Empty nothingToDo>{t('admin.features.loading')}</Empty> : (
+        {catalog === null ? <Skeleton label={t('admin.features.loading')} /> : (
           <>
             <div className="hda-feature__tools">
               <Input

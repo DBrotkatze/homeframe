@@ -153,5 +153,6 @@
   "admin.arrange.onPage": "Seite {page}",
   "admin.arrange.pageSaid": "{label} ist jetzt auf Seite {page}.",
   "admin.arrange.onlyWhenRule": "nur {rule}",
-  "admin.arrange.kind.live_tv": "Jetzt im TV"
+  "admin.arrange.kind.live_tv": "Jetzt im TV",
+  "admin.arrange.mode.tiles": "Kacheln & Szenen"
 }

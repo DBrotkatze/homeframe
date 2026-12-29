@@ -116,6 +116,9 @@
   "admin.tv.people.add": "Person hinzufügen",
   "admin.tv.people.addPlaceholder": "Person hinzufügen…",
   "admin.tv.people.room": "In welchem Raum {name} ist",
+  "admin.tv.whoWatching.on": "Dieser Fernseher fragt „Wer schaut?“ und zählt die Fernsehzeit der Kinder.",
+  "admin.tv.whoWatching.off": "Fernsehzeit für Kinder: Dieser Fernseher fragt nicht, wer schaut.",
+  "admin.tv.whoWatching.open": "Bildschirmzeit",
   "admin.tv.alarms.label": "Wecker",
   "admin.tv.alarms.add": "Wecker hinzufügen",
   "admin.tv.alarms.addPlaceholder": "Weckzeit hinzufügen…",
@@ -344,5 +347,16 @@
   "admin.tv.otherInput.tried": "An {reached} von {total} gesendet.",
   "admin.tv.otherInput.triedFailed": "Diese haben ihn nicht angenommen: {targets}",
   "admin.tv.otherInput.tryWait": "Warte eine Minute, bevor du es noch mal versuchst.",
-  "admin.tv.extras.library_rows": "Jellyfin- und Emby-Reihen: Neu, Weiterschauen, Als Nächstes, Favoriten (öffnet in deren TV-App)"
+  "admin.tv.extras.library_rows": "Jellyfin- und Emby-Reihen: Neu, Weiterschauen, Als Nächstes, Favoriten (öffnet in deren TV-App)",
+  "admin.tv.tab.look": "Aussehen",
+  "admin.tv.tab.home": "Startbildschirm",
+  "admin.tv.tab.buttons": "Tasten",
+  "admin.tv.tab.times": "Morgen und Nacht",
+  "admin.tv.tab.device": "Gerät",
+  "admin.tv.page.kind": "Fernseher · Homeframe {version}",
+  "admin.tv.page.kindNotYet": "Fernseher · Homeframe ist noch nicht installiert",
+  "admin.tv.page.tabs": "Seiten von {name}",
+  "admin.tv.page.preview": "Vorschau",
+  "admin.tv.page.previewHint": "Der Startbildschirm mit deinen Änderungen. Der Fernseher bekommt sie, wenn du speicherst.",
+  "admin.tv.notSaved": "Nicht gespeichert"
 }

@@ -7,7 +7,7 @@ profiles). Both clocks are injected; nothing waits.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -304,3 +304,170 @@ def test_a_reward_can_grant_console_minutes(house) -> None:
 def test_the_chart_lists_the_consoles(house) -> None:
     house.consoles.save(ConsoleSetup(consoles=[ps5()]))
     assert house.chores.today()["consoles"][0]["name"] == "PS5"
+
+
+# --- #367: bedtime, the console's own limit, picks kept, midnight, two at once --------
+
+
+def xbox(**kw) -> Console:
+    return Console(**{"id": "xbox", "name": "Xbox", "entity_id": "media_player.xbox",
+                      "room": "den", "player": ROBIN, **kw})
+
+
+async def test_bedtime_gives_the_heads_up_then_bedtime_then_the_plug(house) -> None:
+    house.consoles._loop = asyncio.get_running_loop()  # noqa: SLF001
+    house.ledger.save_rule(minutes(daily=120, bedtime="16:20"))
+    house.consoles.save(ConsoleSetup(consoles=[ps5(action="turn_off",
+                                                   action_entity="switch.ps5_plug")]))
+    house.states.values["media_player.ps5"] = "playing"
+    clock = house.ledger._clock  # noqa: SLF001
+    house.consoles.look()
+    clock.at = clock.at.replace(minute=15)
+    play(house, 30)
+    assert house.alerts.alerts[ALERT_PREFIX + "ps5"]["title"] == (
+        "Robin: 5 min of console time left")
+    clock.at = clock.at.replace(minute=20)
+    play(house, 30)
+    up = house.alerts.alerts[ALERT_PREFIX + "ps5"]
+    assert up["title"] == "Robin: bedtime, console time is over"
+    assert up["message"] == "Save now. The PS5 turns off in a minute."
+    play(house, GRACE_SECONDS + 1)
+    await settle()
+    assert house.services.calls == [
+        ("switch", "turn_off", {"entity_id": "switch.ps5_plug"}, {}, "console_time")]
+
+
+def test_bedtime_is_said_in_each_language() -> None:
+    from homeframe.eink.words import WORDS, phrase
+
+    assert phrase("de-DE", "console_bedtime", person="Robin") == (
+        "Robin: Schlafenszeit, die Konsolenzeit ist um")
+    for table in WORDS.values():
+        assert "{console}" in table["console_bedtime_say"]
+
+
+def test_the_action_may_be_a_remote_or_the_consoles_own_limit() -> None:
+    assert ps5(action="turn_off", action_entity="remote.xbox").action == "turn_off"
+    assert ps5(action="limit", action_entity="number.switch_max_screentime_today").action == (
+        "limit")
+    with pytest.raises(ValueError):
+        ps5(action="limit", action_entity="switch.switch_suspend_software")
+
+
+async def test_the_switchs_own_limit_goes_to_0_and_back_when_time_is_added(house) -> None:
+    house.consoles._loop = asyncio.get_running_loop()  # noqa: SLF001
+    limit = "number.switch_max_screentime_today"
+    house.ledger.save_rule(minutes(daily=10))
+    house.consoles.save(ConsoleSetup(consoles=[ps5(
+        id="switch", name="Switch", entity_id="switch.switch_plug", action="limit",
+        action_entity=limit)]))
+    house.states.values["switch.switch_plug"] = "on"
+    house.states.values[limit] = "120"
+    house.consoles.look()
+    play(house, 10 * 60)
+    play(house, GRACE_SECONDS + 1)
+    await settle()
+    assert house.services.calls == [
+        ("number", "set_value", {"entity_id": limit}, {"value": 0}, "console_time")]
+    house.states.values[limit] = "0"
+    house.ledger.grant(ROBIN, "console", 15, source="override", by="panel:hall",
+                       approved_by="alex")
+    house.consoles.look()
+    await settle()
+    assert house.services.calls[-1] == (
+        "number", "set_value", {"entity_id": limit}, {"value": 120.0}, "console_time")
+
+
+def test_a_pick_is_kept_over_a_restart_for_that_day(house) -> None:
+    house.ledger.save_rule(minutes(SAM, daily=60))
+    house.consoles.save(ConsoleSetup(consoles=[ps5()]))
+    house.consoles.set_player("ps5", SAM)
+    again = ConsoleTime(house.ctx, clock=house.tick)
+    assert again.chart()[0]["player"] == SAM
+    # Another day: the pick was the day before's game.
+    house.ledger._clock.at += timedelta(days=1)  # noqa: SLF001
+    assert ConsoleTime(house.ctx, clock=house.tick).chart()[0]["player"] == ROBIN
+    # Off: the pick ends, and a restart doesn't bring it back.
+    house.ledger._clock.at -= timedelta(days=1)  # noqa: SLF001
+    house.states.values["media_player.ps5"] = "on"
+    again.look()
+    house.states.values["media_player.ps5"] = "off"
+    again.look()
+    assert ConsoleTime(house.ctx, clock=house.tick).chart()[0]["player"] == ROBIN
+
+
+def test_a_game_over_midnight_splits_between_the_days(house) -> None:
+    clock = house.ledger._clock  # noqa: SLF001
+    clock.at = clock.at.replace(hour=23, minute=55)
+    house.ledger.save_rule(minutes(daily=60))
+    house.consoles.save(ConsoleSetup(consoles=[ps5()]))
+    house.states.values["media_player.ps5"] = "on"
+    house.consoles.look()
+    clock.at += timedelta(minutes=10)
+    play(house, 600)
+    days = house.ledger.store.days()
+    assert days["2026-11-04"][ROBIN]["console"]["used"] == 300
+    assert days["2026-11-05"][ROBIN]["console"]["used"] == 300
+
+
+def test_one_kid_on_two_consoles_counts_once_two_kids_each(house) -> None:
+    house.ledger.save_rule(minutes(daily=60))
+    house.ledger.save_rule(minutes(SAM, daily=60))
+    house.consoles.save(ConsoleSetup(consoles=[ps5(), xbox()]))
+    house.states.values["media_player.ps5"] = "on"
+    house.consoles.look()
+    play(house, 120)
+    house.states.values["media_player.xbox"] = "on"
+    house.consoles.look()
+    play(house, 300)
+    # Robin played 7 minutes, two of them on one console and five on both.
+    assert house.ledger.state(ROBIN, "console")["used_s"] == 420
+    house.consoles.set_player("xbox", SAM)
+    play(house, 300)
+    assert house.ledger.state(ROBIN, "console")["used_s"] == 720
+    assert house.ledger.state(SAM, "console")["used_s"] == 300
+
+
+async def test_the_switchs_own_limit_comes_back_after_a_restart(house) -> None:
+    house.consoles._loop = asyncio.get_running_loop()  # noqa: SLF001
+    limit = "number.switch_max_screentime_today"
+    house.ledger.save_rule(minutes(daily=10))
+    setup = ConsoleSetup(consoles=[ps5(id="switch", name="Switch", entity_id="switch.switch_plug",
+                                       action="limit", action_entity=limit)])
+    house.consoles.save(setup)
+    house.states.values["switch.switch_plug"] = "on"
+    house.states.values[limit] = "90"
+    house.consoles.look()
+    play(house, 10 * 60)
+    play(house, GRACE_SECONDS + 1)
+    await settle()
+    house.states.values[limit] = "0"
+    # A restart: the new service still knows the 90, and a second time up keeps it.
+    again = ConsoleTime(house.ctx, clock=house.tick)
+    again._loop = asyncio.get_running_loop()  # noqa: SLF001
+    house.ctx._console_time = again  # noqa: SLF001
+    again.look()
+    house.tick.at += GRACE_SECONDS + 1
+    again.look()
+    await settle()
+    house.ledger.grant(ROBIN, "console", 15, source="override", by="panel:hall",
+                       approved_by="alex")
+    again.look()
+    await settle()
+    assert house.services.calls[-1] == (
+        "number", "set_value", {"entity_id": limit}, {"value": 90.0}, "console_time")
+    # Once put back, it's gone from the store.
+    assert ConsoleTime(house.ctx, clock=house.tick)._limits == {}  # noqa: SLF001
+
+
+def test_another_days_kept_limit_is_dropped(house) -> None:
+    from homeframe.consoles.service import LIMITS_ID
+
+    house.consoles._col.put(LIMITS_ID, {"day": "2026-11-03", "values": {"switch": "90"}})  # noqa: SLF001
+    assert ConsoleTime(house.ctx, clock=house.tick)._limits == {}  # noqa: SLF001
+    house.consoles._col.put(LIMITS_ID, {"day": "2026-11-04", "values": {"switch": "90"}})  # noqa: SLF001
+    kept = ConsoleTime(house.ctx, clock=house.tick)
+    assert kept._limits == {"switch": "90"}  # noqa: SLF001
+    house.ledger._clock.at += timedelta(days=1)  # noqa: SLF001
+    assert kept._fresh_limits() is False  # noqa: SLF001
+    assert kept._limits == {}  # noqa: SLF001

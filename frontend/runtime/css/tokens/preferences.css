@@ -10,6 +10,17 @@
   }
 }
 
+/* A screen that is slow to repaint (an e-paper browser reports `update:
+   slow`) shows every frame of a motion as a smear: nothing moves on one (#373). */
+@media (update: slow) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* A visible focus ring everywhere, including on a panel where the primary
    input is touch — a keyboard is how the builder previews and how anyone
    using switch access drives it (WCAG 2.4.7). */

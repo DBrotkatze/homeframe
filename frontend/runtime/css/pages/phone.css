@@ -132,6 +132,8 @@
 .hd-ph__lines { display: grid; gap: .35em; color: var(--hd-win-fg-a80); font-size: .95em; }
 .hd-ph__line { display: flex; align-items: flex-start; gap: .55em; }
 .hd-ph__line svg { width: 1.05em; height: 1.05em; flex: none; margin-top: .15em; opacity: .75; }
+.hd-ph__line:is(.is-leave-soon, .is-leave-now) { font-weight: 600; }
+.hd-ph__line:is(.is-leave-soon, .is-leave-now) svg { color: var(--hd-win-attention); opacity: 1; }
 /* The official alert's line opens the alerts in full (#240): a button that
    reads as the line it was, with a finger's height to press. */
 button.hd-ph__line--open {

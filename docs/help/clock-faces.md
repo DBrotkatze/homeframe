@@ -31,7 +31,7 @@ rests on it.
 
 ## Pick a face for one TV
 
-Under **Screens → the TV → Screensaver**, set **On this TV** to a face, or to
+Under **Screens → the TV → Look → Screensaver**, set **On this TV** to a face, or to
 **Photos** to keep photos whatever its screensaver shows. **As its
 screensaver** goes back to the screensaver's choice. The same choice is on
 the TV itself, under Settings → Screensaver face. The TV draws the face

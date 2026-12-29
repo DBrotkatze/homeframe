@@ -1022,8 +1022,11 @@ export interface PanelInfo {
   } | null;
   /** A soft chime when a message arrives on this screen (backend messages/chime.py). */
   message_chime?: boolean;
-  /** Larger text: how big this screen draws its words (a person's own step wins on their phone). */
-  text_size?: TextSize;
+  /**
+   * Larger text: how big this screen draws its words (a person's own step wins
+   * on their phone). Null: the house's (#368); "house" is how that is sent.
+   */
+  text_size?: ScreenTextSize | null;
   /** Which way up the picture is (backend models/rotation.py); null: not set, as installed. */
   rotation?: ScreenTransform | null;
   /** Who turns it: the Pi's agent, the tablet app (its orientation), or the page itself. */
@@ -1444,6 +1447,8 @@ export type ScreenTransform =
 
 /** Larger text's steps (backend models/text_size.py). */
 export type TextSize = 'standard' | 'large' | 'larger';
+/** A screen's text size: a step of its own, or the house's ("house" when sent, null when read; #368). */
+export type ScreenTextSize = TextSize | 'house';
 
 /** What a screen can keep open through its quiet spell (backend models/stay_open.py). */
 export type StayOpen = 'kitchen' | 'music-mode' | 'music' | 'cameras' | 'calendar' | 'lists' | 'timers';

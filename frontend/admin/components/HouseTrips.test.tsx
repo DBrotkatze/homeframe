@@ -79,7 +79,7 @@ describe('HouseTrips', () => {
     const field = (await screen.findByLabelText('Name for the trip from 2027-04-09')) as HTMLInputElement;
     expect(field.placeholder).toBe('Las Vegas');
     fireEvent.change(field, { target: { value: 'Vegas' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save appearance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save the look' }));
     await waitFor(() =>
       expect(mocked.saveAppearance).toHaveBeenCalledWith({ ...SETTINGS, trip_names: { '2027-04-09': 'Vegas' } }),
     );
@@ -93,7 +93,7 @@ describe('HouseTrips', () => {
     expect(screen.getByText(/Save to look for trips/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/Count down from/), { target: { value: '3' } });
     expect(screen.getByText(/A whole number of days from 7 to 366/)).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Save appearance' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Save the look' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('reads nothing with no trip calendars', async () => {

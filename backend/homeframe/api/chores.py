@@ -92,6 +92,8 @@ def today(ctx: AppContext = Depends(get_context), who=Depends(require_viewer)) -
 
     account = owner(ctx, who) or who
     view["adult_here"] = isinstance(account, User) and is_adult(ctx, account)
+    # A kid on their own phone: no grown-up's buttons ("15 more minutes").
+    view["kid_here"] = _only_for(ctx, who) is not None
     return view
 
 
@@ -241,6 +243,40 @@ async def console_player(console_id: str, body: PlayerBody, request: Request,
     return await asyncio.to_thread(chores_of(ctx).today)
 
 
+class MoreBody(BaseModel):
+    minutes: int = Field(default=15, ge=1, le=60)
+    pin: str | None = Field(default=None, max_length=12)
+
+
+@router.post("/screen-time/{person_id}/{kind}/more")
+def more_screen_time(person_id: str, kind: str, body: MoreBody, request: Request,
+                     ctx: AppContext = Depends(get_context),
+                     who=Depends(require_viewer)) -> dict:
+    """A grown-up adds minutes of a kid's screen time today (#364): on their
+    own phone with a tap, on a wall with their PIN (as a spend is). Never from
+    a kid's own phone. Written in the ledger and the audit."""
+    from homeframe.allowance.service import AllowanceError, allowance_of
+
+    if _only_for(ctx, who) is not None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={
+            "error": "A grown-up adds screen time", "code": "grown_up_only"})
+    ledger = allowance_of(ctx)
+    if ledger.setup().rule(person_id, kind) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={
+            "error": "They have no screen time of that kind", "code": "no_allowance"})
+    approver = _approver(ctx, who, body.pin)
+    by = _actor(ctx, who).by
+    try:
+        ledger.grant(person_id, kind, body.minutes, source="override", by=by,
+                     approved_by=approver.id, label="More time")
+    except AllowanceError as error:
+        raise HTTPException(error.status, detail={"error": error.message,
+                                                  "code": error.code}) from error
+    ctx.audit.record(actor=approver.id, action="allowance.more", target=f"{person_id}/{kind}",
+                     detail={"minutes": body.minutes, "by": by}, request=request)
+    return chores_of(ctx).today()
+
+
 class CheckBody(BaseModel):
     pin: str | None = Field(default=None, max_length=12)
 
@@ -326,6 +362,50 @@ def wallet_trade(person_id: str, body: TradeBody, request: Request,
     return {**service.today(), "traded": entry.model_dump(mode="json")}
 
 
+class PaidBody(BaseModel):
+    # As the admin's payout (`PayoutBody`), with a grown-up's PIN on a wall.
+    note: str = Field(default="", max_length=80)
+    amount: int | None = Field(default=None, ge=1, le=100_000_000)
+    method: Literal["cash", "transfer"] = "cash"
+    pin: str | None = Field(default=None, max_length=12)
+
+
+@router.post("/wallets/{person_id}/paid")
+def wallet_paid(person_id: str, body: PaidBody, request: Request,
+                ctx: AppContext = Depends(get_context), who=Depends(require_viewer)) -> dict:
+    """A grown-up marks money handed over from a wall or their phone (#346):
+    their own phone is approval enough, a wall asks for their PIN. Never a
+    child's own phone, and on a wall only where the wall may see the
+    wallets. Bookkeeping: nothing is paid by it. The answer is the chart as
+    it stands now, with `paid`: the wallet's new line."""
+    from homeframe.panels.personal import owner
+
+    service = chores_of(ctx)
+    if not service.money_on():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={
+            "error": "Allowance money is off", "code": "money_off"})
+    if _only_for(ctx, who) is not None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={
+            "error": "Only a grown-up can mark money paid out", "code": "grown_up_only"})
+    account = owner(ctx, who) or who
+    adult_own = isinstance(account, User) and is_adult(ctx, account)
+    if not adult_own and not service.store.setup().wallets_on_walls:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={
+            "error": "This screen does not show the wallets", "code": "wallets_hidden"})
+    approver = _approver(ctx, who, body.pin)
+    by = _actor(ctx, who).by
+    try:
+        entry = service.wallet_payout(person_id, body.note.strip(), approver.id,
+                                      amount=body.amount, method=body.method,
+                                      by=None if adult_own else by)
+    except ChoreError as error:
+        raise _refuse(error) from error
+    ctx.audit.record(actor=approver.id, action="chores.wallet.payout", target=person_id,
+                     detail={"amount": -entry.amount, "method": body.method, "by": by},
+                     request=request)
+    return {**service.today(), "paid": entry.model_dump(mode="json")}
+
+
 class GoalBody(BaseModel):
     # A reward's id, or null for no goal.
     reward: str | None = Field(default=None, max_length=48)
@@ -360,6 +440,9 @@ def get_setup(
     away = service.away_days()
     return {
         **service.store.setup().model_dump(mode="json"),
+        # Allowance money (#346): whether it is on, and the currency the
+        # chore form's "Pays" is in.
+        "money": {"on": service.money_on(), "currency": service.currency()},
         # Pets are People records (#157); here in the shape they always had.
         "pets": pets,
         # Whose turn each chore that goes round is, and who is next (#136).
@@ -668,6 +751,9 @@ def wallet_ledger(person: str | None = None, limit: int = 200,
 
 class PayoutBody(BaseModel):
     note: str = Field(default="", max_length=80)
+    # How much was handed over (#346), in the smallest unit; none: all that is owed.
+    amount: int | None = Field(default=None, ge=1, le=100_000_000)
+    method: Literal["cash", "transfer"] = "cash"
 
 
 @router.post("/wallets/{person_id}/payout")
@@ -676,11 +762,12 @@ def wallet_payout(person_id: str, body: PayoutBody, request: Request,
                   admin: User = Depends(require_admin)) -> dict:
     """The parent handed over what was owed: the balance goes to nothing, with a record."""
     try:
-        entry = chores_of(ctx).wallet_payout(person_id, body.note.strip(), admin.id)
+        entry = chores_of(ctx).wallet_payout(person_id, body.note.strip(), admin.id,
+                                             amount=body.amount, method=body.method)
     except ChoreError as error:
         raise _refuse(error) from error
     ctx.audit.record(actor=admin.id, action="chores.wallet.payout", target=person_id,
-                     detail={"amount": -entry.amount}, request=request)
+                     detail={"amount": -entry.amount, "method": body.method}, request=request)
     return entry.model_dump(mode="json")
 
 

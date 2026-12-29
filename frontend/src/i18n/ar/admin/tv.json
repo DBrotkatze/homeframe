@@ -116,6 +116,9 @@
   "admin.tv.people.add": "إضافة شخص",
   "admin.tv.people.addPlaceholder": "إضافة شخص…",
   "admin.tv.people.room": "الغرفة التي فيها {name}",
+  "admin.tv.whoWatching.on": "يسأل هذا التلفاز «من يشاهد؟» ويحسب وقت التلفاز للأطفال.",
+  "admin.tv.whoWatching.off": "وقت التلفاز للأطفال: لا يسأل هذا التلفاز من يشاهد.",
+  "admin.tv.whoWatching.open": "وقت الشاشة",
   "admin.tv.alarms.label": "المنبهات",
   "admin.tv.alarms.add": "إضافة منبه",
   "admin.tv.alarms.addPlaceholder": "إضافة وقت منبه…",
@@ -344,5 +347,16 @@
   "admin.tv.otherInput.tried": "أُرسل إلى {reached} من {total}.",
   "admin.tv.otherInput.triedFailed": "لم تستقبله هذه: {targets}",
   "admin.tv.otherInput.tryWait": "انتظر دقيقة قبل المحاولة مرة أخرى.",
-  "admin.tv.extras.library_rows": "صفوف Jellyfin وEmby: الجديد، ومتابعة المشاهدة، والتالي، والمفضلة (تُفتح في تطبيقهما على التلفاز)"
+  "admin.tv.extras.library_rows": "صفوف Jellyfin وEmby: الجديد، ومتابعة المشاهدة، والتالي، والمفضلة (تُفتح في تطبيقهما على التلفاز)",
+  "admin.tv.tab.look": "المظهر",
+  "admin.tv.tab.home": "الشاشة الرئيسية",
+  "admin.tv.tab.buttons": "الأزرار",
+  "admin.tv.tab.times": "الصباح والليل",
+  "admin.tv.tab.device": "الجهاز",
+  "admin.tv.page.kind": "تلفاز · Homeframe {version}",
+  "admin.tv.page.kindNotYet": "تلفاز · لم يُثبَّت Homeframe بعد",
+  "admin.tv.page.tabs": "صفحات {name}",
+  "admin.tv.page.preview": "معاينة",
+  "admin.tv.page.previewHint": "الشاشة الرئيسية مع تغييراتك. يحصل عليها التلفاز عند الحفظ.",
+  "admin.tv.notSaved": "غير محفوظ"
 }

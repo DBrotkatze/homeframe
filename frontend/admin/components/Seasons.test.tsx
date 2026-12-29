@@ -6,6 +6,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { unsavedWhat } from '../hooks/useUnsavedGuard';
 
 import type { Season, SeasonsView } from '../tvhub';
 
@@ -122,6 +123,8 @@ describe('Seasons', () => {
     fireEvent.change(within(suggested).getByLabelText(/Suggest a title/), { target: { value: 'Beetlejuice (1988)' } });
     fireEvent.click(within(suggested).getByRole('button', { name: 'Add' }));
     expect(within(suggested).getByText('Beetlejuice (1988) ×')).toBeTruthy();
+    // Not saved yet: leaving asks (#356).
+    expect(unsavedWhat()).toContain('the seasons');
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
     await waitFor(() => expect(mocks.saveSeasons).toHaveBeenCalledTimes(1));

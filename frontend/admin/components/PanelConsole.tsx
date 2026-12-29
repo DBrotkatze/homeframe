@@ -29,7 +29,7 @@ import type {
   TabletSpeaker, TabletVoice, TabletVolume,
 } from '../api';
 import { confirmDialog } from './ui/confirm';
-import { Button, Check, Input, Note, Segmented, Select, Status } from './ui/ad';
+import { Button, Check, Input, Note, Segmented, Select, Status, Skeleton } from './ui/ad';
 import { TabletSetup } from './TabletSetup';
 import { WhoIsLooking } from './WhoIsLooking';
 import { useAction } from './action';
@@ -1549,7 +1549,7 @@ export function PanelConsole({ panel, onClose, hideAudio = false }: {
           {eventsError ? (
             <p className="hda-empty text-alert" data-nothing-to-do="">{t('admin.screen.historyFailed', { error: eventsError })}</p>
           ) : events === null ? (
-            <p className="hda-empty" data-nothing-to-do="">{t('admin.console.history.loading')}</p>
+            <Skeleton label={t('admin.console.history.loading')} />
           ) : events.length === 0 ? (
             <p className="hda-empty" data-nothing-to-do="">{t('admin.console.history.none')}</p>
           ) : (

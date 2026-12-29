@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 import { runtimeCssFiles } from '../../tools/runtime-css.mjs';
 
-import { choresFor, eventLine, isPhoneFace, PHONE_SECTIONS, phoneCameras, phoneLayout, quickTiles, roomSummary, whoIsHome } from './window-phone.js';
+import { choresFor, eventLine, purseFor, screenFor, isPhoneFace, PHONE_SECTIONS, phoneCameras, phoneLayout, phoneLeave, quickTiles, roomSummary, whoIsHome } from './window-phone.js';
 import { miniSource, PAUSED_KEEP_MS } from './window-phone-player.js';
 
 
@@ -35,6 +35,17 @@ describe('the phone face', () => {
     expect(phoneLayout({ phone: { sections: ['cameras', 7, 'status'] } }).sections).toEqual(['cameras', 'status']);
   });
 
+  it('says a person’s own wallet and savings goal where the house uses Allowance money (#346)', async () => {
+    const io = { wallets: vi.fn(async () => ({ currency: 'USD', wallets: {
+      local_robin: { balance: 325, goal: { name: 'Bike', amount: 2000, have: 325, reached: false } } } })) };
+    expect(await purseFor({ money: true }, 'local_robin', io)).toEqual(['In the wallet: $3.25', 'Saving for Bike: $3.25 of $20.00']);
+    expect(await purseFor({ money: true }, 'local_sam', io)).toEqual([]);
+    expect(await purseFor({ wallets: true }, 'local_robin', io)).toEqual([]);
+    expect(io.wallets).toHaveBeenCalledTimes(2);
+    const broken = { wallets: vi.fn(async () => { throw new Error('offline'); }) };
+    expect(await purseFor({ money: true }, 'local_robin', broken)).toEqual([]);
+  });
+
   it('has a person’s own day and chores near the top (#90)', () => {
     expect(PHONE_SECTIONS.home.slice(0, 3)).toEqual(['status', 'today', 'chores']);
     expect(PHONE_SECTIONS.away).toContain('today');
@@ -52,6 +63,17 @@ describe('the phone face', () => {
     expect(choresFor(view, 'person_sam').map((c) => c.id)).toEqual(['a', 'c']);
     expect(choresFor(view, null)).toEqual([]);
     expect(choresFor(null, 'person_sam')).toEqual([]);
+  });
+
+  it("puts a kid's screen time and what is counting on their own phone (#367)", () => {
+    const view = {
+      people: [{ id: 'local_robin', chores: [], allowances: { console: { allowed: 60, used: 35, left: 25, open: true, gate_open: true } } },
+        { id: 'local_sam', chores: [] }],
+      consoles: [{ id: 'ps5', name: 'PS5', on: true, player: 'local_robin' }],
+    };
+    expect(screenFor(view, 'local_robin')).toEqual(['Console · 25 min left', 'Counting now: PS5']);
+    expect(screenFor(view, 'local_sam')).toEqual([]);
+    expect(screenFor(null, 'local_robin')).toEqual([]);
   });
 
   it('orders the cameras as the phone says, with the board’s labels', () => {
@@ -101,6 +123,27 @@ describe('the phone face', () => {
     const name = (p) => p.id;
     expect(whoIsHome([{ id: 'שירה', state: 'home' }, { id: 'B', state: 'בית ספר' }], name))
       .toBe('\u2068שירה\u2069 is home · B is at \u2068בית ספר\u2069');
+  });
+
+  it('says when to leave for their next event, leading once it is close (#365)', () => {
+    const now = new Date(2026, 10, 2, 8, 0);
+    const at = (minutes, extra = {}) => ({
+      key: `k${minutes}`, person: 'person.alex', name: 'Alex', event: 'Dentist', location: '9 Oak Ave',
+      at_ms: now.getTime() + minutes * 60_000, start_ms: now.getTime() + (minutes + 25) * 60_000, minutes: 25, ...extra,
+    });
+    // Their own phone: no name, and "soon" leads with the screen's class.
+    expect(phoneLeave([at(10)], 'person.alex', now)).toEqual({
+      lead: [['car', 'Leave in 10 min for Dentist', '', 'is-leave-soon']], rest: [],
+    });
+    // An hour out it is a quiet line after the others, with the drive.
+    const quiet = phoneLeave([at(40)], 'person.alex', now);
+    expect(quiet.lead).toEqual([]);
+    expect(quiet.rest[0][1]).toMatch(/^Leave at 8:40\sAM for Dentist · 25 min drive$/);
+    // A phone with no person of its own (those who share everywhere): named.
+    expect(phoneLeave([at(3)], '', now).lead[0][1]).toBe('Alex: time to leave for Dentist');
+    // Late, or nothing to say: nothing.
+    expect(phoneLeave([at(-10)], 'person.alex', now)).toEqual({ lead: [], rest: [] });
+    expect(phoneLeave(undefined, '', now)).toEqual({ lead: [], rest: [] });
   });
 
   it('sums a room up in one line', () => {

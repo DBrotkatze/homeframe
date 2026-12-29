@@ -29,7 +29,7 @@ The TV app connects to Homeframe and reports its address. Homeframe uses the deb
 
 ## Alerts while a console is on
 
-Alerts show over other apps on the Homeframe box, but not over another HDMI input such as a console or a cable box. On the TV's page, **Alerts while another input is on** sends them to a pop-up (any Home Assistant notify entity or notify action, picked from a list or typed), a speaker, a light flash or phones while Homeframe isn't on screen. **Send a test** tries those targets. An alert that's still up when the TV switches to the console goes on too, and the words are in the TV's language. Details: [Alerts while another input is on](../ADD-A-TV.md#alerts-while-another-input-is-on).
+Alerts show over other apps on the Homeframe box, but not over another HDMI input such as a console or a cable box. On the TV's page, under **Buttons**, **Alerts while another input is on** sends them to a pop-up (any Home Assistant notify entity or notify action, picked from a list or typed), a speaker, a light flash or phones while Homeframe isn't on screen. **Send a test** tries those targets. An alert that's still up when the TV switches to the console goes on too, and the words are in the TV's language. Details: [Alerts while another input is on](../ADD-A-TV.md#alerts-while-another-input-is-on).
 
 ## Accessibility
 

@@ -580,6 +580,16 @@ export type Appearance = {
   trip_horizon_days?: number;
   /** Trip names given in the admin, by the trip's first day (`2027-04-09`). Absent on an old server. */
   trip_names?: Record<string, string>;
+  /** The house's shared calendars and who their events are for, for the leave-by (#365). Absent on an old server. */
+  calendar_goers?: Record<string, CalendarGoers>;
+};
+
+/** Who a shared calendar's events are for (backend models/appearance.py CalendarGoers). */
+export type CalendarGoers = {
+  /** Everyone in People, the people chosen, or only the people a title names. A name in the title always counts. */
+  who: 'everyone' | 'people' | 'title';
+  /** For `people`: their person entity ids. */
+  people: string[];
 };
 
 /** One trip the countdown found (backend api/trips.py). */

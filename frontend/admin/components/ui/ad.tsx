@@ -12,6 +12,10 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../../../src/core/i18n.js';
 import { scrollBehavior } from '../../../src/core/motion.js';
+import { writes } from '../../api/http';
+import { fadeIn, flashOnce, settingOf } from '../../lib/motion';
+// The words it says itself (Saved, Undo, Loading…) are the admin's bundled ones.
+import '../../lib/adminEnglishWords';
 
 type ButtonState = 'idle' | 'loading' | 'error' | 'success';
 
@@ -37,10 +41,60 @@ export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonE
   children?: ReactNode;
 }
 
+/** How long "Saved" stays on a button after the save it waited on (#373). */
+const SAVED_MS = 1400;
+
+/**
+ * Saved, on the button itself (#373): a button that was busy (`state`
+ * 'loading', its label already "Saving…") and goes back to idle draws a check
+ * over its label for a moment — but only when a write it waited on came back
+ * 2xx and none failed meanwhile (api/http.ts `writes`), so a failed save, or a
+ * Test that only reads, never claims to have saved. The label keeps its place
+ * underneath, so the button keeps its width.
+ */
+function useSavedOnButton(state: ButtonState): boolean {
+  const [saved, setSaved] = useState(false);
+  const from = useRef<{ ok: number; failed: number } | null>(null);
+  const timer = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (state === 'loading') {
+      from.current = { ...writes };
+      setSaved(false);
+      return;
+    }
+    const start = from.current;
+    from.current = null;
+    if (!start || state !== 'idle' || writes.failed !== start.failed || writes.ok === start.ok) return;
+    setSaved(true);
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setSaved(false), SAVED_MS);
+  }, [state]);
+  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
+  return saved;
+}
+
+function SavedMark({ word }: { word: boolean }) {
+  const mark = useRef<HTMLSpanElement>(null);
+  // The word only where it fits: on an icon button, or a short label, the check says it alone.
+  useLayoutEffect(() => {
+    const node = mark.current;
+    const words = node?.querySelector('span');
+    const button = node?.parentElement;
+    if (words && button && node!.scrollWidth > button.clientWidth) words.hidden = true;
+  }, []);
+  return (
+    <span ref={mark} className="hda-btn__saved" aria-hidden="true">
+      <svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.1L13 4.6" /></svg>
+      {word ? <span>{t('admin.table.saved')}</span> : null}
+    </span>
+  );
+}
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'default', size = 'default', state = 'idle', confirming = false, icon = false, findable = false, className, type = 'button', children, ...rest },
   ref,
 ) {
+  const saved = useSavedOnButton(state);
   // Findable and disabled: no `disabled`, so it keeps its place in the Tab
   // order; refused, so a press or Enter in a form never acts while it waits.
   const waiting = findable && Boolean(rest.disabled);
@@ -61,11 +115,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       className={classes}
       data-state={state === 'idle' ? undefined : state}
+      data-saved={saved ? '' : undefined}
       aria-busy={state === 'loading' || undefined}
       {...rest}
       {...held}
     >
       {children}
+      {saved ? <SavedMark word={!icon && size !== 'tiny'} /> : null}
     </button>
   );
 });
@@ -192,6 +248,24 @@ export function ChipButton({
 }
 
 /**
+ * A form a button opened, brought to where somebody is looking (#331, #356):
+ * scrolled into view and its first field focused when it opens, so the press
+ * visibly did something. RowForm's `reveal`; a form drawn some other way
+ * passes its own box. Wear `hda-surface--reveal` (or its scroll margin) so it
+ * stops clear of the phone's top bar.
+ */
+export function useReveal(box: React.RefObject<HTMLElement | null>, on = true): void {
+  useEffect(() => {
+    if (!on) return;
+    const form = box.current;
+    if (!form) return;
+    form.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() });
+    const first = form.querySelector<HTMLElement>('input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)');
+    first?.focus({ preventScroll: true });
+  }, [box, on]);
+}
+
+/**
  * A form that opens under the row it edits (a screen's settings, an install, a
  * profile): the one box, a heading and a hint, then its fields.
  */
@@ -206,14 +280,7 @@ export function RowForm({ title, hint, inset = false, reveal = false, children, 
   children: ReactNode;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, 'title'>) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!reveal) return;
-    const form = box.current;
-    if (!form) return;
-    form.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() });
-    const first = form.querySelector<HTMLElement>('input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)');
-    first?.focus({ preventScroll: true });
-  }, [reveal]);
+  useReveal(box, reveal);
   return (
     <div ref={box} className={`hda-surface${inset ? ' hda-surface--inset' : ''}${reveal ? ' hda-surface--reveal' : ''} grid grid-cols-1 gap-lg`} {...rest}>
       <div className="grid gap-2xs">
@@ -307,7 +374,7 @@ export function Status({ status, undo, className, role }: StatusProps) {
       {status && undo ? (
         <>
           {' '}
-          <button type="button" onClick={undo.onUndo}>{undo.label ?? 'Undo'}</button>
+          <button type="button" onClick={undo.onUndo}>{undo.label ?? t('admin.table.undo')}</button>
         </>
       ) : null}
     </p>
@@ -318,6 +385,22 @@ export function Status({ status, undo, className, role }: StatusProps) {
 export function Note({ tone = 'default', children, className }: { tone?: 'default' | 'alert' | 'ok' | 'accent'; children: ReactNode; className?: string }) {
   const classes = ['hda-note', tone !== 'default' ? `hda-note--${tone}` : '', className ?? ''].filter(Boolean).join(' ');
   return <div className={classes} role={tone === 'alert' ? 'alert' : undefined}><p>{children}</p></div>;
+}
+
+/**
+ * Skeleton rows while a page or a list loads (#373): the shape of what is
+ * coming instead of a blank or a spinner. The words ("Loading…", or the
+ * page's own) are kept for a screen reader, as a status.
+ */
+export function Skeleton({ rows = 3, label, wait = false }: { rows?: number; label?: ReactNode; /** Shown only past a short wait (a page's chunk on its way). */ wait?: boolean }) {
+  return (
+    <div className="hda-skeleton-wrap" role="status" aria-live="polite" data-wait={wait ? '' : undefined}>
+      <span className="hda-sr-only">{label ?? t('admin.table.loading')}</span>
+      <ul className="hda-skeleton" aria-hidden="true" data-motion-own="">
+        {Array.from({ length: rows }, (_, index) => <li key={index} className="hda-skeleton__row" />)}
+      </ul>
+    </div>
+  );
 }
 
 /**
@@ -362,9 +445,12 @@ export function EmptyState({
  * seconds. `useSavedTick` gives the flag and the `saved()` to call.
  */
 export function SavedTick({ show }: { show: boolean }) {
+  const tick = useRef<HTMLSpanElement>(null);
+  // The setting it belongs to flashes once, so you see what changed (#373).
+  useEffect(() => { if (show) flashOnce(settingOf(tick.current)); }, [show]);
   return (
-    <span className="hda-saved" role="status" aria-live="polite">
-      {show ? 'Saved' : ''}
+    <span ref={tick} className="hda-saved" role="status" aria-live="polite">
+      {show ? t('admin.table.saved') : ''}
     </span>
   );
 }
@@ -391,7 +477,16 @@ export function StatusWord({
   children: ReactNode;
   title?: string;
 }) {
-  return <span className={`hda-status-word hda-status-word--${tone}`} title={title}>{children}</span>;
+  const word = useRef<HTMLSpanElement>(null);
+  const was = useRef(tone);
+  // A live status that changes (Online → Offline) fades into its new word
+  // and color rather than jumping (#373); the first paint is just drawn.
+  useLayoutEffect(() => {
+    if (was.current === tone) return;
+    was.current = tone;
+    fadeIn(word.current);
+  }, [tone]);
+  return <span ref={word} className={`hda-status-word hda-status-word--${tone}`} title={title}>{children}</span>;
 }
 
 /** One choice from a few, laid flat. */

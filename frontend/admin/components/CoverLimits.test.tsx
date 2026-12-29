@@ -9,6 +9,7 @@
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { unsavedWhat } from '../hooks/useUnsavedGuard';
 
 vi.mock('../api', () => {
   class MockApiError extends Error {
@@ -67,6 +68,8 @@ describe('CoverLimits', () => {
 
     fireEvent.change(openAt, { target: { value: '90' } });
     expect(mocked.saveCoverLimits).not.toHaveBeenCalled();
+    // Typed, not saved: leaving asks (#356).
+    expect(unsavedWhat()).toContain('the blind limits');
 
     fireEvent.click(screen.getByRole('button', { name: 'Save limits' }));
     await waitFor(() =>

@@ -27,10 +27,11 @@ import { AwayForm, GoalForm, goalWords, StreakBonuses, StreakForm, streakWords, 
 import { AddRow } from './NamedRow';
 import { RowMenu } from './RowMenu';
 import { Section } from './Shell';
-import { Button, Check, Chip, Empty, EmptyState, Field, Input, Status, Table } from './ui/ad';
+import { Button, Check, Chip, Empty, EmptyState, Field, Input, Status, Table, Skeleton } from './ui/ad';
 import { confirmDialog } from './ui/confirm';
 import { clockIsTwelveHour, isolate } from '../../src/core/format.js';
 import { formatLocale, t } from '../../src/core/i18n.js';
+import { formatMoney } from '../../src/core/money.js';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 type Editing = { kind: ChoreKind; id: string | null; homework?: boolean } | null;
@@ -254,7 +255,7 @@ export function Chores() {
     }
   }
 
-  if (setup === null) return <Section id="chores" title={t('admin.chores.page.title')}><p className="hda-empty" data-nothing-to-do="">{t('admin.chores.history.loading')}</p></Section>;
+  if (setup === null) return <Section id="chores" title={t('admin.chores.page.title')}><Skeleton label={t('admin.chores.history.loading')} /></Section>;
 
   const people = setup.people;
   const unlocks = setup.unlocks ?? [];
@@ -399,7 +400,7 @@ export function Chores() {
                   <td><span className="hda-table__name" dir="auto">{c.name}</span> {paused(c.active)}</td>
                   <td dir="auto">{whose(c)}</td>
                   <td>{when(c)}</td>
-                  <td className="hda-num">{c.points}</td>
+                  <td className="hda-num">{c.points}{setup.money?.on && c.pays ? ` · ${formatMoney(c.pays, setup.money.currency)}` : ''}</td>
                   <td>{menu('chores', c, [
                     ...(goesRound(c) ? [{ label: t('admin.chores.turn.swap'), onSelect: () => setTurnFor(c.id) }] : []),
                     { label: t('admin.chores.history.action'), onSelect: () => setHistoryOf({ chore: c.id }) },
@@ -417,7 +418,8 @@ export function Chores() {
           <TurnForm key={`${turnChore.id}:${turns[turnChore.id]?.person ?? ''}`} chore={turnChore} turn={turns[turnChore.id]} people={people}
             onSave={(person, trade) => void saveTurn(turnChore, person, trade)} onCancel={() => setTurnFor(null)} />
         )}
-        {editingChore && <ChoreForm key={editing?.id ?? 'new'} initial={editingChore} isNew={!editing?.id} {...formProps} pets={pets} suggestions={suggestions} onSave={(item) => void save('chores', item, !editing?.id)} />}
+        {editingChore && <ChoreForm key={editing?.id ?? 'new'} initial={editingChore} isNew={!editing?.id} {...formProps} pets={pets} suggestions={suggestions}
+          money={setup.money?.on && (setup.wallets ?? []).length > 0 ? setup.money.currency : null} onSave={(item) => void save('chores', item, !editing?.id)} />}
         <Field label={t('admin.chores.house.away.title')} as="div" hint={t('admin.chores.house.away.hint')}>
           <Check label={t('admin.chores.house.away.label')} checked={setup.offer_away ?? true} onChange={(event) => void setOption({ offer_away: event.target.checked })} />
         </Field>
@@ -532,7 +534,7 @@ export function Chores() {
       </Section>
 
       <Wallets people={people} wallets={setup.wallets ?? []} currencyChoice={setup.currency ?? null} onWalls={setup.wallets_on_walls ?? false}
-        version={version} onChanged={refresh} setOption={setOption} />
+        version={version} onChanged={refresh} setOption={setOption} moneyOn={setup.money?.on ?? false} />
 
       <ScreenTime version={version} />
 

@@ -31,7 +31,7 @@ import {
 } from '../api';
 import { EntityPicker } from './EntityPicker';
 import { Section } from './Shell';
-import { Button, Check, Chip, Empty, EmptyState, Field, Id, Input, Segmented, Select, Status, type ChipTone } from './ui/ad';
+import { Button, Check, Chip, Empty, EmptyState, Field, Id, Input, Segmented, Select, Status, type ChipTone, Skeleton } from './ui/ad';
 import { formatDuration, isolate } from '../../src/core/format.js';
 import { formatLocale, formatNumber, t } from '../../src/core/i18n.js';
 
@@ -405,7 +405,7 @@ export function Where() {
         title={t('admin.where.title')}
         hint={t('admin.where.hint')}
       >
-        {now === null && !error ? <p className="hda-empty" data-nothing-to-do="">{t('admin.where.loading')}</p> : null}
+        {now === null && !error ? <Skeleton label={t('admin.where.loading')} /> : null}
         {now !== null && now.people.length === 0 ? (
           people.length > 0 ? (
             <EmptyState
@@ -435,7 +435,7 @@ export function Where() {
           actions={<Segmented label={t('admin.where.howFar')} value={hours} onChange={setHours}
             options={HOURS.map((value) => ({ value, label: formatNumber(Number(value), { style: 'unit', unit: 'hour', unitDisplay: 'short' }) }))} />}
         >
-          {timeline ? <Timeline now={now} timeline={timeline} /> : <p className="hda-empty" data-nothing-to-do="">{t('admin.where.loading')}</p>}
+          {timeline ? <Timeline now={now} timeline={timeline} /> : <Skeleton label={t('admin.where.loading')} />}
         </Section>
       ) : null}
 

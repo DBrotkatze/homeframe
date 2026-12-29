@@ -84,5 +84,6 @@
   "admin.board.versions": "Veröffentlichte Versionen",
   "admin.board.versions.none": "Nie veröffentlicht",
   "admin.board.version": "v{version} · {at}",
-  "admin.board.rollback": "Zurücksetzen"
+  "admin.board.rollback": "Zurücksetzen",
+  "admin.board.tilesLoading": "Die Kacheln des Raums werden gelesen"
 }

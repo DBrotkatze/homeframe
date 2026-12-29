@@ -17,7 +17,5 @@
   "admin.roomWindow.preview.changesTitle": "Das Board von {name} mit deinen Änderungen, noch nicht veröffentlicht",
   "admin.roomWindow.preview.changes": "Mit deinen Änderungen. Die Bildschirme bekommen sie, wenn du veröffentlichst.",
   "admin.roomWindow.preview.toDesign": "Aussehen und Layout unter Design",
-  "admin.roomWindow.toRooms": "Kacheln und Szenen unter Räume",
-  "admin.roomWindow.toRoomsNote": "Was das Board zeigt (seine Kacheln, Szenen und Lautsprecher), wird für seinen Raum unter Räume ausgewählt. Alles andere zu diesem Board steht hier.",
   "admin.roomWindow.unsaved": "die Kacheln und Szenen dieses Raums"
 }

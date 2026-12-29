@@ -27,6 +27,10 @@ import { t } from '../../src/core/i18n.js';
 import { applyHouseLanguage, setPersonLocale } from '../../src/core/locale.js';
 import { confirmDialog } from './ui/confirm';
 
+/** The server's "that PIN is taken" (auth/router.py `set_pin`): another account's PIN, or a kid's
+ *  TV picker PIN (#364). Said in the admin's language; it never says whose. */
+const pinTaken = (cause: ApiError) => (cause.detail as { code?: string } | undefined)?.code === 'pin_taken';
+
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
 
 /** Where sign-out lands. Assigned, not replaced, so Back still works. */
@@ -219,7 +223,9 @@ function Pin() {
       void api.pinStatus().then((now) => setHouseholdPin(Boolean(now.household_pin))).catch(() => undefined);
       setStatus({ tone: 'ok', message: pinSet ? t('admin.account.pin.replaced') : t('admin.account.pin.setDone') });
     } catch (cause) {
-      setStatus({ tone: 'error', message: cause instanceof ApiError ? cause.message : t('admin.account.pin.setFailed') });
+      setStatus({ tone: 'error', message: !(cause instanceof ApiError) ? t('admin.account.pin.setFailed')
+        // another account's, or a kid's TV picker PIN (#364): never whose
+        : pinTaken(cause) ? t('admin.account.pin.taken') : cause.message });
     } finally {
       setPending(null);
     }

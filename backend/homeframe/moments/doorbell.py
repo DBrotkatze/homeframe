@@ -58,6 +58,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeframe.core.logging import get_logger
+from homeframe.ha.cameras import camera_named
 from homeframe.moments import settings as moment_settings
 
 log = get_logger(__name__)
@@ -187,18 +188,8 @@ def _base(entity_id: str) -> str:
     return "_".join(p for p in _tokens(entity_id) if p not in _BELL_WORDS)
 
 
-def _camera_named(base: str, names: Iterable[str]) -> str:
-    names = list(names)
-    if not base:
-        return ""
-    for name in names:
-        if name.lower() == base:
-            return name
-    for name in names:
-        low = name.lower()
-        if low.startswith(base + "_") or base.startswith(low + "_"):
-            return name
-    return ""
+# The rule is ha/cameras.py's: a Home Assistant camera's Frigate twin is found the same way.
+_camera_named = camera_named
 
 
 def camera_for(

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  choreLine, choresSheet, fedWords, firstPerson, goalsReached, goalWords, grabWords, nextStep, personColour, screenLines, screenWords, stepPicture, streakNote, streakWords, tradeWorth, turnWords, unlockWords, windowWords,
+  choreLine, choresSheet, countingLines, earnedWords, fedWords, firstPerson, goalsReached, goalWords, grabWords, nextStep, personColour, screenLines, screenWords, savingWords, stepPicture, streakNote, streakWords, tradeWorth, turnWords, unlockWords, walletWords, windowWords,
 } from './window-chores.js';
 
 /** A made-up family: Robin (a kid profile) and Alex (a grown-up with one chore). */
@@ -276,6 +276,29 @@ describe('screen time on the chart (#344)', () => {
   });
 });
 
+describe('bedtime and what is counting (#367)', () => {
+  const console_ = { allowed: 60, used: 10, left: 20, open: true, gate_open: true, chores_first: false, bedtime: '20:00' };
+
+  it('says when bedtime ends the time, and that it has', () => {
+    const [used, until] = screenLines({ console: console_ });
+    expect(used).toBe('Console time today: 10 of 60 min used');
+    expect(until).toMatch(/^Console time stops at 8:00\s?PM \(bedtime\)$/);
+    expect(screenWords({ console: { ...console_, open: false, left: 0, bedtime_up: true } })).toEqual(['Console · over for tonight']);
+    expect(screenLines({ console: { ...console_, bedtime_up: true } })).toEqual(['Console time today: 10 of 60 min used']);
+  });
+
+  it("names each console on with the kid playing it, and no one else's", () => {
+    const view = { consoles: [
+      { id: 'ps5', name: 'PS5', on: true, player: 'local_robin' },
+      { id: 'xbox', name: 'Xbox', on: false, player: 'local_robin' },
+      { id: 'switch', name: 'Switch', on: true, player: 'local_sam' },
+    ] };
+    expect(countingLines(view, 'local_robin')).toEqual(['Counting now: PS5']);
+    expect(countingLines(view, 'local_kim')).toEqual([]);
+    expect(countingLines(null, 'local_robin')).toEqual([]);
+  });
+});
+
 describe('consoles on the chart (#341)', () => {
   const withConsole = (player = 'person_alex', name = 'Alex') => ({
     ...today(), consoles: [{ id: 'ps5', name: 'PS5', on: true, player, player_name: name }],
@@ -312,6 +335,40 @@ describe('consoles on the chart (#341)', () => {
     await flush();
     expect(root.querySelector('.hd-chores__pin')).toBeNull();
     built.destroy();
+  });
+});
+
+describe('a grown-up adds screen time from the chart (#364)', () => {
+  const withTv = (extra = {}) => {
+    const data = { ...today(), ...extra };
+    data.people[1].allowances = { tv: { allowed: 60, used: 60, left: 0, open: false, gate_open: true, chores_first: false } };
+    return data;
+  };
+
+  it('on a wall, takes their PIN', async () => {
+    const io = { today: vi.fn(async () => withTv()), more: vi.fn(async () => withTv()) };
+    const { root, say, built } = await mount(io);
+    chipNamed(root, 'TV · +15 min').click();
+    expect(io.more).not.toHaveBeenCalled();
+    expect(root.querySelector('.hd-chores__pin').textContent).toContain("15 more minutes of TV time for Robin: a grown-up's PIN");
+    for (const d of ['1', '2', '3', '4']) chipNamed(root, d).click();
+    chipNamed(root, 'Add').click();
+    expect(io.more).toHaveBeenCalledWith('local_robin', 'tv', '1234', 15);
+    await flush();
+    expect(say).toHaveBeenCalledWith('15 more minutes of TV time for Robin today');
+    expect(root.querySelector('.hd-chores__pin')).toBeNull();
+    built.destroy();
+  });
+
+  it("on a grown-up's phone, is a tap; on a kid's own phone, isn't there", async () => {
+    const io = { today: vi.fn(async () => withTv({ adult_here: true })), more: vi.fn(async () => withTv()) };
+    const { root, built } = await mount(io);
+    chipNamed(root, 'TV · +15 min').click();
+    expect(io.more).toHaveBeenCalledWith('local_robin', 'tv', null, 15);
+    built.destroy();
+    const kids = await mount({ today: vi.fn(async () => withTv({ kid_here: true })) });
+    expect(chipNamed(kids.root, '+15 min')).toBeUndefined();
+    kids.built.destroy();
   });
 });
 
@@ -734,6 +791,128 @@ describe('trading points for money (#136)', () => {
     const film = chipNamed(root, 'Pick the film');
     film.click();
     expect(film.textContent).toBe('Tap again to spend 3');
+  });
+});
+
+describe('allowance money (#346)', () => {
+  /** Allowance money is on; Robin's dishes pay 50 cents; this screen may see Robin's wallet. */
+  function paying({ adult = false, kid = false } = {}) {
+    const view = { ...today({ adult }), wallets: true, money: true, currency: 'USD', ...(kid ? { kid_here: true } : {}) };
+    view.people[1].chores[0].pays = 50;
+    return view;
+  }
+  const book = (balance = 450) => ({ currency: 'USD', wallets: { local_robin: {
+    balance, point_value: 10, week: 350,
+    recent: [{ at: '2026-11-04T16:00:00', amount: 50, kind: 'chore', name: 'Dishes' },
+      { at: '2026-11-03T16:00:00', amount: 300, kind: 'earned', points: 30 }],
+    goal: { name: 'Bike', amount: 2000, have: balance, reached: false },
+  } } });
+
+  it('says the words in whole cents, in the house currency', () => {
+    expect(choreLine({ state: 'open', window: {}, points: 2, pays: 50 }, 'USD')).toBe('+2 · +$0.50');
+    expect(choreLine({ state: 'open', window: {}, points: 2, pays: 50 })).toBe('+2');
+    expect(earnedWords({ kind: 'chore', name: 'Dishes', amount: 50 }, 'USD')).toBe('Dishes · +$0.50');
+    expect(earnedWords({ kind: 'allowance', amount: 500 }, 'USD')).toBe('Allowance · +$5.00');
+    expect(earnedWords({ kind: 'earned', amount: 300 }, 'JPY')).toBe('Points traded · +¥300');
+    expect(savingWords({ name: 'Bike', amount: 2000, have: 325, reached: false }, 'USD')).toBe('Saving for Bike: $3.25 of $20.00');
+    expect(savingWords({ name: '', amount: 2000, have: 2000, reached: true }, 'USD')).toBe('Savings goal reached');
+    expect(walletWords(book().wallets.local_robin, 'USD')).toEqual(['In the wallet: $4.50', 'Saving for Bike: $4.50 of $20.00']);
+    expect(walletWords(undefined, 'USD')).toEqual([]);
+  });
+
+  it('shows the balance under the face, what came in, the goal and what a chore pays', async () => {
+    const { root } = await mount({ today: vi.fn(async () => paying()), wallets: vi.fn(async () => book()) });
+    const robin = root.querySelectorAll('.hd-chores__person')[1];
+    expect(robin.querySelector('.hd-chores__purse').textContent).toBe('$4.50');
+    expect(root.querySelectorAll('.hd-chores__person')[0].querySelector('.hd-chores__purse')).toBeNull();
+    expect([...root.querySelectorAll('.hd-chores__earned')].map((n) => n.textContent)).toEqual(
+      ['This week: +$3.50', 'Dishes · +$0.50', 'Points traded · +$3.00']);
+    const bar = root.querySelector('.hd-chores__saving .hd-chores__bar');
+    expect(bar.getAttribute('aria-valuenow')).toBe('450');
+    expect(bar.getAttribute('aria-valuetext')).toBe('Saving for Bike: $4.50 of $20.00');
+    expect(root.querySelector('.hd-chores__saving .hd-chores__bar-fill').style.getPropertyValue('--hd-chores-progress')).toBe('23%');
+    expect(items(root)[0].querySelector('.hd-win__row-level').textContent).toMatch(/^by 6:00\sPM · \+3 · \+\$0\.50$/);
+  });
+
+  it('with the feature off, the wallet is one line as before', async () => {
+    const off = { ...paying() };
+    delete off.money;
+    const { root } = await mount({ today: vi.fn(async () => off), wallets: vi.fn(async () => book()) });
+    expect(root.querySelector('.hd-chores__purse')).toBeNull();
+    expect(root.querySelector('.hd-chores__earned')).toBeNull();
+    expect(root.querySelector('.hd-chores__saving')).toBeNull();
+    expect(chipNamed(root, 'Mark paid out')).toBeUndefined();
+    expect(items(root)[0].querySelector('.hd-win__row-level').textContent).toMatch(/^by 6:00\sPM · \+3$/);
+  });
+
+  it('never offers a payout on a child’s own phone, nor with nothing owed', async () => {
+    const kid = await mount({ today: vi.fn(async () => paying({ kid: true })), wallets: vi.fn(async () => book()) });
+    expect(kid.root.querySelector('.hd-chores__earned')).toBeTruthy();
+    expect(chipNamed(kid.root, 'Mark paid out')).toBeUndefined();
+    const empty = await mount({ today: vi.fn(async () => paying()), wallets: vi.fn(async () => book(0)) });
+    expect(chipNamed(empty.root, 'Mark paid out')).toBeUndefined();
+  });
+
+  it('on a wall: how much, cash or a transfer, then a grown-up’s PIN', async () => {
+    const wrong = Object.assign(new Error("That PIN is not a grown-up's"), { status: 403, code: 'pin_wrong' });
+    const io = {
+      today: vi.fn(async () => paying()),
+      wallets: vi.fn().mockResolvedValueOnce(book()).mockResolvedValue(book(250)),
+      paid: vi.fn().mockRejectedValueOnce(wrong).mockResolvedValueOnce({ ...paying(), paid: { amount: -200 } }),
+    };
+    const { root, say } = await mount(io);
+    chipNamed(root, 'Mark paid out').click();
+    // Nothing typed: all that is owed.
+    expect(root.querySelector('.hd-chores__trade-worth').textContent).toBe('$4.50');
+    expect(root.querySelector('.hd-chores__pin .hd-win__label').textContent).toBe('Paid out to Robin · $4.50 owed');
+    for (const d of ['5', '0', '0']) chipNamed(root, d).click();
+    expect(root.querySelector('.hd-chores__trade-worth').textContent).toBe('$5.00');
+    chipNamed(root, 'Next').click();
+    expect(say).toHaveBeenLastCalledWith('Only $4.50 is owed');
+    root.querySelector('[aria-label="Delete"]').click();
+    root.querySelector('[aria-label="Delete"]').click();
+    for (const d of ['0', '0']) chipNamed(root, d).click();
+    expect(root.querySelector('.hd-chores__trade-worth').textContent).toBe('$5.00');
+    root.querySelector('[aria-label="Delete"]').click();
+    root.querySelector('[aria-label="Delete"]').click();
+    root.querySelector('[aria-label="Delete"]').click();
+    for (const d of ['2', '0', '0']) chipNamed(root, d).click();
+    const transfer = chipNamed(root, 'Transfer');
+    transfer.click();
+    expect(transfer.getAttribute('aria-pressed')).toBe('true');
+    expect(chipNamed(root, 'Cash').getAttribute('aria-pressed')).toBe('false');
+    expect(root.textContent).toContain('A record only: Homeframe moves no money.');
+    chipNamed(root, 'Next').click();
+    expect(io.paid).not.toHaveBeenCalled();
+    expect(root.querySelector('.hd-chores__pin .hd-win__label').textContent).toBe("$2.00 paid to Robin by transfer: a grown-up's PIN");
+    for (const d of ['1', '2', '3', '4']) chipNamed(root, d).click();
+    chipNamed(root, 'Mark paid').click();
+    expect(io.paid).toHaveBeenLastCalledWith('local_robin', 200, 'transfer', '1234');
+    await flush();
+    expect(say).toHaveBeenLastCalledWith("That PIN is not a grown-up's");
+    for (const d of ['4', '8', '2', '6']) chipNamed(root, d).click();
+    chipNamed(root, 'Mark paid').click();
+    await flush();
+    expect(root.querySelector('.hd-chores__pin')).toBeNull();
+    expect(say).toHaveBeenCalledWith('Marked $2.00 paid to Robin by transfer');
+    await flush();
+    expect(root.querySelectorAll('.hd-chores__person')[1].querySelector('.hd-chores__purse').textContent).toBe('$2.50');
+  });
+
+  it('on a grown-up’s phone, all of it in cash is one tap after the pad', async () => {
+    const io = { today: vi.fn(async () => paying({ adult: true })), wallets: vi.fn(async () => book()),
+      paid: vi.fn(async () => paying({ adult: true })) };
+    const { root, say } = await mount(io);
+    chipNamed(root, 'Mark paid out').click();
+    chipNamed(root, 'Cancel').click();
+    expect(root.querySelector('.hd-chores__pin')).toBeNull();
+    chipNamed(root, 'Mark paid out').click();
+    chipNamed(root, 'All $4.50').click();
+    chipNamed(root, 'Mark paid').click();
+    // All of it is sent as all: no amount.
+    expect(io.paid).toHaveBeenCalledWith('local_robin', null, 'cash');
+    await flush();
+    expect(say).toHaveBeenCalledWith('Marked $4.50 paid to Robin in cash');
   });
 });
 

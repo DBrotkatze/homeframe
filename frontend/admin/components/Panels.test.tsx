@@ -209,6 +209,22 @@ describe('the glass leads', () => {
   });
 });
 
+describe('every kind of screen is in the list (#366)', () => {
+  it('lists an e-ink display with its page, and offers Add a screen above the list', async () => {
+    const hall = statusScreen({ id: 'hall', source: 'eink', kind: 'eink', name: 'Hall e-ink', state: 'working', href: '#/screens/eink/hall' });
+    render(
+      <WithHouseStatus screens={[statusScreen({ id: 'kitchen', state: 'working' }), hall]}><Panels dashboards={DASHBOARDS} /></WithHouseStatus>,
+    );
+    const eink = await row('Hall e-ink');
+    expect(eink.getAttribute('data-eink')).toBe('hall');
+    expect(within(eink).getByText('E-ink display')).toBeTruthy();
+    expect(within(eink).getByText('Its e-ink page')).toBeTruthy();
+    expect(within(eink).getByText('Working')).toBeTruthy();
+    expect(within(eink).getByRole('link', { name: 'Open Hall e-ink' }).getAttribute('href')).toBe('#/screens/eink/hall');
+    expect(screen.getByRole('link', { name: 'Add a screen' }).getAttribute('href')).toBe('#/screens/add');
+  });
+});
+
 describe('the token is shown exactly once (FR-SEC-2)', () => {
   it('reveals the kiosk URL on creation, and forgets it on Done', async () => {
     mocks.createPanel.mockResolvedValue({
@@ -236,6 +252,24 @@ describe('the token is shown exactly once (FR-SEC-2)', () => {
     expect(screen.queryByTestId('kiosk-url')).toBeNull();
     // And nothing in the list knows the token.
     expect(document.body.innerHTML).not.toContain('tok-once');
+  });
+
+  it('asks for the room first and names the screen from it (#368)', async () => {
+    mocks.listPanels.mockResolvedValue({ panels: [] });
+    mocks.createPanel.mockResolvedValue({
+      panel: { id: 'the_kitchen_screen', name: 'The kitchen screen', dashboard_id: null, has_token: true },
+      token: 'tok-once', kiosk_url: 'http://server/panel?token=tok-once', note: '',
+    });
+    render(<AddScreen arg="browser" />);
+    const form = screen.getByRole('region', { name: 'Set one up by hand' });
+    const room = within(form).getByLabelText('Room');
+    const name = within(form).getByLabelText('Name for the new screen') as HTMLInputElement;
+    expect(room.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await within(room).findByRole('option', { name: 'The kitchen' });
+    fireEvent.change(room, { target: { value: 'kitchen' } });
+    expect(name.value).toBe('The kitchen screen');
+    fireEvent.click(screen.getByRole('button', { name: 'Add screen' }));
+    await waitFor(() => expect(mocks.createPanel).toHaveBeenCalledWith({ id: 'the_kitchen_screen', name: 'The kitchen screen', room_id: 'kitchen' }));
   });
 
 });
