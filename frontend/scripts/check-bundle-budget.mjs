@@ -60,6 +60,15 @@ const ADMIN_DIR = resolve(import.meta.dirname, '../../backend/homeframe/web/admi
 // keyboard.js keeps which one is up, closing it and the focus watch, and waits
 // for the keys on a focus that beats the prefetch): 269.2 KB to 267.6 KB.
 // Its styles stay at start: 0.8 KB more was not worth a cascade change.
+// The features since took start-up back to 283.5 KB, mostly the English words
+// of parts that load on demand (#332 put their sentences in screens.json) and
+// the list motion (#373). Then (#327) those words moved to files of their own
+// beside the code that says them (i18n/<tag>/chores.json, bedside.json,
+// sheets.json, menu-sheets.json, media-center.json, photo.json,
+// todo-details.json, device-sheets.json; music.json and intercom.json), the
+// list motion's FLIP behind core/list-change.js, and the Alarms sheet's styles
+// with its code (pages/alarms-sheet.css): 283.5 KB to 276.6 KB, about 15 KB of
+// headroom. The number stays where it was.
 const BUDGET_BYTES = 292 * 1024;
 
 // The admin's whole JS and CSS, gzipped: loaded at once by a browser on a

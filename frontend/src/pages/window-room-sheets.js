@@ -10,6 +10,7 @@
 import { el, setText } from '../core/dom.js';
 import { brightnessToPercent, friendlyName, isolate } from '../core/format.js';
 import { t } from '../core/i18n.js';
+import './window-sheets-words.js';
 // Change icon at the foot of a held light tile's page (#332): the tile menu's words.
 import '../core/ondemand-words.js';
 import { dimTargets, gestureTargets } from '../core/levels.js';

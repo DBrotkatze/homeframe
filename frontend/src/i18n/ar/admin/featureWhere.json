@@ -11,6 +11,7 @@
   "admin.featureWhere.backup": "الإعدادات → النسخ الاحتياطية",
   "admin.featureWhere.community_gallery": "التصميم → المعرض",
   "admin.featureWhere.custom_tiles": "الميزات → المربعات المخصصة، ثم التصميم → مربعات مخصصة",
+  "admin.featureWhere.custom_links": "الميزات → الروابط المخصصة، ثم اللوحات → لوحة → الإعدادات → الروابط",
   "admin.featureWhere.wall_screens": "الشاشات → إضافة شاشة → Raspberry Pi",
   "admin.featureWhere.tablet_app": "الشاشات → إضافة شاشة → جهاز لوحي",
   "admin.featureWhere.battery_care": "الشاشات → الجهاز اللوحي → الجهاز → العناية بالبطارية",
@@ -91,5 +92,6 @@
   "admin.featureWhere.energy_screens": "الأسرة → الطاقة",
   "admin.featureWhere.library_rows": "الشاشات → التلفاز → الشاشة الرئيسية → الإضافات → صفوف Jellyfin وEmby (الخادم نفسه: الإعدادات → الاتصالات → Jellyfin أو Emby)",
   "admin.featureWhere.twitch_live": "الشاشات → التلفاز → الشاشة الرئيسية → الإضافات → Twitch: مباشر الآن (القنوات: تكامل Twitch في Home Assistant)",
-  "admin.featureWhere.game_mode": "الميزات ← وضع الألعاب ومن يلعب الآن؛ الشاشات ← التلفاز ← الأزرار ← وضع الألعاب"
+  "admin.featureWhere.game_mode": "الميزات ← وضع الألعاب ومن يلعب الآن؛ الشاشات ← التلفاز ← الأزرار ← وضع الألعاب",
+  "admin.featureWhere.party_games": "الميزات ← الألعاب، ثم المنزل ← المهام ← الألعاب لما يمنحه الاختبار"
 }

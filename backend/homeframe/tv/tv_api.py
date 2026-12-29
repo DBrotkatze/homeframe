@@ -672,7 +672,40 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         **({"kid_time": kids} if (kids := _kid_time(tv)) else {}),
         # The guests' Wi-Fi screen (#370): only on a TV that shows it.
         **({"wifi": True} if _wifi_here(tv) else {}),
+        # Games with phones as controllers (#355): a Games button on Home.
+        **({"games": True} if _games_here() else {}),
     }
+
+
+def _games_here() -> bool:
+    """Whether the house turned Games on (games/, #355): the TV's game page
+    is asked for when it opens (`tv_game`), with a one-use ticket."""
+    ctx = getattr(permissions, "ctx", None)
+    if ctx is None:
+        return False
+    try:
+        from homeframe.api.games import _on
+
+        return _on(ctx)
+    except Exception:  # noqa: BLE001 - a TV still gets its config
+        log.exception("tv_games_unread")
+        return False
+
+
+def game_answer(ctx: Any, tv_id: str, host: str | None) -> dict[str, Any]:
+    """The answer to a TV's `tv_game`: its game page on the server's web port,
+    on the address the TV reached this listener at (so the app's same-host
+    check holds), with a one-use ticket for this TV."""
+    from homeframe.api.games import _on
+    from homeframe.games.sessions import games_of
+
+    if not _on(ctx):
+        return {"ok": False, "error": "Games are off"}
+    if not host:
+        return {"ok": False, "error": "No address"}
+    ticket = games_of(ctx).ticket(f"tv:{tv_id}")
+    name = f"[{host}]" if ":" in host else host
+    return {"ok": True, "url": f"http://{name}:{ctx.settings.port}/games/screen?ticket={ticket}"}
 
 
 def _wifi_here(tv: dict[str, Any]) -> bool:
@@ -930,6 +963,10 @@ async def tv_socket(ws: WebSocket) -> None:
 
                 if (found := kid_time.service()) is not None:
                     found.handle(tv, msg)
+            elif kind == "tv_game":
+                # Games (#355): the game page's address with a one-use ticket.
+                answer = game_answer(ws.app.state.ctx, tv["id"], ws.url.hostname)
+                await ws.send_json({"type": "tv_answer", "id": msg.get("id"), **answer})
             elif kind == "activity":
                 # What the TV is doing, for HA and the other TVs (tv/activity.py).
                 activity.note(tv, msg)

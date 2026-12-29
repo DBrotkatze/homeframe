@@ -11,6 +11,7 @@
   "admin.featureWhere.backup": "Settings → Backups",
   "admin.featureWhere.community_gallery": "Design → Gallery",
   "admin.featureWhere.custom_tiles": "Features → Custom tiles, then Design → Custom tiles",
+  "admin.featureWhere.custom_links": "Features → Custom links, then Boards → a board → Settings → Links",
   "admin.featureWhere.wall_screens": "Screens → Add a screen → Raspberry Pi",
   "admin.featureWhere.tablet_app": "Screens → Add a screen → Tablet",
   "admin.featureWhere.battery_care": "Screens → the tablet → Device → Battery care",
@@ -91,5 +92,6 @@
   "admin.featureWhere.energy_screens": "Household → Energy",
   "admin.featureWhere.library_rows": "Screens → the TV → Home screen → Extras → Jellyfin and Emby rows (the server itself: Settings → Connections → Jellyfin or Emby)",
   "admin.featureWhere.twitch_live": "Screens → the TV → Home screen → Extras → Twitch: Live now (the channels: Home Assistant's Twitch integration)",
-  "admin.featureWhere.game_mode": "Features → Game mode and playing now; Screens → the TV → Buttons → Game mode"
+  "admin.featureWhere.game_mode": "Features → Game mode and playing now; Screens → the TV → Buttons → Game mode",
+  "admin.featureWhere.party_games": "Features → Games, then Household → Chores → Games for what a quiz pays"
 }

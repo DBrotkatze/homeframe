@@ -102,6 +102,7 @@ describe('the parts a screen fetches on demand (issue 201)', () => {
       'pages/calendar-day.css',
       'pages/photo-send.css',
       'pages/chores.css',
+      'pages/alarms-sheet.css',
       'pages/phone.css',
       'pages/music-mode-screen.css',
       'board/wall-drawing.css',
@@ -126,6 +127,7 @@ describe('the parts a screen fetches on demand (issue 201)', () => {
     expect(css).toContain('.hd-todo__details-sheet {');
     expect(css).toContain('.hd-calday__meal {');
     expect(css).toContain('.hd-win__photo-pick {');
+    expect(css).toContain('.hd-alarm-form {');
   });
 
   it('keeps them out of the sheet the build makes: the entry imports none of them', () => {

@@ -1,0 +1,20 @@
+{
+  "tiles.energy.title": "الطاقة",
+  "tiles.energy.today": "اليوم",
+  "tiles.energy.week": "هذا الأسبوع",
+  "tiles.energy.notSetUp": "أعِدّ لوحة الطاقة في Home Assistant لترى هذا.",
+  "tiles.vacuum.start": "ابدأ",
+  "tiles.vacuum.pause": "إيقاف مؤقت",
+  "tiles.vacuum.dock": "إلى القاعدة",
+  "tiles.vacuum.battery": "البطارية {level}%",
+  "tiles.alarm.armHome": "تفعيل في المنزل",
+  "tiles.alarm.armAway": "تفعيل عند الغياب",
+  "tiles.alarm.armNight": "تفعيل ليلي",
+  "tiles.alarm.armVacation": "تفعيل للعطلة",
+  "tiles.alarm.disarm": "إلغاء التفعيل",
+  "tiles.alarm.tapAgain": "اضغط مرة أخرى لإلغاء التفعيل",
+  "tiles.alarm.enterCode": "أدخل الرمز",
+  "tiles.alarm.erase": "امسح رقمًا",
+  "tiles.alarm.clear": "مسح",
+  "tiles.alarm.codeFirst": "أدخل الرمز أولًا."
+}

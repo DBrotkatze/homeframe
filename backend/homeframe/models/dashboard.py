@@ -716,6 +716,83 @@ class NamedPages(BaseModel):
         return value
 
 
+#: How many custom links a board may have (#339): a row of the house menu each.
+MAX_CUSTOM_LINKS = 12
+#: The longest address a custom link may hold.
+LINK_URL_MAX = 2048
+#: The pictures a custom link can wear in the menu (frontend/src/core/icons.js
+#: draws them). Picked from a list in the board editor, never typed.
+LinkIcon = Literal[
+    "link", "home", "chart", "list", "calendar", "checkboxMarked", "tune", "food",
+    "music", "camera", "car", "leaf",
+]
+#: Query keys that carry a secret: an address with one is refused, so a
+#: password or a Home Assistant token is never written into a board, shown on a
+#: screen's "can't be shown" message or sent to the page in a referrer.
+_SECRET_KEYS = frozenset({"access_token", "api_password", "password", "auth", "authsig"})
+
+
+def check_link_url(raw: str) -> str:
+    """A custom link's address as a screen may open it: http or https only
+    (never javascript:, data:, file: or anything else a frame could be made to
+    run), a site named, no name or password in it, no secret in its query."""
+    from urllib.parse import parse_qsl, urlsplit
+
+    value = raw.strip()
+    if not value:
+        raise ValueError("A link needs an address")
+    if len(value) > LINK_URL_MAX:
+        raise ValueError("That address is too long")
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        raise ValueError("An address can't have spaces in it")
+    parts = urlsplit(value)
+    if parts.scheme.lower() not in ("http", "https"):
+        raise ValueError("Use an address that starts with http:// or https://")
+    try:
+        host = parts.hostname
+        parts.port  # noqa: B018 - a bad port raises here
+    except ValueError as exc:
+        raise ValueError("That address has a bad port in it") from exc
+    if not host:
+        raise ValueError("That address has no site in it")
+    if parts.username is not None or parts.password is not None:
+        raise ValueError("Leave the name and password out of the address")
+    keys = {key.lower() for key, _ in parse_qsl(parts.query, keep_blank_values=True)}
+    keys |= {key.lower() for key, _ in parse_qsl(parts.fragment, keep_blank_values=True)}
+    if keys & _SECRET_KEYS:
+        raise ValueError("Leave passwords and tokens out of the address")
+    return value
+
+
+class CustomLink(BaseModel):
+    """A page the household opens from a board's menu (#339): a Home Assistant
+    app's own page (an add-on's, a panel's), or any site, shown full screen
+    with a close in the corner (frontend/src/pages/window-link.js). Kid and
+    Guest screens leave it off unless the household ticks them
+    (permissions/service.py `board_for`)."""
+
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,31}$")
+    label: str = Field(min_length=1, max_length=32)
+    url: str = Field(min_length=1, max_length=LINK_URL_MAX)
+    icon: LinkIcon | None = None
+    # Off by default: a link opens a page Homeframe cannot see into.
+    kids: bool = False
+    guests: bool = False
+
+    @field_validator("label")
+    @classmethod
+    def _label(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("A link needs a name")
+        return value
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, value: str) -> str:
+        return check_link_url(value)
+
+
 class Dashboard(BaseModel):
     id: str = Field(pattern=ID_PATTERN)
     name: str = Field(min_length=1, max_length=128)
@@ -871,6 +948,9 @@ class Dashboard(BaseModel):
     # Named pages of tiles (#305): Home, Cameras, Kids, with a rail or tabs.
     # Off by default (None): left out of the record, which is stored as it was.
     named_pages: NamedPages | None = None
+    # Custom links (#339): pages opened from the board's menu, full screen.
+    # Left out of the record while empty: a board without one is stored as it was.
+    links: list[CustomLink] = Field(default_factory=list, max_length=MAX_CUSTOM_LINKS)
     pages: list[Page] = Field(default_factory=list, max_length=MAX_PAGES)
     version: int = Field(default=1, ge=1)
     # Increments on every write, where `version` increments only on publish.
@@ -904,6 +984,16 @@ class Dashboard(BaseModel):
             seen.add(placement.id)
         return value
 
+    @field_validator("links")
+    @classmethod
+    def _unique_links(cls, value: list[CustomLink]) -> list[CustomLink]:
+        seen: set[str] = set()
+        for link in value:
+            if link.id in seen:
+                raise ValueError(f"Two links are called {link.id!r}")
+            seen.add(link.id)
+        return value
+
     @field_validator("pages")
     @classmethod
     def _unique_page_ids(cls, pages: list[Page]) -> list[Page]:
@@ -933,6 +1023,8 @@ class Dashboard(BaseModel):
             record.pop("custom_tiles", None)
         if record.get("named_pages") is None:
             record.pop("named_pages", None)
+        if not record.get("links"):
+            record.pop("links", None)
         return record
 
     @property

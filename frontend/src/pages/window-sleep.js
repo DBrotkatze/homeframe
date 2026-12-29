@@ -11,6 +11,7 @@
 import { el, setText } from '../core/dom.js';
 import { formatTime, isolate } from '../core/format.js';
 import { hasMessage, t } from '../core/i18n.js';
+import './window-bedside-words.js';
 import { createSlider } from '../core/slider.js';
 import { getSleepSound, onSleepSound, setSleepSound } from '../core/sleep-sound.js';
 import { chip, chips, label, levelReadout, sheetNote } from './window-parts.js';

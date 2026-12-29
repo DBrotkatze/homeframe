@@ -158,6 +158,12 @@ class HelloMixin:
             record = {**record, "arrange": arrange.resolve(record["arrange"], shape)}
         if record.get("custom_tiles"):
             record = {**record, "custom_tiles": self._custom_tiles()}
+        if record.get("links"):
+            # Custom links (#339): none while the feature is off.
+            from homeframe.api.custom_links import enabled as links_on
+
+            if not links_on(self._ctx):
+                record = {**record, "links": []}
         if not self._ctx.mealie_config.is_configured:
             record = without_mealie(record)
         # The tiles' icons changed on a screen (#307): the board's for all its

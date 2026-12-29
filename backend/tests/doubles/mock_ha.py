@@ -69,6 +69,22 @@ class MockHAState:
     user_is_admin: bool = True
     # Added to what `get_config` answers (a home location, a country).
     config_extra: dict[str, Any] = field(default_factory=dict)
+    # What `get_panels` answers (the sidebar, #339): url_path -> the panel as
+    # Home Assistant sends it. The default is a stock sidebar with one app.
+    panels: dict[str, dict[str, Any]] = field(
+        default_factory=lambda: {
+            "lovelace": {"component_name": "lovelace", "url_path": "lovelace", "title": None},
+            "map": {"component_name": "map", "url_path": "map", "title": "map"},
+            "energy": {"component_name": "energy", "url_path": "energy", "title": "energy"},
+            "config": {"component_name": "config", "url_path": "config", "title": None},
+            "a0d7b954_vscode": {
+                "component_name": "custom",
+                "url_path": "a0d7b954_vscode",
+                "title": "Studio Code Server",
+                "icon": "mdi:microsoft-visual-studio-code",
+            },
+        }
+    )
     # `script/config` and `automation/config` (the editors' reads): entity id ->
     # the definition as Home Assistant keeps it. Absent: `not_found`.
     script_configs: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -383,6 +399,7 @@ class MockHA:
             "get_states": self._cmd_get_states,
             "get_services": self._cmd_get_services,
             "get_config": self._cmd_get_config,
+            "get_panels": self._cmd_get_panels,
             "auth/current_user": self._cmd_current_user,
             "config/entity_registry/list": self._cmd_entity_registry,
             "config/device_registry/list": self._cmd_device_registry,
@@ -461,6 +478,9 @@ class MockHA:
                 **self.state.config_extra,
             },
         )
+
+    async def _cmd_get_panels(self, connection: ServerConnection, message: dict) -> None:
+        await self._result_ok(connection, message.get("id"), self.state.panels)
 
     async def _cmd_entity_registry(self, connection: ServerConnection, message: dict) -> None:
         await self._result_ok(connection, message.get("id"), self.state.entity_registry)

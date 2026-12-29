@@ -51,5 +51,15 @@
   "intercom.refused.away": "{name} ist weg",
   "intercom.refused.unplaced": "Homeframe weiß nicht, wo {name} ist",
   "intercom.refused.notPermitted": "Dieses Profil darf diesen Anruf nicht tätigen",
-  "intercom.refused.notified": "{reason}. Das Handy hat einen verpassten Anruf bekommen."
+  "intercom.refused.notified": "{reason}. Das Handy hat einen verpassten Anruf bekommen.",
+  "intercom.hint.everyoneLive": "Klingelt auf jedem Bildschirm",
+  "intercom.hint.inRoom": "Anruf · in {room}",
+  "intercom.hint.phone": "Anruf · auf dem Handy",
+  "intercom.hint.speakerIn": "Nachricht an den Lautsprecher in {room}",
+  "intercom.urgent.name": "Dringend",
+  "intercom.urgent.hint": "Klingelt auch in Räumen, die schlafen",
+  "intercom.missed.title": "Verpasste Anrufe",
+  "intercom.missed.entry": "{name} · {time}",
+  "intercom.missed.quiet": "{name} · {time} · während der Ruhezeit",
+  "intercom.missed.clear": "Leeren"
 }

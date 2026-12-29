@@ -1,0 +1,67 @@
+# Custom links
+
+Put your own pages in a board's ⋮ menu: an app in Home Assistant with its own page (a darts scorer, a maintenance list, an add-on's page), one of your Home Assistant dashboards, or any site. A tap opens the page full screen, with **Back** and a close button (✕) in the corner. Each board has its own links.
+
+Custom links are off until you turn them on.
+
+## Turn it on
+
+Open **Features**, find **Custom links** and turn it on.
+
+## Add a link
+
+1. Open **Boards**, pick the board, and choose **Settings**.
+2. Find **Links** and choose **Add a link**.
+3. Type a **Name** (it is what the menu says) and the page's **Address**. The address starts with `http://` or `https://`, for example `http://homeassistant.local:8123/my-app`.
+4. Pick a **Picture** if you like.
+5. Choose **Add link**, then **Save** and **Publish** the board.
+
+**From Home Assistant** lists the pages in Home Assistant's sidebar (add-ons, integrations' own pages and your dashboards). Picking one fills in the name and the address; check them before you add the link. You can always type any address instead.
+
+Use the arrows to change the order, the pencil to change a link, and the bin to remove it. A board holds up to 12 links.
+
+Only `http://` and `https://` addresses are taken. An address with a name and password in it, or a password or token in it (`access_token=...`), is refused: a Home Assistant page signs in on its own, the way it does in any browser.
+
+## Kid and Guest screens
+
+A page from another site can show and change anything it likes, and Homeframe cannot see into it. So a Kid or Guest screen (**People → Permissions**) leaves a link off its menu unless you tick **Show on Kid screens too** or **Show on Guest screens too** for that link.
+
+## On the screens
+
+The links are at the end of the ⋮ menu of every wall screen, tablet and phone that shows the board.
+
+- **Back**, the ✕ in the corner, **Escape** on a keyboard and a tablet's own back button all close the page. Escape works while the page itself does not have the keyboard: tap the title bar first if it does.
+- A keyboard or a remote reaches the page with **Tab**, between Back and ✕.
+- An alert, a doorbell's camera or a timer still comes up in front of the page.
+- The screen cannot see your taps inside the page. It keeps the page open while you use it, and lets the screen rest about 45 minutes after you last touched the screen outside the page (the title bar, Back), as it does with a recipe you are cooking from.
+
+Homeframe for TV and the e-ink pictures don't show links.
+
+## "This page can't be shown here"
+
+A site can say it may only be shown on its own pages, never inside another site's page. A browser then refuses to show it, so the screen asks Homeframe first, and if the site refuses, the screen says so and shows the address to open on a phone or a computer instead. Homeframe never fetches the page for the screen or passes it on: it only reads what the site says about being shown.
+
+**Home Assistant refuses by default.** Its pages are shown only on a page from the same address: the same `http` or `https`, the same name or IP address, and the same port. A wall screen opened at Homeframe's own address is another site, so a Home Assistant page is refused there. You have two ways round this:
+
+- **Let Home Assistant be shown by other sites.** Add this to Home Assistant's `configuration.yaml` and restart Home Assistant:
+
+  ```yaml
+  http:
+    use_x_frame_options: false
+  ```
+
+  Any site can then show your Home Assistant inside its own page. On a home network that only your screens reach, that is usually fine; if your Home Assistant is reachable from the internet, think it over first.
+
+- **Open the screen from Home Assistant's own address.** A screen that shows Homeframe from inside Home Assistant (the Homeframe add-on's page, at Home Assistant's address) is on the same site as Home Assistant, and its pages are shown.
+
+Other sites (a news site, a bank) usually refuse too and nothing on your side changes that. Open them on a phone.
+
+## Signing in
+
+A Home Assistant page signs in as it does in a browser tab. If it asks you to sign in inside the frame, sign in once there; the screen's browser remembers it. Some browsers keep the sign-in of a site shown inside another site apart from the same site opened on its own, so signing in once in a normal tab may not be enough: signing in inside the frame is what counts.
+
+For an add-on, use the address of its page in Home Assistant's sidebar (`http://homeassistant.local:8123/` and the add-on's part after it), which **From Home Assistant** gives you. An address with `hassio_ingress` in it changes and stops working.
+
+## What a page may do
+
+Each page runs in a frame that lets it do what an app needs: run its own scripts, keep its own sign-in, send its forms and ask "Are you sure?". It may not move the screen to another page, open new windows, start downloads, or use the screen's camera or microphone. No address of Homeframe's and no sign-in of Homeframe's is ever passed to it.

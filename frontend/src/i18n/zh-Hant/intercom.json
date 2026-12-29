@@ -51,5 +51,15 @@
   "intercom.refused.away": "{name} 不在家",
   "intercom.refused.unplaced": "Homeframe 不知道 {name} 在哪裡",
   "intercom.refused.notPermitted": "這個設定檔無法撥打該通話",
-  "intercom.refused.notified": "{reason}。對方的手機已收到未接來電。"
+  "intercom.refused.notified": "{reason}。對方的手機已收到未接來電。",
+  "intercom.hint.everyoneLive": "所有螢幕都會響鈴",
+  "intercom.hint.inRoom": "通話 · 在{room}",
+  "intercom.hint.phone": "通話 · 打到對方手機",
+  "intercom.hint.speakerIn": "傳給{room}喇叭的留言",
+  "intercom.urgent.name": "緊急",
+  "intercom.urgent.hint": "睡眠中的房間也會響鈴",
+  "intercom.missed.title": "未接來電",
+  "intercom.missed.entry": "{name} · {time}",
+  "intercom.missed.quiet": "{name} · {time} · 安靜時段",
+  "intercom.missed.clear": "清除"
 }

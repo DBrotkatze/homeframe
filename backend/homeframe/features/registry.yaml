@@ -1288,6 +1288,35 @@ features:
         user_explanation: A custom tile shows and switches things from Home Assistant.
         when_missing: Custom tiles have nothing to show.
 
+  - id: custom_links
+    name: Custom links
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: only a person, here.
+    # It shows pages that did not come with Homeframe.
+    opt_in: true
+    maturity: beta
+    maturity_note: >-
+      Built and tested in a browser, with the frame, its close and the "can't
+      be shown here" message checked there; not yet used for weeks on real
+      wall screens with Home Assistant apps. If a page will not open or a
+      screen gets stuck on one, tell us on GitHub which page and which screen
+      it was.
+    standalone: full
+    summary: >-
+      Add links to a board's menu: a Home Assistant app's own page or any
+      site, opened full screen with a close button in the corner. Kid and
+      Guest screens show only the links you choose for them.
+    devices: [wall, tablet, phone]
+    enable:
+      admin: "Features → Custom links, then Boards → a board → Settings → Links"
+    help_article: custom-links
+    depends_on:
+      - id: home_assistant
+        required: false
+        adds: Home Assistant's own sidebar pages offered as links, beside any address you type.
+        user_explanation: Pick a page from Home Assistant's sidebar instead of typing its address.
+        when_missing: You type each address yourself.
+
   # ==========================================================================
   # Screens (device classes)
   # ==========================================================================
@@ -2948,6 +2977,27 @@ features:
         adds: The heads-up on the kid's phone before their internet goes off.
         user_explanation: Install the Home Assistant app on the kid's phone for the heads-up.
         when_missing: The chore chart shows the time left, and no heads-up comes to a phone.
+
+  - id: party_games
+    name: Games
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: only this switch does it.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and tested in a browser and against stand-in phones; not yet played on a real TV with real phones. A game screen on walls, tablets and Homeframe for TV, phones that join by QR code with no app, a Kids' quiz that can pay points or TV minutes, and Household trivia from your own house. Report anything odd on GitHub."
+    standalone: full
+    summary: Party and family games on a TV or a wall, with phones as the controllers. Phones join by scanning a code, no app or account; your family plays as themselves, visitors as guests. A Kids' quiz (spelling and math at each child's level) can pay chore points or TV minutes, and Household trivia asks about your own house. Off until you turn it on.
+    devices: [wall, tablet, tv, phone, admin]
+    builds_on: [chores]
+    enable:
+      admin: "Features → Games, then Household → Chores → Games for what a quiz pays"
+    help_article: party-games
+    depends_on:
+      - id: home_assistant
+        required: false
+        adds: Household trivia's questions about your rooms and lights.
+        user_explanation: Rooms and lights come from Home Assistant.
+        when_missing: Household trivia asks about chores, points and birthdays only.
 
   - id: ok_to_wake
     name: OK-to-wake clock

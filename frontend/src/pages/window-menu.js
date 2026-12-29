@@ -33,6 +33,7 @@ import { calendarPart, houseSheetsPart } from './window-house.js';
 import { lazyPart } from '../core/lazy.js';
 import { awayReason, awayWords, houseGate } from './window-away.js';
 import { chip } from './window-parts.js';
+import { linksOf } from '../core/custom-links.js';
 
 /* The Intercom sheet (window-intercom.js: rooms, people, missed calls) is code
  * loaded on demand: opened by a person, fetched ahead in idle time (core/lazy.js). */
@@ -57,10 +58,16 @@ export const menuSheetsPart = lazyPart('menu sheets', () => import('./window-men
  * from the menu, in a house that keeps chores; fetched ahead in idle time. */
 export const choresPart = lazyPart('chores', () => import('./window-chores.js')
   .then(async (module) => { await module.styles(); return module; }));
+/* Games with phones as controllers (pages/games/, #355): opened by a person, in a
+ * house that turned Games on; its code and stylesheet only then. */
+export const gamesPart = lazyPart('games', () => import('./games/sheet.js')
+  .then(async (module) => { await module.styles(); return module; }));
 /* Push to talk to speakers (window-speaker-talk.js, #313): opened by a grown-up, seldom. */
 const speakerTalkPart = lazyPart('speaker talk', () => import('./window-speaker-talk.js'));
 /* The car (window-car.js): on few boards, opened by a person. */
 const carCode = lazyPart('car', () => import('./window-car.js'));
+/* A custom link opened full screen (window-link.js, #339): only a press on one fetches it. */
+export const linkPart = lazyPart('custom link', () => import('./window-link.js'));
 /** How long an answer about the wall's sound stands before the menu asks again. */
 const WALL_SOUND_ASK_MS = 30_000;
 /** How often, at most, a wall asks whether the household inbox is offered here. */
@@ -421,6 +428,9 @@ export function installMenu(w) {
   };
   const openChores = () => withPart(choresPart, ({ choresSheet }) => w.openBuilt(
     choresSheet(choresIo, { say: (text) => w.showNote?.(text, 'info') }), { back: openHouse, route: 'chores' }));
+  // Games (pages/games/sheet.js, #355): a wall or tablet hosts; phones join it. Never a phone's own menu.
+  const gamesHere = () => !w.phone && shown('games') && featureOn('party_games');
+  const openGames = () => withPart(gamesPart, ({ gamesSheet }) => w.openBuilt(gamesSheet(), { back: openHouse, route: 'games' }));
 
   // Kitchen timers with no recipe (window-timers.js): on every screen that has the menu.
   // Its code is on demand (`menuSheetsPart`), and in memory by now unless the
@@ -495,6 +505,9 @@ export function installMenu(w) {
     w.openBuilt(wallSoundPart.loaded.wallSoundSheet(w, { sound: wallSound, onChange: (s) => { wallSound = s; } }), { back: openHouse, route: 'volume' });
   }
   const hasWallSound = () => Boolean(wallSound && (wallSound.speaker || wallSound.microphone));
+  const boardLinks = () => linksOf(w.live.dashboard);
+  const openLink = (link) => withPart(linkPart, ({ openLink: open }) => open(w, link));
+
   const openWifi = () => withMenuSheets(({ wifiSheet }) => w.openBuilt(wifiSheet(w), { back: openHouse, route: 'wifi' }));
 
   const openVolume = () => withPart(volumePart, ({ volumeSheet }) => w.openBuilt(
@@ -540,12 +553,16 @@ export function installMenu(w) {
       houseWeather() && entry(t('window.menu.weather'), 'weather', openWeather, 'weather'),
       housePeople().length && entry(t('window.menu.people'), 'person', () => openPeople(openHouse), 'people'),
       shown('chores') && choresHere() && entry(t('window.menu.chores'), 'checkboxMarked', openChores, 'chores'),
+      gamesHere() && entry(t('window.menu.games'), 'gamepad', openGames, 'games'),
       // What the inbox's reader proposed, for a grown-up's PIN: only where the house turned it on.
       inboxWaiting !== null && entry(inboxWaiting ? t('inboxWall.menu', { count: inboxWaiting }) : t('inboxWall.title'), 'list', openInbox, 'inbox'),
       shown('timers') && w.live.api?.cookTimerStart && entry(t('timers.title'), 'timer', openTimers, 'timers'),
       // `house`: what it opens is all Home Assistant's, so it grays while that is away (window-away.js).
       w.houseClimate().length && entry(t('window.menu.climate'), 'climate', () => w.openClimate(), 'climate', { house: true }),
       w.houseRooms().length && entry(t('window.menu.rooms'), 'home', () => openRooms(), 'rooms', { house: true }),
+      // The board's own links (#339, core/custom-links.js): pages the household
+      // added, each full screen. Not Home Assistant's to gray: a page may be any site.
+      ...boardLinks().map((link) => entry(link.label, link.icon, () => openLink(link), `link-${link.id}`)),
       // Someone's own Homeframe app only (core/app-bridge.js): its Settings screen,
       // last and quiet. A room's screen has no bridge, so never this entry.
       canOpenAppSettings() && entry(t('app.settings'), 'tune', () => openAppSettings(), 'app-settings'),
@@ -647,6 +664,7 @@ export function installMenu(w) {
     weather: () => houseWeather() && openWeather(),
     people: () => openPeople(openHouse),
     chores: () => openChores(),
+    games: () => gamesHere() && openGames(),
     timers: () => openTimers(),
     inbox: () => inboxWaiting !== null && openInbox(),
     climate: () => w.openClimate(),
@@ -660,6 +678,9 @@ export function installMenu(w) {
       if (name === 'room' && arg) {
         const room = w.houseRooms().find((r) => r.label === decodeURIComponent(arg));
         if (room) w.openRoom(room, () => openRooms());
+      } else if (name === 'link' && arg) {
+        const link = boardLinks().find((l) => l.id === decodeURIComponent(arg));
+        if (link) openLink(link);
       } else if (name === 'camera' && arg) {
         w.openCamera(decodeURIComponent(arg), openCameraGrid);
       } else routes[name]?.();

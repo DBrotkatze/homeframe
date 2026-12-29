@@ -31,6 +31,8 @@ import THEMES from './themes.json';
 import { refusalWords } from '../core/access.js';
 import { setMusicAccess } from '../core/music-access.js';
 import { choresIo } from '../pages/window-chores-io.js';
+import { gamesIo } from '../pages/games/sheet.js';
+import { crawlGameSocket } from './crawl-games.js';
 import { tileKeys } from '../core/arrange.js';
 
 const params = new URLSearchParams(globalThis.location.search);
@@ -114,6 +116,9 @@ if (access === 'guest') setMusicAccess({ music: 'queue', play_next: params.get('
 // here instead of by a server: a chore the dishwasher made, an away person's
 // chore up for grabs, what finishing unlocks, and a pet that has been fed.
 if (params.get('chores') === 'house') Object.assign(choresIo, houseChores());
+// Games (#355): a made-up game instead of the server's socket, so the crawl
+// walks the picker, a lobby with its join code, a game and the scores.
+Object.assign(gamesIo, { pass: async () => 'crawl', socket: crawlGameSocket() });
 
 document.documentElement.dataset.tier = board.tier;
 // `?theme=<id>`: the board wearing a shipped theme (core/world.js; the catalog
@@ -203,7 +208,12 @@ const ctx = {
   frigate: frigateFor(),
   panelId: null,
   // `?arrange=1`: the board as its household arranged it (#121, core/arrange.js).
-  dashboard: { ...scopedBoard(board.config.speakers?.entities ?? []), arrange: params.get('arrange') === '1' ? arrangedLayer(board.config.tiles ?? []) : null },
+  dashboard: {
+    ...scopedBoard(board.config.speakers?.entities ?? []),
+    arrange: params.get('arrange') === '1' ? arrangedLayer(board.config.tiles ?? []) : null,
+    // Its custom links (#339), under its name: the screen asks about a link by board and id.
+    ...(board.links ? { id: name, links: board.links } : {}),
+  },
   // An activity clock whose idle comes at once: the menu's heavy pages are
   // built ahead and parked as on a wall left alone (window-open.js warmNext),
   // so a crawl opens them as a person does, not as a first-ever open.

@@ -8,7 +8,7 @@
 - [Remote access](remote-access.md)
 
 ## Connect Home Assistant and the household
-- [Connecting Home Assistant](home-assistant.md) · [Rooms and areas](rooms-and-areas.md) · [Arranging a board](arranging-boards.md) · [A house with many screens](many-screens.md) · [People](people.md) · [Who can do what, one person at a time](who-can-do-what.md) · [Chores the house knows about](chores.md) · [Chores made by sensors](sensor-chores.md) · [Allowance money](allowance-money.md) · [Game mode and playing now](game-mode.md) · [Internet time](internet-time.md) · [Trash day](trash-day.md) · [Pets](pets.md) · [Household records](household-records.md)
+- [Connecting Home Assistant](home-assistant.md) · [Rooms and areas](rooms-and-areas.md) · [Arranging a board](arranging-boards.md) · [A house with many screens](many-screens.md) · [People](people.md) · [Who can do what, one person at a time](who-can-do-what.md) · [Chores the house knows about](chores.md) · [Chores made by sensors](sensor-chores.md) · [Allowance money](allowance-money.md) · [Game mode and playing now](game-mode.md) · [Internet time](internet-time.md) · [Games with phones as controllers](party-games.md) · [Trash day](trash-day.md) · [Pets](pets.md) · [Household records](household-records.md)
 - [The Homeframe integration](homeframe-integration.md) · [Your own scripts](your-own-scripts.md) · [Timers and helpers](home-assistant-helpers.md) · [AI assistants and the automation API](ai-assistants.md)
 - [Alerts on phones](phone-notifications.md) · [MQTT broker](mqtt.md)
 
@@ -40,7 +40,7 @@
 - [Found on the network](network-discovery.md) · [An address speakers can reach](speaker-address.md) · [Your home network](home-network.md) · [HTTPS and a domain](https-and-domain.md) · [Single sign-on](single-sign-on.md) · [Sign in with your own provider](sign-in-with-your-provider.md)
 
 ## Design boards and tiles
-- [Community gallery](community-gallery.md) · [Custom tiles](custom-tiles.md)
+- [Community gallery](community-gallery.md) · [Custom tiles](custom-tiles.md) · [Custom links](custom-links.md)
 
 ## Keep it running
 - [Updating Homeframe](server-updates.md) · [Screen updates](screen-updates.md) · [Reporting a problem](report-a-problem.md) · [Household report](household-report.md)

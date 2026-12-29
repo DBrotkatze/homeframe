@@ -9,6 +9,7 @@
 
 import { el, setText } from '../core/dom.js';
 import { t } from '../core/i18n.js';
+import './window-menu-sheets-words.js';
 import { label } from './window-parts.js';
 
 const SVG = 'http://www.w3.org/2000/svg';

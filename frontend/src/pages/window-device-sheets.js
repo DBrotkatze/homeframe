@@ -11,7 +11,8 @@
 
 import { el, setText } from '../core/dom.js';
 import { friendlyName } from '../core/format.js';
-import { t as tr } from '../core/i18n.js';
+import { loadCatalogs, registerCatalog, registerCatalogLoaders, t as tr } from '../core/i18n.js';
+import deviceWords from '../i18n/en/device-sheets.json';
 import { chip, chips, label, row, rowLevel, rowName, rows, sheetNote, stateWords } from './window-parts.js';
 import { bigValue } from './window-sheet-values.js';
 import { carText, hintText, percentText, powerText, todayText } from './window-energy.js';
@@ -226,3 +227,11 @@ export function energySheet(summaryOf, nowOf = () => null) {
 
 // On TV now (#310): its reads and sheet, loaded with these.
 export { liveTvSheet, startLive } from './window-live-tv.js';
+
+/* The vacuum's, the alarm keypad's and the energy sheets' words
+ * (i18n/<tag>/device-sheets.json), with their code (NFR-2, #327). */
+registerCatalog('en', deviceWords);
+registerCatalogLoaders(import.meta.glob(['../i18n/*/device-sheets.json', '!../i18n/en/**'], { import: 'default' }));
+
+/** Their words in the screen's language: `deviceSheetsPart` waits for them. */
+export const words = () => loadCatalogs().catch(() => {});

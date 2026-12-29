@@ -24,7 +24,9 @@
  *   - the screen is slow to update (`update: slow`: an e-paper browser);
  *   - the panel paints at the low tier (core/tier.js, measured at boot);
  *   - the saver is up (nobody is looking, and a frame spent is a frame spent);
- *   - the browser has no Web Animations (the change is still made).
+ *   - the browser has no Web Animations (the change is still made);
+ *   - this module is not in yet: the start-up lists call it through
+ *     core/list-change.js, which makes the change plainly until it is.
  * The `minimal` theme personality (themes/motion.css) keeps the fades and
  * drops the glides: it never moves anything.
  *
@@ -33,45 +35,16 @@
  * all move alike.
  */
 
-import { currentTier, prefersReducedMotion } from './motion.js';
+import { glidesOn, keyOf, motionEase, motionMs, motionOn } from './list-change.js';
 
 /** Past this many rows a change is a new list, not a change to one: drawn at once. */
 const MAX_ROWS = 60;
 /** A moved row this far or less is where it was (sub-pixel layout noise). */
 const STILL_PX = 0.5;
 
-/** Whether this screen moves things at all (see the list above). */
-export function motionOn(doc = globalThis.document, view = doc?.defaultView ?? globalThis) {
-  if (!doc?.documentElement || typeof view?.Element?.prototype?.animate !== 'function') return false;
-  if (prefersReducedMotion(view)) return false;
-  if (view.matchMedia?.('(update: slow)')?.matches === true) return false;
-  if (currentTier(doc) === 'low') return false;
-  if (doc.querySelector?.('.hd-root[data-saver]')) return false;
-  return true;
-}
-
-/** Whether things may also travel (a glide, a fan) or only fade. */
-export function glidesOn(doc = globalThis.document, view = doc?.defaultView ?? globalThis) {
-  return motionOn(doc, view) && doc.documentElement.dataset.thMotion !== 'minimal';
-}
-
-/** A motion token in milliseconds (`--hd-motion-base` → 220), or the fallback. */
-export function motionMs(name, fallback, doc = globalThis.document) {
-  const view = doc?.defaultView;
-  const raw = view?.getComputedStyle?.(doc.documentElement)?.getPropertyValue(name)?.trim() ?? '';
-  const value = Number.parseFloat(raw);
-  if (!Number.isFinite(value)) return fallback;
-  return raw.endsWith('ms') ? value : raw.endsWith('s') ? value * 1000 : value;
-}
-
-/** The house curve (`--hd-ease`), or the given fallback. */
-export function motionEase(name = '--hd-ease', fallback = 'cubic-bezier(0.2, 0.7, 0.3, 1)', doc = globalThis.document) {
-  const view = doc?.defaultView;
-  return view?.getComputedStyle?.(doc.documentElement)?.getPropertyValue(name)?.trim() || fallback;
-}
-
-/** A row's key: `data-key` (written by the code that draws the list). Unkeyed rows never move. */
-export const keyOf = (element) => element?.dataset?.key ?? null;
+// The checks and the timings are at start (core/list-change.js, #327); this
+// module, the motion itself, loads on demand. Here for whoever reads them from here.
+export { glidesOn, keyOf, motionEase, motionMs, motionOn };
 
 /** How much the container's own box is scaled on the glass (a `zoom`, a transform): 1 when it is not. */
 function scaleOf(container) {

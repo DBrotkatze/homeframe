@@ -38,6 +38,7 @@ import type {
 import { EntityListPicker, EntityPicker } from './EntityPicker';
 import { t } from '../../src/core/i18n.js';
 import { PresenceRules } from './PresenceRules';
+import { BoardLinks } from './BoardLinks';
 import { NIGHT_HOME, nightSummary } from '../lib/night';
 import { Section } from './Shell';
 import { Button, Check, Field, Input, Select } from './ui/ad';
@@ -755,6 +756,9 @@ export function Appearance({
       />
 
       <RoomSettings dashboard={dashboard} onChange={onChange} />
+
+      {/* Custom links (#339): pages the board's menu opens full screen. */}
+      <BoardLinks dashboard={dashboard} onChange={(links) => onChange({ links })} />
 
       <AlertChoice
         ambient={ambient}

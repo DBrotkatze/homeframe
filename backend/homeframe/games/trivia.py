@@ -1,0 +1,310 @@
+"""Household trivia: questions made from the house's own data.
+
+Which room has the most lights, how many lights the kitchen has, who did the
+most chores this week, who has the most points, which month a birthday is in,
+how many rooms the house has. No outside question set: everything comes from
+`Facts`, gathered here from what the players may all see (`gather`), and a
+question that the data cannot answer fairly (a tie for "the most", too few
+rooms) is never asked.
+
+Everybody gets the same question at once: the shared screen shows it with
+four answers, each phone the four buttons. Faster right answers score more.
+The game takes household members only (its manifest's `household_data`):
+a guest's phone could otherwise read the family's birthdays.
+"""
+
+from __future__ import annotations
+
+import random
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from typing import Any
+
+from homeframe.core.logging import get_logger
+from homeframe.games.contract import Game, Manifest, Table, choices
+
+log = get_logger(__name__)
+
+#: Seconds to answer, then seconds the answer stays up.
+ANSWER_S = 20.0
+REVEAL_S = 6.0
+#: The most a right answer is worth (the fastest), and the least.
+TOP, BASE = 1000, 500
+
+
+@dataclass
+class Facts:
+    """What the questions may use. Names are as the household wrote them."""
+
+    #: Room name -> lights in it (Home Assistant's areas and `light.*`).
+    lights: dict[str, int] = field(default_factory=dict)
+    #: Person name -> chores they did in the last seven days.
+    chores_week: dict[str, int] = field(default_factory=dict)
+    #: Person name -> chore points now.
+    points: dict[str, int] = field(default_factory=dict)
+    #: (title, month 1-12) of yearly countdowns tied to a person: birthdays.
+    birthdays: list[tuple[str, int]] = field(default_factory=list)
+    #: Every room's name.
+    rooms: list[str] = field(default_factory=list)
+
+    def public_kinds(self) -> list[str]:
+        """The question kinds this data can make (for the screen's setup)."""
+        return [kind for kind, make in MAKERS.items()
+                if make(self, random.Random(0)) is not None]  # noqa: S311
+
+
+def _unique_top(counts: dict[str, int]) -> str | None:
+    """The one with the most, when exactly one has it and it is more than none."""
+    if len(counts) < 2:
+        return None
+    ranked = sorted(counts.items(), key=lambda kv: -kv[1])
+    if ranked[0][1] <= 0 or ranked[0][1] == ranked[1][1]:
+        return None
+    return ranked[0][0]
+
+
+def _most(counts: dict[str, int], kind: str, rng: random.Random) -> dict[str, Any] | None:
+    top = _unique_top(counts)
+    if top is None:
+        return None
+    others = [name for name in counts if name != top]
+    rng.shuffle(others)
+    options = choices(rng, top, others)
+    return {"kind": kind, "params": {}, "options": options, "answer": options.index(top)}
+
+
+def _numbers(right: int, rng: random.Random) -> list[int]:
+    near = [right + d for d in (1, -1, 2, -2, 3, 4) if right + d >= 0]
+    rng.shuffle(near)
+    return choices(rng, right, near)
+
+
+def most_lights(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
+    return _most(facts.lights, "mostLights", rng)
+
+
+def lights_in(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
+    rooms = [room for room, n in facts.lights.items() if n > 0]
+    if not rooms:
+        return None
+    room = rng.choice(sorted(rooms))
+    options = _numbers(facts.lights[room], rng)
+    return {"kind": "lightsIn", "params": {"room": room}, "options": options,
+            "answer": options.index(facts.lights[room])}
+
+
+def most_chores(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
+    return _most(facts.chores_week, "mostChores", rng)
+
+
+def most_points(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
+    return _most(facts.points, "mostPoints", rng)
+
+
+def birthday_month(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
+    if not facts.birthdays:
+        return None
+    title, month = rng.choice(facts.birthdays)
+    others = [m for m in range(1, 13) if m != month]
+    rng.shuffle(others)
+    options = choices(rng, month, others)
+    # The options are month numbers: the screens name the months in their language.
+    return {"kind": "birthdayMonth", "params": {"title": title}, "options": options,
+            "answer": options.index(month), "months": True}
+
+
+def room_count(facts: Facts, rng: random.Random) -> dict[str, Any] | None:
+    if len(facts.rooms) < 2:
+        return None
+    right = len(facts.rooms)
+    options = _numbers(right, rng)
+    return {"kind": "roomCount", "params": {}, "options": options,
+            "answer": options.index(right)}
+
+
+MAKERS = {
+    "mostLights": most_lights, "lightsIn": lights_in, "mostChores": most_chores,
+    "mostPoints": most_points, "birthdayMonth": birthday_month, "roomCount": room_count,
+}
+
+
+def questions(facts: Facts, count: int, rng: random.Random) -> list[dict[str, Any]]:
+    """Up to `count` questions, the kinds taken in turn so one kind does not
+    fill the game, no question twice."""
+    made: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    kinds = list(MAKERS)
+    rng.shuffle(kinds)
+    misses = 0
+    while len(made) < count and misses < len(kinds) * 4:
+        kind = kinds[(len(made) + misses) % len(kinds)]
+        q = MAKERS[kind](facts, rng)
+        key = f"{q['kind']}:{q['params']}" if q else ""
+        if q is None or key in seen:
+            misses += 1
+            continue
+        seen.add(key)
+        made.append(q)
+    return made
+
+
+# --- what the players may all see -----------------------------------------------
+
+
+def gather(ctx: Any, *, rooms_allowed: set[str] | None) -> Facts:
+    """The house's facts for a game. `rooms_allowed`: the Home Assistant area
+    ids every player (and the screen) may see, None for all of them (a Kid
+    profile narrowed to some rooms asks only about those). Each source is
+    read on its own: one that cannot be read leaves its questions out."""
+    facts = Facts()
+    try:
+        snapshot = ctx.registry.snapshot
+        areas = {a.area_id: a.name for a in snapshot.areas.values()
+                 if rooms_allowed is None or a.area_id in rooms_allowed}
+        facts.rooms = sorted(areas.values())
+        lights: Counter[str] = Counter({name: 0 for name in areas.values()})
+        for info in snapshot.entities.values():
+            if info.domain == "light" and not info.disabled and not info.hidden:
+                area = info.area_id or (snapshot.devices.get(info.device_id).area_id
+                                        if info.device_id in snapshot.devices else None)
+                if area in areas:
+                    lights[areas[area]] += 1
+        facts.lights = dict(lights)
+    except Exception as exc:  # noqa: BLE001 - no registry: no room questions
+        log.debug("trivia_rooms_unread", error=str(exc))
+    try:
+        from homeframe.chores.household import household
+        from homeframe.chores.service import chores_of
+
+        service = chores_of(ctx)
+        members = household(ctx)
+        names = {m.id: m.name for m in members}
+        since = (date.today() - timedelta(days=6)).isoformat()
+        done: Counter[str] = Counter({m.name: 0 for m in members})
+        for line in service.history(limit=1000):
+            if str(line.get("day") or "") >= since and line.get("person") in names:
+                done[names[line["person"]]] += 1
+        facts.chores_week = dict(done)
+        balances = service.balances()
+        facts.points = {names[pid]: total for pid, total in balances.items() if pid in names}
+    except Exception as exc:  # noqa: BLE001 - no chores: no chore questions
+        log.debug("trivia_chores_unread", error=str(exc))
+    try:
+        for countdown in ctx.local.config().countdowns:
+            if countdown.yearly and countdown.person:
+                facts.birthdays.append((countdown.title, date.fromisoformat(countdown.date).month))
+    except Exception as exc:  # noqa: BLE001 - no countdowns: no birthday questions
+        log.debug("trivia_countdowns_unread", error=str(exc))
+    return facts
+
+
+class HouseholdTrivia(Game):
+    manifest = Manifest(
+        id="trivia", min_players=1, guests=False, household_data=True,
+        options={"count": (8, 5, 12)},
+    )
+
+    def start(self, table: Table, now: float) -> dict[str, Any]:
+        facts = table.facts if isinstance(table.facts, Facts) else Facts()
+        made = questions(facts, table.options["count"], table.rng)
+        state = {"questions": made, "i": -1, "phase": "question", "until": now,
+                 "answers": {}, "scores": {s.id: 0 for s in table.players},
+                 "right": {s.id: 0 for s in table.players}, "gained": {}}
+        self._ask(state, 0, now)
+        return state
+
+    def join(self, state: dict[str, Any], seat, now: float) -> None:
+        state["scores"].setdefault(seat.id, 0)
+        state["right"].setdefault(seat.id, 0)
+
+    def _ask(self, state: dict[str, Any], i: int, now: float) -> None:
+        state["i"] = i
+        state["answers"] = {}
+        state["gained"] = {}
+        if i >= len(state["questions"]):
+            state["phase"] = "over"
+            return
+        state["phase"] = "question"
+        state["asked_at"] = now
+        state["until"] = now + ANSWER_S
+
+    def _reveal(self, state: dict[str, Any], now: float) -> None:
+        q = state["questions"][state["i"]]
+        for player, (choice, at) in state["answers"].items():
+            if choice == q["answer"]:
+                left = max(0.0, state["until"] - at) / ANSWER_S
+                gained = BASE + int((TOP - BASE) * left)
+                state["gained"][player] = gained
+                state["scores"][player] = state["scores"].get(player, 0) + gained
+                state["right"][player] = state["right"].get(player, 0) + 1
+        state["phase"] = "reveal"
+        state["until"] = now + REVEAL_S
+
+    def play(self, state: dict[str, Any], player: str, move: dict[str, Any],
+             now: float) -> bool:
+        if state["phase"] != "question" or player not in state["scores"]:
+            return False
+        choice = move.get("choice")
+        q = state["questions"][state["i"]]
+        if (not isinstance(choice, int) or isinstance(choice, bool)
+                or not 0 <= choice < len(q["options"]) or move.get("n") != state["i"] + 1
+                or player in state["answers"]):
+            return False
+        state["answers"][player] = (choice, now)
+        if len(state["answers"]) >= len(state["scores"]):
+            self._reveal(state, now)
+        return True
+
+    def tick(self, state: dict[str, Any], now: float) -> bool:
+        if state["phase"] == "question" and now >= state["until"]:
+            self._reveal(state, now)
+            return True
+        if state["phase"] == "reveal" and now >= state["until"]:
+            self._ask(state, state["i"] + 1, now)
+            return True
+        return False
+
+    def advance(self, state: dict[str, Any], now: float) -> bool:
+        if state["phase"] == "question":
+            self._reveal(state, now)
+            return True
+        if state["phase"] == "reveal":
+            self._ask(state, state["i"] + 1, now)
+            return True
+        return False
+
+    def deadline(self, state: dict[str, Any]) -> float | None:
+        return state["until"] if state["phase"] in ("question", "reveal") else None
+
+    def over(self, state: dict[str, Any]) -> bool:
+        return state["phase"] == "over"
+
+    def scores(self, state: dict[str, Any]) -> dict[str, int]:
+        return dict(state["scores"])
+
+    def results(self, state: dict[str, Any]) -> dict[str, dict[str, int]]:
+        asked = min(len(state["questions"]), max(0, state["i"] + (state["phase"] == "reveal")))
+        return {pid: {"right": n, "asked": asked} for pid, n in state["right"].items()}
+
+    def _question(self, state: dict[str, Any], now: float) -> dict[str, Any] | None:
+        if state["phase"] not in ("question", "reveal"):
+            return None
+        q = state["questions"][state["i"]]
+        out = {"n": state["i"] + 1, "of": len(state["questions"]), "kind": q["kind"],
+               "params": q["params"], "options": q["options"], "months": bool(q.get("months")),
+               "left": max(0, round(state["until"] - now))}
+        if state["phase"] == "reveal":
+            out["answer"] = q["answer"]
+        return out
+
+    def shared(self, state: dict[str, Any], now: float) -> dict[str, Any]:
+        return {"phase": state["phase"], "q": self._question(state, now),
+                "answered": sorted(state["answers"]), "gained": dict(state["gained"]),
+                "empty": not state["questions"]}
+
+    def private(self, state: dict[str, Any], player: str, now: float) -> dict[str, Any]:
+        mine = state["answers"].get(player)
+        return {"phase": state["phase"], "q": self._question(state, now),
+                "mine": mine[0] if mine else None, "gained": state["gained"].get(player),
+                "score": state["scores"].get(player, 0)}

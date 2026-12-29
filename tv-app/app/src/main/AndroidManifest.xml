@@ -105,6 +105,14 @@
             android:screenOrientation="landscape"
             tools:ignore="DiscouragedApi" />
 
+        <!-- Games (#355): the server's game screen in a WebView, opened from Home only -->
+        <activity
+            android:name=".GamesActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            tools:ignore="DiscouragedApi" />
+
         <activity
             android:name=".CamerasActivity"
             android:exported="false"

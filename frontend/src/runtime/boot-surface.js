@@ -6,7 +6,7 @@
 
 import { refreshGlass } from '../core/glass.js';
 import { el } from '../core/dom.js';
-import { flipChange } from '../core/list-motion.js';
+import { flipChange } from '../core/list-change.js';
 import { scopeOf } from '../core/playing.js';
 import { openMediaDetail } from '../detail/media.js';
 import { openMoreInfo } from '../detail/more-info.js';

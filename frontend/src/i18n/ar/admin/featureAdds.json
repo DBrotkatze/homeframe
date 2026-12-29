@@ -92,5 +92,7 @@
   "admin.featureAdds.guest_wifi.home_assistant": "كلمة مرور يغيّرها جهاز التوجيه، تُقرأ من Home Assistant في كل مرة تُفتح فيها البطاقة.",
   "admin.featureAdds.energy_screens.car_integration": "«اكتمل شحن السيارة» على الشاشات.",
   "admin.featureAdds.library_rows.overseerr": "تبويب «قريبًا» بما طُلب وهو في الطريق.",
-  "admin.featureAdds.internet_time.ha_companion_app": "التنبيه المسبق على هاتف الطفل قبل أن ينقطع الإنترنت لديه."
+  "admin.featureAdds.internet_time.ha_companion_app": "التنبيه المسبق على هاتف الطفل قبل أن ينقطع الإنترنت لديه.",
+  "admin.featureAdds.custom_links.home_assistant": "صفحات الشريط الجانبي في Home Assistant مقترحة كروابط، بجانب أي عنوان تكتبه.",
+  "admin.featureAdds.party_games.home_assistant": "أسئلة المنزل عن غرفك وأضوائك."
 }

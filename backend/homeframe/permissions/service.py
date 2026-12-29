@@ -1035,6 +1035,17 @@ class Permissions:
         for key in ("ambient", "chrome"):
             if isinstance(out.get(key), dict):
                 out[key] = _without(out[key], gone)
+        # Custom links (#339) open pages Homeframe cannot see into: a Kid or
+        # Guest screen shows only the ones the household ticked for it.
+        if out.get("links"):
+            kid = any(policy.profile == "kid" for policy in policies)
+            guest = any(policy.profile == "guest" for policy in policies)
+            out["links"] = [
+                link for link in out["links"]
+                if isinstance(link, dict)
+                and (not kid or link.get("kids") is True)
+                and (not guest or link.get("guests") is True)
+            ]
         return out
 
     def hello(self, policies: list[Policy]) -> dict[str, Any] | None:

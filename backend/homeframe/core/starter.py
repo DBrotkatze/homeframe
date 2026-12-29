@@ -127,6 +127,7 @@ def _arranged(board: Any) -> bool:
     return (
         getattr(board, "arrange", None) is not None
         or getattr(board, "named_pages", None) is not None
+        or bool(getattr(board, "links", None))
     )
 
 
@@ -134,12 +135,14 @@ def _fingerprint(board: Any) -> str:
     """What the board is, not how many times it was saved: a board deleted and
     made again by hand to the same counters is not the starter that was made.
     Its arrangement (#121) is not what it is: a layer on top, kept when the
-    starter is made again. Nor are its named pages (#305), for the same reason."""
+    starter is made again. Nor are its named pages (#305) or its custom links
+    (#339), for the same reason."""
     import hashlib
     import json
 
     body = board.model_dump(
-        mode="json", exclude={"version", "revision", "updated_at", "arrange", "named_pages"}
+        mode="json",
+        exclude={"version", "revision", "updated_at", "arrange", "named_pages", "links"},
     )
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 

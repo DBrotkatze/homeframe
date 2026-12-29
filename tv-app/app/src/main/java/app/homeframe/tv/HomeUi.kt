@@ -345,6 +345,8 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
     val access = Repo.bundle.collectAsState().value.access
     // the guests' Wi-Fi button (#370): the server says which TVs have it
     val wifiHere = Repo.bundle.collectAsState().value.wifi
+    // games with phones as controllers (#355): the server says which TVs have them; not in the demo
+    val gamesHere = Repo.bundle.collectAsState().value.games && !Demo.active
     var appsOpen by remember(cfg.layout) { mutableStateOf(cfg.layout != "minimal") }
     val firstApp = remember { FocusRequester() }
 
@@ -447,6 +449,11 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                             if (wifiHere) {
                                 Spacer(Modifier.width(12.dp))
                                 MarkButton("wifi", stringResource(R.string.wifi_title), look, Modifier.homeFocus("wifi")) { activity.screen.value = GuestWifi.SCREEN }
+                            }
+                            // games on the TV, phones as controllers (#355): the server's game screen, full screen
+                            if (gamesHere) {
+                                Spacer(Modifier.width(12.dp))
+                                MarkButton("games", stringResource(R.string.games_title), look, Modifier.homeFocus("games")) { GamesActivity.open(activity) }
                             }
                             Spacer(Modifier.width(12.dp))
                             GearButton(look, Modifier.homeFocus("gear")) { activity.screen.value = "settings" }

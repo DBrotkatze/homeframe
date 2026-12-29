@@ -38,7 +38,9 @@ import { busyUntil, lazyPart } from '../core/lazy.js';
 /* The alarms sheet (with its editor) and the sleep sounds sheet
  * (window-bedside-sheets.js): code loaded on demand, opened by a person at the
  * bedside and fetched ahead in idle time (core/lazy.js). */
-export const bedsideSheets = lazyPart('alarms and sleep sounds', () => import('./window-bedside-sheets.js'));
+export const bedsideSheets = lazyPart('alarms and sleep sounds', () => import('./window-bedside-sheets.js')
+  // Their stylesheet and words with them (#327): in before the first build.
+  .then(async (module) => { await module.styles(); return module; }));
 
 const DAY = 24 * 3600 * 1000;
 
