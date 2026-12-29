@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -24,6 +25,7 @@ import java.time.LocalDate
  */
 object KidTime {
     private const val TAG = "KidTime"
+    private const val SAVE_EVERY_MS = 5_000L
     const val SCREEN = "kid_time"
 
     val info = MutableStateFlow<KidTimeInfo?>(null)
@@ -32,8 +34,10 @@ object KidTime {
     /** The server's last answer to a request from the screen: (op, code), code "" when it worked. */
     val answer = MutableStateFlow<Pair<String, String>?>(null)
 
-    private var unreportedMs = 0L
+    /** Time counted and not sent yet, in ms by the TV's local day (#364: offline over midnight). */
+    private var unreported: Map<String, Long> = emptyMap()
     private var unconfirmedS = 0L
+    private var lastSave = 0L
     private var lastTick = 0L
     private var lastReport = 0L
     private var lastHome = 0L
@@ -41,8 +45,23 @@ object KidTime {
     private var wasAwake = true
     private var day = ""
     private val main = Handler(Looper.getMainLooper())
+    /** Live TV (#310) plays inside this app: told to close when its time is up (LiveTvActivity). */
+    val stopLive = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    fun onBundle(b: Bundle) = set(b.kid_time)
+    /** At start, before anything plays (Repo.init): what this TV kept, so a restart offline goes on
+     *  from where it was rather than from the cached config's older block (#364). */
+    @Synchronized fun restore() {
+        val saved = runCatching { json.decodeFromString(KidTimeSaved.serializer(), Prefs.kidTime) }.getOrNull() ?: return
+        info.value = saved.info?.takeIf { it.on }
+        unreported = saved.unreported
+        unconfirmedS = saved.unconfirmed_s
+    }
+
+    /** The config: [cached] is the one kept from before a restart, taken only when it is newer. */
+    fun onBundle(b: Bundle, cached: Boolean = false) {
+        if (cached && !KidTimeLogic.cachedIsNewer(info.value, b.kid_time)) return
+        set(b.kid_time)
+    }
 
     /** A `kid_time` message from the server: the same block as the config's. */
     fun onMessage(obj: JsonObject) = set(runCatching { json.decodeFromJsonElement(KidTimeInfo.serializer(), obj) }.getOrNull())
@@ -57,17 +76,26 @@ object KidTime {
         val before = info.value
         if (before != null && before.viewer != next?.viewer) {
             report(before.viewer, System.currentTimeMillis())
-            unreportedMs = 0
+            unreported = emptyMap()
         }
         // what the server says now counts everything this TV sent it
         unconfirmedS = 0
         info.value = next?.takeIf { it.on }
+        save(force = true)
+    }
+
+    /** Kept for a restart: at most every few seconds while counting, at once when [force]d. */
+    private fun save(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastSave < SAVE_EVERY_MS) return
+        lastSave = now
+        Prefs.kidTime = json.encodeToString(KidTimeSaved.serializer(), KidTimeSaved(info.value, unreported, unconfirmedS))
     }
 
     /** The viewer's seconds left now, on this TV's clock; null with nobody limited watching. */
     @Synchronized fun leftS(i: KidTimeInfo? = info.value): Long? {
         val kid = KidTimeLogic.kid(i, i?.viewer ?: "")?.takeIf { it.limited } ?: return null
-        return KidTimeLogic.leftSeconds(kid, unconfirmedS, unreportedMs)
+        return KidTimeLogic.leftSeconds(kid, unconfirmedS, KidTimeLogic.unreportedSince(unreported, i?.day ?: ""))
     }
 
     private fun verdict(ctx: Context, app: String): KidVerdict =
@@ -90,30 +118,36 @@ object KidTime {
         val today = LocalDate.now().toString()
         if (i != null && KidTimeLogic.askAgain(wasAwake, awake, day, today)) ask()
         wasAwake = awake; day = today
-        if (i == null) { unreportedMs = 0; return }
+        if (i == null) { unreported = emptyMap(); return }
         val app = if (LiveTv.watching.value != null) KidTimeLogic.LIVE_TV else foreground
         when (val v = verdict(ctx, app)) {
             KidVerdict.FREE -> Unit
             KidVerdict.COUNTS -> {
-                unreportedMs += KidTimeLogic.tick(since, awake)
+                unreported = KidTimeLogic.counted(unreported, today, KidTimeLogic.tick(since, awake))
                 val left = leftS() ?: Long.MAX_VALUE
                 val key = "${i.viewer}:${i.day}"
                 if (KidTimeLogic.shouldWarn(left, i.warn_minutes, warned, key)) { warned = key; headsUp(ctx, left) }
-                if (left <= 0) { report(i.viewer, now); show(ctx, KidVerdict.TIME_UP) }
+                if (left <= 0) { report(i.viewer, now); save(force = true); show(ctx, KidVerdict.TIME_UP) }
+                save()
             }
             else -> if (awake) show(ctx, v)
         }
-        if (KidTimeLogic.reportDue(unreportedMs, now - lastReport, leftS() ?: 1L)) report(i.viewer, now)
+        if (KidTimeLogic.reportDue(unreported.values.sum(), now - lastReport, leftS() ?: 1L)) report(i.viewer, now)
     }
 
+    /** What was counted, sent as each local day's own: time from before midnight is that day's. */
     private fun report(viewer: String, now: Long) {
-        val seconds = unreportedMs / 1000
-        if (seconds <= 0 || viewer.isEmpty() || viewer == KidTimeLogic.ADULT) return
-        if (send("used", buildJsonObject { put("person", viewer); put("seconds", seconds) })) {
-            unreportedMs -= seconds * 1000
-            unconfirmedS += seconds
-            lastReport = now
+        if (viewer.isEmpty() || viewer == KidTimeLogic.ADULT) return
+        val day = info.value?.day ?: ""
+        var sentAny = false
+        for ((on, seconds) in KidTimeLogic.reports(unreported)) {
+            if (!send("used", buildJsonObject { put("person", viewer); put("seconds", seconds); put("day", on) })) break
+            unreported = KidTimeLogic.sent(unreported, on, seconds)
+            // the day before's never counted against this block, so it isn't waited for either
+            if (day.isEmpty() || on >= day) unconfirmedS += seconds
+            sentAny = true
         }
+        if (sentAny) { lastReport = now; save(force = true) }
     }
 
     /** "5 minutes of TV left", over whatever is playing (Alerts' info chip). */
@@ -130,6 +164,8 @@ object KidTime {
     fun show(ctx: Context, why: KidVerdict?) {
         val now = System.currentTimeMillis()
         reason.value = why
+        // Live TV plays inside this app: going Home over it is not enough to be sure it stops
+        stopLive.tryEmit(Unit)
         if (now - lastHome < 3_000) return
         lastHome = now
         main.post { runCatching { ctx.startActivity(HomeActivity.open(ctx, SCREEN)) }.onFailure { Log.w(TAG, "home: ${it.message}") } }

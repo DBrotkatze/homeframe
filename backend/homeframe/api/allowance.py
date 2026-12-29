@@ -56,7 +56,9 @@ def get_allowance(ctx: AppContext = Depends(get_context),
         # Each allowance's day as it stands, by person and kind.
         "today": {m.id: ledger.summary(m.id) for m in people
                   if any(a.person == m.id for a in setup.allowances)},
-        "tv": _tv_time(ctx).setup().model_dump(mode="json"),
+        "tv": {**_tv_time(ctx).setup().model_dump(mode="json"),
+               # The kids who need their PIN to be picked on a TV (never the PINs).
+               "pins": sorted(_tv_time(ctx).kid_pins())},
         # The consoles counted against console minutes (#341, consoles/), each
         # with whether it is on and who is playing it now.
         "consoles": _consoles(ctx),
@@ -147,6 +149,40 @@ def put_tv(setup: TvTimeSetup, request: Request, ctx: AppContext = Depends(get_c
     ctx.audit.record(actor=admin.id, action="allowance.tv", target="tv",
                      detail={"tvs": saved.tvs}, request=request)
     return saved.model_dump(mode="json")
+
+
+class KidPinBody(BaseModel):
+    # Digits are checked by the service, so a refusal never echoes the PIN back.
+    pin: str = Field(min_length=4, max_length=12)
+
+
+@router.put("/tv/pins/{person}")
+def put_kid_pin(person: str, body: KidPinBody, request: Request,
+                ctx: AppContext = Depends(get_context),
+                admin: User = Depends(require_admin)) -> dict:
+    """A kid's PIN for the TV's "Who's watching?" (#364): with one, picking
+    their face takes it (or a grown-up's), so a sibling can't pick them.
+    Hashed; never written down or sent back."""
+    if not any(m.id == person and m.kid for m in household(ctx)):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            "A picker PIN is for a kid. Mark them as a kid under People first.")
+    try:
+        _tv_time(ctx).set_kid_pin(person, body.pin)
+    except kid_time.KidTimeError as error:
+        raise HTTPException(status.HTTP_409_CONFLICT if error.code == "pin_taken"
+                            else status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            detail={"error": str(error), "code": error.code}) from error
+    ctx.audit.record(actor=admin.id, action="allowance.tv_pin", target=person, request=request)
+    return {"person": person, "pin": True}
+
+
+@router.delete("/tv/pins/{person}")
+def delete_kid_pin(person: str, request: Request, ctx: AppContext = Depends(get_context),
+                   admin: User = Depends(require_admin)) -> dict:
+    _tv_time(ctx).set_kid_pin(person, None)
+    ctx.audit.record(actor=admin.id, action="allowance.tv_pin_remove", target=person,
+                     request=request)
+    return {"person": person, "pin": False}
 
 
 @router.put("/consoles")

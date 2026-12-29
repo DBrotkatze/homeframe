@@ -162,6 +162,14 @@ describe('PIN', () => {
     expect(screen.getByRole('button', { name: 'Clear PIN' })).toBeTruthy();
   });
 
+  it("says a taken PIN in the admin's words, never whose (#364)", async () => {
+    mocked.setPin.mockRejectedValue(new ApiError('Someone in the house already uses that PIN. Choose a different one', 422, { code: 'pin_taken' }));
+    render(<Account />);
+    fireEvent.change(await screen.findByLabelText(/^PIN(?! for)/), { target: { value: '7391' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Set PIN' }));
+    expect(await screen.findByText(/or it's a kid's TV PIN/)).toBeTruthy();
+  });
+
   it('asks for adult PINs while walls still take the household PIN, until one is set (#239)', async () => {
     mocked.pinStatus.mockResolvedValue({ pin_set: false, household_pin: true });
     mocked.setPin.mockResolvedValue({ ok: true, pin_set: true });

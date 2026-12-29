@@ -11,9 +11,16 @@ import kotlinx.serialization.Serializable
  * zero. No Android in here (unit-tested).
  */
 
+/** Where in a kid's photo their face is (People's crop): 0..1 across and down, and how close. */
+@Serializable data class FaceCrop(val focal_x: Float = .5f, val focal_y: Float = .38f, val zoom: Float = 1f)
+
 /** One kid's TV day as the server last said it, with their own apps. */
 @Serializable data class KidDay(
     val id: String = "", val name: String = "", val colour: String = "",
+    /** Their face on the picker: the server's address for their People photo, "" for none (#364). */
+    val photo: String = "", val crop: FaceCrop = FaceCrop(),
+    /** Picking them takes their PIN, or a grown-up's (#364): so a sibling can't pick them. */
+    val pin: Boolean = false,
     /** False: no daily limit (the parents left them free); their blocked apps still apply. */
     val limited: Boolean = false,
     val open: Boolean = true, val gate_open: Boolean = true, val chores_left: Int = 0,
@@ -25,6 +32,15 @@ import kotlinx.serialization.Serializable
 @Serializable data class KidTimeInfo(
     val on: Boolean = false, val viewer: String = "", val people: List<KidDay> = emptyList(),
     val warn_minutes: Int = 5, val pin: Boolean = false, val day: String = "", val at_ms: Long = 0,
+)
+
+/**
+ * What this TV keeps across a restart (#364): the latest block, and the time it counted that the
+ * server has not (by local day, [KidTimeLogic.unreportedSince]) or has not said back yet. Applied
+ * before anything plays, so a restart offline never hands back a minute or the morning's block.
+ */
+@Serializable data class KidTimeSaved(
+    val info: KidTimeInfo? = null, val unreported: Map<String, Long> = emptyMap(), val unconfirmed_s: Long = 0,
 )
 
 /** What the app in front means: let it be, count it, or take the TV home and say why. */
@@ -47,6 +63,38 @@ object KidTimeLogic {
      *  not counted yet ([unconfirmedS] sent, [unreportedMs] not sent). Never below zero. */
     fun leftSeconds(kid: KidDay, unconfirmedS: Long, unreportedMs: Long): Long =
         maxOf(0L, kid.left_s - unconfirmedS - unreportedMs / 1000)
+
+    /** Time counted and not sent, in ms, on [day] and after: what counts against a block of that
+     *  day. Time from before it (offline over midnight) is the day before's, sent as its own. */
+    fun unreportedSince(unreported: Map<String, Long>, day: String): Long =
+        unreported.filterKeys { day.isEmpty() || it >= day }.values.sum()
+
+    /** [unreported] with [ms] more counted on [day] (the TV's own local date). */
+    fun counted(unreported: Map<String, Long>, day: String, ms: Long): Map<String, Long> =
+        if (ms <= 0) unreported else unreported + (day to (unreported[day] ?: 0L) + ms)
+
+    /** What to send, oldest day first: each day's whole seconds (a day with under one waits). */
+    fun reports(unreported: Map<String, Long>): List<Pair<String, Long>> =
+        unreported.toSortedMap().mapNotNull { (day, ms) -> (ms / 1000).takeIf { it > 0 }?.let { day to it } }
+
+    /** [unreported] once [seconds] of [day]'s were sent; a day with nothing left goes. */
+    fun sent(unreported: Map<String, Long>, day: String, seconds: Long): Map<String, Long> {
+        val left = (unreported[day] ?: 0L) - seconds * 1000
+        return if (left > 0) unreported + (day to left) else unreported - day
+    }
+
+    /** Whether a block from the cached config replaces the one this TV kept: only a newer one. A
+     *  block straight from the server always does. */
+    fun cachedIsNewer(kept: KidTimeInfo?, cached: KidTimeInfo?): Boolean =
+        kept == null || (cached != null && cached.at_ms > kept.at_ms)
+
+    /** Where the photo's face sits in a round frame: -1..1 across and down, for its alignment. */
+    fun faceBias(crop: FaceCrop): Pair<Float, Float> =
+        (crop.focal_x.coerceIn(0f, 1f) * 2 - 1) to (crop.focal_y.coerceIn(0f, 1f) * 2 - 1)
+
+    /** A kid's photo address on this TV's server; null: draw their color. */
+    fun photoUrl(hub: String, photo: String): String? =
+        if (photo.isBlank() || hub.isBlank()) null else hub.trimEnd('/') + (if (photo.startsWith("/")) photo else "/$photo")
 
     /**
      * What [app] in front means for whoever is watching, with [leftS] seconds left. Homeframe's own

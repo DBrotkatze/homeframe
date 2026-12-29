@@ -315,6 +315,40 @@ describe('consoles on the chart (#341)', () => {
   });
 });
 
+describe('a grown-up adds screen time from the chart (#364)', () => {
+  const withTv = (extra = {}) => {
+    const data = { ...today(), ...extra };
+    data.people[1].allowances = { tv: { allowed: 60, used: 60, left: 0, open: false, gate_open: true, chores_first: false } };
+    return data;
+  };
+
+  it('on a wall, takes their PIN', async () => {
+    const io = { today: vi.fn(async () => withTv()), more: vi.fn(async () => withTv()) };
+    const { root, say, built } = await mount(io);
+    chipNamed(root, 'TV · +15 min').click();
+    expect(io.more).not.toHaveBeenCalled();
+    expect(root.querySelector('.hd-chores__pin').textContent).toContain("15 more minutes of TV time for Robin: a grown-up's PIN");
+    for (const d of ['1', '2', '3', '4']) chipNamed(root, d).click();
+    chipNamed(root, 'Add').click();
+    expect(io.more).toHaveBeenCalledWith('local_robin', 'tv', '1234', 15);
+    await flush();
+    expect(say).toHaveBeenCalledWith('15 more minutes of TV time for Robin today');
+    expect(root.querySelector('.hd-chores__pin')).toBeNull();
+    built.destroy();
+  });
+
+  it("on a grown-up's phone, is a tap; on a kid's own phone, isn't there", async () => {
+    const io = { today: vi.fn(async () => withTv({ adult_here: true })), more: vi.fn(async () => withTv()) };
+    const { root, built } = await mount(io);
+    chipNamed(root, 'TV · +15 min').click();
+    expect(io.more).toHaveBeenCalledWith('local_robin', 'tv', null, 15);
+    built.destroy();
+    const kids = await mount({ today: vi.fn(async () => withTv({ kid_here: true })) });
+    expect(chipNamed(kids.root, '+15 min')).toBeUndefined();
+    kids.built.destroy();
+  });
+});
+
 describe('chores the house knows about (#145)', () => {
   it('says what a sensor chore, an unlock and a feeding are', () => {
     expect(choreLine({ state: 'open', window: { start: null, end: null }, sensor: true, due_at: '2026-11-05T08:00:00', points: 2 }))
