@@ -241,7 +241,7 @@ describe('the token is shown exactly once (FR-SEC-2)', () => {
   it('asks for the room first and names the screen from it (#368)', async () => {
     mocks.listPanels.mockResolvedValue({ panels: [] });
     mocks.createPanel.mockResolvedValue({
-      panel: { id: 'the-kitchen-screen', name: 'The kitchen screen', dashboard_id: null, has_token: true },
+      panel: { id: 'the_kitchen_screen', name: 'The kitchen screen', dashboard_id: null, has_token: true },
       token: 'tok-once', kiosk_url: 'http://server/panel?token=tok-once', note: '',
     });
     render(<AddScreen arg="browser" />);
@@ -253,7 +253,7 @@ describe('the token is shown exactly once (FR-SEC-2)', () => {
     fireEvent.change(room, { target: { value: 'kitchen' } });
     expect(name.value).toBe('The kitchen screen');
     fireEvent.click(screen.getByRole('button', { name: 'Add screen' }));
-    await waitFor(() => expect(mocks.createPanel).toHaveBeenCalledWith({ id: 'the-kitchen-screen', name: 'The kitchen screen', room_id: 'kitchen' }));
+    await waitFor(() => expect(mocks.createPanel).toHaveBeenCalledWith({ id: 'the_kitchen_screen', name: 'The kitchen screen', room_id: 'kitchen' }));
   });
 
 });

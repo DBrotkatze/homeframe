@@ -433,8 +433,10 @@ describe('its diagnostics', () => {
 
 describe('a screen’s own text size, or the house’s (#368)', () => {
   it('follows the house’s until it has its own, and can be set smaller than the house', async () => {
-    mocks.getAppearance.mockResolvedValueOnce({ hour12: null, show_seconds: false, accent_light: '#c97a10', accent_dark: '#eda63f',
-      night_ink: '#b9ab95', night_hide_cameras: true, home_stay_open: [], text_size: 'larger' } as never);
+    // Read twice (the house's language, and its text size): both see the house on Larger.
+    const larger = { hour12: null, show_seconds: false, accent_light: '#c97a10', accent_dark: '#eda63f',
+      night_ink: '#b9ab95', night_hide_cameras: true, home_stay_open: [], text_size: 'larger' } as never;
+    mocks.getAppearance.mockResolvedValueOnce(larger).mockResolvedValueOnce(larger);
     mocks.updatePanel.mockImplementation(async (_id: string, patch: Partial<PanelInfo>) => ({ ...KITCHEN, ...patch, text_size: patch.text_size === 'house' ? null : patch.text_size, revision: 6 }));
     page();
     const sizes = await screen.findByRole('group', { name: 'Text size' });

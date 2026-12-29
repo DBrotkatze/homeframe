@@ -21,6 +21,8 @@ vi.mock('../api', () => ({
 }));
 
 import { api } from '../api';
+import { registerCatalog, setLocale } from '../../src/core/i18n.js';
+import { translatedAdmin } from '../../src/i18n/translated-admin';
 import { _resetEntityCache } from './EntityPicker';
 import { contrastRatio, HouseAppearance } from './HouseAppearance';
 
@@ -40,9 +42,11 @@ beforeEach(() => {
   mocked.searchEntities?.mockResolvedValue({ total: 0, entities: [] });
 });
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
   for (const fn of Object.values(mocked)) fn.mockReset();
+  // A save applies the house's language to the admin too: the next test starts in English.
+  await setLocale('en-US');
 });
 
 describe('contrastRatio', () => {
@@ -139,23 +143,17 @@ describe('HouseAppearance', () => {
 
 describe('Language and units in its own words (#368)', () => {
   it('says the clock and its Save in German, with no English left', async () => {
-    const { registerCatalog, setLocale } = await import('../../src/core/i18n.js');
-    const { translatedAdmin } = await import('../../src/i18n/translated-admin');
     const words = translatedAdmin('de');
     registerCatalog('de', words);
     await setLocale('de');
-    try {
-      mocked.getAppearance?.mockResolvedValue(SETTINGS);
-      render(<HouseAppearance part="language" />);
-      expect(await screen.findByRole('button', { name: words['admin.language.save']! })).toBeTruthy();
-      expect(screen.getByRole('heading', { name: words['admin.language.clock.title']! })).toBeTruthy();
-      expect(screen.getByRole('group', { name: words['admin.language.clock.format']! })).toBeTruthy();
-      expect(screen.getByLabelText(words['admin.language.clock.seconds']!)).toBeTruthy();
-      for (const english of ['Save appearance', 'Clock', 'Time format', 'Show seconds', '12-hour · 3:30 PM']) {
-        expect(screen.queryByText(english)).toBeNull();
-      }
-    } finally {
-      await setLocale('en-US');
+    mocked.getAppearance?.mockResolvedValue(SETTINGS);
+    render(<HouseAppearance part="language" />);
+    expect(await screen.findByRole('button', { name: words['admin.language.save']! })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: words['admin.language.clock.title']! })).toBeTruthy();
+    expect(screen.getByRole('group', { name: words['admin.language.clock.format']! })).toBeTruthy();
+    expect(screen.getByLabelText(words['admin.language.clock.seconds']!)).toBeTruthy();
+    for (const english of ['Save appearance', 'Clock', 'Time format', 'Show seconds', '12-hour · 3:30 PM']) {
+      expect(screen.queryByText(english)).toBeNull();
     }
   });
 
