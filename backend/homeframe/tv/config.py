@@ -293,6 +293,15 @@ def merge(cfg: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
             out.pop("other_input", None)
         else:
             out["other_input"] = cleaned
+    if "game_mode" in patch:
+        # Game mode (#342): a scene while a console in the room plays; None takes it away.
+        from homeframe.consoles import game_mode
+
+        cleaned = game_mode.clean(patch["game_mode"])
+        if cleaned is None:
+            out.pop("game_mode", None)
+        else:
+            out["game_mode"] = cleaned
     if "locale" in patch:
         try:
             out["locale"] = validate_screen_locale(patch["locale"])
