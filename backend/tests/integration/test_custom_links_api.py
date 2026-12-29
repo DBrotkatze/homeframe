@@ -58,7 +58,8 @@ def _fresh_answers() -> Iterator[None]:
 
 def test_a_board_has_no_links_and_stores_none(admin_client: AdminClient, app) -> None:
     saved = _save(admin_client)
-    assert saved.get("links") == []
+    # Stored and served as it was before there were links: no field at all.
+    assert "links" not in saved
     assert "links" not in app.state.ctx.dashboards.get_draft("kitchen").to_record()
 
 

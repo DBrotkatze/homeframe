@@ -31,7 +31,7 @@ const EMPTY: Draft = { label: '', url: '', icon: '', kids: false, guests: false 
 
 /** A new link's id: from its name, unique on the board. */
 export function linkId(label: string, taken: string[]): string {
-  const base = label.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'link';
+  const base = label.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'link';
   let id = /^[a-z0-9]/.test(base) ? base : `link-${base}`;
   for (let n = 2; taken.includes(id); n += 1) id = `${base.slice(0, 24)}-${n}`;
   return id;
