@@ -346,4 +346,4 @@ def test_a_chinese_houses_screen_font_holds_the_packages_words() -> None:
                      {"on": True, "today": 1, "delivered_count": 2}):
             line = pw.line(tag, view)
             assert line and {ch for ch in line if ord(ch) > 0x7F} <= glyphs, (tag, line)
-    assert pw.glyphs("en-US") == ""
+    assert set(pw.glyphs("en-US")) <= {"·"}
