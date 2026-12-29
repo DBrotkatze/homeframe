@@ -1,11 +1,16 @@
 package app.homeframe.tv
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,37 +38,74 @@ object BoardPages {
     fun ids(page: BoardPage?): List<String> = page?.tiles?.map { it.entity }?.filter { it.isNotBlank() }?.distinct().orEmpty()
 
     fun labels(page: BoardPage?): Map<String, String> = page?.tiles?.filter { it.label.isNotBlank() }?.associate { it.entity to it.label }.orEmpty()
+
+    /** The focus key of page [at]'s tab ([homeFocus]): Up from the Plex tabs and Back land on it. */
+    fun tabKey(at: Int): String = "page:$at"
+
+    /**
+     * Where Back goes from the Pages row (#353): a later page goes back to the first, the
+     * highlight on its tab, one Back for it; on the first page, or with the highlight elsewhere
+     * on Home, null: Back does what it always did there.
+     */
+    fun backTo(at: Int, inRow: Boolean): Int? = if (inRow && at > 0) 0 else null
+
+    /**
+     * Does a later page go back to the first on its own ([TilePages.RETURN_MS] after it was
+     * picked)? Not while the highlight is in the row (#353): the page would change, and its tiles
+     * go, under the highlight of someone still choosing; the minute starts again once it leaves.
+     */
+    fun returns(at: Int, inRow: Boolean): Boolean = at > 0 && !inRow
 }
 
 /**
  * A line of page names over the home rows, the one shown lit; OK on one shows its tiles beside
  * them (the room's controls, [ControlTiles]). The first page is the calm one, as on the walls: the row goes back
- * to it [TilePages.RETURN_MS] after a page was picked, and when Home is left.
+ * to it [TilePages.RETURN_MS] after a page was picked once the highlight has left the row, and when Home is left.
+ *
+ * Remote (#353): the names are a tab row. Coming in from another row, or Left from the tiles
+ * (Right on a right-to-left screen), lands on the lit page's name, never on whichever name is
+ * nearest; Left on the first name stops there, Right off the last goes on into the tiles, Up and
+ * Down leave the row. Back on a later page shows the first one again with the highlight on its
+ * name; one more Back is Home's own.
  */
 @Composable
 fun PagesRow(pages: List<BoardPage>, look: Look, states: Map<String, EntityState>) {
     var at by remember { mutableIntStateOf(0) }
     var pickedAt by remember { mutableLongStateOf(0L) }
+    var inRow by remember { mutableStateOf(false) }
+    var focusTab by remember { mutableStateOf<Int?>(null) }
     val visible by Repo.homeVisible.collectAsState()
     LaunchedEffect(visible) { if (!visible) at = 0 }
-    LaunchedEffect(at, pickedAt) {
-        if (at == 0) return@LaunchedEffect
+    LaunchedEffect(at, pickedAt, inRow) {
+        if (!BoardPages.returns(at, inRow)) return@LaunchedEffect
         delay(TilePages.RETURN_MS)
         at = 0
     }
     val on = at.coerceIn(0, pages.size - 1)
+    BackHandler(enabled = visible && BoardPages.backTo(on, inRow) != null) {
+        at = BoardPages.backTo(on, inRow) ?: 0
+        focusTab = at
+    }
+    // the tiles of the page left are gone in the frame after: the highlight goes once the tab is drawn
+    LaunchedEffect(focusTab) {
+        val to = focusTab ?: return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { HomeFocus.req(BoardPages.tabKey(to)).requestFocus() }
+        focusTab = null
+    }
     // Up from the tab row under it lands on the lit page (HomeFocus.aboveTabs)
     SideEffect { HomeFocus.pagesAt = on }
     DisposableEffect(Unit) { onDispose { HomeFocus.pagesAt = null } }
     val page = BoardPages.page(pages, on)
     val ids = BoardPages.ids(page)
     // one line: the page names, then the picked page's tiles beside them
-    Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(bottom = 10.dp).onFocusChanged { inRow = it.hasFocus }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.pageTabs { HomeFocus.req(BoardPages.tabKey(on)) },
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             pages.forEachIndexed { i, p ->
                 val lit = i == on
                 Surface(onClick = { at = i; pickedAt = System.currentTimeMillis() },
-                    modifier = Modifier.homeFocus("page:$i"),
+                    modifier = Modifier.homeFocus(BoardPages.tabKey(i)).spokenTab(lit),
                     shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
                     colors = ClickableSurfaceDefaults.colors(
                         containerColor = if (lit) look.accent else look.glassFill,
@@ -87,6 +129,15 @@ fun PagesRow(pages: List<BoardPage>, look: Look, states: Map<String, EntityState
         }
     }
 }
+
+/**
+ * The Pages row's names as a tab row (#353): focus coming in lands on [lit]; the start end
+ * stops ([rowEdges]); past the far end it goes on to the tiles beside them.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+private fun Modifier.pageTabs(lit: () -> FocusRequester): Modifier = this
+    .focusProperties { enter = { lit() } }
+    .rowEdges(right = false)
 
 /**
  * The order of the home screen's rows (#310): the TV's `home_rows`, top first. Each row once;

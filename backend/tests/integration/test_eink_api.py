@@ -755,3 +755,87 @@ def test_a_trmnl_turns_the_page_with_its_button_and_on_its_own_in_time(
     assert patched.status_code == 200 and patched.json()["display"]["page_minutes"] == 0
     assert admin_client.patch(f"/api/eink/displays/{display_id}",
                               json={"page_minutes": -1}).status_code == 422
+
+
+# --- one named page on a display, and the page turn's floor (#353) ------------
+
+
+def _paged_kitchen(admin: AdminClient, house: dict[str, Any]) -> None:
+    from homeframe.core.arrange import tile_keys
+
+    house["states"].append({"entity_id": "light.kids_lamp", "state": "off",
+                            "attributes": {"friendly_name": "Kids' lamp"}})
+    tiles = [{"kind": "light", "entity": "light.kitchen", "label": "Kitchen lights"},
+             {"kind": "light", "entity": "light.kids_lamp", "label": "Kids' lamp"}]
+    keys = tile_keys(tiles)
+    board = window_board(
+        "kitchen-window", tiles=tiles,
+        config={"weather": {"entity": "weather.home"}, "calendars": ["calendar.family"],
+                "locks": {"entities": ["lock.front_door"]}},
+        named_pages={"nav": "tabs", "pages": [
+            {"id": "home", "name": "Home", "tiles": [keys[0]]},
+            {"id": "kids", "name": "Kids", "tiles": [keys[1]]},
+        ]},
+    )
+    saved = admin.put("/api/dashboards/kitchen-window", json=board)
+    assert saved.status_code == 200, saved.text
+    assert admin.post("/api/dashboards/kitchen-window/publish",
+                      params={"force": True}).status_code == 200
+    assert admin.put("/api/rooms/kitchen", json={
+        "id": "kitchen", "name": "Kitchen", "occupancy_sources": [],
+        "board_id": "kitchen-window"}).status_code == 200
+
+
+def test_a_display_shows_one_named_page_set_in_the_admin(admin_client, house, app) -> None:
+    _paged_kitchen(admin_client, house)
+    added = _add_esphome(admin_client, room_id="kitchen")
+    key, display_id = added["key"], added["display"]["id"]
+    url = f"/api/eink/displays/{display_id}"
+    listed = {d["id"]: d for d in admin_client.get("/api/eink/displays").json()["displays"]}
+    assert listed[display_id]["board_pages"] == [{"id": "home", "name": "Home"},
+                                                 {"id": "kids", "name": "Kids"}]
+    assert listed[display_id]["named_page"] is None
+    eink = app.state.eink
+    headers = {"X-Homeframe-Key": key}
+
+    def wake() -> bytes:
+        assert device.get(f"/api/eink/device/{display_id}/next",
+                          headers=headers).status_code == 200
+        response = device.get(f"/api/eink/device/{display_id}/image.png", headers=headers)
+        assert response.status_code == 200
+        return response.content
+
+    with without_session(admin_client) as device:
+        home = wake()
+        assert eink.page_of(display_id).count == 2  # Home, then Kids, in turn
+
+    patched = admin_client.patch(url, json={"named_page": "kids"})
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["display"]["named_page"] == "kids"
+    assert patched.json()["display"]["board_pages"][1]["name"] == "Kids"
+    with without_session(admin_client) as device:
+        kids = wake()
+        assert (eink.page_of(display_id).index, eink.page_of(display_id).count) == (0, 1)
+        # An hour on, past its Turn the page, it is still Kids: nothing to turn to.
+        eink.now = lambda: NOON + timedelta(hours=1)
+        wake()
+        assert (eink.page_of(display_id).index, eink.page_of(display_id).count) == (0, 1)
+    assert kids != home
+    # A page its board doesn't have is refused; "" is every page in turn again.
+    assert admin_client.patch(url, json={"named_page": "garage"}).status_code == 422
+    cleared = admin_client.patch(url, json={"named_page": ""})
+    assert cleared.status_code == 200 and cleared.json()["display"]["named_page"] is None
+
+
+def test_turn_the_page_is_never_set_faster_than_the_panel_can_take(admin_client) -> None:
+    display_id = _add_esphome(admin_client)["display"]["id"]
+    url = f"/api/eink/displays/{display_id}"
+    shown = admin_client.get("/api/eink/displays").json()["displays"][0]
+    assert shown["page_floor"] == 15 and shown["board_pages"] == []
+    assert admin_client.patch(url, json={"page_minutes": 5}).status_code == 422
+    assert admin_client.patch(url, json={"page_minutes": 15}).status_code == 200
+    assert admin_client.patch(url, json={"page_minutes": 0}).status_code == 200
+    grays = admin_client.patch(url, json={"levels": 4})
+    assert grays.status_code == 200 and grays.json()["display"]["page_floor"] == 30
+    assert admin_client.patch(url, json={"page_minutes": 15}).status_code == 422
+    assert admin_client.patch(url, json={"page_minutes": 30}).status_code == 200
