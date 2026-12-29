@@ -387,7 +387,8 @@ async def test_a_shared_house_calendar_reaches_whom_it_is_for(house) -> None:
     # Nobody's and not chosen: not even read.
     assert [i["event"] for i in await house.service.refresh()] == ["Dentist", "Swim"]
     goers = {"calendar.house": CalendarGoers(who="everyone")}
-    house.ctx.appearance = SimpleNamespace(get=lambda: SimpleNamespace(calendar_hide=[], calendar_goers=goers))
+    look = SimpleNamespace(calendar_hide=[], calendar_goers=goers)
+    house.ctx.appearance = SimpleNamespace(get=lambda: look)
     house.clock.now = NOW + timedelta(minutes=30)
     house.service._read_at = None  # noqa: SLF001
     items = await house.service.refresh()

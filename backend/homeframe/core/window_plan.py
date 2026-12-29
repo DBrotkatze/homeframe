@@ -58,7 +58,11 @@ class Candidate:
     picked: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        return {k: v for k, v in self.__dict__.items() if v not in (None, []) and not (k == "picked" and not v)}
+        return {
+            k: v
+            for k, v in self.__dict__.items()
+            if v not in (None, []) and not (k == "picked" and not v)
+        }
 
     def tile(self, label: str | None = None) -> dict[str, Any]:
         tile: dict[str, Any] = {"kind": self.kind, "label": label or self.label}

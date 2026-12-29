@@ -33,7 +33,9 @@ def test_a_picked_camera_is_frigates_when_frigate_has_it() -> None:
     assert (tile["kind"], tile["camera"], tile["label"]) == ("camera", "front_door", "Front door")
     assert "entity" not in tile
     # A camera Frigate does not have: Home Assistant's picture.
-    assert device_candidate(with_frigate, "camera.attic", "camera").tile()["camera"] == "camera.attic"
+    attic = device_candidate(with_frigate, "camera.attic", "camera").tile()
+    assert attic["camera"] == "camera.attic"
     # No Frigate: Home Assistant's, as before.
     without = _inputs(["camera.front_door", "camera.attic"])
-    assert device_candidate(without, "camera.front_door", "camera").tile()["camera"] == "camera.front_door"
+    front = device_candidate(without, "camera.front_door", "camera").tile()
+    assert front["camera"] == "camera.front_door"
