@@ -299,6 +299,15 @@ class AppContext:
         users = UserStore(
             store.collection(USERS_COLLECTION, current_version=USERS_SCHEMA_VERSION)
         )
+        # An account's PIN is never a kid's TV picker PIN (#364, tv/kid_time.py).
+        pin_config = store.collection(CONFIG_COLLECTION, current_version=HA_SCHEMA_VERSION)
+
+        def _kid_pin(pin: str) -> bool:
+            from homeframe.tv.kid_time import kid_pin_taken
+
+            return kid_pin_taken(pin_config, pin)
+
+        users.pin_guards.append(_kid_pin)
         sessions = SessionManager(secret_store, settings.session_max_age_seconds)
         ha_config = HAConfigStore(
             store.collection(CONFIG_COLLECTION, current_version=HA_SCHEMA_VERSION),

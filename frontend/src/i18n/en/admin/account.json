@@ -52,6 +52,7 @@
   "admin.account.pin.replaced": "PIN replaced.",
   "admin.account.pin.setDone": "PIN set. Screens now ask for it before sensitive actions.",
   "admin.account.pin.setFailed": "Could not set the PIN",
+  "admin.account.pin.taken": "Someone in the house already uses that PIN, or it's a kid's TV PIN. Choose a different one.",
   "admin.account.pin.confirm.title": "Clear the PIN?",
   "admin.account.pin.confirm.body": "Screens stop asking for one before sensitive actions, and wall screens can no longer open doors, gates, the garage or the alarm until someone sets a PIN again.",
   "admin.account.pin.clear": "Clear PIN",

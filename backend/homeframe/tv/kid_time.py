@@ -122,6 +122,26 @@ class TvTimeSetup(BaseModel):
         return value
 
 
+def kid_pins_in(collection: Any) -> dict[str, str]:
+    """The kids' picker PINs (kid id -> hash) kept in the config `collection`."""
+    try:
+        record = collection.get(PINS_ID)
+    except (RecordNotFound, StorageError):
+        return {}
+    pins = record.get("pins") if isinstance(record, dict) else None
+    return {str(k): str(v) for k, v in pins.items()} if isinstance(pins, dict) else {}
+
+
+def kid_pin_taken(collection: Any, pin: str) -> bool:
+    """Whether `pin` is a kid's picker PIN: a grown-up's account PIN may not be
+    one (auth/users.py `pin_guards`), or the kid's would pass as a grown-up's."""
+    from homeframe.auth.passwords import verify_password
+
+    if not isinstance(pin, str) or not pin.isdigit():
+        return False
+    return any(verify_password(hashed, pin) for hashed in kid_pins_in(collection).values())
+
+
 class KidTimeError(Exception):
     def __init__(self, code: str, message: str = "") -> None:
         super().__init__(message or code)
@@ -213,12 +233,7 @@ class KidTime:
 
     def kid_pins(self) -> dict[str, str]:
         """Kid id -> their PIN's hash. Never sent anywhere: who has one is."""
-        try:
-            record = self._col.get(PINS_ID)
-        except (RecordNotFound, StorageError):
-            return {}
-        pins = record.get("pins") if isinstance(record, dict) else None
-        return {str(k): str(v) for k, v in pins.items()} if isinstance(pins, dict) else {}
+        return kid_pins_in(self._col)
 
     def set_kid_pin(self, person: str, pin: str | None) -> None:
         """A kid's picker PIN (4-12 digits), or none (None). Refused when it is

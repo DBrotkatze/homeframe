@@ -52,6 +52,7 @@
   "admin.account.pin.replaced": "PIN ersetzt.",
   "admin.account.pin.setDone": "PIN gesetzt. Bildschirme fragen jetzt vor sensiblen Aktionen danach.",
   "admin.account.pin.setFailed": "Die PIN konnte nicht gesetzt werden",
+  "admin.account.pin.taken": "Diese PIN wird im Haushalt schon verwendet oder ist die Fernseh-PIN eines Kindes. Wähle eine andere.",
   "admin.account.pin.confirm.title": "PIN löschen?",
   "admin.account.pin.confirm.body": "Bildschirme fragen vor sensiblen Aktionen dann nicht mehr nach einer PIN, und Wandbildschirme können Türen, Tore, die Garage und die Alarmanlage erst wieder öffnen, wenn jemand eine PIN festlegt.",
   "admin.account.pin.clear": "PIN löschen",

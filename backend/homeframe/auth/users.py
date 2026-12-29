@@ -162,6 +162,11 @@ class UserStore:
         #: What hangs off an account's role (an assistant it approved,
         #: automation/oauth.py) ends here, whichever route changed the account.
         self.listeners: list[Any] = []
+        #: Other PINs in the house an account's may not be (#364: a kid's TV
+        #: picker PIN, tv/kid_time.py): each answers whether `pin` is one.
+        #: Asked under the same lock, and refused the same way, as another
+        #: account's.
+        self.pin_guards: list[Any] = []
 
     def _changed(self, user_id: str, user: User | None) -> None:
         for listener in self.listeners:
@@ -335,6 +340,8 @@ class UserStore:
                 ):
                     # Never whose: the refusal says only "choose another".
                     raise PinTaken("Choose a different PIN")
+            if any(guard(pin) for guard in self.pin_guards):
+                raise PinTaken("Choose a different PIN")
             updated = replace(user, pin_hash=hash_secret(pin))
             self.save(updated)
         return updated
