@@ -340,6 +340,7 @@
   "wifi.title": "Guest Wi-Fi",
   "wifi.tile": "Scan to join",
   "wifi.ask": "No camera? Ask for the password.",
+  "wifi.hidden": "The network is hidden: on a laptop, add it by its name.",
   "wifi.network": "Network",
   "wifi.password": "Password",
   "wifi.scan": "Point your phone's camera at the code to join.",

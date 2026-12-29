@@ -61,6 +61,8 @@ export function wifiSheet(w) {
       const notes = [el('p', { class: 'hd-wifi__note', text: t('wifi.scan') })];
       // The code only (a Kid or Guest screen): say what to do without a camera.
       if (!wifi.password && wifi.security !== 'nopass') notes.push(el('p', { class: 'hd-wifi__note', text: t('wifi.ask') }));
+      // A hidden network (#370): the code joins it; a laptop adds it by its name.
+      if (wifi.hidden) notes.push(el('p', { class: 'hd-wifi__note', text: t('wifi.hidden') }));
       body.replaceChildren(words, ...notes);
       body.prepend(await qrSvg(wifi.qr));
     } catch {

@@ -225,6 +225,7 @@
   "wifi.title": "訪客 Wi-Fi",
   "wifi.tile": "掃描加入",
   "wifi.ask": "沒有相機？請詢問密碼。",
+  "wifi.hidden": "此網路已隱藏：在筆電上，請依名稱新增。",
   "wifi.network": "網路",
   "wifi.password": "密碼",
   "wifi.scan": "用手機相機對準代碼即可加入。",

@@ -238,6 +238,7 @@
   "wifi.title": "Gäste-WLAN",
   "wifi.tile": "Scannen und verbinden",
   "wifi.ask": "Keine Kamera? Frag nach dem Passwort.",
+  "wifi.hidden": "Das Netz ist versteckt: Am Laptop fügst du es über seinen Namen hinzu.",
   "wifi.network": "Netzwerk",
   "wifi.password": "Passwort",
   "wifi.scan": "Richte die Handykamera auf den Code, um beizutreten.",

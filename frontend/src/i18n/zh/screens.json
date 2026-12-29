@@ -225,6 +225,7 @@
   "wifi.title": "访客 Wi-Fi",
   "wifi.tile": "扫码加入",
   "wifi.ask": "没有相机？请询问密码。",
+  "wifi.hidden": "此网络已隐藏：在笔记本电脑上，请按名称添加。",
   "wifi.network": "网络",
   "wifi.password": "密码",
   "wifi.scan": "用手机相机对准二维码即可加入。",
