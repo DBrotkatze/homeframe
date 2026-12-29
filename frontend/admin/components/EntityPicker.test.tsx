@@ -190,3 +190,30 @@ describe('EntityPicker rows (#313)', () => {
     expect(names).not.toContain('sensor.washer');
   });
 });
+
+describe('EntityPicker, a device Home Assistant no longer has (#357)', () => {
+  it('says so in words, with Choose another and Clear', async () => {
+    const onChange = vi.fn();
+    render(<EntityPicker value="light.old_porch" onChange={onChange} label="Light" />);
+    expect(await screen.findByText('This device is no longer in Home Assistant. Choose another or clear it.')).toBeTruthy();
+    expect(screen.queryByText('Unknown entity')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onChange).toHaveBeenCalledWith(null);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Choose another' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  it('says nothing of it while the list is still loading', () => {
+    mocked.searchEntities?.mockReturnValue(new Promise(() => {}));
+    render(<EntityPicker value="light.old_porch" onChange={vi.fn()} label="Light" />);
+    expect(screen.queryByText(/no longer in Home Assistant/)).toBeNull();
+  });
+
+  it('offers no Clear where the field cannot be empty', async () => {
+    render(<EntityPicker value="light.old_porch" onChange={vi.fn()} label="Light" allowClear={false} />);
+    await screen.findByText(/no longer in Home Assistant/);
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+  });
+});

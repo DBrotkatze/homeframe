@@ -462,7 +462,14 @@ export function Id({ children, className }: { children: ReactNode; className?: s
  * labeled cards on a phone (primitives.css) without every page writing the
  * labels by hand. A cell that sets its own label keeps it; a column whose head
  * is only for screen readers (Actions) gets none.
+ *
+ * The labels follow the heads: a head says nothing until its page's words
+ * arrive (core/i18n.js registerEnglishParts), so a label written once stayed
+ * empty on a page opened directly (#357). `ownLabels` tells a label written
+ * here from one the page set.
  */
+const ownLabels = new WeakMap<Element, string>();
+
 function labelCells(table: HTMLTableElement) {
   const heads = [...table.querySelectorAll(':scope > thead > tr > th')].map((th) => {
     const hidden = th.querySelector('.hda-sr-only');
@@ -472,7 +479,13 @@ function labelCells(table: HTMLTableElement) {
     let column = 0;
     for (const cell of row.children) {
       const span = (cell as HTMLTableCellElement).colSpan || 1;
-      if (span === 1 && !cell.hasAttribute('data-label')) cell.setAttribute('data-label', heads[column] ?? '');
+      const mine = ownLabels.get(cell);
+      const set = cell.getAttribute('data-label');
+      if (span === 1 && (set === null || set === mine)) {
+        const label = heads[column] ?? '';
+        if (set !== label) cell.setAttribute('data-label', label);
+        ownLabels.set(cell, label);
+      }
       column += span;
     }
   }
@@ -527,8 +540,9 @@ export function Table({ children, className, clickable = false, ...rest }: React
     };
     update();
     // Rows come and go (polling, filters); label and fit them as they arrive.
+    // A head's words change in place (its text node) when they arrive.
     const rows = new MutationObserver(update);
-    rows.observe(table, { childList: true, subtree: true });
+    rows.observe(table, { childList: true, subtree: true, characterData: true });
     const size = new ResizeObserver(() => fitTable(table, wrap));
     size.observe(wrap);
     return () => {

@@ -269,6 +269,10 @@ export interface Vitals {
   screens?: number;
   /** How many of them want somebody — the same count the Screens tab carries. */
   attention?: number;
+  /** Where the one screen that wants somebody is managed, when only one does (#357). */
+  attentionHref?: string;
+  /** How many of them are still being set up: in `screens`, in neither of the others. */
+  setup?: number;
   /** Who is signed in, for the corner. */
   account?: { name: string } | null;
 }
@@ -395,15 +399,29 @@ export function Shell({
           ))}
         </ul>
         <div className="hda-rail__foot">
-          {vitals.haConnected === undefined || vitals.haConnected === null ? null : (
-            <span className={`hda-depstate ${vitals.haConnected ? 'hda-depstate--ok' : 'hda-depstate--alert'}`}>
-              <span>{t(vitals.haConnected ? 'admin.nav.ha.connected' : 'admin.nav.ha.notConnected')}</span>
+          {vitals.haConnected === undefined || vitals.haConnected === null ? null : vitals.haConnected ? (
+            <span className="hda-depstate hda-depstate--ok">
+              <span>{t('admin.nav.ha.connected')}</span>
             </span>
+          ) : (
+            // Not connected: a way to its address (Settings → Connections), not only the news (#357).
+            <a className="hda-depstate hda-depstate--alert" href="#/settings" onClick={go('settings')}>
+              <span>{t('admin.nav.ha.notConnected')}</span>
+            </a>
           )}
           {vitals.screens === undefined ? null : attention > 0 ? (
-            <a className="hda-depstate hda-depstate--alert" href="#/screens" onClick={go('screens')}>
+            // One screen wants somebody: its own page, not the list to find it in (#357).
+            <a
+              className="hda-depstate hda-depstate--alert"
+              href={attention === 1 && vitals.attentionHref ? vitals.attentionHref : '#/screens'}
+              onClick={attention === 1 && vitals.attentionHref ? undefined : go('screens')}
+            >
               <span>{t('admin.nav.screensAttention', { attention, total: vitals.screens })}</span>
             </a>
+          ) : vitals.setup ? (
+            <span className="hda-depstate hda-depstate--ok">
+              <span>{t('admin.nav.screensSettingUp', { total: vitals.screens, setup: vitals.setup })}</span>
+            </span>
           ) : (
             <span className="hda-depstate hda-depstate--ok">
               <span>{t('admin.nav.screensAllWorking', { total: vitals.screens })}</span>

@@ -320,7 +320,7 @@ export type {
   CameraWatch,
   VerifyMode,
 } from './api/automation';
-export type { HouseStatus, ScreenKind, ScreenState, ScreenStatus, ScreenTone, StatusScreen } from './api/status';
+export type { GoneDevice, HouseStatus, ScreenKind, ScreenState, ScreenStatus, ScreenTone, StatusScreen } from './api/status';
 export type {
   CompiledTheme, ContrastMove, ContrastPair, ContrastReport, StageTokens, ThemeAssignments, ThemeDetail, ThemeFile,
   ThemeScope, ThemeStage, ThemeSummary,
