@@ -287,7 +287,7 @@ export function RoutineForm({ initial, people, isNew, saving, onSave, onCancel }
 }
 
 /** The kinds of time a reward can add (backend allowance/model.py KINDS that are counted). */
-const GRANT_KINDS = ['tv', 'console'] as const;
+const GRANT_KINDS = ['tv', 'console', 'internet'] as const;
 
 export function RewardForm({ initial, people, isNew, saving, onSave, onCancel }: FormProps<Reward>) {
   const [draft, setDraft] = useState(initial);

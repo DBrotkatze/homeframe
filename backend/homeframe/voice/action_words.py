@@ -132,6 +132,18 @@ WORDS: dict[str, dict[str, str]] = {
         # Said back when a grant by voice is given (voice/grant.py).
         "grant.doneUse": "Okay, {name} can use {place} for {duration}, until {time}.",
         "grant.doneCan": "Okay, {name} can {words} for {duration}, until {time}.",
+        # Pausing a kid's internet by voice (#345, voice/internet.py).
+        "internet.off": "Internet time isn't switched on.",
+        "internet.notKnown": "Only a grown-up I recognize can pause the internet by voice.",
+        "internet.noDevices": "{name} has no devices for internet time yet.",
+        "internet.tooLong": ("By voice, a pause can last up to a day. Leave the time out to pause "
+                             "it until you turn it back on."),
+        "internet.failed": "I couldn't do that.",
+        "internet.paused": "Okay, {name}'s internet is paused until you turn it back on.",
+        "internet.pausedFor": "Okay, {name}'s internet is paused for {duration}, until {time}.",
+        "internet.resumed": "Okay, {name}'s internet is back on.",
+        "internet.resumedOver": ("Okay, {name}'s internet is no longer paused, but their internet "
+                                 "time is over for today."),
         "duration.hour": "{count} hour",
         "duration.hours": "{count} hours",
         "duration.minute": "{count} minute",
@@ -319,6 +331,17 @@ WORDS: dict[str, dict[str, str]] = {
         "sensitive.admin": "صفحات الإدارة",
         "grant.doneUse": "حسنًا، يمكن لـ{name} استخدام {place} لمدة {duration}، حتى {time}.",
         "grant.doneCan": "حسنًا، يمكن لـ{name} {words} لمدة {duration}، حتى {time}.",
+        "internet.off": "وقت الإنترنت غير مُفعّل.",
+        "internet.notKnown": "لا يوقف الإنترنت بالصوت إلا شخص بالغ أتعرّف عليه.",
+        "internet.noDevices": "ليس لدى {name} أجهزة لوقت الإنترنت بعد.",
+        "internet.tooLong": ("بالصوت، يمكن أن يدوم الإيقاف المؤقت حتى يوم واحد. لا تذكر مدة "
+                             "ليبقى متوقفًا حتى تعيد تشغيله."),
+        "internet.failed": "لم أستطع فعل ذلك.",
+        "internet.paused": "حسنًا، أُوقف إنترنت {name} مؤقتًا حتى تعيد تشغيله.",
+        "internet.pausedFor": "حسنًا، أُوقف إنترنت {name} مؤقتًا لمدة {duration}، حتى {time}.",
+        "internet.resumed": "حسنًا، عاد إنترنت {name}.",
+        "internet.resumedOver": ("حسنًا، لم يعد إنترنت {name} متوقفًا مؤقتًا، لكن وقت الإنترنت "
+                                 "لديه انتهى لهذا اليوم."),
         "duration.hour": "{count} ساعة",
         "duration.hours": "{count} ساعات",
         "duration.minute": "{count} دقيقة",
@@ -503,6 +526,20 @@ WORDS: dict[str, dict[str, str]] = {
         "sensitive.admin": "die Admin-Seiten",
         "grant.doneUse": "Okay, {place} ist {duration} lang für {name} freigegeben, bis {time}.",
         "grant.doneCan": "Okay, {name} darf {duration} lang {words}, bis {time}.",
+        "internet.off": "Die Internetzeit ist nicht eingeschaltet.",
+        "internet.notKnown": ("Nur ein Erwachsener, den ich erkenne, kann das Internet per "
+                              "Sprache pausieren."),
+        "internet.noDevices": "{name} hat noch keine Geräte für die Internetzeit.",
+        "internet.tooLong": ("Per Sprache kann eine Pause höchstens einen Tag dauern. Ohne Dauer "
+                             "bleibt sie, bis du es wieder einschaltest."),
+        "internet.failed": "Das konnte ich nicht.",
+        "internet.paused": ("Okay, das Internet von {name} ist pausiert, bis du es wieder "
+                            "einschaltest."),
+        "internet.pausedFor": ("Okay, das Internet von {name} ist {duration} lang pausiert, "
+                               "bis {time}."),
+        "internet.resumed": "Okay, das Internet von {name} ist wieder an.",
+        "internet.resumedOver": ("Okay, das Internet von {name} ist nicht mehr pausiert, aber die "
+                                 "Internetzeit ist für heute vorbei."),
         "duration.hour": "{count} Stunde",
         "duration.hours": "{count} Stunden",
         "duration.minute": "{count} Minute",

@@ -38,6 +38,9 @@ export const choresIo = {
   /** A grown-up's minutes more of a kid's screen time today (#364): their phone, or a wall with their PIN. */
   more: (person, kind, pin = null, minutes = 15) =>
     postJson(`/api/chores/screen-time/${encodeURIComponent(person)}/${encodeURIComponent(kind)}/more`, { minutes, ...(pin ? { pin } : {}) }),
+  /** A grown-up pauses or resumes a kid's internet (#345): `action` "pause" or "resume". */
+  internet: (person, action, pin = null) =>
+    postJson(`/api/chores/internet/${encodeURIComponent(person)}/${action}`, pin ? { pin } : {}),
   player: (consoleId, person, pin = null) =>
     postJson(`/api/chores/consoles/${encodeURIComponent(consoleId)}/player`, { person, ...(pin ? { pin } : {}) }),
 };
@@ -109,6 +112,8 @@ export const SCREEN_KINDS = new Set(['tv', 'console', 'internet']);
 export function screenWords(allowances = {}) {
   return Object.entries(allowances).map(([kind, a]) => {
     const what = t(`chores.screen.kind.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
+    // A grown-up paused it (#345): that, whatever the minutes say.
+    if (a.paused) return t('chores.screen.paused', { what });
     if (!a.gate_open) return t('chores.screen.after', { what });
     if (a.bedtime_up) return t('chores.screen.bedtime', { what });
     if (!a.open) return t('chores.screen.up', { what });
@@ -116,10 +121,15 @@ export function screenWords(allowances = {}) {
   });
 }
 
-/** What is counting against `personId`'s console time right now (#367): each console on with
- *  them playing it, "Counting now: PS5". */
+/** What is counting against `personId`'s screen time right now (#367): each console on with
+ *  them playing it, "Counting now: PS5", and each device of theirs online (#345), "Counting
+ *  now: Tablet". */
 export function countingLines(view, personId) {
-  return (view?.consoles ?? [])
+  const consoles = (view?.consoles ?? [])
     .filter((box) => box.on && box.player === personId)
     .map((box) => t('chores.console.counting', { console: isolate(box.name) }));
+  const mine = (view?.people ?? []).find((p) => p.id === personId);
+  const devices = (mine?.internet?.counting ?? [])
+    .map((name) => t('chores.internet.counting', { device: isolate(name) }));
+  return [...consoles, ...devices];
 }

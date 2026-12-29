@@ -154,5 +154,7 @@
   "admin.featureNeed.network_discovery.host_networking": "شغّل Homeframe بشبكة المضيف (تفعل ذلك الوظيفة الإضافية وملف compose المرفق).",
   "admin.featureNeed.event_leave_by.waze_route_lookup": "أضف Waze Travel Time إلى Home Assistant (مجاني، بلا مفتاح) ليمكن البحث عن أي مكان، أو اختر مستشعر وقت رحلة لكل شخص.",
   "admin.featureNeed.event_leave_by.ha_calendar": "اختر تقويمات كل شخص ضمن الأشخاص؛ موعد المغادرة للأشخاص الذين يذكرهم الحدث أو الذين هو في تقويمهم.",
-  "admin.featureNeed.event_leave_by.bermuda": "مع معرفة الغرفة، تخبرك الشاشات القريبة منك متى تغادر."
+  "admin.featureNeed.event_leave_by.bermuda": "مع معرفة الغرفة، تخبرك الشاشات القريبة منك متى تغادر.",
+  "admin.featureNeed.internet_time.home_assistant": "تأتي أجهزة جهاز التوجيه ومفاتيحه عبر Home Assistant.",
+  "admin.featureNeed.internet_time.ha_companion_app": "ثبّت تطبيق Home Assistant على هاتف الطفل ليصله التنبيه المسبق."
 }

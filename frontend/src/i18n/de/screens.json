@@ -1060,5 +1060,19 @@
   "chores.console.done": "{name} ist an der {console}",
   "chores.screen.bedtime": "{what} · für heute Abend vorbei",
   "chores.screen.until": "{what} endet um {time} (Schlafenszeit)",
-  "chores.console.counting": "Zählt gerade: {console}"
+  "chores.console.counting": "Zählt gerade: {console}",
+  "chores.screen.paused": "{what} · pausiert",
+  "chores.internet.counting": "Zählt gerade: {device}",
+  "chores.internet.paused": "Internet pausiert",
+  "chores.internet.pausedUntil": "Internet pausiert bis {time}",
+  "chores.internet.off": "Internet gerade aus",
+  "chores.internet.pause": "Internet pausieren",
+  "chores.internet.resume": "Internet fortsetzen",
+  "chores.internet.pausePin": "Internet von {name} pausieren: PIN eines Erwachsenen",
+  "chores.internet.resumePin": "Internet von {name} fortsetzen: PIN eines Erwachsenen",
+  "chores.internet.pauseDo": "Pausieren",
+  "chores.internet.resumeDo": "Fortsetzen",
+  "chores.internet.pausedDone": "Das Internet von {name} ist pausiert",
+  "chores.internet.resumedDone": "Das Internet von {name} ist wieder an",
+  "chores.internet.resumedOver": "Das Internet von {name} ist nicht mehr pausiert, aber die Internetzeit ist für heute vorbei"
 }

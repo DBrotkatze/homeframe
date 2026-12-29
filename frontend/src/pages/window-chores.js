@@ -53,6 +53,11 @@
  * ("TV · 25 min left") and a line on their chart; a reward that grants minutes
  * is spent like any other.
  *
+ * Internet time (#345): a kid whose devices are paused at the router has a
+ * line that says so ("Internet paused until 7:30 PM"), what is counting now
+ * ("Counting now: Tablet"), and for a grown-up "Pause internet" or "Resume
+ * internet", a tap on their own phone or their PIN on a wall.
+ *
  * Consoles (#341): "Who's playing?" under the chosen person, one line a
  * console ("PS5: Robin is playing") and a chip to make it them. A kid takes
  * it with a tap; a grown-up (whose play counts against nobody) with their PIN.
@@ -807,7 +812,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
   /** On a wall: a grown-up's PIN, typed here, checked by the server. For a
    *  reward, or for points traded for money. */
   function pinPad() {
-    const { reward, trade, swap, check, player, more, pay, person } = asking;
+    const { reward, trade, swap, check, player, more, pay, net, person } = asking;
     const shown = el('div', { class: 'hd-chores__pin-dots', attrs: { 'aria-live': 'polite' }, text: '•'.repeat(asking.digits.length) || ' ' });
     const press = (key) => {
       if (key === 'back') asking.digits = asking.digits.slice(0, -1);
@@ -819,9 +824,10 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       if (pin.length < 4) return say('A PIN is at least four digits');
       const pad = root.querySelector('.hd-chores__pin');
       pad?.classList.add('is-pending');
-      const call = pay ? io.paid(person.id, pay.amount, pay.method, pin) : more ? io.more(person.id, more, pin, MORE_MINUTES) : player ? io.player(player.id, person.id, pin) : check ? io.check(check.id, pin) : swap ? io.swap(swap.chore.id, swap.to.id, pin)
+      const call = net ? io.internet(person.id, net, pin) : pay ? io.paid(person.id, pay.amount, pay.method, pin) : more ? io.more(person.id, more, pin, MORE_MINUTES) : player ? io.player(player.id, person.id, pin) : check ? io.check(check.id, pin) : swap ? io.swap(swap.chore.id, swap.to.id, pin)
         : trade ? io.trade(person.id, trade, pin) : io.redeem(reward.id, person.id, pin);
       call.then((next) => {
+        if (net) return netDone(next, net, person);
         if (pay) return paidOut(next, person, pay.shown, pay.method);
         if (more) return added(next, more, person);
         if (player) return playing(next, player, person);
@@ -839,20 +845,21 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       }, (error) => {
         if (gone) return;
         // A wrong PIN keeps the pad, emptied; anything else closes it.
-        asking = error?.code === 'pin_wrong' ? { reward, trade, swap, check, player, more, pay, person, digits: '' } : null;
+        asking = error?.code === 'pin_wrong' ? { reward, trade, swap, check, player, more, pay, net, person, digits: '' } : null;
         say(error?.message && error.status < 500 ? error.message : t('chores.failed'));
         draw();
       });
     };
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'].map((key) => {
       if (key === 'back') return chip(null, () => press('back'), { iconName: 'backspace', label: 'Delete' });
-      if (key === 'ok') return chip(pay ? t('chores.pay.do') : more ? t('chores.screen.moreDo') : player ? t('chores.console.do') : check ? t('chores.homework.do') : swap ? t('chores.swap.do') : trade ? t('chores.trade.do') : 'Spend', send, { solid: true });
+      if (key === 'ok') return chip(net ? t(net === 'pause' ? 'chores.internet.pauseDo' : 'chores.internet.resumeDo') : pay ? t('chores.pay.do') : more ? t('chores.screen.moreDo') : player ? t('chores.console.do') : check ? t('chores.homework.do') : swap ? t('chores.swap.do') : trade ? t('chores.trade.do') : 'Spend', send, { solid: true });
       return chip(key, () => press(key));
     });
     return el('div', {
       class: 'hd-chores__pin',
       children: [
-        label(pay ? t('chores.pay.pin', { name: isolate(person.name), amount: formatMoney(pay.shown, money?.currency ?? view.currency), method: pay.method })
+        label(net ? t(net === 'pause' ? 'chores.internet.pausePin' : 'chores.internet.resumePin', { name: isolate(person.name) })
+          : pay ? t('chores.pay.pin', { name: isolate(person.name), amount: formatMoney(pay.shown, money?.currency ?? view.currency), method: pay.method })
           : more ? t('chores.screen.morePin', { count: MORE_MINUTES, what: screenKind(more, true), name: isolate(person.name) })
           : player ? t('chores.console.pin', { name: isolate(person.name), console: isolate(player.name) })
           : check ? t('chores.homework.pin', { name: isolate(check.name), person: isolate(person?.name ?? '') })
@@ -893,6 +900,45 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       });
       return node;
     }));
+  }
+
+  /** `person`'s internet paused or resumed (#345): the chart again and a line that says so. */
+  function netDone(next, action, person) {
+    asking = null;
+    take(next);
+    if (gone) return;
+    const now = next?.people?.find((p) => p.id === person.id)?.internet;
+    const name = isolate(person.name);
+    if (action === 'pause') say(t('chores.internet.pausedDone', { name }));
+    else say(t(now?.blocked ? 'chores.internet.resumedOver' : 'chores.internet.resumedDone', { name }));
+  }
+
+  /** A kid's internet (#345): paused (until when) or off now, and for a grown-up "Pause
+   *  internet" or "Resume internet": a tap on their own phone, their PIN on a wall. Never on a
+   *  kid's own phone. */
+  function internetBlock(person) {
+    const net = person.internet;
+    if (!net) return [];
+    const line = net.paused
+      ? (net.until ? t('chores.internet.pausedUntil', { time: clock(net.until) }) : t('chores.internet.paused'))
+      : net.blocked ? t('chores.internet.off') : null;
+    const lines = line ? [el('p', { class: 'hd-chores__screen-line', text: line })] : [];
+    if (view.kid_here || !net.blocks) return lines;
+    const action = net.paused ? 'resume' : 'pause';
+    const node = chip(t(action === 'pause' ? 'chores.internet.pause' : 'chores.internet.resume'), () => {
+      if (!view.adult_here) {
+        asking = { net: action, person, digits: '' };
+        return draw();
+      }
+      node.classList.add('is-pending');
+      io.internet(person.id, action).then((next) => netDone(next, action, person), (error) => {
+        if (gone) return;
+        node.classList.remove('is-pending');
+        say(error?.message && error.status < 500 ? error.message : t('chores.notSaved'));
+      });
+      return undefined;
+    });
+    return [...lines, chips([node])];
   }
 
   /** A console (`box`) now played by `person`: the chart again and a line that says so. */
@@ -1018,6 +1064,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       ...screenLines(person.allowances).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
       ...countingLines(view, person.id).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
       moreChips(person),
+      ...internetBlock(person),
       goalBlock(person),
       chores ? label('Today') : null,
       chores,

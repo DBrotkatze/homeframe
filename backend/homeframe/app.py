@@ -196,6 +196,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.consoles.service import console_time_of
 
     await console_time_of(ctx).start()
+    # Internet time (internet/, #345): a kid's devices paused at the router. Opt-in:
+    # it counts and blocks nothing until the feature is switched on.
+    from homeframe.internet.service import internet_time_of
+
+    await internet_time_of(ctx).start()
     # The trip countdown (trips/): reads the travel calendars on its own clock.
     from homeframe.trips.service import trips_of
 
@@ -374,6 +379,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await tablet_app.stop()
         await chores_of(ctx).stop()
         await console_time_of(ctx).stop()
+        await internet_time_of(ctx).stop()
         await trips_of(ctx).stop()
         await leave_of(ctx).stop()
         await tunarr_of(ctx).stop()

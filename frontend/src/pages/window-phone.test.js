@@ -76,6 +76,13 @@ describe('the phone face', () => {
     expect(screenFor(null, 'local_robin')).toEqual([]);
   });
 
+  it("puts a kid's internet time and their devices online on their own phone (#345)", () => {
+    const view = { people: [{ id: 'local_robin', chores: [],
+      allowances: { internet: { allowed: 60, used: 20, left: 40, open: true, gate_open: true } },
+      internet: { devices: 1, paused: false, blocked: false, counting: ['Tablet'], blocks: true } }] };
+    expect(screenFor(view, 'local_robin')).toEqual(['Internet · 40 min left', 'Counting now: Tablet']);
+  });
+
   it('orders the cameras as the phone says, with the board’s labels', () => {
     const config = { cameras: [{ camera: 'a', label: 'Patio' }, { camera: 'b', label: 'Front' }], phone: { cameras: ['b', { camera: 'a', label: 'Garden' }, 'c'] } };
     expect(phoneCameras(config)).toEqual([
