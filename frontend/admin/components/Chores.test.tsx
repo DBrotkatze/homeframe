@@ -34,13 +34,15 @@ const mocks = vi.hoisted(() => ({
   setAway: vi.fn(async (person: string, days: string[]) => ({ person, days })),
   history: vi.fn(),
   confirmDialog: vi.fn(async () => true),
+  switchFeature: vi.fn(async (id: string, enabled: boolean) => ({ id, enabled })),
 }));
 
 vi.mock('../api/chores', () => ({ choresApi: mocks }));
 // Screen time has its own tests (chores/ScreenTime.test.tsx).
 vi.mock('./chores/ScreenTime', () => ({ ScreenTime: () => null }));
 vi.mock('./ui/confirm', () => ({ confirmDialog: mocks.confirmDialog }));
-vi.mock('../api', () => ({ ApiError: class extends Error {} }));
+vi.mock('../api', () => ({ ApiError: class extends Error {},
+  api: { switchFeature: mocks.switchFeature, features: vi.fn(async () => null) } }));
 // The entity picker is its own component with its own tests: here, a plain field.
 vi.mock('./EntityPicker', () => ({
   EntityPicker: ({ label, value, onChange }: { label: string; value: string | null; onChange: (id: string | null) => void }) => (
@@ -55,6 +57,7 @@ import { windowWords } from './chores/ChoreForms';
 import { _resetClockFormat, setClockFormat } from '../../src/core/format.js';
 import { registerCatalog, setLocale } from '../../src/core/i18n.js';
 import { translatedAdmin } from '../../src/i18n/translated-admin';
+import { _setFeatures } from './features/useFeatures';
 
 const daily = { kind: 'daily', days: [], date: null };
 
@@ -634,6 +637,103 @@ describe('Chores & rewards', () => {
     await waitFor(() => expect(mocks.saveWallet).toHaveBeenCalledWith(expect.objectContaining({ person: 'local_robin', active: false })));
     choose(await walletRow(), 'Remove the wallet');
     await waitFor(() => expect(mocks.deleteWallet).toHaveBeenCalledWith('local_robin'));
+  });
+});
+
+describe('allowance money (#346)', () => {
+  /** Robin's wallet saves for a $20 bike, $12.50 is owed, and Allowance money is on (or not). */
+  function moneyed(on = true) {
+    mocks.choreSetup.mockResolvedValue({ ...setup(), money: { on, currency: 'USD' }, wallets: [
+      { person: 'local_robin', active: true, point_value: 10, allowance: 0, every: 'weekly', day: 5, needs_share: 0, goal_name: 'Bike', goal_amount: 2000 },
+    ] });
+    mocks.walletLedger.mockResolvedValue({ currency: 'USD', owed: { local_robin: 1250 }, entries: [
+      { id: 'w2', at: '2026-11-08T10:00:00', day: '2026-11-08', person: 'local_robin', amount: -300, kind: 'payout', note: 'Paid out', points: null, by: 'panel:kitchen', method: 'transfer' },
+      { id: 'w1', at: '2026-11-07T17:00:00', day: '2026-11-07', person: 'local_robin', amount: 50, kind: 'chore', note: 'Dishes', points: null, by: 'panel:kitchen' },
+    ] });
+  }
+  const walletRow = async () => (await screen.findByText('$12.50')).closest('tr') as HTMLElement;
+
+  it('is switched on under the wallets, and says it is a beta that moves no money', async () => {
+    moneyed(false);
+    _setFeatures({ features: [{ id: 'allowance_money', name: 'Allowance money', enabled: false, maturity: 'beta',
+      maturity_note: 'Built and unit-tested; not yet used for weeks on a real wall screen or phone.' }] } as never);
+    render(<Chores />);
+    const row = await walletRow();
+    expect(row.textContent).not.toContain('Bike');
+    const box = screen.getByLabelText('Turn on Allowance money') as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(screen.getByText(/Bookkeeping only: Homeframe moves no money/)).toBeTruthy();
+    expect(document.querySelector('.hda-beta-note')!.textContent).toMatch(/not yet used for weeks/);
+    fireEvent.click(box);
+    await waitFor(() => expect(mocks.switchFeature).toHaveBeenCalledWith('allowance_money', true));
+    // Off, a payout is all of it, as before.
+    fireEvent.click(within(row).getByRole('button', { name: 'Paid out' }));
+    expect(screen.queryByLabelText(/^Amount paid/)).toBeNull();
+    _setFeatures(null);
+  });
+
+  it('keeps a savings goal on the wallet', async () => {
+    moneyed();
+    render(<Chores />);
+    const row = await walletRow();
+    expect(row.textContent).toContain('Bike · $20.00');
+    expect((screen.getByLabelText('Turn on Allowance money') as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(within(row).getByRole('button', { name: 'Edit' }));
+    expect((screen.getByLabelText('Saving for (optional)') as HTMLInputElement).value).toBe('Bike');
+    fireEvent.change(screen.getByLabelText(/^Savings goal \(USD\)/), { target: { value: '25.5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocks.saveWallet).toHaveBeenCalledWith(
+      expect.objectContaining({ person: 'local_robin', goal_name: 'Bike', goal_amount: 2550 })));
+  });
+
+  it('records part of what is owed, paid by transfer, and says how in the ledger', async () => {
+    moneyed();
+    render(<Chores />);
+    const row = await walletRow();
+    expect(screen.getByText('Chore · Dishes').closest('tr')!.textContent).toContain('$0.50');
+    expect(screen.getByText('Paid out · Transfer · Paid out').closest('tr')!.textContent).toContain('-$3.00');
+    fireEvent.click(within(row).getByRole('button', { name: 'Paid out' }));
+    const amount = screen.getByLabelText(/^Amount paid \(USD\)/) as HTMLInputElement;
+    expect(amount.value).toBe('12.50');
+    const mark = screen.getByRole('button', { name: 'Mark as paid out' }) as HTMLButtonElement;
+    fireEvent.change(amount, { target: { value: '13' } });
+    expect(mark.disabled).toBe(true);
+    expect(screen.getByText('Up to $12.50, what is owed')).toBeTruthy();
+    fireEvent.change(amount, { target: { value: '5' } });
+    fireEvent.change(screen.getByLabelText('How it was paid'), { target: { value: 'transfer' } });
+    fireEvent.click(mark);
+    await waitFor(() => expect(mocks.walletPayout).toHaveBeenCalledWith('local_robin', '', 500, 'transfer'));
+    await screen.findByText('Recorded $5.00 paid out to Robin.');
+  });
+
+  it('sends all of it as all, in cash by default', async () => {
+    moneyed();
+    render(<Chores />);
+    fireEvent.click(within(await walletRow()).getByRole('button', { name: 'Paid out' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as paid out' }));
+    await waitFor(() => expect(mocks.walletPayout).toHaveBeenCalledWith('local_robin', '', null, 'cash'));
+  });
+
+  it('gives a chore an amount it pays, only while the feature is on', async () => {
+    moneyed();
+    render(<Chores />);
+    const dishes = (await screen.findAllByText('Dishes')).find((el) => el.closest('tr')?.querySelector('button'))!.closest('tr') as HTMLElement;
+    fireEvent.click(within(dishes).getByRole('button', { name: 'Edit' }));
+    const pays = screen.getByLabelText(/^Pays \(USD\)/) as HTMLInputElement;
+    expect(pays.value).toBe('0.00');
+    fireEvent.change(pays, { target: { value: 'lots' } });
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(pays, { target: { value: '0.5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocks.saveChore).toHaveBeenCalledWith(expect.objectContaining({ id: 'dishes', pays: 50 })));
+  });
+
+  it('has no Pays field while the feature is off', async () => {
+    moneyed(false);
+    render(<Chores />);
+    const dishes = (await screen.findAllByText('Dishes')).find((el) => el.closest('tr')?.querySelector('button'))!.closest('tr') as HTMLElement;
+    fireEvent.click(within(dishes).getByRole('button', { name: 'Edit' }));
+    expect(screen.queryByLabelText(/^Pays/)).toBeNull();
   });
 });
 

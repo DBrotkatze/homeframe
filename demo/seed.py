@@ -215,7 +215,8 @@ def _chores(c: httpx.Client) -> None:
             "window": {"start": "17:00", "end": "18:30"}}] if sam and alex else []),
         {"id": "homework", "name": "Homework", "assignee": kid, "points": 3,
          "window": {"start": "16:00", "end": "18:00"}},
-        {"id": "tidy-room", "name": "Tidy your room", "assignee": kid, "points": 2,
+        # Pays a dollar too (#346), into Jamie's wallet.
+        {"id": "tidy-room", "name": "Tidy your room", "assignee": kid, "points": 2, "pays": 100,
          "schedule": {"kind": "weekly", "days": [5]}},
     ):
         c.put(f"/api/chores/setup/chores/{chore['id']}", json=chore).raise_for_status()
@@ -234,10 +235,11 @@ def _chores(c: httpx.Client) -> None:
     c.put(f"/api/chores/streaks/{kid}", json={"days": 4}).raise_for_status()
     # An allowance wallet (#136): record keeping only. Five dollars on
     # Saturdays when half the chores were done, ten cents a point, and some
-    # birthday money already in it. The demo's walls show it.
+    # birthday money already in it. The demo's walls show it, and (Allowance
+    # money, #346) the skateboard it is saving for.
     c.put(f"/api/chores/setup/wallets/{kid}", json={
         "person": kid, "point_value": 10, "allowance": 500, "every": "weekly", "day": 5,
-        "needs_share": 50}).raise_for_status()
+        "needs_share": 50, "goal_name": "A skateboard", "goal_amount": 4000}).raise_for_status()
     c.post(f"/api/chores/wallets/{kid}/adjust", json={
         "amount": 1250, "note": "Birthday money"}).raise_for_status()
     c.put("/api/chores/setup/options", json={"wallets_on_walls": True}).raise_for_status()

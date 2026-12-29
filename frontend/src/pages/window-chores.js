@@ -62,6 +62,13 @@
  * many on a keypad, says what they are worth in the house's currency, then
  * asks a grown-up as a spend does: a second tap on their own phone, their PIN
  * on a wall. The server never lets the points go below zero.
+ *
+ * Allowance money (#346): where the house turned it on, a chore that pays says
+ * so on its row ("+$0.50"), and a person whose wallet this screen may see has
+ * their balance under their face, what came in this week and lately, and their
+ * savings goal as a bar. "Mark paid out" is a grown-up's: how much on a keypad
+ * (all of it by default), cash or a transfer, then their PIN on a wall, a tap
+ * on their own phone; never on a child's own phone. Bookkeeping only.
  */
 
 import { el, icon as iconEl, NAME } from '../core/dom.js';
@@ -75,10 +82,10 @@ import { t } from '../core/i18n.js';
 import { petMeal } from '../core/pets.js';
 import sheetUrl from './window-chores.css?url';
 import { lazySheet } from '../core/lazy.js';
-import { SCREEN_KINDS, choreLine, choresIo, clock, countingLines, screenWords, windowWords } from './window-chores-io.js';
+import { SCREEN_KINDS, choreLine, choresIo, clock, countingLines, earnedWords, savingWords, screenWords, windowWords } from './window-chores-io.js';
 
 // screenWords and countingLines live in the start-up module: a phone face shows them too.
-export { choresIo, choreLine, countingLines, screenWords, turnWords, windowWords } from './window-chores-io.js';
+export { choresIo, choreLine, countingLines, earnedWords, savingWords, screenWords, turnWords, walletWords, windowWords } from './window-chores-io.js';
 
 /** The chart's stylesheet (window-chores.css), linked once: the chart and the inbox's rows wait for it. */
 export const styles = () => lazySheet(sheetUrl);
@@ -268,6 +275,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
   let picking = false; // while the chosen person's goal is being picked
   let stepping = null; // the routine walked one step at a time, by id
   let money = null; // { currency, wallets: { person: { balance } } }, where this screen may see it
+  let paying = null; // { person, digits, method } while a grown-up says what was paid out (#346)
   let gone = false;
   let timer = null;
 
@@ -301,15 +309,60 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
     }
     try {
       money = await io.wallets();
-      if (!gone && !asking && !picking && !trading && !swapping) draw();
+      if (!gone && !asking && !picking && !trading && !swapping && !paying) draw();
     } catch { /* the chart is whole without it */ }
   };
 
-  /** What their wallet holds, or nothing where there is none to show. */
-  const walletLine = (person) => {
-    const wallet = money?.wallets?.[person.id];
-    return wallet ? el('p', { class: 'hd-chores__wallet', text: t('chores.wallet.balance', { amount: formatMoney(wallet.balance, money.currency) }) }) : null;
+  /** Their wallet, where this screen may see it. */
+  const walletOf = (person) => money?.wallets?.[person.id] ?? null;
+
+  /** What their wallet holds; with Allowance money (#346) also what came in
+   *  this week and lately, their savings goal, and a grown-up's "Mark paid out". */
+  const walletBlock = (person) => {
+    const wallet = walletOf(person);
+    if (!wallet) return [];
+    const cur = money.currency;
+    const balance = el('p', { class: 'hd-chores__wallet', text: t('chores.wallet.balance', { amount: formatMoney(wallet.balance, cur) }) });
+    if (!view.money) return [balance];
+    const recent = (wallet.recent ?? []).map((item) => el('p', { class: 'hd-chores__earned', text: earnedWords(item, cur) }));
+    return [
+      balance,
+      wallet.week ? el('p', { class: 'hd-chores__earned', text: t('chores.money.week', { amount: formatMoney(wallet.week, cur) }) }) : null,
+      ...recent,
+      wallet.goal ? savingBlock(wallet.goal, cur) : null,
+      payChip(person, wallet),
+    ].filter(Boolean);
   };
+
+  /** A savings goal (#346): its line and a bar, as a points goal's is drawn. */
+  function savingBlock(goal, cur) {
+    const name = goal.name ? t('chores.money.goal', { name: isolate(goal.name) }) : t('chores.money.goalUnnamed');
+    const fill = el('span', { class: 'hd-chores__bar-fill' });
+    fill.style.setProperty('--hd-chores-progress', `${Math.min(100, Math.round((goal.have / goal.amount) * 100))}%`);
+    const words = savingWords(goal, cur);
+    return el('div', {
+      class: ['hd-chores__goal', 'hd-chores__saving', goal.reached ? 'is-reached' : null],
+      children: [
+        el('div', { class: 'hd-chores__goal-line', children: [
+          el('span', { text: name }),
+          el('span', { class: 'hd-chores__goal-quiet', text: t('chores.money.goalCount', { have: formatMoney(goal.have, cur), amount: formatMoney(goal.amount, cur) }) }),
+        ] }),
+        el('div', {
+          class: 'hd-chores__bar',
+          attrs: { role: 'progressbar', 'aria-label': name, 'aria-valuemin': '0', 'aria-valuemax': String(goal.amount), 'aria-valuenow': String(goal.have), 'aria-valuetext': words },
+          children: [fill],
+        }),
+        goal.reached ? el('p', { class: 'hd-chores__goal-words', text: words }) : null,
+      ].filter(Boolean),
+    });
+  }
+
+  /** "Mark paid out", for a grown-up: never on a child's own phone, nor with nothing owed. */
+  function payChip(person, wallet) {
+    if (view.kid_here || wallet.balance <= 0) return null;
+    const node = chip(t('chores.pay.button'), () => { paying = { person, digits: '', method: 'cash' }; draw(); });
+    return chips([node]);
+  }
 
   /* One tap, one tick. The redraw after the first tap of a double tap puts a
    * new row under the finger, and its second tap took the tick back off (the
@@ -340,7 +393,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
   function choreRow(chore) {
     const done = chore.state === 'done';
     const doneWords = chore.for_name ? t('chores.done.for', { name: chore.for_name }) : 'Done';
-    const level = Object.assign(rowLevel(), { textContent: done ? doneWords : choreLine(chore) });
+    const level = Object.assign(rowLevel(), { textContent: done ? doneWords : choreLine(chore, view.money ? view.currency : null) });
     const node = el('button', {
       class: ['hd-chores__item', done ? 'is-done' : null, chore.state === 'late' ? 'is-late' : null,
         chore.state === 'later' ? 'is-later' : null],
@@ -611,6 +664,82 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
     ];
   }
 
+  /** Paid out (#346): the chart again, a line that says so, and the wallet read again. */
+  function paidOut(next, person, amount, method) {
+    asking = null;
+    paying = null;
+    take(next);
+    if (gone) return;
+    say(t('chores.pay.done', { name: isolate(person.name), amount: formatMoney(amount, money?.currency ?? view.currency), method }));
+    void load();
+  }
+
+  /** How much was handed over, cash or a transfer, then a grown-up: their PIN on a wall. */
+  function payPad() {
+    const { person } = paying;
+    const cur = money?.currency ?? view.currency;
+    const owed = walletOf(person)?.balance ?? 0;
+    // Nothing typed: all that is owed.
+    const amount = () => (paying.digits ? Number(paying.digits) : owed);
+    const shown = el('p', { class: 'hd-chores__trade-worth', attrs: { 'aria-live': 'polite' } });
+    const show = () => { shown.textContent = formatMoney(amount(), cur); };
+    show();
+    const press = (key) => {
+      if (key === 'back') paying.digits = paying.digits.slice(0, -1);
+      else if (paying.digits.length < 9) paying.digits = String(Number(paying.digits + key));
+      if (paying.digits === '0') paying.digits = '';
+      show();
+    };
+    const methods = ['cash', 'transfer'].map((method) => {
+      const node = chip(t(method === 'transfer' ? 'chores.pay.transfer' : 'chores.pay.cash'), () => {
+        paying.method = method;
+        for (const other of methods) other.setAttribute('aria-pressed', String(other === node));
+      });
+      node.classList.add('hd-chores__method');
+      node.setAttribute('aria-pressed', String(paying.method === method));
+      return node;
+    });
+    const next = () => {
+      const paid = amount();
+      if (paid <= 0) return say(t('chores.pay.none'));
+      if (paid > owed) return say(t('chores.pay.tooMuch', { amount: formatMoney(owed, cur) }));
+      const whole = paid === owed ? null : paid;
+      if (!view.adult_here) {
+        asking = { pay: { amount: whole, shown: paid, method: paying.method }, person, digits: '' };
+        paying = null;
+        return draw();
+      }
+      // A grown-up's own phone: this tap is the approval.
+      pad.classList.add('is-pending');
+      io.paid(person.id, whole, paying.method).then((answer) => paidOut(answer, person, paid, paying.method), (error) => {
+        if (gone) return;
+        pad.classList.remove('is-pending');
+        say(error?.message && error.status < 500 ? error.message : t('chores.notSaved'));
+      });
+    };
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'].map((key) => {
+      if (key === 'back') return chip(null, () => press('back'), { iconName: 'backspace', label: t('chores.pay.delete') });
+      if (key === 'ok') return chip(t(view.adult_here ? 'chores.pay.do' : 'chores.pay.next'), next, { solid: true });
+      return chip(key, () => press(key));
+    });
+    const pad = el('div', {
+      class: 'hd-chores__pin',
+      children: [
+        label(t('chores.pay.title', { name: isolate(person.name), amount: formatMoney(owed, cur) })),
+        shown,
+        // Third, as on every pad: a short wide glass puts the keys beside the rest.
+        el('div', { class: 'hd-chores__keys', children: keys }),
+        chips(methods),
+        el('p', { class: 'hd-chores__earned', text: t('chores.pay.record') }),
+        chips([
+          chip(t('chores.pay.all', { amount: formatMoney(owed, cur) }), () => { paying.digits = ''; show(); }),
+          chip(t('chores.pay.cancel'), () => { paying = null; draw(); }),
+        ]),
+      ],
+    });
+    return pad;
+  }
+
   const tradeWords = (person, points) => ({ name: isolate(person.name), points, amount: tradeWorth(person, points, view.currency) });
 
   /** Points traded: the chart again, a line that says so, and the wallet read again. */
@@ -678,7 +807,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
   /** On a wall: a grown-up's PIN, typed here, checked by the server. For a
    *  reward, or for points traded for money. */
   function pinPad() {
-    const { reward, trade, swap, check, player, more, person } = asking;
+    const { reward, trade, swap, check, player, more, pay, person } = asking;
     const shown = el('div', { class: 'hd-chores__pin-dots', attrs: { 'aria-live': 'polite' }, text: '•'.repeat(asking.digits.length) || ' ' });
     const press = (key) => {
       if (key === 'back') asking.digits = asking.digits.slice(0, -1);
@@ -690,9 +819,10 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       if (pin.length < 4) return say('A PIN is at least four digits');
       const pad = root.querySelector('.hd-chores__pin');
       pad?.classList.add('is-pending');
-      const call = more ? io.more(person.id, more, pin, MORE_MINUTES) : player ? io.player(player.id, person.id, pin) : check ? io.check(check.id, pin) : swap ? io.swap(swap.chore.id, swap.to.id, pin)
+      const call = pay ? io.paid(person.id, pay.amount, pay.method, pin) : more ? io.more(person.id, more, pin, MORE_MINUTES) : player ? io.player(player.id, person.id, pin) : check ? io.check(check.id, pin) : swap ? io.swap(swap.chore.id, swap.to.id, pin)
         : trade ? io.trade(person.id, trade, pin) : io.redeem(reward.id, person.id, pin);
       call.then((next) => {
+        if (pay) return paidOut(next, person, pay.shown, pay.method);
         if (more) return added(next, more, person);
         if (player) return playing(next, player, person);
         if (check) {
@@ -709,20 +839,21 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       }, (error) => {
         if (gone) return;
         // A wrong PIN keeps the pad, emptied; anything else closes it.
-        asking = error?.code === 'pin_wrong' ? { reward, trade, swap, check, player, more, person, digits: '' } : null;
+        asking = error?.code === 'pin_wrong' ? { reward, trade, swap, check, player, more, pay, person, digits: '' } : null;
         say(error?.message && error.status < 500 ? error.message : t('chores.failed'));
         draw();
       });
     };
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'].map((key) => {
       if (key === 'back') return chip(null, () => press('back'), { iconName: 'backspace', label: 'Delete' });
-      if (key === 'ok') return chip(more ? t('chores.screen.moreDo') : player ? t('chores.console.do') : check ? t('chores.homework.do') : swap ? t('chores.swap.do') : trade ? t('chores.trade.do') : 'Spend', send, { solid: true });
+      if (key === 'ok') return chip(pay ? t('chores.pay.do') : more ? t('chores.screen.moreDo') : player ? t('chores.console.do') : check ? t('chores.homework.do') : swap ? t('chores.swap.do') : trade ? t('chores.trade.do') : 'Spend', send, { solid: true });
       return chip(key, () => press(key));
     });
     return el('div', {
       class: 'hd-chores__pin',
       children: [
-        label(more ? t('chores.screen.morePin', { count: MORE_MINUTES, what: screenKind(more, true), name: isolate(person.name) })
+        label(pay ? t('chores.pay.pin', { name: isolate(person.name), amount: formatMoney(pay.shown, money?.currency ?? view.currency), method: pay.method })
+          : more ? t('chores.screen.morePin', { count: MORE_MINUTES, what: screenKind(more, true), name: isolate(person.name) })
           : player ? t('chores.console.pin', { name: isolate(person.name), console: isolate(player.name) })
           : check ? t('chores.homework.pin', { name: isolate(check.name), person: isolate(person?.name ?? '') })
           : swap ? t('chores.swap.pin', swapWords(swap, person))
@@ -820,8 +951,10 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
         el('span', { text: person.due ? t('chores.due', { count: person.due }) : t('chores.allDone') }),
         person.streak ? el('span', { class: 'hd-chores__streak', text: streakWords(person.streak) }) : null,
         ...screenWords(person.allowances).map((text) => el('span', { class: 'hd-chores__screen', text })),
+        // Their balance under their face (#346), where this screen may see it.
+        view.money && walletOf(person) ? el('span', { class: 'hd-chores__purse', text: formatMoney(walletOf(person).balance, money.currency) }) : null,
       ].filter(Boolean) })],
-      on: { click: () => { chosen = person.id; asking = null; trading = null; picking = false; stepping = null; swapping = null; draw(); } },
+      on: { click: () => { chosen = person.id; asking = null; trading = null; picking = false; stepping = null; swapping = null; paying = null; draw(); } },
     })));
     const person = view.people.find((p) => p.id === chosen);
     if (!person) {
@@ -830,6 +963,11 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
     }
     if (asking) {
       body.replaceChildren(pinPad());
+      return;
+    }
+    if (paying) {
+      paying.person = person;
+      body.replaceChildren(payPad());
       return;
     }
     if (trading) {
@@ -876,7 +1014,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
         allDone ? el('span', { class: 'hd-chores__cheer', text: t('chores.everythingDone') }) : null,
       ].filter(Boolean) }),
       streakNote(person.streak) ? el('p', { class: 'hd-chores__streak-note', text: streakNote(person.streak) }) : null,
-      walletLine(person),
+      ...walletBlock(person),
       ...screenLines(person.allowances).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
       ...countingLines(view, person.id).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
       moreChips(person),
@@ -903,7 +1041,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
     sections: [root],
     start: () => {
       void load();
-      timer = setInterval(() => { if (!asking && !picking && !trading && !swapping) void load(); }, REFRESH_MS);
+      timer = setInterval(() => { if (!asking && !picking && !trading && !swapping && !paying) void load(); }, REFRESH_MS);
     },
     paint: () => {},
     destroy: () => {

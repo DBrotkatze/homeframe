@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 import { runtimeCssFiles } from '../../tools/runtime-css.mjs';
 
-import { choresFor, eventLine, screenFor, isPhoneFace, PHONE_SECTIONS, phoneCameras, phoneLayout, quickTiles, roomSummary, whoIsHome } from './window-phone.js';
+import { choresFor, eventLine, purseFor, screenFor, isPhoneFace, PHONE_SECTIONS, phoneCameras, phoneLayout, quickTiles, roomSummary, whoIsHome } from './window-phone.js';
 import { miniSource, PAUSED_KEEP_MS } from './window-phone-player.js';
 
 
@@ -33,6 +33,17 @@ describe('the phone face', () => {
     expect(PHONE_SECTIONS.home).toContain('rooms');
     expect(PHONE_SECTIONS.away.indexOf('cameras')).toBeLessThan(PHONE_SECTIONS.away.indexOf('climate'));
     expect(phoneLayout({ phone: { sections: ['cameras', 7, 'status'] } }).sections).toEqual(['cameras', 'status']);
+  });
+
+  it('says a person’s own wallet and savings goal where the house uses Allowance money (#346)', async () => {
+    const io = { wallets: vi.fn(async () => ({ currency: 'USD', wallets: {
+      local_robin: { balance: 325, goal: { name: 'Bike', amount: 2000, have: 325, reached: false } } } })) };
+    expect(await purseFor({ money: true }, 'local_robin', io)).toEqual(['In the wallet: $3.25', 'Saving for Bike: $3.25 of $20.00']);
+    expect(await purseFor({ money: true }, 'local_sam', io)).toEqual([]);
+    expect(await purseFor({ wallets: true }, 'local_robin', io)).toEqual([]);
+    expect(io.wallets).toHaveBeenCalledTimes(2);
+    const broken = { wallets: vi.fn(async () => { throw new Error('offline'); }) };
+    expect(await purseFor({ money: true }, 'local_robin', broken)).toEqual([]);
   });
 
   it('has a person’s own day and chores near the top (#90)', () => {

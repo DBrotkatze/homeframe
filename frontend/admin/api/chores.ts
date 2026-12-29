@@ -62,6 +62,8 @@ export interface Chore {
   pet?: string | null;
   feeds?: boolean;
   points: number;
+  /** Money it pays whoever does it, when they have a wallet (#346): the currency's smallest unit. */
+  pays?: number;
   active: boolean;
 }
 
@@ -173,7 +175,13 @@ export interface Wallet {
   day: number;
   /** It lands only if this share of what was due was done, in percent; 0 is always. */
   needs_share: number;
+  /** A savings goal (#346): what for, and how much, in the smallest unit; 0 is none. */
+  goal_name?: string;
+  goal_amount?: number;
 }
+
+/** How a payout was handed over (#346). A record only. */
+export type PayoutMethod = 'cash' | 'transfer';
 
 export interface WalletEntry {
   id: string;
@@ -181,10 +189,13 @@ export interface WalletEntry {
   day: string;
   person: string;
   amount: number;
-  kind: 'earned' | 'allowance' | 'payout' | 'adjust';
+  kind: 'earned' | 'allowance' | 'payout' | 'adjust' | 'chore';
   note: string;
   points: number | null;
   by: string;
+  /** A payout's (#346); null before it. */
+  method?: PayoutMethod | null;
+  approved_by?: string | null;
 }
 
 export interface WalletLedger {
@@ -233,6 +244,8 @@ export interface ChoreSetup {
   currency?: string | null;
   /** A wall shows what the wallets hold. Off by default. */
   wallets_on_walls?: boolean;
+  /** Allowance money (#346): whether it is on, and the currency amounts are in. */
+  money?: { on: boolean; currency: string };
   people: ChoreMember[];
 }
 
@@ -321,8 +334,10 @@ export const choresApi = {
     request<{ deleted: string }>('DELETE', `/api/chores/setup/wallets/${encodeURIComponent(person)}`),
   walletLedger: () => request<WalletLedger>('GET', '/api/chores/wallets/ledger', undefined, { limit: 50 }),
   /** The money was handed over: what was owed goes to nothing, with a record. */
-  walletPayout: (person: string, note: string) =>
-    request<WalletEntry>('POST', `/api/chores/wallets/${encodeURIComponent(person)}/payout`, { note }),
+  /** Money handed over: all that is owed, or `amount` of it (#346), in cash or by a transfer. */
+  walletPayout: (person: string, note: string, amount: number | null = null, method: PayoutMethod = 'cash') =>
+    request<WalletEntry>('POST', `/api/chores/wallets/${encodeURIComponent(person)}/payout`,
+      { note, method, ...(amount ? { amount } : {}) }),
   walletAdjust: (person: string, amount: number, note: string) =>
     request<WalletEntry>('POST', `/api/chores/wallets/${encodeURIComponent(person)}/adjust`, { amount, note }),
   /** Trade points for money at the wallet's rate. */

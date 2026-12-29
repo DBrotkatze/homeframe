@@ -2650,6 +2650,23 @@ features:
     help_article: getting-started
     depends_on: []
 
+  - id: allowance_money
+    name: Allowance money
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: the switch under
+    # Household → Chores → Allowance wallets, or here, does it.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet used for weeks on a real wall screen or phone. Chores that pay a set amount, a savings goal with a bar, a child's balance and recent earnings on the chart and their phone, and a grown-up marking money paid out (cash or a transfer) with their PIN at a wall. Bookkeeping only: no money moves. Report anything odd on GitHub."
+    standalone: full
+    summary: Chore points turn into money in each child's allowance wallet, at a rate per point, or from chores that pay a set amount. The balance, recent earnings and a savings goal show on the chart and the child's phone, and a grown-up marks money paid out. Bookkeeping only. Off until you turn it on.
+    devices: [wall, tablet, phone, admin]
+    builds_on: [chores]
+    enable:
+      admin: "Household → Chores → Allowance wallets → Allowance money"
+    help_article: allowance-money
+    depends_on: []
+
   - id: ok_to_wake
     name: OK-to-wake clock
     tier: optional

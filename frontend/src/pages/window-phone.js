@@ -46,7 +46,7 @@ import { glyph, idOf, idsOf, snapshotFor } from './window-common.js';
 import { alertLine, alertsIn, alertsSheet } from '../core/weather-alerts.js';
 import { leaveByLine } from './window-day.js';
 import { chip, chips, optimistic, row, rowLevel, rowName, rowOpen, rows, lineWords, stateWords, switchButton } from './window-parts.js';
-import { choreLine, choresIo, countingLines, screenWords } from './window-chores-io.js';
+import { choreLine, choresIo, countingLines, screenWords, walletWords } from './window-chores-io.js';
 import { createMiniPlayer } from './window-phone-player.js';
 import { locksSheet } from './window-sheets.js';
 import { setPointText } from './window-sheet-values.js';
@@ -95,6 +95,18 @@ export function screenFor(view, personId) {
   const mine = (view?.people ?? []).find((p) => p.id === personId);
   if (!mine) return [];
   return [...screenWords(mine.allowances ?? {}), ...countingLines(view, personId)];
+}
+
+/** Their wallet on their own phone (#346): "In the wallet: $4.50", then their savings goal.
+ *  Asked for only where the house uses Allowance money; nothing when it cannot be read. */
+export async function purseFor(view, personId, io = choresIo) {
+  if (!view?.money || !personId) return [];
+  try {
+    const book = await io.wallets();
+    return walletWords(book?.wallets?.[personId], book?.currency);
+  } catch {
+    return [];
+  }
 }
 
 /** A camera picture's refresh while the page is in view (the live picture is a tap away). */
@@ -325,9 +337,10 @@ export function installPhone(w, doc = globalThis.document) {
       }
       const due = choresFor(view, whose?.id).slice(0, CHORES_MAX);
       const screen = screenFor(view, whose?.id);
-      node.hidden = !due.length && !screen.length;
-      if (!w.changed('phone-chores', JSON.stringify([due.map((c) => [c.id, c.state]), screen]))) return;
-      const time = screen.map((text) => {
+      const purse = await purseFor(view, whose?.id);
+      node.hidden = !due.length && !screen.length && !purse.length;
+      if (!w.changed('phone-chores', JSON.stringify([due.map((c) => [c.id, c.state]), screen, purse]))) return;
+      const time = [...purse, ...screen].map((text) => {
         const open = rowOpen([el('span', { class: 'hd-ph__climate-text', children: [rowName(text)] })],
           () => w.openPath?.('chores'));
         open.classList.add('hd-ph__climate', 'hd-ph__screen');
@@ -335,7 +348,7 @@ export function installPhone(w, doc = globalThis.document) {
       });
       list.replaceChildren(...time, ...due.map((c) => {
         const level = rowLevel();
-        setText(level, choreLine(c));
+        setText(level, choreLine(c, view?.money ? view.currency : null));
         const open = rowOpen([el('span', { class: 'hd-ph__climate-text', children: [rowName(c.name ?? ''), level] })],
           () => w.openPath?.('chores'));
         open.classList.add('hd-ph__climate');

@@ -74,7 +74,13 @@
 .hd-win.is-night .hd-chores__who .hd-chores__streak { color: var(--hd-win-glow); }
 .hd-chores__streak-note,
 .hd-chores__wallet,
+.hd-chores__earned,
 .hd-chores__screen-line { margin: 0; color: var(--hd-win-fg-a62); }
+/* Allowance money (#346): the balance under a face, in figures that do not jump. */
+.hd-chores__who .hd-chores__purse { font-variant-numeric: tabular-nums; }
+.hd-chores__earned { font-variant-numeric: tabular-nums; }
+/* Cash or a transfer: the one picked is marked, as an armed reward is. */
+.hd-chores__method[aria-pressed='true'] { background: var(--hd-win-warm-a25); border-color: var(--hd-win-warm-a70); }
 
 /* A goal (#136): what they are saving for, a bar, and how far there is to go.
    The bar steps, it does not glide; reached is green and one line, no more. */

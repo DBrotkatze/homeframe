@@ -90,6 +90,13 @@ FED_RECENTLY = timedelta(hours=2)
 FED_KEEP = 12
 #: Pets a house can keep (what the chores setup allowed before #157).
 MAX_PETS = 20
+#: Allowance money (#346, features/registry.yaml): chores that pay, savings
+#: goals, recent earnings on the chart and payouts at a wall. Opt-in; the
+#: wallets of #136 work without it.
+MONEY_FEATURE = "allowance_money"
+#: Recent earnings a wallet shows on the chart, and the days "this week" counts.
+RECENT_KEEP = 3
+WEEK = timedelta(days=7)
 
 
 class ChoreError(Exception):
@@ -772,6 +779,11 @@ class ChoreService:
             # (`wallets`), by a screen that may see it.
             view["wallets"] = True
             view["currency"] = self.currency(setup)
+            if self.money_on():
+                # Allowance money (#346): chores that pay say so on their row,
+                # and the wallets' answer has goals and recent earnings.
+                view["money"] = True
+                self._pay_rows(setup, people, {c.id: c for c in chores})
         if setup.pick_goals or any("goal" in person for person in people):
             # The chart offers "Choose a goal" only in a house that uses goals.
             view["pick_goals"] = True
@@ -829,21 +841,107 @@ class ChoreService:
             totals[entry.person] = totals.get(entry.person, 0) + entry.amount
         return totals
 
+    def money_on(self) -> bool:
+        """Whether Allowance money (#346) is switched on in this house."""
+        try:
+            from homeframe.features.gates import feature_on
+
+            return feature_on(self._ctx, MONEY_FEATURE)
+        except Exception as exc:  # noqa: BLE001 - no switches readable: it stays off
+            log.debug("chores_money_switch_unread", error=str(exc))
+            return False
+
     def wallets(self, *, only: str | None = None) -> dict[str, Any]:
         """Each active wallet's balance, by person: `{currency, wallets: {id:
         {balance, point_value}}}`. `only` keeps one person's (a child's own
-        phone). Who may ask at all is the caller's to decide (api/chores.py)."""
+        phone). Who may ask at all is the caller's to decide (api/chores.py).
+
+        With Allowance money on (#346) each also has what it earned in the
+        last seven days (`week`), its last few earnings (`recent`, newest
+        first: chores that paid, points traded, an allowance), and its savings
+        goal with how far along the balance is."""
+        money = self.money_on()
         with self._lock:
             setup = self._store.setup()
-            owed = self._owed(self._store.wallets())
-            return {
-                "currency": self.currency(setup),
-                "wallets": {
-                    w.person: {"balance": owed.get(w.person, 0), "point_value": w.point_value}
-                    for w in setup.wallets
-                    if w.active and (only is None or w.person == only)
-                },
-            }
+            book = self._store.wallets()
+            owed = self._owed(book)
+            now = self._clock()
+            out: dict[str, Any] = {}
+            for w in setup.wallets:
+                if not w.active or (only is not None and w.person != only):
+                    continue
+                row: dict[str, Any] = {"balance": owed.get(w.person, 0),
+                                       "point_value": w.point_value}
+                if money:
+                    row.update(self._earnings(book["entries"], w.person, now))
+                    if w.goal_amount:
+                        have = max(0, row["balance"])
+                        row["goal"] = {"name": w.goal_name, "amount": w.goal_amount,
+                                       "have": min(have, w.goal_amount),
+                                       "reached": have >= w.goal_amount}
+                out[w.person] = row
+            return {"currency": self.currency(setup), "wallets": out}
+
+    @staticmethod
+    def _earnings(entries: list[WalletEntry], person: str, now: datetime) -> dict[str, Any]:
+        """`recent` and `week` for one wallet: money that came in, less any of
+        it taken back (a chore's tick undone takes its pay with it)."""
+        taken_back = {e.ref for e in entries if e.kind == "chore" and e.amount < 0 and e.ref}
+        earned = [e for e in entries
+                  if e.person == person and e.amount > 0 and e.id not in taken_back
+                  and e.kind in ("chore", "earned", "allowance")]
+        week = 0
+        for e in earned:
+            try:
+                fresh = _parse(e.at) >= now - WEEK
+            except (TypeError, ValueError):
+                fresh = False
+            if fresh:
+                week += e.amount
+        recent = [{"at": e.at, "amount": e.amount, "kind": e.kind,
+                   # A chore's own name; the other kinds are said by the screen.
+                   **({"name": e.note} if e.kind == "chore" else {}),
+                   **({"points": e.points} if e.points else {})}
+                  for e in reversed(earned[-RECENT_KEEP:])]
+        return {"week": week, "recent": recent}
+
+    def _paying(self, setup: ChoreSetup, person: str) -> Wallet | None:
+        return next((w for w in setup.wallets if w.person == person and w.active), None)
+
+    def _pay_chore(self, setup: ChoreSetup, chore: Chore, person: str, actor: Actor,
+                   now: datetime) -> WalletEntry | None:
+        """A chore that pays (#346), ticked: its amount into the wallet of
+        whoever did it, if they have one and Allowance money is on."""
+        if not chore.pays or self._paying(setup, person) is None or not self.money_on():
+            return None
+        entry = self._wallet_entry(now, person=person, amount=chore.pays, kind="chore",
+                                   note=chore.name, ref=chore.id, by=actor.by,
+                                   approved_by=actor.adult)
+        self._wallet_append(entry)
+        return entry
+
+    def _unpay_chore(self, chore: Chore, person: str, paid: list, actor: Actor,
+                     now: datetime) -> None:
+        """Its tick taken back: so is what it paid, whatever the switch says now."""
+        try:
+            entry_id, amount = str(paid[0]), int(paid[1])
+        except (IndexError, TypeError, ValueError):
+            return
+        self._wallet_append(self._wallet_entry(
+            now, person=person, amount=-amount, kind="chore", note=f"Undone: {chore.name}",
+            ref=entry_id, by=actor.by, approved_by=actor.adult))
+
+    def _pay_rows(self, setup: ChoreSetup, people: list[dict[str, Any]],
+                  chores: dict[str, Chore]) -> None:
+        """What each chore on a person's chart pays them, where it pays them
+        anything: they have a wallet, and it pays."""
+        for row in people:
+            if self._paying(setup, row["id"]) is None:
+                continue
+            for item in row["chores"]:
+                chore = chores.get(item["id"])
+                if chore is not None and chore.pays:
+                    item["pays"] = chore.pays
 
     def wallet_ledger(self, person: str | None = None, limit: int = 200) -> dict[str, Any]:
         """The wallets' ledger, newest first, and what everybody is owed: the admin's."""
@@ -874,17 +972,27 @@ class ChoreService:
         if not any(m.id == person_id for m in household(self._ctx)):
             raise ChoreError("no_person", "Nobody here by that name", 404)
 
-    def wallet_payout(self, person_id: str, note: str, approver: str) -> WalletEntry:
-        """The parent handed the money over: what was owed is owed no more,
-        with a line that says so. Homeframe pays nobody; this writes it down."""
+    def wallet_payout(self, person_id: str, note: str, approver: str, *,
+                      amount: int | None = None, method: str = "cash",
+                      by: str | None = None) -> WalletEntry:
+        """The parent handed the money over, in cash or by a transfer: what
+        was owed (or `amount` of it, #346) is owed no more, with a line that
+        says so. Homeframe pays nobody; this writes it down. `by` is the
+        screen it was marked on ("panel:<id>"), when not the approver's own."""
         with self._lock:
             self._known(person_id)
             owed = self._owed(self._store.wallets()).get(person_id, 0)
             if owed <= 0:
                 raise ChoreError("nothing_owed", "Nothing is owed to pay out")
-            entry = self._wallet_entry(self._clock(), person=person_id, amount=-owed,
+            paid = owed if amount is None else amount
+            if paid <= 0:
+                raise ChoreError("no_amount", "Say how much was paid out", 422)
+            if paid > owed:
+                raise ChoreError("more_than_owed", "That is more than is owed", 422)
+            entry = self._wallet_entry(self._clock(), person=person_id, amount=-paid,
                                        kind="payout", note=note or "Paid out",
-                                       by=f"user:{approver}")
+                                       method=method, by=by or f"user:{approver}",
+                                       approved_by=approver if by else None)
             self._wallet_append(entry)
         return entry
 
@@ -1455,6 +1563,9 @@ class ChoreService:
                     self._append(entry)
                 mark = {"at": now.isoformat(timespec="seconds"), "by": actor.by,
                         "entry": entry.id if entry else None, "person": person}
+                paid = self._pay_chore(setup, chore, person, actor, now)
+                if paid is not None:
+                    mark["paid"] = [paid.id, paid.amount]
                 if person != owner and owner != ANYONE:
                     mark["from"] = owner
                 elif chore.rotation:
@@ -1486,6 +1597,8 @@ class ChoreService:
                             approved_by=actor.adult,
                         )
                     )
+                if held.get("paid"):
+                    self._unpay_chore(chore, person, held["paid"], actor, now)
                 del record["done"][chore.id]
                 self._forget_history(held.get("hist"))
                 days["closed"].pop(chore.id, None)

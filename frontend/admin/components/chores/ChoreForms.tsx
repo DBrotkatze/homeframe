@@ -14,6 +14,7 @@ import { StepPictures } from './StepPictures';
 import { Button, Check, Field, FIELD_FLOW, Input, RowForm, Segmented, Select, Textarea } from '../ui/ad';
 import { formatLocale, t } from '../../../src/core/i18n.js';
 import { formatTime } from '../../../src/core/format.js';
+import { fromMinor, toMinor } from '../../../src/core/money.js';
 
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -187,12 +188,17 @@ function Actions({ ok, saving, isNew, onSave, onCancel }: { ok: boolean; saving:
 
 type MadeBy = 'calendar' | 'sensor';
 
-export function ChoreForm({ initial, people, isNew, saving, onSave, onCancel, pets = [], suggestions = null }:
-  FormProps<Chore> & { pets?: Pet[]; suggestions?: ChoreSuggestions | null }) {
+export function ChoreForm({ initial, people, isNew, saving, onSave, onCancel, pets = [], suggestions = null, money = null }:
+  FormProps<Chore> & { pets?: Pet[]; suggestions?: ChoreSuggestions | null;
+    /** Allowance money (#346) is on: the currency "Pays" is in; null hides it. */
+    money?: string | null }) {
   const [draft, setDraft] = useState(initial);
+  const [paysText, setPaysText] = useState(money ? fromMinor(initial.pays ?? 0, money) : '');
+  const pays = money ? toMinor(paysText || '0', money) : (initial.pays ?? 0);
+  const paysOk = pays !== null && pays >= 0 && pays <= 1_000_000;
   // A sensor makes it (#145): then there is no schedule to get right, only the trigger.
   const trigger = draft.trigger ?? null;
-  const ok = Boolean(draft.name.trim() && draft.assignee)
+  const ok = Boolean(draft.name.trim() && draft.assignee) && paysOk
     && (trigger ? triggerOk(trigger) : scheduleOk(draft.schedule) && windowOk(draft.window));
   const made: Array<{ value: MadeBy; label: string }> = [
     { value: 'calendar', label: t('admin.chores.house.made.calendar') },
@@ -207,6 +213,12 @@ export function ChoreForm({ initial, people, isNew, saving, onSave, onCancel, pe
           onChange={(assignee) => setDraft(assignee === ANYONE
             ? { ...draft, assignee, rotation: [], skip_away: false } : { ...draft, assignee })} />
         <PointsField label="Points" value={draft.points} onChange={(points) => setDraft({ ...draft, points })} />
+        {money && (
+          <Field label={t('admin.chores.pays', { currency: money })} hint={t('admin.chores.pays.hint')}
+            error={paysOk ? undefined : t('admin.chores.wallet.money.bad')}>
+            <Input inputMode="decimal" value={paysText} onChange={(event) => setPaysText(event.target.value)} />
+          </Field>
+        )}
       </div>
       <div className={FIELD_FLOW}>
         <Field label={t('admin.chores.house.made.label')} as="div" hint={t('admin.chores.house.made.hint')}>
@@ -227,7 +239,7 @@ export function ChoreForm({ initial, people, isNew, saving, onSave, onCancel, pe
       <div className={FIELD_FLOW}>
         <HouseFields value={draft} people={people} pets={pets} onChange={setDraft} />
       </div>
-      <Actions ok={ok} saving={saving} isNew={isNew} onSave={() => onSave({ ...draft, name: draft.name.trim() })} onCancel={onCancel} />
+      <Actions ok={ok} saving={saving} isNew={isNew} onSave={() => onSave({ ...draft, name: draft.name.trim(), ...(money ? { pays: pays ?? 0 } : {}) })} onCancel={onCancel} />
     </RowForm>
   );
 }

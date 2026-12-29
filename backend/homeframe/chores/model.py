@@ -201,6 +201,10 @@ class Chore(BaseModel):
     pet: str | None = Field(default=None, pattern=ITEM_ID_PATTERN)
     feeds: bool = False
     points: int = Field(default=1, ge=0, le=1000)
+    # Money it pays whoever does it, when they have a wallet (#346): whole
+    # cents (the currency's smallest unit), on top of its points. 0: none.
+    # Counted only while Allowance money is on (features/registry.yaml).
+    pays: int = Field(default=0, ge=0, le=1_000_000)
     # Paused rather than deleted: the history keeps its name.
     active: bool = True
 
@@ -408,6 +412,16 @@ class Wallet(BaseModel):
     # It lands only if at least this share of what was due since the last one
     # was done, in percent. 0: it always lands.
     needs_share: int = Field(default=0, ge=0, le=100)
+    # A savings goal (#346): what they are saving for, and how much it costs,
+    # in the smallest unit. 0: no goal. The chart draws how far along the
+    # balance is; reaching it spends nothing (a grown-up pays out).
+    goal_name: str = Field(default="", max_length=40)
+    goal_amount: int = Field(default=0, ge=0, le=100_000_000)
+
+    @field_validator("goal_name")
+    @classmethod
+    def _goal_name(cls, value: str) -> str:
+        return value.strip()
 
     @model_validator(mode="after")
     def _day(self) -> Wallet:
@@ -482,14 +496,19 @@ class ChoreSetup(BaseModel):
 
 EntryKind = Literal["chore", "routine", "reward", "undo", "adjust", "streak", "convert"]
 
-WalletKind = Literal["earned", "allowance", "payout", "adjust"]
+WalletKind = Literal["earned", "allowance", "payout", "adjust", "chore"]
+
+#: How a payout was handed over (#346). A record only: Homeframe moves no money.
+PayoutMethod = Literal["cash", "transfer"]
 
 
 class WalletEntry(BaseModel):
     """One line of a wallet's ledger (#136). Never edited, like a point's:
     `earned` is points traded for money, `allowance` landed by itself (an
     amount of 0 records one that was not earned), `payout` is money handed
-    over, `adjust` is a parent's correction, with its note."""
+    over, `adjust` is a parent's correction, with its note, and `chore` is
+    what a chore that pays added (#346; taken back, when its tick is, by a
+    `chore` line of the same amount below zero that names it in `ref`)."""
 
     id: str
     at: str
@@ -503,6 +522,12 @@ class WalletEntry(BaseModel):
     points: int | None = None
     # Who did it: "user:<id>", or "server" for an allowance.
     by: str = ""
+    # A payout's: cash or a transfer (#346). None before #346.
+    method: PayoutMethod | None = None
+    # A `chore` line's chore; its undo names the line it takes back.
+    ref: str | None = None
+    # The grown-up who said yes, when `by` is the screen it was done on.
+    approved_by: str | None = None
 
 
 class LedgerEntry(BaseModel):
