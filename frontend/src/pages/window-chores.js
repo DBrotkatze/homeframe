@@ -75,9 +75,10 @@ import { t } from '../core/i18n.js';
 import { petMeal } from '../core/pets.js';
 import sheetUrl from './window-chores.css?url';
 import { lazySheet } from '../core/lazy.js';
-import { choreLine, choresIo, clock, windowWords } from './window-chores-io.js';
+import { SCREEN_KINDS, choreLine, choresIo, clock, countingLines, screenWords, windowWords } from './window-chores-io.js';
 
-export { choresIo, choreLine, turnWords, windowWords } from './window-chores-io.js';
+// screenWords and countingLines live in the start-up module: a phone face shows them too.
+export { choresIo, choreLine, countingLines, screenWords, turnWords, windowWords } from './window-chores-io.js';
 
 /** The chart's stylesheet (window-chores.css), linked once: the chart and the inbox's rows wait for it. */
 export const styles = () => lazySheet(sheetUrl);
@@ -128,23 +129,19 @@ export function unlockWords(unlock) {
   return t('chores.unlock.locked', { name: unlock.name });
 }
 
-/** A kid's screen time under their face (#344): "TV · 25 min left", "TV · after
- *  chores", "TV · done for today". One line a kind they have. */
-export function screenWords(allowances = {}) {
-  return Object.entries(allowances).map(([kind, a]) => {
-    const what = t(`chores.screen.kind.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
-    if (!a.gate_open) return t('chores.screen.after', { what });
-    if (!a.open) return t('chores.screen.up', { what });
-    return t('chores.screen.left', { what, count: a.left });
-  });
-}
-
-/** The chart's longer line: "TV time today: 35 of 60 min used". */
+/** The chart's longer line: "TV time today: 35 of 60 min used", and with a bedtime (#367)
+ *  still to come, "Console time stops at 8:00 PM (bedtime)". */
 export function screenLines(allowances = {}) {
-  return Object.entries(allowances).map(([kind, a]) => t('chores.screen.line', {
-    what: t(`chores.screen.time.${SCREEN_KINDS.has(kind) ? kind : 'other'}`),
-    used: Math.min(a.used, a.allowed), allowed: a.allowed,
-  }));
+  return Object.entries(allowances).flatMap(([kind, a]) => {
+    const what = t(`chores.screen.time.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
+    const line = t('chores.screen.line', { what, used: Math.min(a.used, a.allowed), allowed: a.allowed });
+    if (!a.bedtime || a.bedtime_up) return [line];
+    // When it ends: bedtime, or later when a grown-up added minutes after it.
+    const ends = a.ends_at ? new Date(a.ends_at) : null;
+    const [h, m] = a.bedtime.split(':').map(Number);
+    const at = ends && !Number.isNaN(ends.getTime()) ? ends : new Date(2000, 0, 1, h, m);
+    return [line, t('chores.screen.until', { what, time: formatTime(at) })];
+  });
 }
 
 /** What a grown-up adds from the chart in one go (#364): "TV · +15 min". */
@@ -155,8 +152,6 @@ export function screenKind(kind, long = false) {
   return t(`chores.screen.${long ? 'time' : 'kind'}.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
 }
 
-/** The kinds of screen time the chart has words for (backend allowance/model.py KINDS). */
-const SCREEN_KINDS = new Set(['tv', 'console', 'internet']);
 
 /** "3 more to go", or that the goal is reached and waits for a grown-up. */
 export function goalWords(goal) {
@@ -883,6 +878,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       streakNote(person.streak) ? el('p', { class: 'hd-chores__streak-note', text: streakNote(person.streak) }) : null,
       walletLine(person),
       ...screenLines(person.allowances).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
+      ...countingLines(view, person.id).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
       moreChips(person),
       goalBlock(person),
       chores ? label('Today') : null,

@@ -157,4 +157,48 @@ class KidTimeLogicTest {
         assertTrue(KidTimeLogic.cachedIsNewer(at, info().copy(at_ms = 3_000)))
         assertTrue(KidTimeLogic.cachedIsNewer(null, info()))
     }
+
+    /** #367: bedtime ends the TV's time whatever is left, on this TV's own clock too. */
+    @Test fun bedtimeStopsTheTimeLeftEvenOffline() {
+        val at = 1_800_000_000_000L
+        val bed = robin.copy(ends_ms = at + 120_000)
+        assertEquals(120, KidTimeLogic.leftSeconds(bed, 0, 0, at))
+        assertEquals(0, KidTimeLogic.leftSeconds(bed, 0, 0, at + 200_000))
+        // no bedtime, or no clock: the minutes alone
+        assertEquals(600, KidTimeLogic.leftSeconds(robin, 0, 0, at))
+        assertEquals(600, KidTimeLogic.leftSeconds(bed, 0, 0))
+        assertEquals("left", KidTimeLogic.state(bed, at))
+        assertEquals("bedtime", KidTimeLogic.state(bed, at + 120_000))
+        assertEquals("bedtime", KidTimeLogic.state(robin.copy(bedtime_up = true), at))
+        assertTrue(KidTimeLogic.bedtime(bed, at + 120_000))
+        assertFalse(KidTimeLogic.bedtime(robin, at))
+    }
+
+    @Test fun aKidsConsoleTimeComesInTheBlock() {
+        val b = json.decodeFromString<Bundle>("""{"kid_time": {"on": true, "people": [{"id": "local_robin", "limited": true,
+            "ends_ms": 5, "bedtime_up": false, "console": {"open": true}}, {"id": "local_sky"}]}}""")
+        val people = b.kid_time!!.people
+        assertEquals(5L, people[0].ends_ms)
+        assertTrue(people[0].console!!.open)
+        assertNull(people[1].console)
+    }
+
+    /** #367: a TV whose clock is wrong still stops at the server's bedtime. */
+    @Test fun bedtimeGoesByTheServersClockNotTheTvs() {
+        val server = 1_800_000_000_000L
+        val bed = robin.copy(ends_ms = server + 120_000)
+        // This TV's clock is ten minutes slow: on its own it would give ten minutes too many.
+        val local = server - 600_000
+        val skew = KidTimeLogic.skew(info(kid = bed).copy(at_ms = server), local)
+        assertEquals(600_000L, skew)
+        assertEquals(120, KidTimeLogic.leftSeconds(bed, 0, 0, KidTimeLogic.serverNow(local, skew)))
+        assertEquals(0, KidTimeLogic.leftSeconds(bed, 0, 0, KidTimeLogic.serverNow(local + 120_000, skew)))
+        assertEquals("bedtime", KidTimeLogic.state(bed, KidTimeLogic.serverNow(local + 120_000, skew)))
+        // No stamp: no correction.
+        assertEquals(0L, KidTimeLogic.skew(info(kid = bed), local))
+        assertEquals(0L, KidTimeLogic.skew(null, local))
+        // Kept across a restart.
+        val saved = json.decodeFromString(KidTimeSaved.serializer(), json.encodeToString(KidTimeSaved.serializer(), KidTimeSaved(skew_ms = skew)))
+        assertEquals(skew, saved.skew_ms)
+    }
 }

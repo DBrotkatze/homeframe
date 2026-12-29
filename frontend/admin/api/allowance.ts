@@ -14,6 +14,8 @@ export interface Allowance {
   /** Saturday's and Sunday's, when they differ; null: the same as every day. */
   weekend_minutes: number | null;
   chores_first: boolean;
+  /** Bedtime (#367): "HH:MM", after which the kind is over for the day; null: none. */
+  bedtime?: string | null;
   active: boolean;
 }
 
@@ -52,7 +54,8 @@ export interface Console {
   room: string;
   /** Who plays it unless someone picks another on the chore chart; '' nobody. */
   player: string;
-  action: 'none' | 'turn_off' | 'script';
+  /** limit (#367): the console's own parental controls' "Max screentime today" set to 0. */
+  action: 'none' | 'turn_off' | 'script' | 'limit';
   action_entity: string;
   active: boolean;
 }

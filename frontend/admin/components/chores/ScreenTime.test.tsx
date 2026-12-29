@@ -34,7 +34,7 @@ vi.mock('../EntityPicker', () => ({
 
 import { registerCatalog } from '../../../src/core/i18n.js';
 import adminWords from '../../../src/i18n/en/admin';
-import { appsOf, minutesWords, ScreenTime } from './ScreenTime';
+import { appsOf, bedtimeWords, minutesWords, ScreenTime } from './ScreenTime';
 import { consoleId } from './Consoles';
 
 registerCatalog('en', adminWords);
@@ -203,5 +203,30 @@ describe('consoles (#341)', () => {
     expect(row.textContent).toContain('Robin');
     expect(row.textContent).toContain('Only the heads-up');
     await waitFor(() => expect(row.textContent).toContain('Den room'));
+  });
+
+  it("gives a kid's console time a bedtime and shows it (#367)", async () => {
+    render(<ScreenTime version={0} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add console time' }));
+    fireEvent.change(screen.getByLabelText(/Console a day/), { target: { value: '40' } });
+    fireEvent.change(screen.getAllByLabelText(/^Bedtime/).at(-1)!, { target: { value: '20:00' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
+    await waitFor(() => expect(mocks.saveRule).toHaveBeenCalledWith({ person: 'local_robin', kind: 'console', daily_minutes: 40,
+      weekend_minutes: null, chores_first: false, bedtime: '20:00', active: true }));
+    expect(bedtimeWords('20:00')).toMatch(/^ · Bedtime 8:00\sPM$/);
+    expect(bedtimeWords(null)).toBe('');
+  });
+
+  it("uses a Switch's own parental controls at the end (#367)", async () => {
+    render(<ScreenTime version={0} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a console' }));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'PS5' } });
+    fireEvent.change(screen.getByLabelText('Entity'), { target: { value: 'media_player.ps5' } });
+    fireEvent.change(screen.getByLabelText(/When time's up/), { target: { value: 'limit' } });
+    expect(screen.getByText(/Nintendo Switch Parental Controls/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Max screentime today'), { target: { value: 'number.switch_max_screentime_today' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
+    await waitFor(() => expect(mocks.saveConsoles).toHaveBeenCalledWith([expect.objectContaining({
+      action: 'limit', action_entity: 'number.switch_max_screentime_today' })]));
   });
 });

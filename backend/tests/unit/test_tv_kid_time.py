@@ -256,3 +256,26 @@ def test_time_counted_offline_over_midnight_goes_to_its_own_day(house) -> None:
     assert ask(house, op="used", person=ROBIN, seconds=60, day="2026-11-09")["ok"] is True
     assert kid(house.service.block_for("den"), ROBIN)["used_s"] == 360
     assert ask(house, op="used", person=ROBIN, seconds=60, day="yesterday")["code"] == "bad_day"
+
+
+def test_bedtime_and_console_time_come_in_the_block(house) -> None:
+    """#367: when the TV's time ends at bedtime, and a grown-up's console minutes here."""
+    house.ctx._allowance.save_rule(Allowance(  # noqa: SLF001
+        person=ROBIN, kind="tv", daily_minutes=30, bedtime="16:10"))
+    house.ctx._allowance.save_rule(Allowance(  # noqa: SLF001
+        person=ROBIN, kind="console", daily_minutes=20))
+    robin = kid(house.service.block_for("den"), ROBIN)
+    assert robin["left_s"] == 600
+    assert robin["ends_ms"] == int(house.clock.at.replace(minute=10).timestamp() * 1000)
+    assert (robin["bedtime_up"], robin["console"]) == (False, {"open": True})
+    sky = kid(house.service.block_for("den"), SKY)
+    assert (sky["ends_ms"], "console" in sky) == (0, False)
+    assert ask(house, op="more", person=ROBIN, minutes=15, kind="console", pin=PIN)["ok"] is True
+    day = house.ctx._allowance.state(ROBIN, "console")  # noqa: SLF001
+    assert day["allowed"] == 35
+    assert house.audit[-1]["detail"]["kind"] == "console"
+    # Only a kind the TV knows, and one the kid has.
+    assert ask(house, op="more", person=ROBIN, minutes=15, kind="internet", pin=PIN)["code"] == (
+        "bad_kind")
+    assert ask(house, op="more", person=SKY, minutes=15, kind="console", pin=PIN)["code"] == (
+        "no_allowance")

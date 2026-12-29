@@ -35,9 +35,10 @@ import kotlinx.coroutines.delay
 
 /** What a kid's face says beside their name. */
 @Composable
-fun kidStateWords(kid: KidDay, leftS: Long?): String = when (KidTimeLogic.state(kid)) {
+fun kidStateWords(kid: KidDay, leftS: Long?): String = when (KidTimeLogic.state(kid, KidTime.serverNow())) {
     "free" -> stringResource(R.string.kid_time_no_limit)
     "chores" -> stringResource(R.string.kid_time_after_chores)
+    "bedtime" -> stringResource(R.string.kid_time_bedtime)
     "done" -> stringResource(R.string.kid_time_done)
     else -> stringResource(R.string.kid_time_left, KidTimeLogic.minutes(leftS ?: kid.left_s.toLong()))
 }
@@ -90,13 +91,17 @@ fun KidTimeScreen(look: Look, activity: HomeActivity) {
             if (pinFor.isNotEmpty()) {
                 // a kid with their own PIN (#364): theirs, or a grown-up's
                 val picking = pinFor.removePrefix(KID_PIN).takeIf { pinFor.startsWith(KID_PIN) }
+                // a grown-up's minutes more of a kid's console time (#367)
+                val gaming = pinFor.removePrefix(CONSOLE_PIN).takeIf { pinFor.startsWith(CONSOLE_PIN) }
                 val title = picking?.let { id -> stringResource(R.string.kid_time_pin_kid, KidTimeLogic.kid(i, id)?.name ?: "") }
+                    ?: gaming?.let { id -> stringResource(R.string.kid_time_pin_console, KidTimeLogic.MORE.first(), KidTimeLogic.kid(i, id)?.name ?: "") }
                     ?: stringResource(R.string.kid_time_pin)
                 val shownError = if (picking != null && answer?.second == "pin_wrong") stringResource(R.string.kid_time_pin_wrong_kid) else error
                 PinPad(look, shownError, first, title) { pin ->
                     val person = kid?.id ?: ""
                     sent(when {
                         picking != null -> KidTime.pick(picking, pin)
+                        gaming != null -> KidTime.more(gaming, KidTimeLogic.MORE.first(), pin, "console")
                         pinFor == "adult" -> KidTime.pick(KidTimeLogic.ADULT, pin)
                         pinFor == "gate" -> KidTime.openGate(person, pin)
                         else -> KidTime.more(person, pinFor.toIntOrNull() ?: 15, pin)
@@ -107,9 +112,11 @@ fun KidTimeScreen(look: Look, activity: HomeActivity) {
             val shown = if (kid == null) null else why
             when (shown) {
                 KidVerdict.TIME_UP -> {
-                    T(stringResource(R.string.kid_time_up_title, kid!!.name), 40, look.text, FontWeight.Medium, maxLines = 2)
+                    val bed = KidTimeLogic.bedtime(kid!!, KidTime.serverNow())
+                    T(stringResource(if (bed) R.string.kid_time_bedtime_title else R.string.kid_time_up_title, kid.name),
+                        40, look.text, FontWeight.Medium, maxLines = 2)
                     Spacer(Modifier.height(10.dp))
-                    T(stringResource(R.string.kid_time_up_body), 24, look.sub, maxLines = 3)
+                    T(stringResource(if (bed) R.string.kid_time_bedtime_body else R.string.kid_time_up_body), 24, look.sub, maxLines = 3)
                     Spacer(Modifier.height(26.dp))
                     T(stringResource(R.string.kid_time_more), 22, look.sub)
                     Spacer(Modifier.height(12.dp))
@@ -156,6 +163,20 @@ fun KidTimeScreen(look: Look, activity: HomeActivity) {
                         }
                     }
                     if (!i.pin) { Spacer(Modifier.height(14.dp)); T(stringResource(R.string.kid_time_pin_none), 20, look.sub, maxLines = 2) }
+                    // A grown-up adds console time here too (#367): a kid's "+15" a kid with console time.
+                    val gamers = i.people.filter { it.console != null }.take(8)
+                    if (i.pin && gamers.isNotEmpty()) {
+                        Spacer(Modifier.height(22.dp))
+                        T(stringResource(R.string.kid_time_console), 22, look.sub)
+                        Spacer(Modifier.height(12.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            gamers.forEach { one ->
+                                HeroButton(stringResource(R.string.kid_time_console_more, one.name, KidTimeLogic.MORE.first()), look) {
+                                    pinFor = CONSOLE_PIN + one.id
+                                }
+                            }
+                        }
+                    }
                 }
             }
             if (shown != null && shown != KidVerdict.WHO) {
@@ -170,6 +191,8 @@ fun KidTimeScreen(look: Look, activity: HomeActivity) {
 
 /** The PIN pad's `pinFor` for picking a kid who has a PIN: this, then their id. */
 private const val KID_PIN = "kid:"
+/** The PIN pad's `pinFor` for a grown-up's console minutes (#367): this, then the kid's id. */
+private const val CONSOLE_PIN = "console:"
 
 /** A kid's face on the picker (#364): their People photo in a ring of their color; the color
  *  alone while there is none, or it doesn't load. */

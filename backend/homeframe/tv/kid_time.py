@@ -31,7 +31,9 @@ The socket (tv_api.py), a TV to the server:
     {type: kid_time, op: used, person, seconds, day?}  time counted since the last
                                                  report, on that local day (a TV
                                                  offline over midnight splits it)
-    {type: kid_time, op: more, person, minutes, pin}   a grown-up adds time now
+    {type: kid_time, op: more, person, minutes, pin, kind?}  a grown-up adds time
+                                                 now: TV time, or with kind
+                                                 "console" console time (#367)
     {type: kid_time, op: gate, person, pin}      a grown-up opens "chores first" today
 
 and back: {type: kid_time_result, op, ok, code?} for each, and
@@ -63,6 +65,9 @@ from homeframe.tv.pubsub import hub
 log = get_logger(__name__)
 
 KIND = "tv"
+#: Console time (#341): a grown-up can add it on a TV too (#367).
+CONSOLE = "console"
+MORE_KINDS = (KIND, CONSOLE)
 SETUP_ID = "tv_time"
 #: The kids' picker PINs, hashed (Argon2, as an account's PIN): a record of its
 #: own, so the admin's TV setup never reads or writes them.
@@ -83,6 +88,18 @@ PIN_LIMITER = RateLimiter(max_events=5, window_seconds=300)
 
 #: A local day as the TV sends it.
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _epoch_ms(moment: Any) -> int:
+    """An ISO time as milliseconds since 1970, or 0."""
+    if not moment:
+        return 0
+    try:
+        from datetime import datetime
+
+        return int(datetime.fromisoformat(str(moment)).timestamp() * 1000)
+    except ValueError:
+        return 0
 
 
 def _photo_path(kid: Any) -> str:
@@ -292,6 +309,7 @@ class KidTime:
 
         people = []
         pins = self.kid_pins()
+        consoles = set(self.ledger.people_of(CONSOLE))
         for kid in self._kids():
             day = self.ledger.state(kid.id, KIND)
             apps = setup.apps.get(kid.id) or KidApps()
@@ -309,7 +327,13 @@ class KidTime:
                 "allowed": int(day.get("allowed") or 0),
                 "used_s": int(day.get("used_s") or 0),
                 "left_s": int(day.get("left_s") or 0),
+                # Bedtime (#367): when today's TV time ends whatever is left, on
+                # the server's clock (0: no bedtime). The TV stops there on its own.
+                "ends_ms": _epoch_ms(day.get("ends_at")),
+                "bedtime_up": bool(day.get("bedtime_up")),
                 "blocked": apps.blocked, "free": apps.free,
+                # Their console time (#341), for a grown-up's "+15" here (#367).
+                **({"console": self._console_day(kid.id)} if kid.id in consoles else {}),
             })
         return {
             "on": True,
@@ -422,10 +446,17 @@ class KidTime:
             minutes = msg.get("minutes")
             if not isinstance(minutes, int) or not 1 <= minutes <= MOST_MORE:
                 raise KidTimeError("bad_minutes")
+            kind = str(msg.get("kind") or KIND)
+            if kind not in MORE_KINDS:
+                raise KidTimeError("bad_kind")
+            if kind != KIND and self.ledger.setup().rule(person, kind) is None:
+                raise KidTimeError("no_allowance")
             adult = await self._adult(tv_id, msg.get("pin"))
-            await asyncio.to_thread(self.ledger.grant, person, KIND, minutes, source="override",
-                                    by=by, approved_by=adult, label="More TV time")
-            self._audit(adult, "tv_time.more", person, {"minutes": minutes, "tv": tv_id})
+            label = "More TV time" if kind == KIND else "More console time"
+            await asyncio.to_thread(self.ledger.grant, person, kind, minutes, source="override",
+                                    by=by, approved_by=adult, label=label)
+            self._audit(adult, "tv_time.more", person,
+                        {"minutes": minutes, "tv": tv_id, "kind": kind})
         elif op == "gate":
             person = self._kid(msg.get("person"))
             adult = await self._adult(tv_id, msg.get("pin"))
@@ -433,6 +464,12 @@ class KidTime:
             self._audit(adult, "tv_time.gate", person, {"tv": tv_id})
         else:
             raise KidTimeError("unknown_op")
+
+    def _console_day(self, person: str) -> dict[str, Any]:
+        """Only what changes now and then, never the seconds: a console's
+        counting must not send every TV a block every few seconds."""
+        day = self.ledger.state(person, CONSOLE)
+        return {"open": bool(day.get("open", True))}
 
     def _audit(self, actor: str, action: str, target: str, detail: dict[str, Any]) -> None:
         audit = getattr(self._ctx, "audit", None)
@@ -474,8 +511,11 @@ class KidTime:
         await tvs.push_config(tv_id)
 
     def push(self, _person: str | None = None, kind: str | None = None) -> None:
-        """The ledger's listener: a TV kind changed (or a gate may have moved)."""
-        if kind not in (None, KIND) or self._pending:
+        """The ledger's listener: a TV or console kind changed (or a gate may
+        have moved). Console time is in the block for the "+15" (#367), without
+        its seconds, so a console counting sends nothing: `send` skips a
+        block that is the same."""
+        if kind not in (None, *MORE_KINDS) or self._pending:
             return
         self._pending = True
         self._schedule(self._send_all())

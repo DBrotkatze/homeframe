@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 import { runtimeCssFiles } from '../../tools/runtime-css.mjs';
 
-import { choresFor, eventLine, isPhoneFace, PHONE_SECTIONS, phoneCameras, phoneLayout, phoneLeave, quickTiles, roomSummary, whoIsHome } from './window-phone.js';
+import { choresFor, eventLine, screenFor, isPhoneFace, PHONE_SECTIONS, phoneCameras, phoneLayout, phoneLeave, quickTiles, roomSummary, whoIsHome } from './window-phone.js';
 import { miniSource, PAUSED_KEEP_MS } from './window-phone-player.js';
 
 
@@ -52,6 +52,17 @@ describe('the phone face', () => {
     expect(choresFor(view, 'person_sam').map((c) => c.id)).toEqual(['a', 'c']);
     expect(choresFor(view, null)).toEqual([]);
     expect(choresFor(null, 'person_sam')).toEqual([]);
+  });
+
+  it("puts a kid's screen time and what is counting on their own phone (#367)", () => {
+    const view = {
+      people: [{ id: 'local_robin', chores: [], allowances: { console: { allowed: 60, used: 35, left: 25, open: true, gate_open: true } } },
+        { id: 'local_sam', chores: [] }],
+      consoles: [{ id: 'ps5', name: 'PS5', on: true, player: 'local_robin' }],
+    };
+    expect(screenFor(view, 'local_robin')).toEqual(['Console · 25 min left', 'Counting now: PS5']);
+    expect(screenFor(view, 'local_sam')).toEqual([]);
+    expect(screenFor(null, 'local_robin')).toEqual([]);
   });
 
   it('orders the cameras as the phone says, with the board’s labels', () => {

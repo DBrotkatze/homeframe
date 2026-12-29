@@ -37,6 +37,8 @@ object KidTime {
     /** Time counted and not sent yet, in ms by the TV's local day (#364: offline over midnight). */
     private var unreported: Map<String, Long> = emptyMap()
     private var unconfirmedS = 0L
+    /** The server's clock less this TV's (#367): bedtime is the server's time, not this TV's. */
+    @Volatile private var skewMs = 0L
     private var lastSave = 0L
     private var lastTick = 0L
     private var lastReport = 0L
@@ -55,23 +57,26 @@ object KidTime {
         info.value = saved.info?.takeIf { it.on }
         unreported = saved.unreported
         unconfirmedS = saved.unconfirmed_s
+        skewMs = saved.skew_ms
     }
 
     /** The config: [cached] is the one kept from before a restart, taken only when it is newer. */
     fun onBundle(b: Bundle, cached: Boolean = false) {
         if (cached && !KidTimeLogic.cachedIsNewer(info.value, b.kid_time)) return
-        set(b.kid_time)
+        set(b.kid_time, live = !cached)
     }
 
     /** A `kid_time` message from the server: the same block as the config's. */
-    fun onMessage(obj: JsonObject) = set(runCatching { json.decodeFromJsonElement(KidTimeInfo.serializer(), obj) }.getOrNull())
+    fun onMessage(obj: JsonObject) = set(runCatching { json.decodeFromJsonElement(KidTimeInfo.serializer(), obj) }.getOrNull(), live = true)
 
     fun onResult(obj: JsonObject) {
         val ok = obj["ok"]?.jsonPrimitive?.booleanOrNull == true
         answer.value = (obj["op"]?.jsonPrimitive?.contentOrNull ?: "") to (if (ok) "" else obj["code"]?.jsonPrimitive?.contentOrNull ?: "failed")
     }
 
-    @Synchronized private fun set(next: KidTimeInfo?) {
+    /** [live]: straight from the server, so its stamp says how far off this TV's clock is. */
+    @Synchronized private fun set(next: KidTimeInfo?, live: Boolean = false) {
+        if (live && next != null && next.at_ms > 0) skewMs = KidTimeLogic.skew(next, System.currentTimeMillis())
         // Somebody else watching now: what was counted is the one before's, sent as theirs.
         val before = info.value
         if (before != null && before.viewer != next?.viewer) {
@@ -89,14 +94,18 @@ object KidTime {
         val now = System.currentTimeMillis()
         if (!force && now - lastSave < SAVE_EVERY_MS) return
         lastSave = now
-        Prefs.kidTime = json.encodeToString(KidTimeSaved.serializer(), KidTimeSaved(info.value, unreported, unconfirmedS))
+        Prefs.kidTime = json.encodeToString(KidTimeSaved.serializer(), KidTimeSaved(info.value, unreported, unconfirmedS, skewMs))
     }
 
     /** The viewer's seconds left now, on this TV's clock; null with nobody limited watching. */
     @Synchronized fun leftS(i: KidTimeInfo? = info.value): Long? {
         val kid = KidTimeLogic.kid(i, i?.viewer ?: "")?.takeIf { it.limited } ?: return null
-        return KidTimeLogic.leftSeconds(kid, unconfirmedS, KidTimeLogic.unreportedSince(unreported, i?.day ?: ""))
+        return KidTimeLogic.leftSeconds(kid, unconfirmedS, KidTimeLogic.unreportedSince(unreported, i?.day ?: ""),
+            serverNow())
     }
+
+    /** The server's time now, on this TV's clock corrected by the last measured skew (#367). */
+    fun serverNow(): Long = KidTimeLogic.serverNow(System.currentTimeMillis(), skewMs)
 
     private fun verdict(ctx: Context, app: String): KidVerdict =
         KidTimeLogic.verdict(info.value, app, ctx.packageName, leftS() ?: Long.MAX_VALUE)
@@ -177,8 +186,9 @@ object KidTime {
         put("person", person); if (pin.isNotEmpty()) put("pin", pin)
     })
 
-    fun more(person: String, minutes: Int, pin: String) = send("more", buildJsonObject {
-        put("person", person); put("minutes", minutes); put("pin", pin)
+    /** A grown-up's minutes more: TV time, or with [kind] "console" console time (#367). */
+    fun more(person: String, minutes: Int, pin: String, kind: String = "") = send("more", buildJsonObject {
+        put("person", person); put("minutes", minutes); put("pin", pin); if (kind.isNotEmpty()) put("kind", kind)
     })
 
     fun openGate(person: String, pin: String) = send("gate", buildJsonObject { put("person", person); put("pin", pin) })
