@@ -3,7 +3,9 @@
 **Finding the sensors.** From Home Assistant's entity registry, with nothing to
 set up: a sensor of device class `aqi` (AirNow, WAQI, Google Air Quality,
 AirVisual) or `pm25` (PurpleAir, an IKEA Vindstyrka, an ESPHome sensor) is
-air; `carbon_dioxide` is a room's CO2; one named for pollen is pollen
+air; `carbon_dioxide` is a room's CO2, `humidity` in a room its humidity
+(one outdoors, or in no room, is left out: the weather says that); one named
+for pollen is pollen
 (Google Pollen, Tomorrow.io, Pollen.com); one named for the UV index is UV
 (OpenUV, OpenWeatherMap), and so is the house's weather entity's `uv_index`
 when its service gives one. An air sensor in a Home Assistant area is that
@@ -20,7 +22,15 @@ daylight) are held here; off, they are let go.
 (`GET /api/air/now`), the morning brief's (brief/service.py), and the alert,
 which is opt-in on top of the feature: raised once when the air outside or in
 a room reaches the alert's AQI, cleared when it is back under it by a margin,
-and not raised again until then if somebody dismissed it.
+and not raised again until then if somebody dismissed it. A room's alert goes
+to that room's screens and TVs only; outside's, and one from a sensor in no
+room, to every room (#371).
+
+**The line elsewhere** (#371): the TVs' info card, the e-ink faces, the basic
+view and the ESP32 screens say the most pressing line in their language
+(`line`, air/words.py); the spoken brief says the day's (`brief_words`). A
+kid's screen gets one "outside today" hint in place of the outside lines
+(`outside_today`).
 """
 
 from __future__ import annotations
@@ -42,7 +52,8 @@ log = get_logger(__name__)
 FEATURE = "air_quality"
 TICK_SECONDS = 60.0
 SUN = "sun.sun"
-#: The alert's keys (alerts/house.py), one for outside and one for the rooms.
+#: The alert's keys (alerts/house.py): one for outside, and one for each room
+#: (`air-indoor-<area>`; `air-indoor` for the air inside a sensor in no room).
 ALERT_OUTDOOR = "air-outdoor"
 ALERT_INDOOR = "air-indoor"
 #: An alert clears once the air is this far under its AQI, so a reading that
@@ -99,6 +110,8 @@ def measure_of(
         return "pm25"
     if device_class == "carbon_dioxide" or (unit == "ppm" and "co2" in text):
         return "co2"
+    if device_class == "humidity":
+        return "humidity"
     if device_class:
         # A temperature or a battery named for its pollen sensor is not pollen.
         return None
@@ -175,7 +188,14 @@ def discover(
             found[entity_id] = _sensor(
                 entity_id, measure, info, role, name=str(attributes.get("friendly_name") or "")
             )
-    out = [s for s in found.values() if s is not None and placed.get(s.entity_id) != "off"]
+    out = [
+        s
+        for s in found.values()
+        if s is not None
+        and placed.get(s.entity_id) != "off"
+        # The humidity outside is the weather's: only a room's is a nudge.
+        and not (s.measure == "humidity" and s.outdoor)
+    ]
     if weather and placed.get(weather) != "off":
         # Read whether or not its service gives a UV index: one that does not
         # simply has no reading (and the admin lists it only with one).
@@ -186,7 +206,7 @@ def discover(
 def _sensor(entity_id: str, measure: str, info: Any, role: str | None, *, name: str = "") -> Sensor:
     platform = str(getattr(info, "platform", "") or "")
     area = str(getattr(info, "area_name", "") or "")
-    if role in ("outdoor", "indoor") and measure in ("aqi", "pm25"):
+    if role in ("outdoor", "indoor") and measure in ("aqi", "pm25", "humidity"):
         outdoor = role == "outdoor"
     else:
         outdoor = _outdoors(measure, platform, area)
@@ -197,6 +217,7 @@ def _sensor(entity_id: str, measure: str, info: Any, role: str | None, *, name: 
         name=str(getattr(info, "name", "") or name or ""),
         room="" if outdoor else area,
         platform=platform,
+        area="" if outdoor else str(getattr(info, "area_id", "") or ""),
     )
 
 
@@ -214,6 +235,11 @@ class AirService:
         self._task: asyncio.Task | None = None
         # The alerts raised and not yet back under their AQI, by key.
         self._alerted: set[str] = set()
+        # Told when the lines change (the TVs' configs, tv/server.py).
+        self._listeners: list[Callable[[], Any]] = []
+        self._said: str | None = None
+        # The day's forecast peak UV, as the morning brief last read it: (date, index).
+        self._uv_today: tuple[Any, float] | None = None
 
     # --- lifecycle ------------------------------------------------------------------
 
@@ -347,11 +373,75 @@ class AirService:
         settings = self.settings()
         if not settings.brief:
             return []
+        if uv_today is not None:
+            self._uv_today = (self._clock().date(), float(uv_today))
         if not self._held:
             await self.refresh()
         return levels.notices(
             self.readings(peak=True), settings.limits(), uv_today=uv_today, indoor=False
         )
+
+    def brief_words(self, notices: list[dict[str, Any]]) -> str:
+        """The brief's air in a sentence or two, in the house's language, for
+        its spoken words (brief/words.py `_air`)."""
+        return words.spoken(self._language(), notices)
+
+    def outside_today(self) -> str:
+        """A kid's screen's "outside today" hint (air/levels.py `outside_hint`):
+        the day's, outdoors: the air now, today's pollen, and the day's peak
+        UV (the brief's forecast, today's, or a peak sensor) or the sun now.
+        "" with the feature off or nothing to say."""
+        if not self.on():
+            return ""
+        uv_today = None
+        if self._uv_today is not None and self._uv_today[0] == self._clock().date():
+            uv_today = self._uv_today[1]
+        said = levels.notices(
+            self.readings(peak=True),
+            self.settings().limits(),
+            daylight=self.daylight(),
+            uv_today=uv_today,
+            indoor=False,
+        )
+        return levels.outside_hint(said)
+
+    def lines_now(self) -> list[dict[str, Any]]:
+        """The lines now from the sensors as held (no refresh): [] with the feature off."""
+        if not self.on():
+            return []
+        return levels.notices(self.readings(), self.settings().limits(), daylight=self.daylight())
+
+    def line(self, tag: str | None) -> dict[str, Any] | None:
+        """The most pressing line now, in `tag`'s language (air/words.py
+        `line`): `{"text", "kind"}` for a TV's info card, an e-ink face, the
+        basic view and an ESP32 screen; None with nothing to say."""
+        for notice in self.lines_now():
+            text = words.line(tag, notice)
+            if text:
+                return {"text": text, "kind": notice["kind"]}
+        return None
+
+    def on_change(self, listener: Callable[[], Any]) -> None:
+        """`listener()` when the lines change (checked each tick)."""
+        self._listeners.append(listener)
+
+    async def _tell(self) -> None:
+        # By what the lines say, not their numbers: a PM2.5 sensor moves every
+        # minute, and every TV is sent its config again on a change.
+        said = repr([(n.get("kind"), n.get("band"), n.get("room")) for n in self.lines_now()])
+        if said == self._said:
+            return
+        first = self._said is None
+        self._said = said
+        if first:
+            return
+        for listener in list(self._listeners):
+            try:
+                result = listener()
+                if asyncio.iscoroutine(result):
+                    await result
+            except Exception:  # noqa: BLE001 - one listener must not stop the rest
+                log.exception("air_listener_failed")
 
     def overview(self) -> dict[str, Any]:
         """The admin's page: the settings, every sensor with its reading, and the lines now."""
@@ -406,25 +496,33 @@ class AirService:
             return "en-US"
 
     async def tick(self) -> None:
+        await self._tell()
         house = getattr(self._ctx, "house", None)
         if house is None:
             return
         settings = self.settings()
         armed = settings.alert and self.on()
-        readings = self.readings() if armed else []
-        outside = max(
-            (r for r in readings if r.sensor.measure in ("aqi", "pm25") and r.sensor.outdoor),
-            key=lambda r: r.value,
-            default=None,
-        )
-        inside = max(
-            (r for r in readings if r.sensor.measure in ("aqi", "pm25") and not r.sensor.outdoor),
-            key=lambda r: r.value,
-            default=None,
-        )
+        readings = [
+            r for r in (self.readings() if armed else []) if r.sensor.measure in ("aqi", "pm25")
+        ]
+        # The worst reading outside, and in each room (by its area; "" for a
+        # sensor in no room, which is the house's).
+        worst: dict[str, Reading] = {}
+        for reading in readings:
+            key = (
+                ALERT_OUTDOOR
+                if reading.sensor.outdoor
+                else f"{ALERT_INDOOR}-{reading.sensor.area}"
+                if reading.sensor.area
+                else ALERT_INDOOR
+            )
+            if key not in worst or reading.value > worst[key].value:
+                worst[key] = reading
         tag = self._language()
+        outside = worst.get(ALERT_OUTDOOR)
         bad_outside = outside is not None and outside.value >= settings.alert_from
-        for key, reading in ((ALERT_OUTDOOR, outside), (ALERT_INDOOR, inside)):
+        for key in sorted(self._alerted | set(worst)):
+            reading = worst.get(key)
             value = reading.value if reading is not None else None
             if key in self._alerted:
                 if value is None or value < settings.alert_from - ALERT_MARGIN:
@@ -432,23 +530,29 @@ class AirService:
                     if key in getattr(house, "alerts", {}):
                         await house.dismiss(key, caller="air")
                 continue
-            if value is None or value < settings.alert_from:
+            if reading is None or value is None or value < settings.alert_from:
                 continue
             aqi = round(value)
+            rooms: list[str] = ["all"]
             if key == ALERT_OUTDOOR:
                 title = words.word(tag, "outdoor_title")
                 message = words.word(tag, "outdoor_message", aqi=aqi)
             else:
-                room = reading.sensor.room if reading is not None else ""
+                room = reading.sensor.room
                 title = (
                     words.word(tag, "indoor_title", room=room)
                     if room
                     else words.word(tag, "indoor_title_house")
                 )
                 message = words.word(tag, "indoor_shut" if bad_outside else "indoor_open", aqi=aqi)
-            house.raise_alert(key=key, title=title, message=message, kind="info", severity="warn")
+                if reading.sensor.area:
+                    # The room's own screens and TVs, not the whole house's.
+                    rooms = [reading.sensor.area.lower()]
+            house.raise_alert(
+                key=key, title=title, message=message, kind="info", severity="warn", rooms=rooms
+            )
             self._alerted.add(key)
-            log.info("air_alert_raised", key=key, aqi=aqi)
+            log.info("air_alert_raised", key=key, aqi=aqi, rooms=rooms)
 
 
 def air_of(ctx: Any) -> AirService:

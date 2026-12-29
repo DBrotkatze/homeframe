@@ -532,9 +532,9 @@ Pick the weekday the trash goes out, with recycling every week or every other we
 
 ### Air quality, pollen and UV (`air_quality`)
 
-A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
+A calm line on the screens only when it matters (bad air, high pollen, strong sun, a stuffy, damp or dry room), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
 
-- **Tier:** Optional · **Shows on:** wall, tablet
+- **Tier:** Optional · **Shows on:** wall, tablet, phone, tv
 - **Without Home Assistant:** Needs Home Assistant
 - **Beta:** Built and unit-tested; not yet run in a real house. The screens say when the air outside or in a room is bad, the pollen is high or the UV is strong, from your Home Assistant sensors, and the morning brief says the day's. Sensors named in unusual ways may not be found; add them by hand. Report anything odd on GitHub.
 - **Turn it on:** Settings → Calendars & weather → Air, pollen and UV

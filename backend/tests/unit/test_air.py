@@ -424,3 +424,308 @@ def test_the_alert_words_in_each_language() -> None:
     assert words.word("de-AT", "outdoor_message", aqi=160).startswith("Luftqualitätsindex 160")
     assert words.word("fr-FR", "indoor_title", room="Cuisine") == "Cuisine: the air is poor"
     assert set(words.WORDS["de"]) == set(words.WORDS["en"]) == set(words.WORDS["ar"])
+
+
+# --- the leftovers (#371) ---------------------------------------------------------------------
+
+
+def test_the_words_have_every_key_in_every_language() -> None:
+    for lang in ("de", "ar", "ja", "zh", "zh-Hant"):
+        assert set(words.WORDS[lang]) == set(words.WORDS["en"]), lang
+        assert all(words.WORDS[lang].values()), lang
+    assert words.word("zh-TW", "indoor_title_house") == "室內空氣差"
+    assert words.word("zh-CN", "indoor_title_house") == "室内空气差"
+    assert words.word("ja-JP", "outdoor_title") == "外の空気が不健康です"
+
+
+def test_a_damp_or_dry_room_is_nudged_and_the_limits_move_it() -> None:
+    readings = [
+        _r("sensor.bath_humidity", "humidity", 72, outdoor=False, room="Bathroom"),
+        _r("sensor.office_humidity", "humidity", 44, outdoor=False, room="Office"),
+        _r("sensor.bedroom_humidity", "humidity", 24, outdoor=False, room="Bedroom"),
+    ]
+    assert levels.notices(readings, Limits()) == [
+        {"kind": "damp", "humidity": 72, "room": "Bathroom"},
+        {"kind": "dry", "humidity": 24, "room": "Bedroom"},
+    ]
+    assert levels.notices(readings, Limits(dry=20, damp=75)) == []
+    assert levels.notices(readings, AirSettings(humidity=False).limits()) == []
+    # No window while the air outside is bad; the humidifier still helps.
+    bad = [*readings, _r("sensor.aqi", "aqi", 160)]
+    assert [n["kind"] for n in levels.notices(bad, Limits())] == ["outdoor", "dry"]
+    # The brief is for the day: no rooms.
+    assert levels.notices(readings, Limits(), indoor=False) == []
+    assert levels.read(Sensor("sensor.h", "humidity", False), {"state": "140"}) is None
+
+
+def test_humidity_is_found_only_in_a_room() -> None:
+    house = [
+        Info("sensor.bath_humidity", "Bathroom humidity", "humidity", "%", area_name="Bathroom"),
+        Info("sensor.yard_humidity", "Yard humidity", "humidity", "%", area_name="Back yard"),
+        Info("sensor.station_humidity", "Weather station humidity", "humidity", "%"),
+        Info("sensor.met_humidity", "Humidity", "humidity", "%", platform="met", area_name="Hall"),
+    ]
+    found = {s.entity_id: s for s in service.discover(house)}
+    assert set(found) == {"sensor.bath_humidity"}
+    assert (found["sensor.bath_humidity"].measure, found["sensor.bath_humidity"].room) == (
+        "humidity",
+        "Bathroom",
+    )
+    # Placed in a room by hand, one in no area counts there.
+    placed = service.discover(house, placed={"sensor.station_humidity": "indoor"})
+    assert "sensor.station_humidity" in {s.entity_id for s in placed}
+
+
+@pytest.mark.parametrize(
+    ("notices", "hint"),
+    [
+        ([], ""),
+        ([{"kind": "indoor", "aqi": 160}, {"kind": "stuffy"}], ""),
+        ([{"kind": "uv", "band": "high"}, {"kind": "pollen", "band": "high"}], "sun"),
+        ([{"kind": "pollen", "band": "high"}], "pollen"),
+        ([{"kind": "outdoor", "aqi": 120}, {"kind": "uv", "band": "high"}], "inside"),
+    ],
+)
+def test_a_kids_outside_today_hint(notices: list[dict[str, Any]], hint: str) -> None:
+    assert levels.outside_hint(notices) == hint
+
+
+@pytest.mark.parametrize(
+    ("tag", "notice", "text"),
+    [
+        ("en-US", {"kind": "outdoor", "band": "unhealthy", "aqi": 162},
+         "Air unhealthy, keep windows shut · AQI 162"),
+        ("en-US", {"kind": "indoor", "aqi": 154, "room": "Kitchen"}, "Kitchen: air poor · AQI 154"),
+        ("en-US", {"kind": "stuffy", "room": ""}, "Stuffy inside, open a window"),
+        ("en-US", {"kind": "damp", "humidity": 68, "room": "Bathroom"},
+         "Bathroom: damp (68%), open a window"),
+        ("en-US", {"kind": "dry", "humidity": 24}, "Dry air inside (24%), run a humidifier"),
+        ("en-US", {"kind": "pollen", "band": "high", "pollen": "grass"}, "Grass pollen high today"),
+        ("en-US", {"kind": "pollen", "band": "very_high", "pollen": ""}, "Pollen very high today"),
+        ("en-US", {"kind": "uv", "band": "high", "uv": 7}, "UV high (7), wear sunscreen"),
+        ("en-US", {"kind": "uv", "band": "low", "uv": 1}, ""),
+        ("en-US", {"kind": "smoke"}, ""),
+        ("de-DE", {"kind": "pollen", "band": "high", "pollen": "grass"},
+         "Gräserpollen heute stark"),
+        ("de-DE", {"kind": "uv", "band": "very_high", "uv": 9},
+         "UV sehr hoch (9), denk an Sonnencreme"),
+        ("ja-JP", {"kind": "pollen", "band": "high", "pollen": "tree"}, "今日は樹木の花粉が多い"),
+        ("zh-CN", {"kind": "uv", "band": "high", "uv": 7}, "紫外线强（7），请涂防晒"),
+        ("zh-TW", {"kind": "stuffy", "room": "書房"}, "書房：悶，請開窗"),
+    ],
+)
+def test_the_line_in_each_language(tag: str, notice: dict[str, Any], text: str) -> None:
+    assert words.line(tag, notice) == text
+
+
+def test_the_spoken_brief_says_it_without_the_numbers() -> None:
+    day = [
+        {"kind": "pollen", "band": "high", "pollen": "tree"},
+        {"kind": "uv", "band": "high", "uv": 7},
+    ]
+    assert words.spoken("en-US", day) == "Tree pollen high today. UV high, wear sunscreen."
+    assert words.spoken("ja", day) == "今日は樹木の花粉が多い。紫外線強い、日焼け止めを。"
+    assert words.spoken("en-US", []) == ""
+    outside = [{"kind": "outdoor", "band": "unhealthy", "aqi": 160}]
+    assert words.spoken("de-DE", outside) == "Luft ungesund, Fenster zu lassen."
+
+
+def test_a_rooms_alert_goes_to_its_room_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    states = {
+        "sensor.airnow_aqi": {"state": "40"},
+        "sensor.kitchen_pm25": {"state": "80", "attributes": {"unit_of_measurement": "µg/m³"}},
+        "sensor.office_pm25": {"state": "90", "attributes": {"unit_of_measurement": "µg/m³"}},
+        "sensor.hall_pm25": {"state": "5"},
+    }
+    air, ctx = _service(monkeypatch, states, AirSettings(alert=True))
+    monkeypatch.setattr(
+        air,
+        "find",
+        lambda: [
+            Sensor("sensor.airnow_aqi", "aqi", True),
+            Sensor("sensor.kitchen_pm25", "pm25", False, room="Kitchen", area="kitchen"),
+            Sensor("sensor.office_pm25", "pm25", False, room="Office", area="office"),
+            Sensor("sensor.hall_pm25", "pm25", False),
+        ],
+    )
+    asyncio.run(air.refresh())
+    asyncio.run(air.tick())
+    raised = {a["key"]: a for a in ctx.house.raised}
+    assert set(raised) == {"air-indoor-kitchen", "air-indoor-office"}
+    assert raised["air-indoor-kitchen"]["rooms"] == ["kitchen"]
+    assert raised["air-indoor-kitchen"]["title"] == "Kitchen: the air is poor"
+    assert raised["air-indoor-office"]["rooms"] == ["office"]
+    # The kitchen clears; the office stays; a sensor in no room alerts every room.
+    states["sensor.kitchen_pm25"]["state"] = "5"
+    states["sensor.hall_pm25"]["state"] = "100"
+    asyncio.run(air.tick())
+    assert set(ctx.house.alerts) == {"air-indoor-office", "air-indoor"}
+    assert ctx.house.alerts["air-indoor"]["rooms"] == ["all"]
+    assert ctx.house.alerts["air-indoor"]["title"] == "The air inside is poor"
+    # Outside: every room.
+    states["sensor.airnow_aqi"]["state"] = "200"
+    asyncio.run(air.tick())
+    assert ctx.house.alerts["air-outdoor"]["rooms"] == ["all"]
+
+
+def test_the_area_of_a_rooms_sensor_is_kept() -> None:
+    @dataclass
+    class Placed(Info):
+        area_id: str | None = None
+
+    house = [
+        Placed("sensor.kitchen_pm25", "PM2.5", "pm25", "µg/m³", area_name="Kitchen",
+               area_id="kitchen"),
+        Placed("sensor.porch_pm25", "PM2.5", "pm25", "µg/m³", area_name="Porch", area_id="porch"),
+    ]
+    found = {s.entity_id: s for s in service.discover(house)}
+    assert found["sensor.kitchen_pm25"].area == "kitchen"
+    assert found["sensor.porch_pm25"].area == ""  # outdoors: every room
+
+
+def test_the_line_elsewhere_and_the_tvs_told_when_it_changes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    states = {
+        "sensor.airnow_aqi": {"state": "40"},
+        "sensor.kitchen_pm25": {"state": "5"},
+        "sensor.current_uv_index": {"state": "7"},
+        "sensor.max_uv_index": {"state": "8"},
+        "sun.sun": {"state": "above_horizon"},
+    }
+    air, _ctx = _service(monkeypatch, states)
+    told: list[int] = []
+
+    async def tell() -> None:
+        told.append(1)
+
+    air.on_change(tell)
+    asyncio.run(air.refresh())
+    assert air.line("en-US") == {"text": "UV high (7), wear sunscreen", "kind": "uv"}
+    assert air.line("de-DE")["text"] == "UV hoch (7), denk an Sonnencreme"
+    asyncio.run(air.tick())
+    assert told == []  # the first look is no change
+    states["sensor.current_uv_index"]["state"] = "7.4"
+    asyncio.run(air.tick())
+    assert told == []  # the same line, another number
+    states["sensor.airnow_aqi"]["state"] = "170"
+    asyncio.run(air.tick())
+    assert told == [1]
+    assert air.line("en-US")["kind"] == "outdoor"
+    monkeypatch.setattr(air, "on", lambda: False)
+    assert air.line("en-US") is None
+
+
+def test_a_kids_hint_uses_the_days_peak_uv(monkeypatch: pytest.MonkeyPatch) -> None:
+    states = {
+        "sensor.airnow_aqi": {"state": "40"},
+        "sensor.kitchen_pm25": {"state": "5"},
+        "sensor.current_uv_index": {"state": "0.5"},
+        "sensor.max_uv_index": {"state": "2"},
+        "sun.sun": {"state": "above_horizon"},
+    }
+    air, _ctx = _service(monkeypatch, states)
+    asyncio.run(air.refresh())
+    assert air.outside_today() == ""
+    # The morning brief read the forecast's peak: the kid hears it too.
+    asyncio.run(air.for_brief(uv_today=8.0))
+    assert air.outside_today() == "sun"
+    states["sensor.airnow_aqi"]["state"] = "130"
+    assert air.outside_today() == "inside"
+
+
+def test_a_kids_screen_gets_the_hint_in_place_of_the_outside_lines(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    from homeframe.api import air as air_api
+
+    states = {
+        "sensor.airnow_aqi": {"state": "40"},
+        "sensor.kitchen_pm25": {"state": "60", "attributes": {"unit_of_measurement": "µg/m³"}},
+        "sensor.current_uv_index": {"state": "7"},
+        "sensor.max_uv_index": {"state": "8"},
+        "sun.sun": {"state": "above_horizon"},
+    }
+    air, ctx = _service(monkeypatch, states)
+    monkeypatch.setattr(air_api, "air_of", lambda _ctx: air)
+    profiles = {"panel:kids-room": "kid", "panel:kitchen": "adult"}
+
+    class Permissions:
+        def policies_for(self, caller: str) -> list[Any]:
+            if caller == "panel:broken":
+                raise RuntimeError("unreadable")
+            return [SimpleNamespace(profile=profiles[caller])] if caller in profiles else []
+
+    ctx.permissions = Permissions()  # type: ignore[attr-defined]
+
+    def said(panel: str) -> list[dict[str, Any]]:
+        return asyncio.run(air_api.air_now(ctx=ctx, viewer=SimpleNamespace(id=panel)))["air"]
+
+    grown_up = said("kitchen")
+    assert [n["kind"] for n in grown_up] == ["indoor", "uv"]
+    kid = said("kids-room")
+    assert kid == [
+        {"kind": "outside", "hint": "sun"},
+        {"kind": "indoor", "band": "unhealthy", "aqi": 154, "room": "Kitchen"},
+    ]
+    assert [n["kind"] for n in said("broken")] == ["indoor", "uv"]
+    # Nothing to say outside: the hint is there, empty, so the brief's lines stay out too.
+    states["sensor.current_uv_index"]["state"] = "1"
+    states["sensor.max_uv_index"]["state"] = "2"
+    assert said("kids-room")[0] == {"kind": "outside", "hint": ""}
+    monkeypatch.setattr(air, "on", lambda: False)
+    assert said("kids-room") == []
+
+
+def test_the_spoken_brief_says_the_air_after_the_weather() -> None:
+    from homeframe.brief import words as brief_words
+
+    brief = {
+        "weather": {"temperature": 18, "condition": "sunny"},
+        "events": [{"title": "Dentist", "start": "2026-06-01T09:30:00"}],
+        "air": [
+            {"kind": "pollen", "band": "high", "pollen": "tree"},
+            {"kind": "uv", "band": "high", "uv": 7},
+        ],
+    }
+    assert brief_words.facts(brief, ["weather", "events"]) == [
+        "18° and sunny.",
+        "Tree pollen high today. UV high, wear sunscreen.",
+        "Dentist at 9:30.",
+    ]
+    # In the house's language, as the server said it.
+    said = {**brief, "air_said": "Baumpollen heute stark. UV hoch, denk an Sonnencreme."}
+    assert brief_words.facts(said, ["weather"])[1].startswith("Baumpollen")
+    # Not without the weather, and the short voice only for bad air outside.
+    assert brief_words.facts(brief, ["events"]) == ["Dentist at 9:30."]
+    assert brief_words.facts(brief, ["weather"], short=True) == ["18° and sunny."]
+    bad = {**brief, "air": [{"kind": "outdoor", "band": "unhealthy", "aqi": 170}]}
+    assert brief_words.facts(bad, ["weather"], short=True) == [
+        "18° and sunny.",
+        "Air unhealthy, keep windows shut.",
+    ]
+
+
+def test_the_servers_lines_say_the_wall_screens_words() -> None:
+    """The TVs, e-ink and the ESP32 screens say what the walls say (screens.json `air.*`)."""
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3] / "frontend" / "src" / "i18n"
+    if not root.is_dir():
+        pytest.skip("only the backend is here (an installed package)")
+    plain = {
+        "air.stuffy": {"kind": "stuffy"},
+        "air.stuffy.room": {"kind": "stuffy", "room": "{room}"},
+    }
+    for lang, tag in (("en", "en-US"), ("de", "de-DE"), ("ar", "ar"), ("ja", "ja"),
+                      ("zh", "zh-CN"), ("zh-Hant", "zh-TW")):
+        catalog = json.loads((root / lang / "screens.json").read_text())
+        for key, notice in plain.items():
+            assert words.line(tag, notice) == catalog[key], (lang, key)
+        damp = catalog["air.damp.room"].replace("{humidity, number}", "68")
+        assert words.line(tag, {"kind": "damp", "humidity": 68, "room": "{room}"}) == damp, lang
+        indoor = catalog["air.indoor"].replace("{aqi, number}", "154")
+        assert words.line(tag, {"kind": "indoor", "aqi": 154}) == indoor, lang

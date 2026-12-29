@@ -3,7 +3,7 @@
 import { request } from './http';
 
 export type AirRole = 'outdoor' | 'indoor' | 'off';
-export type AirMeasure = 'aqi' | 'pm25' | 'co2' | 'pollen' | 'uv';
+export type AirMeasure = 'aqi' | 'pm25' | 'co2' | 'pollen' | 'uv' | 'humidity';
 
 /** As the server keeps them (backend air/settings.py). */
 export interface AirSettings {
@@ -12,6 +12,10 @@ export interface AirSettings {
   pollen_from: 'moderate' | 'high' | 'very_high';
   uv_from: number;
   co2_from: number;
+  /** A room's humidity as a nudge (#371): dry under `dry_from` %, damp from `damp_from` %. */
+  humidity: boolean;
+  dry_from: number;
+  damp_from: number;
   brief: boolean;
   alert: boolean;
   alert_from: number;
@@ -38,11 +42,12 @@ export interface AirSensor {
 
 /** A line the screens say now (backend air/levels.py `notices`). */
 export interface AirNotice {
-  kind: 'outdoor' | 'indoor' | 'stuffy' | 'pollen' | 'uv';
+  kind: 'outdoor' | 'indoor' | 'stuffy' | 'damp' | 'dry' | 'pollen' | 'uv';
   band?: string;
   aqi?: number;
   uv?: number;
   ppm?: number;
+  humidity?: number;
   pollen?: string;
   room?: string;
 }

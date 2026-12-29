@@ -180,8 +180,28 @@ def _packages(facts: Mapping[str, Any], *, short: bool) -> str | None:
     return (said if isinstance(said, str) and said else brief("en", packages)) or None
 
 
+def _air(facts: Mapping[str, Any], *, short: bool) -> str | None:
+    """Bad air, high pollen or strong sun for the day (air/, #371): "Tree pollen
+    high today. UV high, wear sunscreen.", in the house's language as the
+    server said it (`air_said`, brief/service.py); English from the facts
+    otherwise. Said with the weather, so a brief that says the weather says
+    it; the short voice only when the air outside is bad (its three facts
+    are for the day's plans)."""
+    from homeframe.air.words import spoken
+
+    notices = [n for n in facts.get("air") or [] if isinstance(n, Mapping)]
+    if not notices or (short and not any(n.get("kind") == "outdoor" for n in notices)):
+        return None
+    said = facts.get("air_said")
+    return (said if isinstance(said, str) and said else spoken("en", notices)) or None
+
+
+#: Sections that say more than their own: the weather says the day's air too.
+_WITH = {"weather": ("weather", "air")}
+
 _SAY = {
     "weather": _weather,
+    "air": _air,
     "events": _events,
     "leave_by": _leave,
     "doors": _doors,
@@ -197,10 +217,11 @@ def facts(brief: Mapping[str, Any], sections: Iterable[str], *, short: bool = Fa
     """Each section's sentence, in the brief's order; silent sections left out."""
     out = []
     for section in sections:
-        say = _SAY.get(section)
-        line = say(brief, short=short) if say else None
-        if line:
-            out.append(line)
+        for part in _WITH.get(section, (section,)):
+            say = _SAY.get(part)
+            line = say(brief, short=short) if say else None
+            if line:
+                out.append(line)
     return out
 
 

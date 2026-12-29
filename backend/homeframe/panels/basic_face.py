@@ -21,6 +21,7 @@ Everything is read from where the full screen reads it, and nothing more:
   okwake    the screen's ok-to-wake clock in words (#136, rules/okwake.py): its
             own, or that of the child whose room it is in
   trash     trash day, from the evening before and on the day (#157)
+  air       the most pressing air, pollen or UV line, with the feature on (#371)
   control   a tile is a button only when the board's own scope allows every
             entity of it (models/dashboard.py `control_scope`) and the
             screen's profile permits the call (docs/PERMISSIONS.md): what
@@ -61,6 +62,7 @@ from homeframe.eink.data import (
     _name,
     _number,
     _service,
+    air_for,
     events_from,
     in_screen_units,
     room_name,
@@ -545,6 +547,7 @@ class BasicFaces:
             "events": [],
             "okwake": None,
             "trash": None,
+            "air": None,
             "tiles": [],
             #: The board's named pages (#305): [{name, keys}], the tiles shown on each.
             "pages": [],
@@ -595,6 +598,7 @@ class BasicFaces:
 
         out["okwake"] = self._okwake(panel, now, locale, twelve)
         out["trash"] = trash_for(ctx, now, locale)
+        out["air"] = air_for(ctx, locale)
 
         if board is None:
             out["problem"] = word(locale, "basic_no_board")
