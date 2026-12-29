@@ -82,5 +82,6 @@
   "admin.featureName.network_discovery": "ما وُجد على الشبكة",
   "admin.featureName.house_guide": "دليل المنزل",
   "admin.featureName.sports": "نتائج الرياضة",
-  "admin.featureName.event_leave_by": "موعد المغادرة للأحداث"
+  "admin.featureName.event_leave_by": "موعد المغادرة للأحداث",
+  "admin.featureName.air_quality": "جودة الهواء وحبوب اللقاح والأشعة فوق البنفسجية"
 }

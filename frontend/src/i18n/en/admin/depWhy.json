@@ -69,5 +69,6 @@
   "admin.depWhy.builtin_charge_limit": "Keeps a tablet that is always plugged in from sitting at 100 percent, with nothing extra to buy.",
   "admin.depWhy.eink_device": "A calm picture of the day that runs for weeks on a battery.",
   "admin.depWhy.esp_touch_panel": "A room remote on the wall for the price of a light switch.",
-  "admin.depWhy.waze_route_lookup": "\"Leave in 10 min\" before any calendar event with a place, without a sensor for each place."
+  "admin.depWhy.waze_route_lookup": "\"Leave in 10 min\" before any calendar event with a place, without a sensor for each place.",
+  "admin.depWhy.air_sensors": "A calm line on the screens when the air is bad, the pollen is high or the sun is strong, and a nudge to open or shut the windows."
 }

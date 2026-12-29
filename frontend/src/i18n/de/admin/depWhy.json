@@ -69,5 +69,6 @@
   "admin.depWhy.builtin_charge_limit": "Verhindert, dass ein Tablet, das immer am Strom hängt, bei 100 Prozent bleibt, ohne dass du etwas dazukaufen musst.",
   "admin.depWhy.eink_device": "Ein ruhiges Bild des Tages, das wochenlang mit einer Akkuladung läuft.",
   "admin.depWhy.esp_touch_panel": "Eine Raumfernbedienung an der Wand zum Preis eines Lichtschalters.",
-  "admin.depWhy.waze_route_lookup": "„In 10 Min. losfahren“ vor jedem Termin mit Ort, ohne einen Sensor für jeden Ort."
+  "admin.depWhy.waze_route_lookup": "„In 10 Min. losfahren“ vor jedem Termin mit Ort, ohne einen Sensor für jeden Ort.",
+  "admin.depWhy.air_sensors": "Eine ruhige Zeile auf den Bildschirmen, wenn die Luft schlecht ist, viele Pollen fliegen oder die Sonne stark ist, und ein Hinweis, die Fenster zu öffnen oder zu schließen."
 }

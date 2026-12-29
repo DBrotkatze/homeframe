@@ -82,5 +82,6 @@
   "admin.featureSummary.remote_access": "Öffne deine Boards und die Verwaltung von überall, über HTTPS.",
   "admin.featureSummary.network_discovery": "Home Assistant, Bildschirme und TVs finden Homeframe von selbst und finden es weiter, auch nachdem sich seine Adresse geändert hat.",
   "admin.featureSummary.event_leave_by": "„In 10 Min. losfahren“ an den Wänden, am Gesicht der Person und auf dem Fernseher vor einem Termin mit Ort, aus der Fahrzeit mit dem Verkehr gerade; nur für die, die hingehen.",
-  "admin.featureSummary.guest_wifi": "Eine Gäste-WLAN-Karte mit einem Code, mit dem sich das Handy eines Gastes verbindet, auf Gast-Bildschirmen und den Wand-Bildschirmen und Tablets, die du wählst. Nie auf einem Bildschirm, den du nicht gewählt hast, und nie dein Hauptnetz."
+  "admin.featureSummary.guest_wifi": "Eine Gäste-WLAN-Karte mit einem Code, mit dem sich das Handy eines Gastes verbindet, auf Gast-Bildschirmen und den Wand-Bildschirmen und Tablets, die du wählst. Nie auf einem Bildschirm, den du nicht gewählt hast, und nie dein Hauptnetz.",
+  "admin.featureSummary.air_quality": "Eine ruhige Zeile auf den Bildschirmen, nur wenn es zählt (schlechte Luft, viele Pollen, starke Sonne), der Tag im Morgenbriefing und eine Meldung, die du einschalten kannst, wenn die Luft schlecht wird. Aus, bis du es einschaltest."
 }

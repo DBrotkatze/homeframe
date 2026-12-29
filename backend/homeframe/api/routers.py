@@ -23,6 +23,7 @@ NAMES: tuple[str, ...] = (
     "activity",
     "admin_events",
     "admin_test",
+    "air",
     "alarms",
     "alerts",
     "allowance",

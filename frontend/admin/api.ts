@@ -35,6 +35,7 @@ import { briefsApi } from './api/briefs';
 import { activityApi } from './api/activity';
 import { messagesApi } from './api/messages';
 import { momentsApi } from './api/moments';
+import { airApi } from './api/air';
 import { integrationsApi } from './api/integrations';
 import { themesApi } from './api/themes';
 import { packagesApi } from './api/packages';
@@ -93,6 +94,7 @@ export const api = {
   ...activityApi,
   ...messagesApi,
   ...momentsApi,
+  ...airApi,
   ...integrationsApi,
   ...themesApi,
   ...packagesApi,
@@ -161,6 +163,7 @@ export type {
   ProfileOptions, SceneStatus, SceneWhy, SentenceAutomation, VoiceCategory, VoiceOptions, VoiceTablet, VoiceView,
 } from './api/permissions';
 export type { FoundDoorbell, GuestWifiBody, GuestWifiView, MomentSettings, MomentsOverview, WifiSecurity, WifiWords } from './api/moments';
+export type { AirMeasure, AirNotice, AirOverview, AirRole, AirSensor, AirSettings } from './api/air';
 export type {
   DeliveryPerson, Integration, IntegrationCompat, IntegrationPower, IntegrationProblem, IntegrationState, IntegrationsView,
 } from './api/integrations';

@@ -82,5 +82,6 @@
   "admin.featureSummary.remote_access": "Open your boards and the admin from anywhere, over HTTPS.",
   "admin.featureSummary.network_discovery": "Home Assistant, screens and TVs find Homeframe by itself, and keep finding it after its address changes.",
   "admin.featureSummary.event_leave_by": "\"Leave in 10 min\" on the walls, the person's face and the TV before a calendar event with a place, from the drive with traffic now; only for the people going.",
-  "admin.featureSummary.guest_wifi": "A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network."
+  "admin.featureSummary.guest_wifi": "A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.",
+  "admin.featureSummary.air_quality": "A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on."
 }

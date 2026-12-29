@@ -49,6 +49,8 @@ _GONE = {"", "unknown", "unavailable", "none"}
 # The brief's weather keys and the daily forecast's.
 _FORECAST_KEYS = (
     ("high", "temperature"), ("low", "templow"), ("rain_chance", "precipitation_probability"),
+    # The day's peak UV, where the service forecasts it: the brief's "UV high today" (air/).
+    ("uv_index", "uv_index"),
 )
 _HOURS = ("h", "hr", "hrs", "hour", "hours")
 _SECONDS = ("s", "sec", "secs", "second", "seconds")

@@ -204,6 +204,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.leave.service import leave_of
 
     await leave_of(ctx).start()
+    # Air quality, pollen and UV (air/): holds its sensors while on, and the alert.
+    from homeframe.air.service import air_of
+
+    await air_of(ctx).start()
     # Live TV channels (tunarr/): one reader of Tunarr's guide for every screen.
     from homeframe.tunarr.service import tunarr_of
 
@@ -376,6 +380,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await console_time_of(ctx).stop()
         await trips_of(ctx).stop()
         await leave_of(ctx).stop()
+        await air_of(ctx).stop()
         await tunarr_of(ctx).stop()
         await hdhomerun_of(ctx).stop()
         await inbox_service_of(ctx).stop()

@@ -82,5 +82,6 @@
   "admin.featureName.network_discovery": "Im Netzwerk gefunden",
   "admin.featureName.live_tv": "Live-TV-Kanäle",
   "admin.featureName.house_guide": "Hausanleitung",
-  "admin.featureName.event_leave_by": "Losfahren für Termine"
+  "admin.featureName.event_leave_by": "Losfahren für Termine",
+  "admin.featureName.air_quality": "Luftqualität, Pollen und UV"
 }

@@ -69,5 +69,6 @@
   "admin.depName.builtin_charge_limit": "Das eigene Ladelimit des Tablets",
   "admin.depName.eink_device": "Ein E-Ink-Display (TRMNL oder ESPHome)",
   "admin.depName.esp_touch_panel": "Ein kleiner ESP32-Touchscreen",
-  "admin.depName.waze_route_lookup": "Waze-Routenabfrage"
+  "admin.depName.waze_route_lookup": "Waze-Routenabfrage",
+  "admin.depName.air_sensors": "Sensoren für Luftqualität, Pollen oder UV"
 }
