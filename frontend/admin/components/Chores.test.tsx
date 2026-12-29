@@ -52,7 +52,7 @@ import { Chores } from './Chores';
 import { scheduleWords } from './chores/ChoreForms';
 import { choose } from './menu.testutil';
 import { windowWords } from './chores/ChoreForms';
-import { _resetClockFormat, setClockFormat } from '../../src/core/format.js';
+import { _resetClockFormat, isolate, setClockFormat } from '../../src/core/format.js';
 import { registerCatalog, setLocale } from '../../src/core/i18n.js';
 import { translatedAdmin } from '../../src/i18n/translated-admin';
 
@@ -726,7 +726,7 @@ describe('in the admin\'s language (#332)', () => {
       expect(screen.getByLabelText(words['admin.chores.form.for']!)).toBeTruthy();
       expect(screen.getByRole('button', { name: words['admin.chores.form.add']! })).toBeTruthy();
       expect(screen.getByRole('button', { name: words['admin.chores.form.cancel']! })).toBeTruthy();
-      expect(screen.getByRole('option', { name: words['admin.chores.form.kid']!.replace('{name}', 'Robin') })).toBeTruthy();
+      expect(screen.getByRole('option', { name: words['admin.chores.form.kid']!.replace('{name}', isolate('Robin')) })).toBeTruthy();
       expect(screen.queryByText(/\(kid\)/)).toBeNull();
       expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
     });

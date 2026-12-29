@@ -160,7 +160,7 @@ describe('chores made by sensors', () => {
     const group = screen.getByRole('group', { name: 'Takes turns' });
     fireEvent.click(within(group).getByRole('checkbox', { name: 'Robin' }));
     fireEvent.click(within(group).getByRole('checkbox', { name: 'Alex' }));
-    expect(screen.getByLabelText('Moves on')).toBeTruthy();
+    expect(screen.getByLabelText(/^Moves on/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(mocks.saveSensorChore).toHaveBeenCalled());
     const saved = mocks.saveSensorChore.mock.calls[0]![0] as { assignee: string; rotation: string[] };
