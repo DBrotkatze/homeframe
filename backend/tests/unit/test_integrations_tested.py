@@ -12,7 +12,7 @@ import pytest
 
 from homeframe.features import registry
 from homeframe.integrations import BY_ID, compat
-from tests.doubles import mock_frigate, mock_ha
+from tests.doubles import mock_frigate, mock_ha, mock_media_server
 from tests.doubles.mock_overseerr import MockOverseerrState
 
 
@@ -41,6 +41,8 @@ def _frigate_double_version() -> str:
         ("home_assistant", mock_ha.HA_VERSION),
         ("overseerr", MockOverseerrState().version),
         ("frigate", _frigate_double_version()),
+        ("jellyfin", mock_media_server.VERSIONS["jellyfin"]),
+        ("emby", mock_media_server.VERSIONS["emby"]),
     ],
 )
 def test_the_doubles_versions_are_tested_ones(service, version):

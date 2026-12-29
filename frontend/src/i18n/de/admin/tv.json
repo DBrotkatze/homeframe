@@ -343,5 +343,6 @@
   "admin.tv.otherInput.tryAction": "Test senden",
   "admin.tv.otherInput.tried": "An {reached} von {total} gesendet.",
   "admin.tv.otherInput.triedFailed": "Diese haben ihn nicht angenommen: {targets}",
-  "admin.tv.otherInput.tryWait": "Warte eine Minute, bevor du es noch mal versuchst."
+  "admin.tv.otherInput.tryWait": "Warte eine Minute, bevor du es noch mal versuchst.",
+  "admin.tv.extras.library_rows": "Jellyfin- und Emby-Reihen: Neu, Weiterschauen, Als Nächstes, Favoriten (öffnet in deren TV-App)"
 }

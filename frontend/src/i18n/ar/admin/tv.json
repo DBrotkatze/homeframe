@@ -343,5 +343,6 @@
   "admin.tv.otherInput.tryAction": "إرسال اختبار",
   "admin.tv.otherInput.tried": "أُرسل إلى {reached} من {total}.",
   "admin.tv.otherInput.triedFailed": "لم تستقبله هذه: {targets}",
-  "admin.tv.otherInput.tryWait": "انتظر دقيقة قبل المحاولة مرة أخرى."
+  "admin.tv.otherInput.tryWait": "انتظر دقيقة قبل المحاولة مرة أخرى.",
+  "admin.tv.extras.library_rows": "صفوف Jellyfin وEmby: الجديد، ومتابعة المشاهدة، والتالي، والمفضلة (تُفتح في تطبيقهما على التلفاز)"
 }

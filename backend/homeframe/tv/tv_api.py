@@ -108,6 +108,7 @@ TV_EDITABLE = {
     # with other screens and set in the admin; a TV's own edit would be
     # overwritten on its next config, or change every screen on the profile.
     "new_in_plex",
+    "library_rows",
     "coming_soon",
     "live_tv",
     "show_sports",
@@ -217,6 +218,9 @@ permissions: Any = None
 plex_feeds: Any = None
 # Who fills those rows, and this server building them (seasons/rows_source.PlexRowsSource).
 plex_rows: Any = None
+# Jellyfin and Emby (#354, mediaserver/service.MediaServers), bound at startup; none in a
+# bare TV app, whose TVs then have no library rows.
+media_servers: Any = None
 # Tunarr's live channels (tunarr/service.TunarrService), bound at startup; none in a bare TV app.
 live_tv: Any = None
 # The antenna's channels (hdhomerun/service.HdhrService), bound at startup: the
@@ -619,6 +623,9 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         **({"weather_alerts": official} if official else {}),
         # "For Halloween" and the like: only while a season is on and has the titles for it.
         "seasonal": seasonal.rows() if seasonal is not None else [],
+        # The house's Jellyfin and Emby servers (#354): which app opens their titles. A
+        # TV shows their rows when its `library_rows` is on (GET /api/tv/library).
+        "media_servers": media_servers.servers() if media_servers is not None else [],
         # Requested in Overseerr and not in Plex yet, for a TV that shows it.
         "coming_soon": seasonal.coming_soon()
         if seasonal is not None and cfg.get("coming_soon") else [],
@@ -970,6 +977,68 @@ async def plex_feed(name: str, x_device_token: str | None = Header(None)) -> Res
     if body is None:
         raise HTTPException(404)
     return Response(body, media_type="application/json", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/api/tv/library")
+async def library_rows(x_device_token: str | None = Header(None)) -> dict[str, Any]:
+    """The Jellyfin and Emby rows (#354): each server set up, its New, Continue
+    watching, Next up and Favorites, as last read (mediaserver/service.py)."""
+    tv_for_token(x_device_token)
+    if media_servers is None:
+        return {"servers": []}
+    return media_servers.tv_view()
+
+
+@router.get("/media/{kind}/image/{item_id}/{which}")
+async def media_server_image(
+    kind: str, item_id: str, which: str, t: str | None = None,
+    x_device_token: str | None = Header(None),
+):
+    """A Jellyfin or Emby poster or backdrop (`poster` / `art`): from the server once,
+    then from disk. A TV never holds the server's API key."""
+    tv_for_token(x_device_token or t)
+    path = await media_servers.image(kind, item_id, which) if media_servers is not None else None
+    if path is None:
+        raise HTTPException(404)
+    return FileResponse(
+        path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"}
+    )
+
+
+@router.get("/api/tv/library/search")
+async def library_search(
+    q: str = Query(min_length=1, max_length=80), x_device_token: str | None = Header(None)
+) -> dict[str, Any]:
+    """The TV search's Jellyfin and Emby part: movies and shows, one card each."""
+    tv_for_token(x_device_token)
+    if media_servers is None:
+        return {"results": []}
+    return {"results": await media_servers.search(q)}
+
+
+class LibraryAction(BaseModel):
+    server: str = Field(pattern="^(jellyfin|emby)$")
+    rating_key: str = Field(min_length=1, max_length=64, pattern="^[A-Za-z0-9-]+$")
+    action: str = Field(pattern="^(watched|unwatched)$")
+
+
+@router.post("/api/tv/library/action")
+async def library_action(
+    body: LibraryAction, x_device_token: str | None = Header(None)
+) -> dict[str, Any]:
+    """A Jellyfin or Emby poster's Mark watched / unwatched, for the user whose rows
+    they are. The rows are read again at once; the TV reads them back a moment later."""
+    tv = tv_for_token(x_device_token)
+    if media_servers is None or not media_servers.config.configured(body.server):
+        raise HTTPException(404, "that server is not set up")
+    from homeframe.mediaserver.client import MediaServerError
+
+    try:
+        await media_servers.action(body.server, body.rating_key, body.action)
+    except MediaServerError as exc:
+        log.info("tv_library_action_failed", tv=tv["id"], code=exc.code)
+        raise HTTPException(502, "the server did not take it") from exc
+    return {"ok": True}
 
 
 def _converting() -> bool:

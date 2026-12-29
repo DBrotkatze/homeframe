@@ -1071,5 +1071,9 @@
   "packages.tile.coming": "{count} coming",
   "packages.tile.delivered": "{count} delivered",
   "packages.tile.onTheWay": "{count} on the way",
-  "packages.tile.none": "None today"
+  "packages.tile.none": "None today",
+  "mediaCenter.status.availableOn": "On {server}",
+  "mediaCenter.chain.findIn": "Finding it in {server}",
+  "mediaCenter.newOn": "New on {server}",
+  "mediaCenter.on": "On {server}"
 }

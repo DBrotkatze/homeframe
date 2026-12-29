@@ -60,6 +60,9 @@ from homeframe.storage.json_store import JsonCollection, RecordNotFound
 
 log = get_logger(__name__)
 
+#: What a Jellyfin or Emby server is called in a step (mediaserver/flavors.py).
+FLAVOR_NAMES = {"jellyfin": "Jellyfin", "emby": "Emby"}
+
 WATCH_TARGETS_RECORD_ID = "watch_targets"
 WATCH_TARGETS_SCHEMA_VERSION = 1
 
@@ -338,6 +341,8 @@ class WatchOrchestrator:
         self._services = services
         self._tvs = tvs
         self._plex = plex
+        # The house's Jellyfin and Emby servers (mediaserver/service.py), bound at startup.
+        self.media: Any = None
         # In-flight guard, per target name. A set rather than a lock because
         # the answer to a second press is "refuse", not "queue": queued, the
         # second chain's Harmony press could toggle the activity OFF.
@@ -417,17 +422,31 @@ class WatchOrchestrator:
             else f"{target.name}'s TV app is not connected yet — waking it",
         ))
 
-        if self._plex is None:
+        servers = self.media() if self.media is not None else None
+        kinds = servers.config.kinds() if servers is not None else []
+        plex_on = self._plex is not None and getattr(self._plex, "configured", True)
+        if not plex_on and not kinds:
             steps.append(WatchStep("find", False, "Plex is not set up on this server"))
             return False, steps
+        item: dict[str, Any] | None = None
+        machine = ""
+        server = ""
         try:
-            item = await self._plex.find_playable(media_type, title, year)
-            machine = await self._plex.machine_id() if item else ""
+            if plex_on:
+                assert self._plex is not None
+                item = await self._plex.find_playable(media_type, title, year)
+                machine = await self._plex.machine_id() if item else ""
+            if item is None and servers is not None and kinds:
+                # Jellyfin or Emby (mediaserver/), when Plex is not set up or lacks it.
+                hit = await servers.find_playable(media_type, title, year)
+                if hit is not None:
+                    server, item = hit
         except Exception as exc:  # noqa: BLE001 - PlexError and transport alike are a result
             steps.append(WatchStep("find", False, str(exc) or "Plex did not answer"))
             return False, steps
         if not item:
-            steps.append(WatchStep("find", False, f"“{title}” isn't in the Plex library"))
+            where = "the Plex library" if not kinds else "the library"
+            steps.append(WatchStep("find", False, f"“{title}” isn't in {where}"))
             return False, steps
         found = item.get("title") or title
         steps.append(WatchStep(
@@ -467,14 +486,26 @@ class WatchOrchestrator:
                 "wait", True, f"The TV app connected after {time.monotonic() - started:.0f}s",
             ))
 
-        sent = await tvs.play(target.tv_id, {
+        play: dict[str, Any] = {
             "rating_key": str(item["rating_key"]),
             "machine_id": machine,
             "title": str(found),
-        })
+        }
+        if server:
+            # The TV opens it in that server's app (Apps.kt `openLibrary`).
+            play["server"] = server
+        sent = await tvs.play(target.tv_id, play)
         if not sent:
             steps.append(WatchStep("play", False, "The TV did not take it"))
             return False, steps
+        if server:
+            # Jellyfin's and Emby's TV apps open the title's page, where OK plays it:
+            # there is no playback to wait for.
+            steps.append(WatchStep(
+                "play", True,
+                f"Opened “{found}” in {FLAVOR_NAMES.get(server, server)} on {target.name}",
+            ))
+            return True, steps
         steps.append(WatchStep("play", True, f"Asked {target.name} to play “{found}”"))
         return await self._confirm_playing(tvs, target, steps)
 

@@ -63,8 +63,20 @@ const STATUS_LABELS = {
   requested: 'mediaCenter.status.requested',
   not_requested: 'mediaCenter.status.notRequested',
 };
+/** The house's media server, as /api/media/status names it (#354): the tile
+ * says "On Jellyfin" in a house with Jellyfin and no Plex. */
+const LIBRARY_NAMES = { jellyfin: 'Jellyfin', emby: 'Emby' };
+let libraryName = '';
+/** Whose library the tile names: '' for Plex (its own words), else the server's name. */
+export function setLibrary(kind) {
+  libraryName = LIBRARY_NAMES[kind] ?? '';
+}
+/** A Plex line, or the same line naming Jellyfin or Emby. */
+const onLibrary = (plexKey, serverKey) => (libraryName ? t(serverKey, { server: libraryName }) : t(plexKey));
 /** A status's words, or none. */
-const statusWords = (status) => (STATUS_LABELS[status] ? t(STATUS_LABELS[status]) : '');
+const statusWords = (status) => (status === 'available' && libraryName
+  ? onLibrary('mediaCenter.status.available', 'mediaCenter.status.availableOn')
+  : STATUS_LABELS[status] ? t(STATUS_LABELS[status]) : '');
 
 /** How a chain step reads on the card's progress line. */
 const STEP_LABELS = {
@@ -138,7 +150,9 @@ export function chainModel(steps, { running = false, title = '' } = {}) {
   for (const name of flow) {
     const report = byStep.get(name);
     const label =
-      name === 'play' && title ? t('mediaCenter.chain.playTitle', { title: isolate(title) }) : CHAIN_LABELS[name] ? t(CHAIN_LABELS[name]) : name;
+      name === 'play' && title ? t('mediaCenter.chain.playTitle', { title: isolate(title) })
+        : name === 'find' && libraryName ? onLibrary('mediaCenter.chain.find', 'mediaCenter.chain.findIn')
+          : CHAIN_LABELS[name] ? t(CHAIN_LABELS[name]) : name;
     if (report) {
       rungs.push({
         step: name,
@@ -314,14 +328,15 @@ const mediaCenterWidget = {
     });
 
     const recentRail = el('div', { class: 'hd-mc__rail' });
+    const recentLabel = el('div', { class: 'hd-mc__label', text: onLibrary('mediaCenter.newOnPlex', 'mediaCenter.newOn') });
     const recentHost = el('section', {
       class: 'hd-mc__section',
       attrs: { hidden: '' },
-      children: [el('div', { class: 'hd-mc__label', text: t('mediaCenter.newOnPlex') }), recentRail],
+      children: [recentLabel, recentRail],
     });
 
     const browseList = el('div', { class: 'hd-mc__list' });
-    const crumbTitle = el('span', { class: 'hd-mc__crumb', text: t('mediaCenter.onPlex'), attrs: { ...NAME } });
+    const crumbTitle = el('span', { class: 'hd-mc__crumb', text: onLibrary('mediaCenter.onPlex', 'mediaCenter.on'), attrs: { ...NAME } });
     const backButton = el('button', {
       class: 'hd-mc__back',
       attrs: { type: 'button', 'aria-label': t('mediaCenter.back'), hidden: '' },
@@ -682,6 +697,10 @@ const mediaCenterWidget = {
     // A house without Overseerr keeps the browse surface and loses the rest.
     Promise.resolve(live().api?.mediaStatus?.())
       .then((body) => {
+        // Jellyfin or Emby in a house without Plex: the tile names it.
+        setLibrary(body?.library);
+        recentLabel.textContent = onLibrary('mediaCenter.newOnPlex', 'mediaCenter.newOn');
+        if (!crumbs.length) crumbTitle.textContent = onLibrary('mediaCenter.onPlex', 'mediaCenter.on');
         if (body && body.available === false) {
           searchForm.hidden = true;
           status.textContent = ctx.mode === 'edit'
@@ -718,7 +737,7 @@ const mediaCenterWidget = {
     function renderBrowse(body) {
       crumbTitle.textContent = crumbs.length
         ? body.title || crumbs[crumbs.length - 1].title
-        : body.title || t('mediaCenter.onPlex');
+        : body.title || onLibrary('mediaCenter.onPlex', 'mediaCenter.on');
       backButton.hidden = crumbs.length === 0;
 
       const rows = (body.children ?? []).map((child) => {

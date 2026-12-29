@@ -123,6 +123,8 @@ BASE: dict[str, Any] = {
     "watchlist_card": False,
     # A content row, off unless the TV turns it on in the editor.
     "new_in_plex": False,
+    # The Jellyfin and Emby rows (#354): off unless the TV turns them on, like Plex's.
+    "library_rows": False,
     # Titles requested in Overseerr/Seerr and not in Plex yet: a tab in the Plex row.
     "coming_soon": False,
     # The Live TV row (Tunarr's channels, #310): on, so connecting Tunarr is

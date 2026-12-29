@@ -71,5 +71,8 @@
   "admin.depName.eink_device": "An e-ink display (TRMNL or ESPHome)",
   "admin.depName.esp_touch_panel": "A small ESP32 touchscreen",
   "admin.depName.waze_route_lookup": "Waze route lookup",
-  "admin.depName.air_sensors": "Air quality, pollen or UV sensors"
+  "admin.depName.air_sensors": "Air quality, pollen or UV sensors",
+  "admin.depName.jellyfin": "Jellyfin",
+  "admin.depName.emby": "Emby",
+  "admin.depName.ha_jellyfin": "Jellyfin or Emby in Home Assistant"
 }

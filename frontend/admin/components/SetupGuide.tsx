@@ -44,7 +44,7 @@ import { WhatYouHave, type HaveSaver } from './guide/WhatYouHave';
 import { forgetGuide, rememberGuide } from './guide/BackToSetup';
 import { HaChoice } from './standalone/HaChoice';
 import { StandaloneSources } from './standalone/Sources';
-import { HomeAssistant, Frigate, Immich, Mealie, Mqtt, MusicAssistant, Overseerr, Plex } from './Connections';
+import { HomeAssistant, Frigate, Immich, Mealie, MediaServers, Mqtt, MusicAssistant, Overseerr, Plex } from './Connections';
 import { Pictures } from './Pictures';
 import { Section } from './Shell';
 import { InviteDialog, throwawayPassword } from './Users';
@@ -311,6 +311,7 @@ function ConnectionStep({ step }: { step: SetupStep }) {
       case 'frigate': return <Frigate />;
       case 'immich': return <Immich />;
       case 'media': return <><Plex /><Overseerr /></>;
+      case 'media_server': return <><MediaServers /><Overseerr /></>;
       case 'music': return <MusicAssistant />;
       case 'mqtt': return <Mqtt />;
       case 'mealie': return <Mealie />;
@@ -426,8 +427,9 @@ function DoneStep({ marks, have, standalone }: { marks: Marks; have: Set<string>
       ask(api.getMealie, (s) => s.configured),
       ask(api.listPanels, (s) => s.panels.length > 0),
       ask(tvHub.listTvs, (tvs) => tvs.length > 0),
-    ]).then(([ha, rooms, frigate, immich, media, music, mqtt, mealie, panels, tvs]) =>
-      setLive({ ha, rooms, frigate, immich, media, music, mqtt, mealie, screen: panels || tvs }));
+      ask(api.getMediaServers, (s) => s.servers.some((server) => server.configured)),
+    ]).then(([ha, rooms, frigate, immich, media, music, mqtt, mealie, panels, tvs, mediaServer]) =>
+      setLive({ ha, rooms, frigate, immich, media, music, mqtt, mealie, media_server: mediaServer, screen: panels || tvs }));
   }, []);
 
   const outcome = (step: SetupStep): Outcome => {

@@ -25,6 +25,7 @@ import { HomeAssistant } from './HomeAssistant';
 import { Homedocs } from './Homedocs';
 import { Immich } from './Immich';
 import { Kroger } from './Kroger';
+import { Emby, Jellyfin } from './MediaServer';
 import { Mealie } from './Mealie';
 import { Mqtt } from './Mqtt';
 import { MusicAssistant } from './MusicAssistant';
@@ -54,6 +55,8 @@ export const CONNECTION_FORMS: ConnectionEntry[] = [
   { section: 'connection-frigate', deps: ['frigate', 'frigate_events_mqtt', 'go2rtc', 'frigate_face_recognition', 'ha_cameras'], Form: FrigateAndCameras },
   { section: 'connection-overseerr', deps: ['overseerr'], Form: Overseerr },
   { section: 'plex', deps: ['plex', 'ha_plex', 'plex_publisher'], Form: Plex },
+  { section: 'connection-jellyfin', deps: ['jellyfin'], Form: Jellyfin },
+  { section: 'connection-emby', deps: ['emby'], Form: Emby },
   { section: 'connection-hdhomerun', deps: ['hdhomerun'], Form: Hdhomerun },
   { section: 'connection-tunarr', deps: ['tunarr'], Form: Tunarr },
   { section: 'connection-homedocs', deps: ['homedocs'], Form: Homedocs },

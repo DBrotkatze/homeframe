@@ -58,12 +58,12 @@
   "admin.featureSummary.screen_sound": "Whatever a wall screen is playing out loud (a film, a video, a live show) also plays on the speakers of the rooms you pick, while the picture stays on the screen. The rooms play in step with each other, a second or two behind the picture. Off until you turn it on here, and then only while somebody has started it.",
   "admin.featureSummary.tv_music": "The TV's music card shows what is playing, adds or removes this room's speaker, and moves the music to this room.",
   "admin.featureSummary.youtube_wall": "Play a YouTube video on a wall screen that can play video itself: paste a link on the Watch page, send one from a phone, or search with your own YouTube API key. It plays in YouTube's own embedded player, with YouTube's ads. Off until you turn it on.",
-  "admin.featureSummary.seasons": "\"For Halloween\" and \"Christmas films\" rows on the TVs, from your Plex library, while the season is on.",
+  "admin.featureSummary.seasons": "\"For Halloween\" and \"Christmas films\" rows on the TVs, from your Plex, Jellyfin or Emby library, while the season is on.",
   "admin.featureSummary.plex_rows": "New, Continue watching, This week, Watchlist and Leaving soon from Plex on the TV home screen.",
   "admin.featureSummary.house_guide": "Your own pages about the house, kept in Homedocs, read on the TV with the remote. An automation can open the page that fits the moment.",
   "admin.featureSummary.live_tv": "Antenna channels from an HDHomeRun and your own Tunarr channels in a Live TV row on the TV home screen, playing in the TV app, and an \"On TV now\" tile that puts a channel on a TV.",
   "admin.featureSummary.requests": "Request a film from the TV or a screen, and see what is on its way.",
-  "admin.featureSummary.watch_on_tv": "Pick a film on a tablet and it starts on the room's TV, turning the TV on first.",
+  "admin.featureSummary.watch_on_tv": "Pick a film on a tablet and it starts on the room's TV, turning the TV on first. From Plex, Jellyfin or Emby.",
   "admin.featureSummary.media_center": "Recently added films and shows, with search and requests, on a screen.",
   "admin.featureSummary.chores": "Chores and routines for each person, with points that an adult approves, a goal to save for, streaks, chores that take turns, chores for anyone to claim, and optional allowance wallets that points can be traded into, at a wall with a grown-up's PIN.",
   "admin.featureSummary.pets_fed": "Pets are kept with the household's people, with their meal times; a Pets fed tile on a board says whether they have eaten, when and by whom, and a tap marks them fed. Off until you add a pet.",
@@ -86,5 +86,6 @@
   "admin.featureSummary.guest_wifi": "A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.",
   "admin.featureSummary.air_quality": "A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.",
   "admin.featureSummary.sensor_chores": "Your sensors make chores when something needs doing, such as a dry plant, a full litter box, a worn-out filter or a clean dishwasher, for a person or up for grabs, with points. The chore clears itself when the sensor is back to normal. Off until you turn it on.",
-  "admin.featureSummary.energy_screens": "What the house uses now and today against a normal day, solar and the home battery where you have them, a good time to run the dishwasher or laundry, and when the car is done charging, on the Energy tile, the TVs and the morning brief. Off until you turn it on."
+  "admin.featureSummary.energy_screens": "What the house uses now and today against a normal day, solar and the home battery where you have them, a good time to run the dishwasher or laundry, and when the car is done charging, on the Energy tile, the TVs and the morning brief. Off until you turn it on.",
+  "admin.featureSummary.library_rows": "New, Continue watching, Next up and Favorites from Jellyfin or Emby on the TV home screen, opening straight into their TV app, and their titles in the TV's search."
 }

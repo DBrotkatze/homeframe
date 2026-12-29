@@ -660,6 +660,41 @@ dependencies:
       configured: {method: server_check, check: integration_token_issued}
       working: {method: server_check, check: plex_feed_rows_recent}
 
+  - id: jellyfin
+    name: Jellyfin
+    kind: service
+    core: false
+    what_it_is: A free, open-source media server for your own films and TV shows.
+    why_you_might_want_it: The Jellyfin rows on the TVs (New, Continue watching, Next up, Favorites), the seasonal rows ("For Halloween"), Jellyfin in the TV's search, and "Watch on TV" from a tablet.
+    setup_link: https://jellyfin.org/docs/general/quick-start/
+    help_article: jellyfin-emby
+    detect:
+      configured: {method: service_record, record: jellyfin}
+      working: {method: server_check, check: jellyfin_rows_read}
+
+  - id: emby
+    name: Emby
+    kind: service
+    core: false
+    what_it_is: A media server for your own films and TV shows.
+    why_you_might_want_it: The Emby rows on the TVs (New, Continue watching, Next up, Favorites), the seasonal rows ("For Halloween"), Emby in the TV's search, and "Watch on TV" from a tablet.
+    setup_link: https://emby.media/support/articles/Home.html
+    help_article: jellyfin-emby
+    detect:
+      configured: {method: service_record, record: emby}
+      working: {method: server_check, check: emby_rows_read}
+
+  - id: ha_jellyfin
+    name: Jellyfin or Emby in Home Assistant
+    kind: ha_integration
+    core: false
+    what_it_is: Home Assistant's Jellyfin or Emby integration, which shows your server's players and lets you browse its library.
+    why_you_might_want_it: The media center tile's library, browsed through Home Assistant.
+    setup_link: https://www.home-assistant.io/integrations/jellyfin/
+    help_article: jellyfin-emby
+    detect:
+      found: {method: ha_integration, domains: [jellyfin, emby]}
+
   - id: overseerr
     name: Seerr / Overseerr / Jellyseerr
     kind: service
@@ -2503,16 +2538,16 @@ features:
     tier: optional
     maturity: stable
     standalone: full
-    summary: '"For Halloween" and "Christmas films" rows on the TVs, from your Plex library, while the season is on.'
+    summary: '"For Halloween" and "Christmas films" rows on the TVs, from your Plex, Jellyfin or Emby library, while the season is on.'
     devices: [tv]
     builds_on: [tv_app]
     enable:
-      admin: "Household → Seasons (Plex itself: Settings → Connections → Plex)"
+      admin: "Household → Seasons (the server itself: Settings → Connections → Plex, Jellyfin or Emby)"
     help_article: plex
     depends_on:
-      - id: plex
+      - any_of: [plex, jellyfin, emby]
         required: true
-        user_explanation: Needs your Plex server's address and token.
+        user_explanation: Needs your Plex server's address and token, or your Jellyfin or Emby server's address and API key. With Plex set up, the seasons read Plex.
         when_missing: No seasonal rows. A failed scan keeps the last good list.
       - id: overseerr
         required: false
@@ -2552,6 +2587,32 @@ features:
         adds: Your own Plex search and Plex action scripts instead of Homeframe's.
         user_explanation: Name your Plex search and Plex action scripts.
         when_missing: Homeframe answers the TV's Plex search and Mark watched / Hide itself.
+
+  - id: library_rows
+    name: Jellyfin and Emby rows on TVs
+    tier: optional
+    maturity: beta
+    maturity_note: >-
+      Tested with a stand-in for Jellyfin and Emby; it has not yet been used with a real
+      server on a real TV in a real home. Opening a title in the Jellyfin or Emby TV app
+      opens its page, where OK plays it. Tell us how it went in an issue on GitHub.
+    standalone: full
+    summary: New, Continue watching, Next up and Favorites from Jellyfin or Emby on the TV home screen, opening straight into their TV app, and their titles in the TV's search.
+    devices: [tv]
+    builds_on: [tv_app]
+    enable:
+      admin: "Screens → the TV → Extras → Jellyfin and Emby rows (the server itself: Settings → Connections → Jellyfin or Emby)"
+    help_article: jellyfin-emby
+    depends_on:
+      - any_of: [jellyfin, emby]
+        required: true
+        user_explanation: Homeframe builds the rows from your Jellyfin or Emby server (its address and API key, set once in Settings → Connections).
+        when_missing: The rows stay empty. Off by default.
+      - id: overseerr
+        required: false
+        adds: A Coming soon tab with what was requested and is on its way.
+        user_explanation: Connect Jellyseerr or Overseerr to see what is coming.
+        when_missing: No Coming soon tab.
 
   - id: house_guide
     name: House guide
@@ -2616,15 +2677,15 @@ features:
     tier: optional
     maturity: stable
     standalone: full
-    summary: Pick a film on a tablet and it starts on the room's TV, turning the TV on first.
+    summary: Pick a film on a tablet and it starts on the room's TV, turning the TV on first. From Plex, Jellyfin or Emby.
     devices: [tablet, wall, phone, tv]
     enable:
       admin: "on for rooms with a Homeframe TV; other TVs under Settings → Connections → Watch targets"
     help_article: plex
     depends_on:
-      - id: plex
+      - any_of: [plex, jellyfin, emby]
         required: true
-        user_explanation: Needs Plex connected under Settings → Connections → Plex.
+        user_explanation: Needs Plex, Jellyfin or Emby connected under Settings → Connections. Jellyfin and Emby open the title's page in their TV app, where OK plays it.
         when_missing: The first step says "Plex is not set up on this server".
       - id: adb_debugging
         required: false
@@ -2659,9 +2720,9 @@ features:
       admin: "Settings → Connections → Overseerr"
     help_article: overseerr
     depends_on:
-      - id: ha_plex
+      - any_of: [ha_plex, ha_jellyfin]
         required: true
-        user_explanation: Needs Plex in Home Assistant.
+        user_explanation: Needs Plex, Jellyfin or Emby in Home Assistant.
         when_missing: The tile has nothing to show.
       - id: overseerr
         required: false

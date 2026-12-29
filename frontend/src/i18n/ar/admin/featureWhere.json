@@ -58,7 +58,7 @@
   "admin.featureWhere.screen_sound": "الشاشات → الشاشة → نظرة عامة → الصوت في الغرف الأخرى (أي السماعات تعمل في غرفة الشاشة نفسها)",
   "admin.featureWhere.tv_music": "الشاشات → التلفاز → أزرار الضغطة الواحدة والنوافذ المنبثقة → السماعات في بطاقة الموسيقى",
   "admin.featureWhere.youtube_wall": "الميزات → YouTube على الشاشات الجدارية، ثم السماح بفيديوهات YouTube في صفحة جهاز كل شاشة",
-  "admin.featureWhere.seasons": "الأسرة → المواسم (Plex نفسه: الإعدادات → الاتصالات → Plex)",
+  "admin.featureWhere.seasons": "الأسرة → المواسم (الخادم نفسه: الإعدادات → الاتصالات → Plex أو Jellyfin أو Emby)",
   "admin.featureWhere.plex_rows": "الشاشات → التلفاز → الإضافات → صف Plex (Plex نفسه: الإعدادات → الاتصالات → Plex)",
   "admin.featureWhere.house_guide": "الإعدادات → الاتصالات → Homedocs",
   "admin.featureWhere.live_tv": "الإعدادات → الاتصالات → HDHomeRun أو Tunarr (الصف: الشاشات → التلفاز → الإضافات؛ المربع: الغرف → غرفة → المربعات والمشاهد)",
@@ -86,5 +86,6 @@
   "admin.featureWhere.guest_wifi": "الإعدادات → من تلقاء نفسه → واي فاي الضيوف",
   "admin.featureWhere.air_quality": "الإعدادات → التقويمات والطقس → الهواء وحبوب اللقاح والأشعة فوق البنفسجية",
   "admin.featureWhere.sensor_chores": "الأسرة → المهام المنزلية → مهام تنشئها المستشعرات",
-  "admin.featureWhere.energy_screens": "الأسرة → الطاقة"
+  "admin.featureWhere.energy_screens": "الأسرة → الطاقة",
+  "admin.featureWhere.library_rows": "الشاشات → التلفاز → الإضافات → صفوف Jellyfin وEmby (الخادم نفسه: الإعدادات → الاتصالات → Jellyfin أو Emby)"
 }

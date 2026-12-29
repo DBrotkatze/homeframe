@@ -86,5 +86,6 @@
   "admin.featureName.event_leave_by": "Leave-by for events",
   "admin.featureName.air_quality": "Air quality, pollen and UV",
   "admin.featureName.sensor_chores": "Chores made by sensors",
-  "admin.featureName.energy_screens": "Energy on the screens"
+  "admin.featureName.energy_screens": "Energy on the screens",
+  "admin.featureName.library_rows": "Jellyfin and Emby rows on TVs"
 }

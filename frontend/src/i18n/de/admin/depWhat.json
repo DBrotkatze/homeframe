@@ -71,5 +71,8 @@
   "admin.depWhat.eink_device": "Ein E-Ink-Display mit Akku und TRMNL-Firmware oder ein ESPHome-Board wie das Seeed reTerminal E1001 oder ein Waveshare-7,5-Zoll-Panel.",
   "admin.depWhat.esp_touch_panel": "Ein günstiger ESP32-Touchscreen, den ESPHome ansteuern kann, etwa das Guition ESP32-S3-4848S040, das Sunton ESP32-8048S043C, das 2,8-Zoll-Modell ESP32-2432S028R oder das M5Stack Tab5.",
   "admin.depWhat.waze_route_lookup": "Die Waze-Travel-Time-Integration von Home Assistant, die Homeframe fragen kann, wie lange die Fahrt von zu Hause zu einem beliebigen Ort mit dem Verkehr gerade dauert. Kostenlos, ohne API-Schlüssel.",
-  "admin.depWhat.air_sensors": "Sensoren in Home Assistant für die Luft draußen (AirNow, WAQI, Google Air Quality, PurpleAir), Pollen (Google Pollen, Tomorrow.io, Pollen.com), den UV-Index (OpenUV, OpenWeatherMap) oder die Luft in einem Raum (ein PM2.5- oder CO2-Sensor)."
+  "admin.depWhat.air_sensors": "Sensoren in Home Assistant für die Luft draußen (AirNow, WAQI, Google Air Quality, PurpleAir), Pollen (Google Pollen, Tomorrow.io, Pollen.com), den UV-Index (OpenUV, OpenWeatherMap) oder die Luft in einem Raum (ein PM2.5- oder CO2-Sensor).",
+  "admin.depWhat.jellyfin": "Ein freier, quelloffener Medienserver für deine eigenen Filme und Serien.",
+  "admin.depWhat.emby": "Ein Medienserver für deine eigenen Filme und Serien.",
+  "admin.depWhat.ha_jellyfin": "Die Jellyfin- oder Emby-Integration von Home Assistant, die die Player deines Servers zeigt und seine Bibliothek durchsuchen lässt."
 }

@@ -95,5 +95,7 @@
   "admin.integrations.how": "How",
   "admin.integrations.banner.one": "{name} isn't working, and screens rely on it.",
   "admin.integrations.banner.many": "{count} services aren't working, and screens rely on them: {names}.",
-  "admin.integrations.banner.action": "See Integrations"
+  "admin.integrations.banner.action": "See Integrations",
+  "admin.integrations.powers.library_rows": "{count, plural, one {Library rows on # TV} other {Library rows on # TVs}}",
+  "admin.integrations.powers.library_none": "Library rows on TVs"
 }

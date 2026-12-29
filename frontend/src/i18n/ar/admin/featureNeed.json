@@ -115,7 +115,7 @@
   "admin.featureNeed.screen_sound.sonos": "أضف Sonos إلى Home Assistant إن كانت لديك سماعات Sonos.",
   "admin.featureNeed.tv_music.ha_music_assistant": "تحتاج إلى إضافة Music Assistant إلى Home Assistant.",
   "admin.featureNeed.tv_music.media_players": "اختر سماعات الغرفة.",
-  "admin.featureNeed.seasons.plex": "تحتاج إلى عنوان خادم Plex ورمزه.",
+  "admin.featureNeed.seasons.plex": "تحتاج إلى عنوان خادم Plex ورمزه، أو عنوان خادم Jellyfin أو Emby ومفتاح API الخاص به. إذا كان Plex مُعدًّا، تقرأ المواسم من Plex.",
   "admin.featureNeed.seasons.overseerr": "اربط Overseerr لطلب الأفلام الكلاسيكية الناقصة.",
   "admin.featureNeed.plex_rows.plex": "يبني Homeframe الصفوف من خادم Plex لديك (عنوانه ورمزه، يُعيَّنان مرة واحدة في الإعدادات → الاتصالات → Plex).",
   "admin.featureNeed.plex_rows.overseerr": "اربط Overseerr لرؤية التنزيلات.",
@@ -124,12 +124,12 @@
   "admin.featureNeed.house_guide.homedocs": "تحتاج إلى Homedocs ودليلك في مجلد، مربوطًا برابط مشاركة ذلك المجلد.",
   "admin.featureNeed.live_tv.hdhomerun": "تحتاج إلى موالف HDHomeRun بقنوات هوائي، أو خادم Tunarr فيه قناة واحدة على الأقل، مربوطًا بعنوانه.",
   "admin.featureNeed.requests.overseerr": "تحتاج إلى Overseerr أو Seerr أو Jellyseerr.",
-  "admin.featureNeed.watch_on_tv.plex": "تحتاج إلى Plex مربوطًا ضمن الإعدادات → الاتصالات → Plex.",
+  "admin.featureNeed.watch_on_tv.plex": "تحتاج إلى Plex أو Jellyfin أو Emby مربوطًا ضمن الإعدادات → الاتصالات. يفتح Jellyfin وEmby صفحة العنوان في تطبيقهما على التلفاز، حيث يشغّله زر OK.",
   "admin.featureNeed.watch_on_tv.adb_debugging": "تستخدم اتصال التصحيح اللاسلكي للتلفاز.",
   "admin.featureNeed.watch_on_tv.universal_remote": "اختر محور التحكم عن بُعد في الغرفة.",
   "admin.featureNeed.watch_on_tv.ha_plex": "أضف Plex إلى Home Assistant للأجهزة الأخرى.",
   "admin.featureNeed.watch_on_tv.watch_targets": "يسمّي هدف المشاهدة نشاط جهاز التحكم للتلفاز وتطبيقه ومشغّل Plex.",
-  "admin.featureNeed.media_center.ha_plex": "تحتاج إلى Plex في Home Assistant.",
+  "admin.featureNeed.media_center.ha_plex": "تحتاج إلى Plex أو Jellyfin أو Emby في Home Assistant.",
   "admin.featureNeed.media_center.overseerr": "اربط Overseerr للبحث والطلبات.",
   "admin.featureNeed.chores.ha_people": "يظهر هنا الأشخاص في Home Assistant.",
   "admin.featureNeed.chores.mqtt_broker": "اربط وسيط MQTT لاستخدام النقاط في الأتمتة.",
@@ -162,5 +162,7 @@
   "admin.featureNeed.air_quality.air_sensors": "أضف في Home Assistant تكاملًا لجودة الهواء أو حبوب اللقاح أو الأشعة فوق البنفسجية (AirNow أو Google Pollen أو OpenUV)، أو مستشعر PM2.5 أو CO2.",
   "admin.featureNeed.sensor_chores.home_assistant": "تأتي المستشعرات من Home Assistant، مثل مستشعر نبتة أو صندوق فضلات أو فلتر ماء أو غسالة صحون.",
   "admin.featureNeed.energy_screens.ha_energy": "أعدّ لوحة الطاقة في Home Assistant أولًا، مع الشبكة، والطاقة الشمسية أو البطارية إن كانت لديك.",
-  "admin.featureNeed.energy_screens.car_integration": "أضف تكامل سيارتك أو شاحنها في Home Assistant."
+  "admin.featureNeed.energy_screens.car_integration": "أضف تكامل سيارتك أو شاحنها في Home Assistant.",
+  "admin.featureNeed.library_rows.jellyfin": "يبني Homeframe الصفوف من خادم Jellyfin أو Emby لديك (عنوانه ومفتاح API، يُعيَّنان مرة واحدة في الإعدادات → الاتصالات).",
+  "admin.featureNeed.library_rows.overseerr": "اربط Jellyseerr أو Overseerr لترى ما هو قادم."
 }

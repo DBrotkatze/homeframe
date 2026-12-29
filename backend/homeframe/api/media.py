@@ -170,9 +170,16 @@ def media_status(
     Deliberately cheap and never an error, like `/api/music/status`: a panel
     asks this to decide whether to draw the widget's request surface.
     """
+    from homeframe.mediaserver.service import media_servers_of
+
+    # Which media server the tile names (#354): Plex while it is set up (or nothing
+    # is: the tile browses Plex through Home Assistant), else Jellyfin or Emby.
+    kinds = media_servers_of(ctx).config.kinds()
+    plex = bool(ctx.seasons.store.plex_public()["configured"])
     return {
         "available": ctx.overseerr_config.is_configured,
         "version": ctx.overseerr.last_version,
+        "library": "plex" if plex or not kinds else kinds[0],
     }
 
 
