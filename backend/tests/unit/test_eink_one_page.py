@@ -94,10 +94,14 @@ def test_a_display_on_one_page_draws_that_page_under_its_name(monkeypatch) -> No
     (kids,) = _lists("kids")
     face = replace(sample_face(NOW), named=[kids], states=kids.states)
     spec = Spec(800, 480, 2)
-    seen = _Seen(monkeypatch)
     image, count = render_paged(face, spec)
-    # One page: nothing to turn, no "1/3" on the heading.
+    # One page: nothing to turn.
     assert count == 1
+    # The picture sent is the page drawn by hand under its name; what that draws is on the glass.
+    seen = _Seen(monkeypatch)
+    expected = render(replace(face, page=(0, 1), list_name="Kids"), spec)
+    assert image.tobytes() == expected.tobytes()
+    # No "1/3" on the heading.
     assert not any("/" in w and w.replace("/", "").isdigit() for w in seen.words())
     # Its name is the heading, and its lines are on the glass, inside it.
     assert "KIDS" in seen.words()
@@ -107,9 +111,7 @@ def test_a_display_on_one_page_draws_that_page_under_its_name(monkeypatch) -> No
         assert all(0 <= x < spec.width and 0 <= y < spec.height for x, y in spots), (label, spots)
     assert "Kitchen lights" not in seen.words()
     assert "HOME" not in seen.words()
-    # The same picture as the page drawn by hand, and not the board's home page.
-    expected = render(replace(face, page=(0, 1), list_name="Kids"), spec)
-    assert image.tobytes() == expected.tobytes()
+    # Not the board's home page.
     every = _lists(None)
     home = render_paged(replace(sample_face(NOW), named=every, states=every[0].states), spec)
     assert home[1] == 3 and home[0].tobytes() != image.tobytes()
