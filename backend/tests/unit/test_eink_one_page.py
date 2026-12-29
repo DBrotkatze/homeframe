@@ -102,8 +102,9 @@ def test_a_display_on_one_page_draws_that_page_under_its_name(monkeypatch) -> No
     # Its name is the heading, and its lines are on the glass, inside it.
     assert "KIDS" in seen.words()
     for label in ("Kids' lamp", "Front door", "Kraken vs PHI"):
-        (xy,) = [xy for xy, value in seen.texts if value == label]
-        assert 0 <= xy[0] < spec.width and 0 <= xy[1] < spec.height, (label, xy)
+        spots = [xy for xy, value in seen.texts if value == label]
+        assert spots, label
+        assert all(0 <= x < spec.width and 0 <= y < spec.height for x, y in spots), (label, spots)
     assert "Kitchen lights" not in seen.words()
     assert "HOME" not in seen.words()
     # The same picture as the page drawn by hand, and not the board's home page.

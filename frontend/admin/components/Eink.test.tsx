@@ -132,7 +132,8 @@ describe('Screens → E-ink', () => {
     render(<Eink dashboards={[]} />);
     const hall = await screen.findByRole('listitem', { name: 'Hall' });
     fireEvent.click(Array.from(hall.querySelectorAll('button')).find((b) => b.textContent === 'Settings')!);
-    const show = screen.getByLabelText('Show') as HTMLSelectElement;
+    const show = screen.getByDisplayValue('Every page, in turn') as HTMLSelectElement;
+    expect(show.closest('label')!.querySelector('.hda-field__label')!.textContent).toBe('Show');
     expect(show.value).toBe('');
     expect(Array.from(show.options).map((option) => option.text)).toEqual(['Every page, in turn', 'Only Home', 'Only Kids']);
     expect(screen.getByText(/keep this display on one/)).toBeTruthy();
@@ -147,7 +148,7 @@ describe('Screens → E-ink', () => {
     const { unmount } = render(<Eink dashboards={[]} />);
     let hall = await screen.findByRole('listitem', { name: 'Hall' });
     fireEvent.click(Array.from(hall.querySelectorAll('button')).find((b) => b.textContent === 'Settings')!);
-    expect(screen.queryByLabelText('Show')).toBeNull();
+    expect(screen.queryByDisplayValue('Every page, in turn')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
     await waitFor(() => expect(mocks.patchEink).toHaveBeenCalled());
     expect(mocks.patchEink.mock.calls[0]![1]).not.toHaveProperty('named_page');
@@ -157,7 +158,7 @@ describe('Screens → E-ink', () => {
     render(<Eink dashboards={[]} />);
     hall = await screen.findByRole('listitem', { name: 'Hall' });
     fireEvent.click(Array.from(hall.querySelectorAll('button')).find((b) => b.textContent === 'Settings')!);
-    expect((screen.getByLabelText('Show') as HTMLSelectElement).value).toBe('');
+    expect(screen.getByDisplayValue('Every page, in turn')).toBeTruthy();
   });
 
   it('never offers a page turn faster than the panel can take (#353)', async () => {

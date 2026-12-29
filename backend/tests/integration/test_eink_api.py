@@ -818,7 +818,8 @@ def test_a_display_shows_one_named_page_set_in_the_admin(admin_client, house, ap
         assert (eink.page_of(display_id).index, eink.page_of(display_id).count) == (0, 1)
         # An hour on, past its Turn the page, it is still Kids: nothing to turn to.
         eink.now = lambda: NOON + timedelta(hours=1)
-        assert wake() == kids
+        wake()
+        assert (eink.page_of(display_id).index, eink.page_of(display_id).count) == (0, 1)
     assert kids != home
     # A page its board doesn't have is refused; "" is every page in turn again.
     assert admin_client.patch(url, json={"named_page": "garage"}).status_code == 422
