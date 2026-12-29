@@ -344,6 +344,9 @@ def _matches(candidate: dict[str, Any], tile: dict[str, Any]) -> bool:
             len(members) == 1
             and members[0] not in {candidate.get("entity"), *candidate.get("entities", [])}
         )
+    if kind == "light" and bool(candidate.get("picked")) != bool(tile.get("picked")):
+        # A picked light is its own tile, never the room's Lights led by the same light.
+        return False
     if candidate["key"] == "blinds":
         return bool(
             set(candidate.get("entities", [])) & set(tile.get("entities") or [tile.get("entity")])
