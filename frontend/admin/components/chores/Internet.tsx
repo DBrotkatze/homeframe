@@ -4,7 +4,7 @@
  * and the network devices that are theirs. A device is what the house's
  * router integration in Home Assistant already has for it: a device tracker
  * that says it is online, and the switch that blocks it (UniFi Network's
- * client switch, FRITZ!Box Tools' "Internet access", a firewall rule's), or
+ * client switch, FRITZ Box Tools' "Internet access", a firewall rule's), or
  * a script of the house's own. The router's devices are offered to pick
  * from; the note under them says what each router integration can and
  * can't block. Opt-in: nothing is blocked until the switch here, or the

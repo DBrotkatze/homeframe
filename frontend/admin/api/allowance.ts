@@ -77,7 +77,7 @@ export interface ConsoleSetup {
   now: ConsoleNow[];
 }
 
-/** How a router blocks a device (#345): its switch off (UniFi, FRITZ!Box), on (a firewall
+/** How a router blocks a device (#345): its switch off (UniFi, FRITZ Box), on (a firewall
  *  rule), a script of the house's own, or nothing (only counted). */
 export type NetBlock = 'off' | 'on' | 'script' | 'none';
 export type NetRouter = 'unifi' | 'fritz' | 'opnsense' | 'adguard' | 'pihole' | 'other';

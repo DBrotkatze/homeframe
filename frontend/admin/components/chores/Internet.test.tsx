@@ -100,7 +100,7 @@ describe('internet time (#345)', () => {
     render(<ScreenTime version={0} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Give Kid laptop to a kid' }));
     // The form says what this router can block (and the note below says it for every router).
-    expect(screen.getAllByText(/Internet access switch, from FRITZ!Box Tools/).length).toBe(2);
+    expect(screen.getAllByText(/Internet access switch, from FRITZ Box Tools/).length).toBe(2);
     fireEvent.click(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
     await waitFor(() => expect(mocks.saveInternet).toHaveBeenCalledWith([{
       id: 'kid-laptop', name: 'Kid laptop', person: 'local_robin', online_entity: 'device_tracker.kid_laptop', rate: null,
@@ -141,7 +141,7 @@ describe('internet time (#345)', () => {
   it('says what each router can and cannot block', async () => {
     render(<ScreenTime version={0} />);
     const note = (await screen.findByText('What each router can block')).parentElement!;
-    for (const words of ['UniFi Network', 'FRITZ!Box Tools', 'OPNsense', 'AdGuard Home', 'Pi-hole']) {
+    for (const words of ['UniFi Network', 'FRITZ Box Tools', 'OPNsense', 'AdGuard Home', 'Pi-hole']) {
       expect(within(note).getByText(words)).toBeTruthy();
     }
     expect(note.textContent).toContain("Can't block one device on its own");

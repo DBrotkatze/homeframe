@@ -997,11 +997,11 @@ Chore points turn into money in each child's allowance wallet, at a rate per poi
 
 ### Internet time (`internet_time`)
 
-Each kid's devices get daily internet minutes, a bedtime and "chores first", and are paused through your router's Home Assistant integration (UniFi Network, FRITZ!Box Tools, OPNsense, or a script for AdGuard Home or Pi-hole) when the time is up. Rewards add minutes, and a grown-up can pause or resume a kid's internet from the chart or by voice. Off until you turn it on.
+Each kid's devices get daily internet minutes, a bedtime and "chores first", and are paused through your router's Home Assistant integration (UniFi Network, FRITZ Box Tools, OPNsense, or a script for AdGuard Home or Pi-hole) when the time is up. Rewards add minutes, and a grown-up can pause or resume a kid's internet from the chart or by voice. Off until you turn it on.
 
 - **Tier:** Optional · **Shows on:** wall, tablet, phone, admin
 - **Without Home Assistant:** Needs Home Assistant
-- **Beta:** Built and tested against stand-ins for UniFi Network, FRITZ!Box Tools and a firewall rule's switch; not yet run against a real router. A kid's devices counted against their internet minutes and paused at the router when the time is up, at bedtime, while chores come first, or when a grown-up pauses them from the chart or by voice. Report anything odd on GitHub.
+- **Beta:** Built and tested against stand-ins for UniFi Network, FRITZ Box Tools and a firewall rule's switch; not yet run against a real router. A kid's devices counted against their internet minutes and paused at the router when the time is up, at bedtime, while chores come first, or when a grown-up pauses them from the chart or by voice. Report anything odd on GitHub.
 - **Turn it on:** Household → Chores → Screen time → Internet time
 - **Builds on:** `chores`
 - **Needs:**

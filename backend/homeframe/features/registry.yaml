@@ -2674,9 +2674,9 @@ features:
     # Household → Chores → Screen time → Internet time, or here, does it.
     opt_in: true
     maturity: beta
-    maturity_note: "Built and tested against stand-ins for UniFi Network, FRITZ!Box Tools and a firewall rule's switch; not yet run against a real router. A kid's devices counted against their internet minutes and paused at the router when the time is up, at bedtime, while chores come first, or when a grown-up pauses them from the chart or by voice. Report anything odd on GitHub."
+    maturity_note: "Built and tested against stand-ins for UniFi Network, FRITZ Box Tools and a firewall rule's switch; not yet run against a real router. A kid's devices counted against their internet minutes and paused at the router when the time is up, at bedtime, while chores come first, or when a grown-up pauses them from the chart or by voice. Report anything odd on GitHub."
     standalone: "no"
-    summary: Each kid's devices get daily internet minutes, a bedtime and "chores first", and are paused through your router's Home Assistant integration (UniFi Network, FRITZ!Box Tools, OPNsense, or a script for AdGuard Home or Pi-hole) when the time is up. Rewards add minutes, and a grown-up can pause or resume a kid's internet from the chart or by voice. Off until you turn it on.
+    summary: Each kid's devices get daily internet minutes, a bedtime and "chores first", and are paused through your router's Home Assistant integration (UniFi Network, FRITZ Box Tools, OPNsense, or a script for AdGuard Home or Pi-hole) when the time is up. Rewards add minutes, and a grown-up can pause or resume a kid's internet from the chart or by voice. Off until you turn it on.
     devices: [wall, tablet, phone, admin]
     builds_on: [chores]
     enable:
