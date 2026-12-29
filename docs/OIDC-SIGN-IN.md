@@ -183,7 +183,7 @@ channel cannot end it; the back channel still can.
 
 ### AI assistants go with the session
 
-An AI assistant approved (Settings → API and assistants, [AUTOMATION-API.md](AUTOMATION-API.md))
+An AI assistant approved (Settings → Advanced, [AUTOMATION-API.md](AUTOMATION-API.md))
 in a session the provider made remembers who approved it at the provider and a
 digest of that provider session. When the provider ends:
 

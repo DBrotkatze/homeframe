@@ -1138,7 +1138,7 @@ features:
     summary: Screens dim at night and bedroom screens go fully dark, waking on a touch.
     devices: [wall, tablet, tv]
     enable:
-      admin: "Design → Look → Night; each screen's Night and resting"
+      admin: "Design → Night; each screen's Night and resting"
     help_article: sleep-sensors
     depends_on:
       - id: bed_sensor
@@ -1701,7 +1701,7 @@ features:
     summary: Pick the weekday the trash goes out, with recycling every week or every other week; the screens say so the evening before and on the day. Off until you pick a day.
     devices: [wall, tablet]
     enable:
-      admin: "Household → Countdowns → Trash day"
+      admin: "Household → Trash day"
     help_article: trash-day
     depends_on: []
 
@@ -1920,7 +1920,7 @@ features:
     summary: Knows when a room is occupied and when the people in it are asleep, so screens go dark, calls wait and the brief knows how you slept.
     devices: [wall, tablet, tv, admin]
     enable:
-      admin: "People → Where is everyone → a person's devices → Sleep (the house's: Design → Look → Night → Sleep state)"
+      admin: "People → Where is everyone → a person's devices → Sleep (the house's: Design → Night → Sleep state)"
     help_article: sleep-sensors
     depends_on:
       - any_of: [bed_sensor, mmwave]
@@ -2850,7 +2850,7 @@ features:
       Built and tested with an MCP client library; not yet run with a real
       assistant (Claude, ChatGPT and others) on a real house. If an assistant
       cannot connect or does something you did not ask, revoke its key under
-      Settings → API and assistants and tell us on GitHub which assistant it was.
+      Settings → Advanced and tell us on GitHub which assistant it was.
     standalone: full
     summary: >-
       Let an AI assistant that speaks MCP show messages, switch boards and keep
@@ -2858,7 +2858,7 @@ features:
       the audit trail. Locks, garage doors and alarms are never reachable.
     devices: [admin, wall, tablet, tv]
     enable:
-      admin: "Features → AI assistants, then a key under Settings → API and assistants"
+      admin: "Features → AI assistants, then a key under Settings → Advanced"
     help_article: ai-assistants
     depends_on: []
 

@@ -14,7 +14,7 @@
   "admin.tabletSetup.need.switchTitle": "تحويل {name} إلى تطبيق Homeframe",
   "admin.tabletSetup.need.title": "ما تحتاج إليه",
   "admin.tabletSetup.need.tablet": "الجهاز اللوحي، على شبكة يصل إليها هذا الخادم، وموصولًا بالشاحن.",
-  "admin.tabletSetup.need.android": "Android 11 أو أحدث: يستخدم الإعداد تصحيح الأخطاء اللاسلكي فيه.",
+  "admin.tabletSetup.need.android": "Android 11 أو أحدث: يستخدم الإعداد تصحيح الأخطاء اللاسلكي فيه. تحقّق قبل المتابعة: على الجهاز، الإعدادات ← حول الجهاز اللوحي ← إصدار Android.",
   "admin.tabletSetup.need.time": "نحو عشر دقائق والجهاز اللوحي في يدك.",
   "admin.tabletSetup.need.switching": "تحتفظ الشاشة باسمها وغرفتها ولوحتها. يبقى Fully Kiosk مثبّتًا: والعودة تكون باختيار Fully تطبيقًا للشاشة الرئيسية من جديد.",
   "admin.tabletSetup.debugging.title": "تفعيل تصحيح الأخطاء اللاسلكي",
@@ -41,9 +41,8 @@
   "admin.tabletSetup.home.done": "عُيّنت الشاشة الرئيسية، ومُنح كل شيء.",
   "admin.tabletSetup.screen.adding": "جارٍ الإضافة…",
   "admin.tabletSetup.screen.added": "أُضيف {name}.",
-  "admin.tabletSetup.screen.title": "تسمية الجهاز اللوحي",
-  "admin.tabletSetup.screen.line": "المعرّف هو ما تسميه به السجلات؛ والاسم هو ما تسميه به هذه الصفحة.",
-  "admin.tabletSetup.screen.id": "المعرّف",
+  "admin.tabletSetup.screen.title": "مكانه واسمه",
+  "admin.tabletSetup.screen.line": "اختر غرفته أولًا: سيعرض لوحة تلك الغرفة، ويُشتق الاسم منها.",
   "admin.tabletSetup.screen.name": "الاسم",
   "admin.tabletSetup.screen.namePlaceholder": "جهاز الردهة",
   "admin.tabletSetup.screen.room": "الغرفة",
@@ -101,5 +100,7 @@
   "admin.tabletSetup.look.again": "النظر مجددًا",
   "admin.tabletSetup.look.show": "عرض الشاشة",
   "admin.tabletSetup.add.title": "إضافة جهاز لوحي بنظام Android (تطبيق Homeframe، موصى به)",
-  "admin.tabletSetup.add.hint": "تطبيق Homeframe بدلًا من Fully Kiosk: بلا ترخيص، ويُعدّ ويُحدَّث من هنا. نحو عشر دقائق والجهاز اللوحي في يدك."
+  "admin.tabletSetup.add.hint": "تطبيق Homeframe بدلًا من Fully Kiosk: بلا ترخيص، ويُعدّ ويُحدَّث من هنا. نحو عشر دقائق والجهاز اللوحي في يدك.",
+  "admin.tabletSetup.screen.nameFor": "جهاز {room} اللوحي",
+  "admin.tabletSetup.screen.noRoom": "بلا غرفة بعد"
 }

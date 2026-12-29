@@ -93,7 +93,7 @@ A TV's page fills these from Home Assistant until you set them yourself:
   Assistant area) has a voice assistant.
 
 Cameras show under the names set in **Settings → Connections → Camera names**, and
-the bedtime dim follows the house's sleep state (**Design → Look → Night**).
+the bedtime dim follows the house's sleep state (**Design → Night**).
 
 ## The morning screen and the TV health check
 

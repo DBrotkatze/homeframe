@@ -19,11 +19,13 @@
  *   from the form the moment registration succeeds.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
-import type { FullyTestResult } from '../api';
-import { Button, Field, Input, Status } from './ui/ad';
+import type { FullyTestResult, PanelInfo, RoomInfo } from '../api';
+import { freeId } from '../lib/ids';
+import { Button, Field, Input, Select, Status } from './ui/ad';
 import { Section } from './Shell';
+import { t } from '../../src/core/i18n.js';
 
 interface AddFullyProps {
   /** Registration returns the one-time kiosk URL; the parent shows it. */
@@ -31,15 +33,22 @@ interface AddFullyProps {
 }
 
 export function AddFully({ onCreated }: AddFullyProps) {
-  const [id, setId] = useState('');
-  const [name, setName] = useState('');
+  // The room first, the name from it, the id from the name (#358): no id to type.
+  const [rooms, setRooms] = useState<RoomInfo[]>([]);
+  const [room, setRoom] = useState('');
+  const [typed, setTyped] = useState<string | null>(null);
+  useEffect(() => {
+    Promise.resolve().then(() => api.listRooms()).then((body) => setRooms(body?.rooms ?? []), () => undefined);
+  }, []);
+  const roomName = rooms.find((entry) => entry.id === room)?.name ?? '';
+  const name = typed ?? (roomName ? t('admin.tabletSetup.screen.nameFor', { room: roomName }) : '');
   const [host, setHost] = useState('');
   const [password, setPassword] = useState('');
   const [tested, setTested] = useState<FullyTestResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const ready = id.trim() && name.trim() && host.trim() && password.trim();
+  const ready = /[a-z0-9]/i.test(name) && host.trim() && password.trim();
 
   const runTest = async () => {
     setBusy(true);
@@ -63,9 +72,12 @@ export function AddFully({ onCreated }: AddFullyProps) {
     setBusy(true);
     setError(null);
     try {
+      const { panels } = await Promise.resolve().then(() => api.listPanels())
+        .then((body) => body ?? { panels: [] as PanelInfo[] }, () => ({ panels: [] as PanelInfo[] }));
       const result = await api.createFullyPanel({
-        id: id.trim(),
+        id: freeId(name.trim(), panels.map((panel) => panel.id), 'tablet'),
         name: name.trim(),
+        ...(room ? { room_id: room } : {}),
         host: host.trim(),
         password,
       });
@@ -73,8 +85,8 @@ export function AddFully({ onCreated }: AddFullyProps) {
       // password sitting in a closed component's heap.
       setPassword('');
       setTested(null);
-      setId('');
-      setName('');
+      setRoom('');
+      setTyped(null);
       setHost('');
       onCreated({
         id: result.panel.id,
@@ -106,19 +118,17 @@ export function AddFully({ onCreated }: AddFullyProps) {
       hint="For a tablet already running Fully Kiosk Browser (Plus license) with Remote Administration on. A new tablet is better with the Homeframe app above. Only the remote admin password is needed."
     >
       <div className="hda-fields hda-fields--pair max-w-[48rem] [&>.hda-field]:content-start">
-        <Field label="Id">
-          <Input
-            mono
-            value={id}
-            placeholder="hall-tablet"
-            onChange={(event) => setId(event.target.value)}
-          />
+        <Field label={t('admin.tabletSetup.screen.room')}>
+          <Select value={room} onChange={(event) => setRoom(event.target.value)}>
+            <option value="">{t('admin.tabletSetup.screen.noRoom')}</option>
+            {rooms.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          </Select>
         </Field>
-        <Field label="Name">
+        <Field label={t('admin.tabletSetup.screen.name')}>
           <Input
             value={name}
-            placeholder="Hall tablet"
-            onChange={(event) => setName(event.target.value)}
+            placeholder={t('admin.tabletSetup.screen.namePlaceholder')}
+            onChange={(event) => setTyped(event.target.value)}
           />
         </Field>
       </div>

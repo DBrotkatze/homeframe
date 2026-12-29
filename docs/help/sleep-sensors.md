@@ -13,7 +13,7 @@ Any of:
 - a presence sensor above or beside the bed (see [Presence sensors](occupancy-sensors.md));
 - for how long someone slept: a sleep-duration sensor from the person's phone or watch, through the [Home Assistant app](https://companion.home-assistant.io/docs/core/sensors/) or a sleep-tracker integration.
 
-Then in Homeframe: People → Where is everyone → a person's devices → Sleep (the house's: Design → Look → Night → Sleep state); People → the person's brief → sleep duration.
+Then in Homeframe: People → Where is everyone → a person's devices → Sleep (the house's: Design → Night → Sleep state); People → the person's brief → sleep duration.
 
 ## How Homeframe finds it
 

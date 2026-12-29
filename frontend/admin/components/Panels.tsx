@@ -244,6 +244,10 @@ export function ScreenPolicyEditor({
             options={NIGHT_MODES}
             onChange={(value) => set({ night_mode: value })}
           />
+          {/* Four short words that read alike (#358): one line says what the chosen one does. */}
+          {NIGHT_MODES.some((mode) => mode.value === draft.night_mode) ? (
+            <span className="hda-field__hint">{t(`admin.screen.nightMode.hint.${draft.night_mode}`)}</span>
+          ) : null}
         </Labelled>
         {/* The night screen is the board's night look: a board with Night off
             has none, so the screen would show its evening look all night (#332). */}

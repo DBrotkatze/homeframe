@@ -160,7 +160,7 @@
   "admin.automation.alerts.severity": "Schweregrad",
   "admin.automation.alerts.severity.hint": "Das Schlimmste zuerst an der Wand – kritisch vor Warnung vor Info.",
   "admin.automation.alerts.domain": "Diese Art beobachten",
-  "admin.automation.alerts.domain.hint": "Eine Domain – lock, cover, binary_sensor.",
+  "admin.automation.alerts.domain.hint": "Was beobachtet wird: Schlösser, Garagentore, Fenster, Sensoren …",
   "admin.automation.alerts.classes": "Dieser Klassen",
   "admin.automation.alerts.classes.hint": "Leer für alle dieser Art.",
   "admin.automation.alerts.states": "Alarm, wenn der Zustand ist",
@@ -171,7 +171,7 @@
   "admin.automation.alerts.notifyThrough": "Benachrichtigen über",
   "admin.automation.alerts.notifyThrough.hint": "persistent_notification ist die Karte in der Benachrichtigungsleiste: Sie erscheint, solange der Alarm aktiv ist, und verschwindet, wenn er endet. Ein notify.<target>-Dienst bekommt eine Nachricht, wenn der Alarm aktiv wird.",
   "admin.automation.alerts.exclude": "Alles ignorieren, was passt zu",
-  "admin.automation.alerts.exclude.hint": "Teile einer Entitäts-ID, die wegfallen sollen – etwa Türsensoren, die eigentlich zum Auto gehören.",
+  "admin.automation.alerts.exclude.hint": "Alles auslassen, in dessen Name eines dieser Wörter steht.",
   "admin.automation.alerts.exactly": "Auch genau diese beobachten",
   "admin.automation.alerts.exactly.hint": "Optional – kommt zu dem hinzu, was die Art findet.",
   "admin.automation.alerts.text": "Was der Bildschirm sagt",
@@ -221,5 +221,5 @@
   "admin.automation.alerts.enabled": "{name} aktiviert",
   "admin.automation.alerts.close": "Schließen",
   "admin.automation.alerts.edit": "Bearbeiten",
-  "admin.automation.alerts.shapes": "Mit einer Vorlage beginnen"
+  "admin.automation.alerts.shapes": "Mit einem Beispiel beginnen"
 }

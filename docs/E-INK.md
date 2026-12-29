@@ -62,7 +62,7 @@ One rule for every display (`backend/homeframe/eink/refresh.py`), worst first:
 | When | Sleeps for (default) |
 | --- | --- |
 | Inside the night window (23:00–06:00) | until it ends, so it wakes once with the morning's face |
-| The house is asleep (the board's sleep entity, else the house's: **Design → Look → Night**), outside the window | an hour |
+| The house is asleep (the board's sleep entity, else the house's: **Design → Night**), outside the window | an hour |
 | Someone is in the display's room (the room's occupancy sensors) | 5 minutes |
 | Nobody is home | an hour |
 | Otherwise | 15 minutes |

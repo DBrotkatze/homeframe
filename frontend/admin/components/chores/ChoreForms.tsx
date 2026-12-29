@@ -65,10 +65,10 @@ function today(): string {
 }
 
 const KINDS: Array<{ value: ScheduleKind; label: string }> = [
-  { value: 'daily', label: 'Every day' },
-  { value: 'weekdays', label: 'Weekdays' },
-  { value: 'weekly', label: 'Some days' },
-  { value: 'once', label: 'Once' },
+  { value: 'daily', get label() { return t('admin.chores.kind.daily'); } },
+  { value: 'weekdays', get label() { return t('admin.chores.kind.weekdays'); } },
+  { value: 'weekly', get label() { return t('admin.chores.kind.weekly'); } },
+  { value: 'once', get label() { return t('admin.chores.kind.once'); } },
 ];
 
 function ScheduleFields({ value, onChange }: { value: Schedule; onChange: (next: Schedule) => void }) {

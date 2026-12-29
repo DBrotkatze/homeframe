@@ -14,7 +14,7 @@
   "admin.tabletSetup.need.switchTitle": "{name} auf die Homeframe-App umstellen",
   "admin.tabletSetup.need.title": "Was du brauchst",
   "admin.tabletSetup.need.tablet": "Das Tablet, in einem Netzwerk, das dieser Server erreicht, am Strom.",
-  "admin.tabletSetup.need.android": "Android 11 oder neuer: Die Einrichtung nutzt sein Debugging über WLAN.",
+  "admin.tabletSetup.need.android": "Android 11 oder neuer: Die Einrichtung nutzt sein Debugging über WLAN. Prüf es, bevor du weitermachst: auf dem Tablet unter Einstellungen → Über das Tablet → Android-Version.",
   "admin.tabletSetup.need.time": "Etwa zehn Minuten mit dem Tablet in der Hand.",
   "admin.tabletSetup.need.switching": "Der Bildschirm behält Name, Raum und Board. Fully Kiosk bleibt installiert: Zurückzuwechseln heißt, Fully wieder als Home-App zu wählen.",
   "admin.tabletSetup.debugging.title": "Debugging über WLAN einschalten",
@@ -41,9 +41,8 @@
   "admin.tabletSetup.home.done": "Startbildschirm gesetzt, und alles erteilt.",
   "admin.tabletSetup.screen.adding": "Wird hinzugefügt…",
   "admin.tabletSetup.screen.added": "{name} hinzugefügt.",
-  "admin.tabletSetup.screen.title": "Tablet benennen",
-  "admin.tabletSetup.screen.line": "Die ID nennen die Logs, den Namen nennt diese Seite.",
-  "admin.tabletSetup.screen.id": "ID",
+  "admin.tabletSetup.screen.title": "Wo es hängt, und sein Name",
+  "admin.tabletSetup.screen.line": "Wähl zuerst seinen Raum: Es zeigt das Board dieses Raums, und der Name ergibt sich daraus.",
   "admin.tabletSetup.screen.name": "Name",
   "admin.tabletSetup.screen.namePlaceholder": "Flur-Tablet",
   "admin.tabletSetup.screen.room": "Raum",
@@ -101,5 +100,7 @@
   "admin.tabletSetup.look.again": "Nochmal ansehen",
   "admin.tabletSetup.look.show": "Bildschirm anzeigen",
   "admin.tabletSetup.add.title": "Android-Tablet hinzufügen (Homeframe-App, empfohlen)",
-  "admin.tabletSetup.add.hint": "Die Homeframe-App statt Fully Kiosk: keine Lizenz, von hier aus eingerichtet und aktualisiert. Etwa zehn Minuten mit dem Tablet in der Hand."
+  "admin.tabletSetup.add.hint": "Die Homeframe-App statt Fully Kiosk: keine Lizenz, von hier aus eingerichtet und aktualisiert. Etwa zehn Minuten mit dem Tablet in der Hand.",
+  "admin.tabletSetup.screen.nameFor": "Tablet {room}",
+  "admin.tabletSetup.screen.noRoom": "Noch kein Raum"
 }

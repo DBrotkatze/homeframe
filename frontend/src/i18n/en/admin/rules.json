@@ -4,8 +4,8 @@
   "admin.rules.delete.title": "Delete “{name}”?",
   "admin.rules.delete.body": "Whatever it switches stops switching. It is kept for 7 days under Settings → Activity, so you can put it back.",
   "admin.rules.deleted": "Deleted the rule “{name}”.",
-  "admin.rules.engine": "Engine",
-  "admin.rules.engine.hint": "What the engine is actually watching and how often it has fired — the honest check on the list below.",
+  "admin.rules.engine": "Are rules running?",
+  "admin.rules.engine.hint": "What the rules are watching right now and how often each has fired: the honest check on the list below.",
   "admin.rules.title": "Rules",
   "admin.rules.hint": "The doorbell shows a camera, motion wakes a screen, bedtime turns the house to its night face.",
   "admin.rules.add": "Add a rule",
@@ -28,5 +28,5 @@
   "admin.rules.test.didNotRun": "“{name}” did not run.",
   "admin.rules.test.reachedNone": "“{name}” reached no panels — check its conditions, cooldown and quiet hours, and that a screen is connected.",
   "admin.rules.test.reached": "“{name}” reached {count, plural, one {# panel} other {# panels}}.",
-  "admin.rules.startFrom": "Start from a shape"
+  "admin.rules.startFrom": "Start from an example"
 }

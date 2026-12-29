@@ -30,8 +30,5 @@
   "admin.language.coverage_tablet": "تطبيق الجهاز اللوحي",
   "admin.language.coverage_eink": "الحبر الإلكتروني",
   "admin.language.coverage_share": "{share, number, percent}",
-  "admin.language.coverage_none": "غير مقاس",
-  "admin.language.where.hint": "لغة الشاشات والساعة (12 أو 24 ساعة) والوحدات جزء من مظهر المنزل، لذا تجدها في التصميم ← المظهر.",
-  "admin.language.where.open": "افتح اللغة والوحدات",
-  "admin.language.where.jump": "التصميم ← المظهر"
+  "admin.language.coverage_none": "غير مقاس"
 }

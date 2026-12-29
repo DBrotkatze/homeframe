@@ -50,14 +50,11 @@
   "admin.nav.account.hint": "تسجيل دخولك.",
   "admin.nav.account.aria": "حسابك ({name})",
   "admin.nav.settings.tab.sources.label": "التقويمات والطقس",
-  "admin.nav.settings.tab.integrations.label": "واجهة API والمساعدون",
   "admin.nav.household.tab.countdowns.label": "العدّ التنازلي",
   "admin.nav.household.tab.records.label": "سجلات المنزل",
   "admin.nav.people.tab.permissions.label": "الأذونات",
   "admin.nav.design.tab.customTiles.label": "مربعات مخصصة",
   "admin.nav.screens.tab.esp.label": "شاشات لمس صغيرة",
-  "admin.nav.settings.tab.services.label": "التكاملات",
-  "admin.nav.settings.tab.moments.label": "من تلقاء نفسه",
   "admin.nav.household.tab.inbox.label": "الوارد",
   "admin.nav.screensAttention": "{attention} من {total, plural, one {شاشة واحدة} two {شاشتين} few {# شاشات} many {# شاشة} other {# شاشة}} تحتاج إلى انتباه",
   "admin.nav.screensAllWorking": "{total, plural, one {شاشة واحدة تعمل} two {شاشتان تعملان} few {# شاشات تعمل} many {# شاشة تعمل} other {# شاشة تعمل}}",
@@ -74,5 +71,9 @@
   "admin.nav.more": "المزيد",
   "admin.nav.jump.keyMac": "⌘K",
   "admin.nav.jump.keyOther": "Ctrl K",
-  "admin.nav.household.tab.sports.label": "الرياضة"
+  "admin.nav.household.tab.sports.label": "الرياضة",
+  "admin.nav.design.tab.night.label": "الليل",
+  "admin.nav.household.tab.trash.label": "يوم النفايات",
+  "admin.nav.automations.tab.moments.label": "جاهزة",
+  "admin.nav.settings.tab.language.label": "اللغة والوحدات"
 }

@@ -12,7 +12,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { JumpPalette, SECTIONS, Shell, jumpKeys, useSection } from './Shell';
+import { JumpPalette, SECTIONS, Shell, jumpKeys, jumpMatches, jumpScore, useSection } from './Shell';
 
 function Harness({ badges }: { badges?: Record<string, number> } = {}) {
   const [section, setSection] = useSection();
@@ -131,6 +131,12 @@ describe('the rail', () => {
       ['#/boards', 'design', '#/design'],
       ['#/pictures/screensavers', 'design', '#/design/screensavers'],
       ['#/automation/rules', 'automations', '#/automations/rules'],
+      // The menu tidy (#358): a page, and one part of a page, moved.
+      ['#/settings/moments', 'automations', '#/automations/moments'],
+      ['#/settings/integrations', 'settings', '#/settings/advanced'],
+      ['#/design/look/language', 'settings', '#/settings/language'],
+      ['#/design/look/night', 'design', '#/design/night'],
+      ['#/setup/look/language', 'settings', '#/settings/language'],
       // Moved twice: once into Rooms & people, then to its own area.
       ['#/house/rooms', 'rooms', '#/rooms'],
     ];
@@ -231,6 +237,47 @@ describe('the jump palette (#332)', () => {
     const headings = [...container.querySelectorAll('.hda-palette__group')].map((el) => el.textContent);
     expect(headings).toEqual(['Settings']);
     expect(screen.getAllByRole('option').map((el) => el.textContent)).toEqual(['Language and units']);
+  });
+});
+
+describe('jump to by everyday words (#358)', () => {
+  // Each word a novice typed and gave up on lands on the page that does it, first.
+  const lands: Array<[string, string]> = [
+    ['photo', '#/design/pictures'],
+    ['camera', '#/features/cameras'],
+    ['celsius', '#/settings/language'],
+    ['wifi', '#/automations/moments/guest-wifi'],
+    ['night', '#/design/night'],
+    ['password', '#/account'],
+    ['kid', '#/people/permissions'],
+  ];
+  it.each(lands)('"%s" lands on %s', (word, hash) => {
+    window.location.hash = '#/home';
+    render(<Harness />);
+    fireEvent.click(within(rail()).getByRole('button', { name: /Jump to/ }));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: word } });
+    const first = screen.getAllByRole('option')[0]!;
+    fireEvent.click(first);
+    expect(window.location.hash).toBe(hash);
+  });
+
+  it('matches words, not letters inside them', () => {
+    const pick = vi.fn();
+    const target = { group: 'G', label: 'Skidding tires', onPick: pick };
+    expect(jumpScore(target, 'kid')).toBe(1);
+    expect(jumpScore({ ...target, keywords: ['kid', 'child'] }, 'kid')).toBe(4);
+    expect(jumpScore({ ...target, keywords: ['children'] }, 'chil')).toBe(3);
+    expect(jumpScore(target, 'skid')).toBe(2);
+    expect(jumpScore(target, 'zebra')).toBe(0);
+  });
+
+  it('puts the group with the best answer first', () => {
+    const none = () => undefined;
+    const found = jumpMatches([
+      { group: 'Help', label: 'Photos from Nextcloud', onPick: none },
+      { group: 'Pages', label: 'Family photos', keywords: ['photo'], onPick: none },
+    ], 'photo');
+    expect(found.map((target) => target.label)).toEqual(['Family photos', 'Photos from Nextcloud']);
   });
 });
 

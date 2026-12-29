@@ -34,7 +34,7 @@ US English and British English hold every word (British is made from US English)
 - `node tools/i18n-languages.js` in `frontend/` prints each language's manifest line; `--coverage` prints the table above per language (`--json` for the data) and `--check` fails when a language is under the minimum.
 - **The minimum:** a language needs at least 75% of the screens' words (`MIN_SCREENS`) to be listed. The admin's language page shows where each language stands today. The check names each language that is under, how many words it has, and the groups of the missing ones (`doorbell (13), meals (44)`, or the first part of an id such as `window`).
 - **CI:** `scripts/ci.sh` runs the check (step `translation-coverage`, no browser) whenever a catalog, an app's `strings.xml`, `eink/words.py`, `core/languages.py` or the tool itself changes (`scripts/ci_select.py`, `is_i18n_trigger`).
-- **Admin:** Design → Look → Language and units shows each language's share per surface, from a module the admin fetches when the card opens (`virtual:homeframe/coverage`), so the admin's bundle does not carry it. The deploy's Docker build copies the apps' resources and the e-ink words in for it.
+- **Admin:** Settings → Language and units shows each language's share per surface, from a module the admin fetches when the card opens (`virtual:homeframe/coverage`), so the admin's bundle does not carry it. The deploy's Docker build copies the apps' resources and the e-ink words in for it.
 - The screens' share in the pickers (`partial`) now counts the on-demand files too, so a language that lacks the doorbell's words reads as partly translated.
 - Each on-demand file needs a loader beside the code that says its words (`registerCatalogLoaders(import.meta.glob(['../i18n/*/<name>.json', '!../i18n/en/**'], ...))`): without one a translation is counted and never shown. A test in `frontend/tools/i18n-languages.test.js` holds every file in `i18n/en/` to this.
 - The screens' share also counts the sentences still hard-coded in the screens' code (`tools/i18n-scan.js`, below) as untranslated in every language but English (#332: a German wall said "All secure" and "Heat" while the admin said 99%). So the share is what a screen really says in the language, and it rises as those sentences move into the catalogs. The listing check (`--check`, 75%) is of the catalogs alone, so a language is not unlisted for words nobody can translate yet.
@@ -61,8 +61,8 @@ The Android apps get theirs as generated `values-en-rGB/strings.xml` files: run 
 
 | Setting | Where | Default |
 | --- | --- | --- |
-| Language: English (US), English (UK), Arabic, German (and any language with a catalog), or each device's own | Design → Look → Language and units (the house), a screen's page → Language on this screen (one screen; an e-ink display's settings), Account → Your language (a person: their admin and their phone) | English (US). A screen uses the house's until it is given its own. A person who has not chosen gets British English in their own admin when their browser asks for en-GB. Walls never follow their browser unless the house says "each device's own": a Raspberry Pi's browser says en-GB out of the box. |
-| Clock | Design → Look → Clock | As the language writes it for a new house: 12-hour in US English, 24-hour in British English. A house that saved 12-hour or 24-hour keeps it. |
+| Language: English (US), English (UK), Arabic, German (and any language with a catalog), or each device's own | Settings → Language and units (the house), a screen's page → Language on this screen (one screen; an e-ink display's settings), Account → Your language (a person: their admin and their phone) | English (US). A screen uses the house's until it is given its own. A person who has not chosen gets British English in their own admin when their browser asks for en-GB. Walls never follow their browser unless the house says "each device's own": a Raspberry Pi's browser says en-GB out of the box. |
+| Clock | Settings → Language and units → Clock | As the language writes it for a new house: 12-hour in US English, 24-hour in British English. A house that saved 12-hour or 24-hour keeps it. |
 | Temperature | Language and units | As the language uses: °F in US English (and where the region is unknown), °C in British English. |
 | Distance | Language and units | As the language uses: miles in US English, kilometers in British English. |
 
@@ -125,7 +125,7 @@ The baseline is exact, in both directions:
 
 ## Choosing the language
 
-The house chooses under Design → Look → Language and units, a screen under its own page (Language on this screen), and a person under Account → Your language (above).
+The house chooses under Settings → Language and units, a screen under its own page (Language on this screen), and a person under Account → Your language (above).
 
 ### Which language on which screen
 

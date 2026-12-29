@@ -28,7 +28,7 @@ Homework is a routine for one child whose steps are the subjects. It's on their 
 
 1. Household → Chores → **Add homework**. It starts on **Weekdays** (Monday to Friday), after school until 7 PM, checked by a grown-up. Change any of it.
 2. Under **Subjects**, write one a line: Math, Reading, Spelling. Each one is a row the child ticks off.
-3. Under **How often**, pick the days it's due (**Some days** and which ones, for homework on some days only).
+3. Under **How often**, pick the days it's due (**Weekly, on some days** and which ones, for homework on some days only).
 
 On the child's chart the subjects show like a routine's steps. With **A grown-up checks it before it counts** on, ticking the last subject leaves the homework **Waiting for a grown-up to check**, with a **Checked** button. On a grown-up's own phone the tap is the check; on a wall it asks for a grown-up's PIN, the same one that approves a reward. Only then is it done, and the points are added. A grown-up who ticks the last subject on their own phone has checked it. Unticking a subject later takes the points back, and it waits again.
 

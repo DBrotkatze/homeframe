@@ -262,7 +262,7 @@ describe('a screen’s page', () => {
     mocks.updatePanel.mockResolvedValue(KITCHEN);
     page();
     const editor = await screen.findByTestId('screen-policy-editor');
-    fireEvent.click(within(within(editor).getByRole('group', { name: 'At night' })).getByRole('button', { name: 'Dimmed' }));
+    fireEvent.click(within(within(editor).getByRole('group', { name: 'At night' })).getByRole('button', { name: 'Dimmed board' }));
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocks.updatePanel).toHaveBeenCalled());
     const [, patch] = mocks.updatePanel.mock.calls[0] as [string, Partial<PanelInfo>];

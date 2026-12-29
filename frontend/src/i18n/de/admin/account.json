@@ -2,7 +2,7 @@
   "admin.account.pin.hint": "Ein Wandbildschirm fragt nach der PIN eines Erwachsenen, bevor er eine Tür, ein Tor, die Garage oder die Alarmanlage öffnet, und vor jeder Aktion, die eine PIN verlangt. Jede Person hat ihre eigene PIN: Zwei Personen können nicht dieselbe wählen, und ein Wandbildschirm hält fest, wessen PIN was geöffnet hat. Gespeichert wird nur ihr Hash, und hier wird sie nie angezeigt.",
   "admin.account.pin.householdPin": "Wandbildschirme akzeptieren noch die eine PIN, die vor den persönlichen PINs der Erwachsenen festgelegt wurde, und Aktivität kann nur „die Haushalts-PIN“ nennen. Jeder Erwachsene sollte hier eine eigene PIN festlegen; die alte funktioniert auf den Wandbildschirmen nicht mehr, sobald der erste Erwachsene das getan hat.",
   "admin.account.language.title": "Deine Sprache",
-  "admin.account.language.hint": "Wie diese Verwaltung und dein Handy das Datum schreiben. Bildschirme an der Wand zeigen ihre eigene Sprache, die auf der Seite des jeweiligen Bildschirms gewählt wird, oder die des Hauses (Design → Aussehen).",
+  "admin.account.language.hint": "Wie diese Verwaltung und dein Handy das Datum schreiben. Bildschirme an der Wand zeigen ihre eigene Sprache, die auf der Seite des jeweiligen Bildschirms gewählt wird, oder die des Hauses (Einstellungen → Sprache und Einheiten).",
   "admin.account.language.house": "Die des Hauses",
   "admin.account.language.saving": "Wird gespeichert…",
   "admin.account.language.saved": "Gespeichert.",

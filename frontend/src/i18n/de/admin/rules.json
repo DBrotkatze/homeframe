@@ -4,8 +4,8 @@
   "admin.rules.delete.title": "„{name}“ löschen?",
   "admin.rules.delete.body": "Was sie schaltet, wird nicht mehr geschaltet. Sie bleibt 7 Tage unter Einstellungen → Aktivität erhalten, damit du sie zurückholen kannst.",
   "admin.rules.deleted": "Regel „{name}“ gelöscht.",
-  "admin.rules.engine": "Engine",
-  "admin.rules.engine.hint": "Was die Engine tatsächlich beobachtet und wie oft sie ausgelöst hat – die ehrliche Kontrolle der Liste unten.",
+  "admin.rules.engine": "Laufen die Regeln?",
+  "admin.rules.engine.hint": "Was die Regeln gerade beobachten und wie oft jede ausgelöst hat: die ehrliche Kontrolle der Liste unten.",
   "admin.rules.title": "Regeln",
   "admin.rules.hint": "Die Türklingel zeigt eine Kamera, Bewegung weckt einen Bildschirm, zur Schlafenszeit wechselt das Haus in sein Nachtgesicht.",
   "admin.rules.add": "Regel hinzufügen",
@@ -28,5 +28,5 @@
   "admin.rules.test.didNotRun": "„{name}“ ist nicht gelaufen.",
   "admin.rules.test.reachedNone": "„{name}“ hat keinen Bildschirm erreicht – prüfe Bedingungen, Pause und Ruhezeiten und ob ein Bildschirm verbunden ist.",
   "admin.rules.test.reached": "„{name}“ hat {count, plural, one {# Bildschirm} other {# Bildschirme}} erreicht.",
-  "admin.rules.startFrom": "Mit einer Vorlage beginnen"
+  "admin.rules.startFrom": "Mit einem Beispiel beginnen"
 }

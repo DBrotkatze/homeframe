@@ -51,7 +51,7 @@ Use any one of these:
 
 If you joined Wi-Fi during setup, the screen joins it by itself after the restart. The password is kept only in the PC's own network settings, readable by the system alone. If you skipped the network and no cable is plugged in, the screen shows its own Wi-Fi setup after the restart: pick your network there and type its password.
 
-The keyboard layout you chose stays with the installed screen, for a keyboard plugged into it later. The words on the installed screen are in the language you choose in Homeframe (**Design**, then **Look**, then **Language and units**), not the setup's.
+The keyboard layout you chose stays with the installed screen, for a keyboard plugged into it later. The words on the installed screen are in the language you choose in Homeframe (**Settings**, then **Language and units**), not the setup's.
 
 If setup stops with **Homeframe was not installed**, it shows the last lines of its log and you can try again; the stick is not changed. If it says **No disk to install on**, the PC has no internal disk of 8 GB or more that Homeframe may erase. The screen lists each disk the PC does show and why it is not used (a USB disk, the stick itself, part of a RAID or LVM set, smaller than 8 GB).
 

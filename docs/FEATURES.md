@@ -219,7 +219,7 @@ Screens dim at night and bedroom screens go fully dark, waking on a touch.
 
 - **Tier:** Core · **Shows on:** wall, tablet, tv
 - **Without Home Assistant:** Works, with less. Screens dim and sleep on a clock schedule, not when the house goes to bed.
-- **Turn it on:** Design → Look → Night; each screen's Night and resting
+- **Turn it on:** Design → Night; each screen's Night and resting
 - **Needs:** nothing beyond Homeframe and Home Assistant
 - **Better with:**
   - A bed or sleep sensor (`bed_sensor`): Goes dark when the house is actually asleep, not at a fixed time. Missing: Night follows the clock.
@@ -527,7 +527,7 @@ Pick the weekday the trash goes out, with recycling every week or every other we
 - **Tier:** Optional · **Shows on:** wall, tablet
 - **Without Home Assistant:** Works fully
 - **Beta:** Built and unit-tested; not yet run on a real screen for weeks. The screens say when the trash goes out, from the evening before and on the day, with recycling every week or every other week. A holiday that moves the pickup is not known yet. Report anything odd on GitHub.
-- **Turn it on:** Household → Countdowns → Trash day
+- **Turn it on:** Household → Trash day
 - **Needs:** nothing beyond Homeframe
 
 ### Commute and leave-by (`commute`)
@@ -635,7 +635,7 @@ Knows when a room is occupied and when the people in it are asleep, so screens g
 
 - **Tier:** Optional · **Shows on:** wall, tablet, tv, admin
 - **Without Home Assistant:** Needs Home Assistant
-- **Turn it on:** People → Where is everyone → a person's devices → Sleep (the house's: Design → Look → Night → Sleep state)
+- **Turn it on:** People → Where is everyone → a person's devices → Sleep (the house's: Design → Night → Sleep state)
 - **Needs:**
   - A bed or sleep sensor (`bed_sensor`) or Room presence sensors (mmWave) (`mmwave`). Missing: The room has no sleep state.
 - **Better with:**
@@ -1089,8 +1089,8 @@ Let an AI assistant that speaks MCP show messages, switch boards and keep the li
 
 - **Tier:** Optional · **Shows on:** admin, wall, tablet, tv
 - **Without Home Assistant:** Works fully
-- **Beta:** Built and tested with an MCP client library; not yet run with a real assistant (Claude, ChatGPT and others) on a real house. If an assistant cannot connect or does something you did not ask, revoke its key under Settings → API and assistants and tell us on GitHub which assistant it was.
-- **Turn it on:** Features → AI assistants, then a key under Settings → API and assistants. Never switched on by an upgrade or by the setup guide.
+- **Beta:** Built and tested with an MCP client library; not yet run with a real assistant (Claude, ChatGPT and others) on a real house. If an assistant cannot connect or does something you did not ask, revoke its key under Settings → Advanced and tell us on GitHub which assistant it was.
+- **Turn it on:** Features → AI assistants, then a key under Settings → Advanced. Never switched on by an upgrade or by the setup guide.
 - **Needs:** nothing beyond Homeframe
 
 ### YouTube on wall screens (`youtube_wall`)

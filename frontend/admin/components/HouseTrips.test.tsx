@@ -64,7 +64,7 @@ afterEach(() => {
 describe('HouseTrips', () => {
   it('lists the detected trips by their computed names and what is on the screens', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="look" />);
     const list = await screen.findByRole('list', { name: 'Upcoming trips' });
     expect(list.textContent).toContain('Las Vegas');
     expect(list.textContent).toContain('Flight to Las Vegas (AS 636)');
@@ -75,7 +75,7 @@ describe('HouseTrips', () => {
   it('saves a rename under the trip’s first day', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
     mocked.saveAppearance?.mockImplementation(async (body: unknown) => ({ ...(body as object), panels_reloaded: 1 }));
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="look" />);
     const field = (await screen.findByLabelText('Name for the trip from 2027-04-09')) as HTMLInputElement;
     expect(field.placeholder).toBe('Las Vegas');
     fireEvent.change(field, { target: { value: 'Vegas' } });
@@ -87,7 +87,7 @@ describe('HouseTrips', () => {
 
   it('asks for a save before listing a changed choice, and refuses a bad horizon', async () => {
     mocked.getAppearance?.mockResolvedValue(SETTINGS);
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="look" />);
     await screen.findByRole('list', { name: 'Upcoming trips' });
     fireEvent.click(screen.getByRole('button', { name: /Stop counting down trips from calendar.travel/ }));
     expect(screen.getByText(/Save to look for trips/)).toBeTruthy();
@@ -98,7 +98,7 @@ describe('HouseTrips', () => {
 
   it('reads nothing with no trip calendars', async () => {
     mocked.getAppearance?.mockResolvedValue({ ...SETTINGS, trip_calendars: [] });
-    render(<HouseAppearance />);
+    render(<HouseAppearance part="look" />);
     await screen.findByLabelText(/Count down from/);
     expect(mocked.listTrips).not.toHaveBeenCalled();
     expect(screen.queryByRole('list', { name: 'Upcoming trips' })).toBeNull();

@@ -404,5 +404,9 @@
   "admin.chores.consoles.off": "مطفأ",
   "admin.chores.consoles.does.none": "التنبيه فقط",
   "admin.chores.consoles.does.turnOff": "يطفئ {entity}",
-  "admin.chores.consoles.does.script": "يشغّل {entity}"
+  "admin.chores.consoles.does.script": "يشغّل {entity}",
+  "admin.chores.kind.daily": "كل يوم",
+  "admin.chores.kind.weekdays": "أيام العمل",
+  "admin.chores.kind.weekly": "أسبوعيًا، في أيام محددة",
+  "admin.chores.kind.once": "مرة واحدة"
 }

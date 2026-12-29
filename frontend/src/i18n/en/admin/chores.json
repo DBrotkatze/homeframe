@@ -404,5 +404,9 @@
   "admin.chores.consoles.off": "off",
   "admin.chores.consoles.does.none": "Only the heads-up",
   "admin.chores.consoles.does.turnOff": "Turns off {entity}",
-  "admin.chores.consoles.does.script": "Runs {entity}"
+  "admin.chores.consoles.does.script": "Runs {entity}",
+  "admin.chores.kind.daily": "Every day",
+  "admin.chores.kind.weekdays": "Weekdays",
+  "admin.chores.kind.weekly": "Weekly, on some days",
+  "admin.chores.kind.once": "Once"
 }

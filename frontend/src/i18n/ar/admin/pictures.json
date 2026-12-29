@@ -22,5 +22,7 @@
   "admin.pictures.drawings.saving": "جارٍ الحفظ…",
   "admin.pictures.drawings.saved": "تم الحفظ. الشاشات التي تعرض هذا الألبوم تذكر أن هذه رسومات {name}.",
   "admin.pictures.drawings.cleared": "تم الحفظ. عاد هذا ألبوم صور.",
-  "admin.pictures.drawings.kind": "رسومات {name}"
+  "admin.pictures.drawings.kind": "رسومات {name}",
+  "admin.pictures.crossLink": "صور العائلة على الشاشة خطوتان: ضعها هنا في ألبومات، ثم اختر متى وكيف تعرضها الشاشة كشاشة توقف.",
+  "admin.pictures.crossLinkTo": "شاشات التوقف"
 }

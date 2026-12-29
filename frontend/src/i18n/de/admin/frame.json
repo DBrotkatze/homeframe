@@ -83,7 +83,7 @@
   "admin.frame.house.ownHint": "Statt dem des Hauses: Ein Bilderrahmen im Schlafzimmer kann dem Schlafzustand des Schlafzimmers folgen. Leer lassen, um dem Haus zu folgen.",
   "admin.frame.house.ownPicker": "Schlafsignal",
   "admin.frame.house.hint": "Die Nacht beginnt, wenn das Haus schlafen geht, sowie zu den Zeiten oben.",
-  "admin.frame.house.none": "Das Haus hat noch keine Schlaf-Entität: Lege sie unter Design → Aussehen fest. Bis dahin entscheiden die Zeiten oben.",
+  "admin.frame.house.none": "Das Haus hat noch keine Schlaf-Entität: Lege sie unter Design → Nacht fest. Bis dahin entscheiden die Zeiten oben.",
   "admin.frame.presence.legend": "Anwesenheit",
   "admin.frame.presence.label": "Ausschalten, wenn der Raum leer ist",
   "admin.frame.presence.hint": "Nutzt die Anwesenheitssensoren des Raums und schaltet sich wieder ein, sobald jemand hereinkommt.",
