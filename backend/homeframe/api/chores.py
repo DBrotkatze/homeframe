@@ -20,6 +20,7 @@ pets have a "fed" button. `/suggestions` finds the likely appliances.
 
 from __future__ import annotations
 
+import asyncio
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -203,6 +204,36 @@ def redeem(
     ctx.audit.record(actor=approver.id, action="chores.redeem", target=reward_id,
                      detail={"person": body.person}, request=request)
     return view
+
+
+class PlayerBody(BaseModel):
+    person: str = Field(min_length=1, max_length=100)
+    pin: str | None = Field(default=None, max_length=12)
+
+
+@router.post("/consoles/{console_id}/player")
+async def console_player(console_id: str, body: PlayerBody, request: Request,
+                         ctx: AppContext = Depends(get_context),
+                         who=Depends(require_viewer)) -> dict:
+    """Who is playing a console now (#341): any kid, with a tap; a grown-up
+    (then nothing counts) with their PIN or on their own phone. Lasts until
+    the console goes off. Async: the console service is the event loop's."""
+    from homeframe.consoles.service import ConsoleError, console_time_of
+
+    member = next((m for m in household(ctx) if m.id == body.person), None)
+    if member is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail={
+            "error": "No such person", "code": "no_person"})
+    if not member.kid:
+        approver = await asyncio.to_thread(_approver, ctx, who, body.pin)
+        ctx.audit.record(actor=approver.id, action="chores.console_player", target=console_id,
+                         detail={"person": body.person}, request=request)
+    try:
+        console_time_of(ctx).set_player(console_id, body.person)
+    except ConsoleError as error:
+        raise HTTPException(error.status, detail={"error": error.message,
+                                                  "code": error.code}) from error
+    return await asyncio.to_thread(chores_of(ctx).today)
 
 
 class CheckBody(BaseModel):
@@ -763,8 +794,15 @@ def add_kid_profile(body: ProfileBody, ctx: AppContext = Depends(get_context),
     person = ctx.people.save(
         Person(id=f"{LOCAL_PREFIX}{candidate}", entity_id="", display_name=name, kid=True)
     )
+    # A child is a Kid under Permissions too, as one added under People is.
+    from homeframe.api.people import _follow_kid
+
+    profile = _follow_kid(ctx, person, _admin)
     chores_of(ctx).refresh()
-    return {"id": person.id, "name": name, "kid": True}
+    out: dict = {"id": person.id, "name": name, "kid": True}
+    if profile is not None:
+        out["profile"] = profile
+    return out
 
 
 @router.post("/setup/new-id")

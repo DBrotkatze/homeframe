@@ -370,7 +370,9 @@ async def immich_status() -> dict[str, Any]:
 @router.get("/ha/entities")
 async def ha_entities(
     domains: str = "light,switch,cover,scene,script,fan,lock,climate,media_player,"
-    "calendar,weather,sensor,binary_sensor,input_boolean,person,timer,input_datetime",
+    "calendar,weather,sensor,binary_sensor,input_boolean,person,timer,input_datetime,"
+    # The input and the speaker of Alerts while another input is on (#340).
+    "select,input_select,assist_satellite",
 ) -> list[dict[str, Any]]:
     # The TV editor asks without `domains`, so every domain its lists offer
     # (TvEditor.tsx) has to be here: one left out is a search box that never

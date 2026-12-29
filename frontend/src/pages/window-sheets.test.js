@@ -1101,3 +1101,23 @@ describe("a light's sheet", () => {
     expect(names).toEqual(['Warm', 'Peach', 'Red', 'Orange', 'Green', 'Teal', 'Blue', 'Purple', 'Pink']);
   });
 });
+
+describe('a door from a wall with no PIN in the house', () => {
+  it('says where to set one, calmly', async () => {
+    const { default: widget } = await import('./window.js');
+    const refused = Object.assign(new Error('No PIN is set'), { code: 'pin_not_configured' });
+    const root = widget.render({
+      states: { 'scene.k': { state: 'x', attributes: { friendly_name: 'Back door' } } },
+      config: { tiles: [{ kind: 'scene', entity: 'scene.k', label: 'Back door' }] },
+      api: {},
+      callService: () => Promise.reject(refused),
+    });
+    document.body.append(root);
+    root.querySelector('.hd-win__tile').click();
+    await new Promise((r) => setTimeout(r, 0));
+    const note = root.querySelector('.hd-win__note');
+    expect(note?.textContent).toMatch(/Back door needs an adult’s PIN: set one under Account/);
+    expect(note.textContent).not.toMatch(/try again/);
+    root._destroy();
+  });
+});

@@ -28,9 +28,11 @@ _STATE_DOMAINS = frozenset({
     "input_number", "input_select", "input_text", "input_datetime", "number", "select", "counter",
     "update",
 })
+#: The room's own kinds, for a device of that domain picked from the list. A
+#: Home Assistant camera is named by its entity id (ha/cameras.py).
 _ROOM_KINDS = {
     "light": "light", "cover": "cover", "fan": "fan", "climate": "climate",
-    "media_player": "media", "timer": "timer", "scene": "scene",
+    "media_player": "media", "camera": "camera", "timer": "timer", "scene": "scene",
 }
 
 

@@ -10,6 +10,28 @@ follow semantic versioning (docs/VERSIONING.md).
 Changes on the main branch since the last release. Each pull request a user
 would notice adds a line here; the release moves them under a new version.
 
+## [0.3.11]
+
+Security fixes: a shared wall screen now asks for an adult's PIN before it
+opens a door, gate, the garage or the alarm, and every child has Kid rights.
+Also: the admin's English loads page by page, more of the admin in German and
+Arabic, and fixes for the Docker health check and the HTTPS steps.
+
+### Security
+
+- **Every child has Kid rights:** a child added under Chores, or ticked Kid before 0.3.9, now has the Kid profile under Permissions. Until now they counted as an adult. Homeframe mends old records when it starts. A profile you chose on purpose stays.
+- **A door from a wall needs a PIN:** opening a lock, a garage door, a gate or disarming the alarm from a shared wall screen now always asks for an adult's PIN, even where the board didn't ask for one. Locking, closing and arming are still one tap. A person's own phone app isn't asked. A house with no PIN set gets "set a PIN in the admin first" instead of opening the door.
+
+### Changes
+
+- **Board files with named pages (#327):** a shared board file that has named pages now asks for Homeframe 0.3.9, the first release that reads them, instead of 0.3.8.
+- **The admin starts lighter in English too (#332):** its English words now load a page at a time like German's and Arabic's, so the first download is about 130 KB smaller (597 KB to 466 KB). The menu, sign-in, the language picker and help stay built in, and a page waits for its words rather than showing blank labels; British spelling still applies to words that arrive later.
+- **Rules, TV setup and more in your language (#332):** the rule editor and the camera rule's settings, the way a rule reads in the list ("sensor.washer_power drops below 5 for 120s" puts its words in German or Arabic order), the Add a TV guide step by step, Alerts, preparing a Pi's card, the TVs' rows, updates and announcements, and the board editor's bar now show in the admin's language, German and Arabic so far. A preset's wall sentence ("{name} is unlocked") and the announcement presets are said in the admin's language too.
+- **Status messages in your language (#332):** what Homeframe says about a connection or a feature (MQTT not connected, Immich not answering, a speaker that can't reach the server, a brief line left out, a connected calendar with nothing added) now shows in the admin's language on the Features page, Settings, Home and the connected services list, German and Arabic so far. The Rooms and Rules pages, the "Leave without saving?" prompt, the TV themes and preview, and the kinds of screens found on the network are translated too, and Arabic now uses one word for TV everywhere.
+- **Docker health check with named hosts (#361):** setting "Names this server answers to" no longer makes Docker report a healthy server as unhealthy.
+- **HTTPS from the quick-start file (#362):** the quick-start `compose.yml` now has the `tls` profile the HTTPS steps use. Set `HOMEFRAME_TLS` to your email for a Let's Encrypt certificate; leave it unset for a home-network certificate.
+- **Walls say where to set a PIN:** with no PIN set, a wall that won't open a door now says to set one under Account, where it used to say "try again". Clearing your PIN now warns that walls can't open doors until one is set again.
+
 ## [0.3.10]
 
 TVs paired over Wireless debugging (Chromecast with Google TV, Google TV

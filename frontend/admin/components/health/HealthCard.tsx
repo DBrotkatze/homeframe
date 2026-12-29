@@ -56,11 +56,12 @@ function facts(screen: ScreenHealth): Array<[string, string, ReactNode]> {
   return rows.filter((row): row is [string, string, ReactNode] => row[2] !== null && row[2] !== '');
 }
 
-export function HealthCard({ screen, roomName, onChanged }: {
-  screen: ScreenHealth;
-  roomName: string | null;
-  onChanged: () => void;
-}) {
+/**
+ * Diagnose and Restart for one screen: the Device health card's, and Home's
+ * beside a screen that is offline or not showing its board (#357), so the two
+ * act and say the same. `run`/`status`/`busy` are the card's other actions' too.
+ */
+export function useScreenFix(screen: ScreenHealth, onChanged: () => void) {
   const [found, setFound] = useState(null as Found | null);
   const [diagnosing, setDiagnosing] = useState(false);
   const [diagnoseError, setDiagnoseError] = useState(null as string | null);
@@ -93,6 +94,59 @@ export function HealthCard({ screen, roomName, onChanged }: {
     });
   }
 
+  const label = (action: string) => t('admin.health.action.label', { action, name });
+  const whyId = `restart-why-${screen.source}-${screen.id}`;
+  const needsUpdate = Boolean(screen.actions.restart && screen.actions.restart_needs_update);
+  const buttons = (
+    <>
+      <Button size="sm" variant="primary" state={diagnosing ? 'loading' : 'idle'} onClick={() => void diagnose()}
+        aria-label={label(t('admin.health.diagnose.action'))}>
+        {diagnosing ? t('admin.health.diagnose.running') : t('admin.health.diagnose.action')}
+      </Button>
+      {needsUpdate ? (
+        // An agent too old to restart its browser on request: the button
+        // stays in view, unavailable, with why, rather than doing nothing.
+        <Button size="sm" findable disabled aria-label={label(t('admin.health.action.restart'))}
+          aria-describedby={whyId}>
+          {t('admin.health.action.restart')}
+        </Button>
+      ) : screen.actions.restart ? (
+        <Button size="sm" disabled={busy} onClick={() => void restart()} aria-label={label(t('admin.health.action.restart'))}>
+          {t('admin.health.action.restart')}
+        </Button>
+      ) : null}
+    </>
+  );
+  const after = (
+    <>
+      {needsUpdate ? (
+        <p className="m-0 text-xs text-ink-2" id={whyId} data-restart-needs-update="">
+          {t('admin.health.restart.needsUpdate')}
+        </p>
+      ) : null}
+      <Status status={diagnoseError ? { tone: 'error', message: diagnoseError } : status} />
+      {found ? (
+        <Diagnosis
+          found={found}
+          name={name}
+          busy={diagnosing}
+          onAgain={() => void diagnose()}
+          onClose={() => setFound(null)}
+        />
+      ) : null}
+    </>
+  );
+  return { buttons, after, run, busy, label };
+}
+
+export function HealthCard({ screen, roomName, onChanged }: {
+  screen: ScreenHealth;
+  roomName: string | null;
+  onChanged: () => void;
+}) {
+  const { buttons, after, run, busy, label } = useScreenFix(screen, onChanged);
+  const { name } = screen;
+
   function refresh() {
     void run(t('admin.health.refresh.working'), async () => {
       if (screen.source === 'tv') {
@@ -122,7 +176,6 @@ export function HealthCard({ screen, roomName, onChanged }: {
     });
   }
 
-  const label = (action: string) => t('admin.health.action.label', { action, name });
   const where = [KIND_WORDS[screen.kind], roomName ?? t('admin.health.noRoom')].join(' · ');
   return (
     <article
@@ -155,22 +208,7 @@ export function HealthCard({ screen, roomName, onChanged }: {
         <p className="m-0 font-mono text-xs text-ink-2 [overflow-wrap:anywhere]" data-error-text="">{screen.last_error.text}</p>
       ) : null}
       <div className="hda-row flex-wrap gap-xs">
-        <Button size="sm" variant="primary" state={diagnosing ? 'loading' : 'idle'} onClick={() => void diagnose()}
-          aria-label={label(t('admin.health.diagnose.action'))}>
-          {diagnosing ? t('admin.health.diagnose.running') : t('admin.health.diagnose.action')}
-        </Button>
-        {screen.actions.restart && screen.actions.restart_needs_update ? (
-          // An agent too old to restart its browser on request: the button
-          // stays in view, unavailable, with why, rather than doing nothing.
-          <Button size="sm" findable disabled aria-label={label(t('admin.health.action.restart'))}
-            aria-describedby={`restart-why-${screen.source}-${screen.id}`}>
-            {t('admin.health.action.restart')}
-          </Button>
-        ) : screen.actions.restart ? (
-          <Button size="sm" disabled={busy} onClick={() => void restart()} aria-label={label(t('admin.health.action.restart'))}>
-            {t('admin.health.action.restart')}
-          </Button>
-        ) : null}
+        {buttons}
         {screen.actions.refresh ? (
           <Button size="sm" disabled={busy} onClick={refresh} aria-label={label(t('admin.health.action.refresh'))}>
             {t('admin.health.action.refresh')}
@@ -183,21 +221,18 @@ export function HealthCard({ screen, roomName, onChanged }: {
         ) : null}
         <a className="hda-btn hda-btn--sm hda-btn--quiet" href="#/settings/system">{t('admin.health.action.report')}</a>
       </div>
-      {screen.actions.restart && screen.actions.restart_needs_update ? (
-        <p className="m-0 text-xs text-ink-2" id={`restart-why-${screen.source}-${screen.id}`} data-restart-needs-update="">
-          {t('admin.health.restart.needsUpdate')}
-        </p>
-      ) : null}
-      <Status status={diagnoseError ? { tone: 'error', message: diagnoseError } : status} />
-      {found ? (
-        <Diagnosis
-          found={found}
-          name={name}
-          busy={diagnosing}
-          onAgain={() => void diagnose()}
-          onClose={() => setFound(null)}
-        />
-      ) : null}
+      {after}
     </article>
+  );
+}
+
+/** Diagnose and Restart on their own, for a row elsewhere (Home, #357). */
+export function ScreenFix({ screen, onChanged }: { screen: ScreenHealth; onChanged: () => void }) {
+  const { buttons, after } = useScreenFix(screen, onChanged);
+  return (
+    <div className="grid gap-xs" data-screen-fix={`${screen.source}:${screen.id}`}>
+      <div className="hda-row flex-wrap gap-xs">{buttons}</div>
+      {after}
+    </div>
   );
 }

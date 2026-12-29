@@ -1,0 +1,252 @@
+/**
+ * Screen time (#344), on the Chores page: each kid's daily TV minutes, a
+ * different amount on weekends if wanted, "chores first", and the apps that
+ * are blocked for them or don't count. Below, the TVs that ask "Who's
+ * watching?" and how early the heads-up comes. A reward can add minutes
+ * (the reward form's "Adds TV time"); a grown-up's PIN on the TV adds more.
+ *
+ * The minutes are the shared allowance ledger's (backend allowance/): TV, and
+ * console time (#341, ./Consoles.tsx: the consoles and each kid's minutes on
+ * them); internet (#345) joins it later.
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { ApiError } from '../../api';
+import { allowanceApi, type Allowance, type AllowanceSetup, type KidApps, type TvTime } from '../../api/allowance';
+import { tvHub, type TvInfo } from '../../tvhub';
+import { RowMenu } from '../RowMenu';
+import { Consoles } from './Consoles';
+import { Section } from '../Shell';
+import { Button, Check, EmptyState, Field, FIELD_FLOW, Input, RowForm, Select, Status, Table } from '../ui/ad';
+import { isolate } from '../../../src/core/format.js';
+import { t } from '../../../src/core/i18n.js';
+
+type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
+type App = { package: string; label: string };
+
+const KIND = 'tv';
+const NO_APPS: KidApps = { blocked: [], free: [] };
+
+/** "1 h 30 min", "45 min": minutes as a parent reads them. */
+export function minutesWords(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return t('admin.chores.screen.minutes', { count: rest });
+  if (!rest) return t('admin.chores.screen.hours', { count: hours });
+  return t('admin.chores.screen.hoursMinutes', { hours, minutes: rest });
+}
+
+/** Every app the TVs have reported, by name, each once. */
+export function appsOf(tvs: TvInfo[]): App[] {
+  const seen = new Map<string, App>();
+  for (const tv of tvs) for (const app of tv.apps ?? []) if (app.package && !seen.has(app.package)) seen.set(app.package, app);
+  return [...seen.values()].sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/** Whole minutes from a field, clamped to a day; '' (no weekend amount) stays null. */
+function minutesFrom(value: string): number | null {
+  if (value.trim() === '') return null;
+  const n = Math.round(Number(value));
+  return Number.isFinite(n) ? Math.max(0, Math.min(1440, n)) : null;
+}
+
+/** A kid's daily minutes of one kind. TV's has their apps too; a console's has none. */
+export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel, kind = KIND }: {
+  initial: Allowance; isNew: boolean; kids: { id: string; name: string }[]; apps: App[]; kidApps: KidApps;
+  onSave: (rule: Allowance, apps: KidApps) => void; onCancel: () => void; kind?: string;
+}) {
+  const tvKind = kind === KIND;
+  const words = (key: string) => (tvKind ? `admin.chores.screen.${key}` : `admin.chores.screen.console.${key}`);
+  const [draft, setDraft] = useState(initial);
+  const [daily, setDaily] = useState(String(initial.daily_minutes));
+  const [weekend, setWeekend] = useState(initial.weekend_minutes === null ? '' : String(initial.weekend_minutes));
+  const [chosen, setChosen] = useState(kidApps);
+  const dailyMinutes = minutesFrom(daily);
+  const ok = Boolean(draft.person) && dailyMinutes !== null;
+  const name = isolate(kids.find((k) => k.id === draft.person)?.name ?? draft.person);
+  const mark = (pkg: string, as: 'counts' | 'free' | 'blocked') => setChosen({
+    blocked: as === 'blocked' ? [...new Set([...chosen.blocked, pkg])] : chosen.blocked.filter((p) => p !== pkg),
+    free: as === 'free' ? [...new Set([...chosen.free, pkg])] : chosen.free.filter((p) => p !== pkg),
+  });
+  const markOf = (pkg: string) => (chosen.blocked.includes(pkg) ? 'blocked' : chosen.free.includes(pkg) ? 'free' : 'counts');
+  return (
+    <RowForm reveal title={isNew ? t(words('form.new')) : t(words('form'), { name })}
+      hint={t(words('form.hint'))}>
+      <div className={FIELD_FLOW}>
+        {isNew && (
+          <Field label={t('admin.chores.screen.person')}>
+            <Select value={draft.person} onChange={(event) => setDraft({ ...draft, person: event.target.value })}>
+              {kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+            </Select>
+          </Field>
+        )}
+        <Field label={t(words('daily'))} hint={t('admin.chores.screen.daily.hint')}
+          error={dailyMinutes === null ? t('admin.chores.screen.minutes.bad') : undefined}>
+          <Input type="number" inputMode="numeric" min={0} max={1440} value={daily} onChange={(event) => setDaily(event.target.value)} />
+        </Field>
+        <Field label={t('admin.chores.screen.weekend')} hint={t('admin.chores.screen.weekend.hint')}>
+          <Input type="number" inputMode="numeric" min={0} max={1440} value={weekend} onChange={(event) => setWeekend(event.target.value)} />
+        </Field>
+      </div>
+      <Field as="div" label={t('admin.chores.screen.choresFirst')} hint={t(words('choresFirst.hint'))}>
+        <Check label={t(words('choresFirst.on'))} checked={draft.chores_first}
+          onChange={(event) => setDraft({ ...draft, chores_first: event.target.checked })} />
+      </Field>
+      {tvKind && <Field as="div" label={t('admin.chores.screen.apps')} hint={apps.length ? t('admin.chores.screen.apps.hint') : t('admin.chores.screen.apps.none')}>
+        {apps.length > 0 && (
+          <Table>
+            <thead><tr><th scope="col">{t('admin.chores.screen.apps.col')}</th><th scope="col">{t('admin.chores.screen.apps.mark')}</th></tr></thead>
+            <tbody>
+              {apps.map((app) => (
+                <tr key={app.package}>
+                  <td dir="auto" title={app.package}>{app.label}</td>
+                  <td>
+                    <Select aria-label={t('admin.chores.screen.apps.markFor', { app: isolate(app.label) })} value={markOf(app.package)}
+                      onChange={(event) => mark(app.package, event.target.value as 'counts' | 'free' | 'blocked')}>
+                      <option value="counts">{t('admin.chores.screen.apps.counts')}</option>
+                      <option value="free">{t('admin.chores.screen.apps.free')}</option>
+                      <option value="blocked">{t('admin.chores.screen.apps.blocked')}</option>
+                    </Select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+      </Field>}
+      <div className="flex flex-wrap gap-xs">
+        <Button variant="primary" disabled={!ok}
+          onClick={() => onSave({ ...draft, kind, daily_minutes: dailyMinutes ?? 0, weekend_minutes: minutesFrom(weekend) }, chosen)}>
+          {t('admin.chores.house.action.save')}
+        </Button>
+        <Button variant="quiet" onClick={onCancel}>{t('admin.chores.house.action.cancel')}</Button>
+      </div>
+    </RowForm>
+  );
+}
+
+export function ScreenTime({ version }: { version: number }) {
+  const [setup, setSetup] = useState(null as AllowanceSetup | null);
+  const [tvs, setTvs] = useState([] as TvInfo[]);
+  const [editing, setEditing] = useState(null as { person: string | null } | null);
+  const [warn, setWarn] = useState('');
+  const [status, setStatus] = useState(null as Feedback);
+
+  const read = useCallback(async () => {
+    try {
+      const got = await allowanceApi.setup();
+      setSetup(got);
+      setWarn(String(got.warn_minutes));
+    } catch (error) {
+      setStatus({ tone: 'error', message: (error as ApiError).message });
+    }
+    try {
+      setTvs(await tvHub.listTvs());
+    } catch {
+      setTvs([]); // no TVs set up: the list of TVs and apps is empty
+    }
+  }, []);
+  useEffect(() => {
+    void read();
+  }, [read, version]);
+
+  const apps = useMemo(() => appsOf(tvs), [tvs]);
+  if (!setup) return null;
+  const kids = setup.people.filter((p) => p.kid);
+  const nameOf = (id: string) => setup.people.find((p) => p.id === id)?.name ?? id;
+  const rules = setup.allowances.filter((a) => a.kind === KIND);
+  const without = kids.filter((k) => !rules.some((r) => r.person === k.id));
+  const tv: TvTime = setup.tv;
+
+  async function run(action: () => Promise<unknown>, message: string): Promise<boolean> {
+    setStatus({ tone: 'busy', message: t('admin.chores.screen.saving') });
+    try {
+      await action();
+      setEditing(null);
+      setStatus({ tone: 'ok', message });
+      await read();
+      return true;
+    } catch (error) {
+      setStatus({ tone: 'error', message: (error as ApiError).message });
+      return false;
+    }
+  }
+
+  const save = (rule: Allowance, kidApps: KidApps) => run(async () => {
+    await allowanceApi.saveRule(rule);
+    await allowanceApi.saveTv({ ...tv, apps: { ...tv.apps, [rule.person]: kidApps } });
+  }, t('admin.chores.screen.saved', { name: isolate(nameOf(rule.person)) }));
+
+  const toggleTv = (id: string, on: boolean) => run(
+    () => allowanceApi.saveTv({ ...tv, tvs: on ? [...new Set([...tv.tvs, id])] : tv.tvs.filter((x) => x !== id) }),
+    t('admin.chores.screen.tvs.saved'),
+  );
+
+  const edited = editing
+    ? rules.find((r) => r.person === editing.person)
+      ?? { person: without[0]?.id ?? '', kind: KIND, daily_minutes: 60, weekend_minutes: null, chores_first: false, active: true }
+    : null;
+  const add = without.length > 0 ? <Button onClick={() => setEditing({ person: null })}>{t('admin.chores.screen.add')}</Button> : undefined;
+  const warnMinutes = Math.round(Number(warn));
+
+  return (
+    <Section id="chores-screen-time" title={t('admin.chores.screen.title')} hint={t('admin.chores.screen.hint')} actions={add}>
+      {kids.length === 0 ? <p className="hda-empty" data-nothing-to-do="">{t('admin.chores.screen.noKids')}</p>
+        : rules.length === 0 ? (
+          <EmptyState title={t('admin.chores.screen.empty.title')} action={add}>{t('admin.chores.screen.empty')}</EmptyState>
+        ) : (
+          <Table>
+            <thead><tr>
+              <th scope="col">{t('admin.chores.wallet.col.person')}</th>
+              <th scope="col">{t('admin.chores.screen.col.daily')}</th>
+              <th scope="col">{t('admin.chores.screen.col.today')}</th>
+              <th scope="col">{t('admin.chores.screen.col.apps')}</th>
+              <th scope="col"><span className="hda-sr-only">{t('admin.chores.house.col.actions')}</span></th>
+            </tr></thead>
+            <tbody>
+              {rules.map((rule) => {
+                const day = setup.today[rule.person]?.[KIND];
+                const own = tv.apps[rule.person] ?? NO_APPS;
+                const name = nameOf(rule.person);
+                return (
+                  <tr key={rule.person}>
+                    <td><span className="hda-table__name" dir="auto">{name}</span>{rule.chores_first ? ` · ${t('admin.chores.screen.choresFirst.short')}` : ''}</td>
+                    <td>{rule.weekend_minutes === null ? minutesWords(rule.daily_minutes)
+                      : t('admin.chores.screen.withWeekend', { daily: minutesWords(rule.daily_minutes), weekend: minutesWords(rule.weekend_minutes) })}</td>
+                    <td>{day?.limited ? t('admin.chores.screen.today', { used: minutesWords(day.used), left: minutesWords(day.left) }) : '—'}</td>
+                    <td>{t('admin.chores.screen.appsCount', { blocked: own.blocked.length, free: own.free.length })}</td>
+                    <td><div className="hda-table__actions">
+                      <Button size="tiny" onClick={() => setEditing({ person: rule.person })}>{t('admin.chores.house.action.edit')}</Button>
+                      <RowMenu name={name} actions={[
+                        { label: t('admin.chores.screen.more15'), onSelect: () => void run(() => allowanceApi.adjust(rule.person, KIND, 15, ''), t('admin.chores.screen.added', { name: isolate(name) })) },
+                        { label: t('admin.chores.house.action.delete'), danger: true, onSelect: () => void run(() => allowanceApi.deleteRule(rule.person, KIND), t('admin.chores.screen.removed', { name: isolate(name) })) },
+                      ]} />
+                    </div></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+        )}
+      {edited && <RuleForm key={editing?.person ?? 'new'} initial={edited} isNew={!editing?.person} kids={kids.filter((k) => k.id === edited.person || without.some((w) => w.id === k.id))}
+        apps={apps} kidApps={tv.apps[edited.person] ?? NO_APPS} onCancel={() => setEditing(null)} onSave={(rule, kidApps) => void save(rule, kidApps)} />}
+      <Field as="div" label={t('admin.chores.screen.tvs')} hint={tvs.length ? t('admin.chores.screen.tvs.hint') : t('admin.chores.screen.tvs.none')}>
+        <div className="flex flex-wrap gap-sm">
+          {tvs.map((one) => <Check key={one.id} label={one.name || one.room} checked={tv.tvs.includes(one.id)} onChange={(event) => void toggleTv(one.id, event.target.checked)} />)}
+        </div>
+      </Field>
+      <div className="flex flex-wrap items-end gap-sm">
+        <Field label={t('admin.chores.screen.warn')} hint={t('admin.chores.screen.warn.hint')}>
+          <Input type="number" inputMode="numeric" min={1} max={30} value={warn} onChange={(event) => setWarn(event.target.value)} />
+        </Field>
+        <Button disabled={!(warnMinutes >= 1 && warnMinutes <= 30) || warnMinutes === setup.warn_minutes}
+          onClick={() => void run(() => allowanceApi.saveOptions(warnMinutes), t('admin.chores.screen.warn.saved'))}>
+          {t('admin.chores.house.action.save')}
+        </Button>
+      </div>
+      {kids.length > 0 && <Consoles setup={setup} kids={kids} nameOf={nameOf} run={run} />}
+      <Status status={status} />
+    </Section>
+  );
+}

@@ -151,5 +151,8 @@
   "admin.featureNeed.remote_access.reverse_proxy": "Stelle Homeframe hinter einen Reverse Proxy oder einen Tunnel und nenne Homeframe seine Adresse.",
   "admin.featureNeed.remote_access.tls_domain": "Nutze HTTPS mit einem Domainnamen.",
   "admin.featureNeed.remote_access.forward_auth": "Nutze Authelia oder Authentik, um Personen anzumelden.",
-  "admin.featureNeed.network_discovery.host_networking": "Betreibe Homeframe mit Host-Netzwerk (das Add-on und die mitgelieferte Compose-Datei tun das)."
+  "admin.featureNeed.network_discovery.host_networking": "Betreibe Homeframe mit Host-Netzwerk (das Add-on und die mitgelieferte Compose-Datei tun das).",
+  "admin.featureNeed.event_leave_by.waze_route_lookup": "Füge Waze Travel Time in Home Assistant hinzu (kostenlos, ohne Schlüssel), damit jeder Ort nachgeschlagen werden kann, oder wähle für jede Person einen Fahrzeit-Sensor.",
+  "admin.featureNeed.event_leave_by.ha_calendar": "Wähle unter Personen die Kalender jeder Person; das Losfahren gilt für die Personen, die ein Termin nennt oder in deren Kalender er steht.",
+  "admin.featureNeed.event_leave_by.bermuda": "Mit Raumerkennung sagen dir die Bildschirme in deiner Nähe, wann du losmusst."
 }

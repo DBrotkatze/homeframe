@@ -4,7 +4,7 @@
   "admin.roomWindow.pagesHint": "تتسع الصفحة لـ{perPage} مربعات. وتذهب البقية إلى الصفحة التالية، بسحبة واحدة؛ ويَنقل «ترتيب المربعات» مربعًا إلى صفحة أخرى.",
   "admin.roomWindow.kindFor": "مربع لـ{label}",
   "admin.roomWindow.addDevice": "إضافة جهاز",
-  "admin.roomWindow.addDeviceHint": "أي حساس أو مفتاح أو قفل أو جهاز منزلي أو مقبس أو مكنسة آلية أو إنذار. أجهزة هذه الغرفة أولًا؛ واختر منطقة أخرى لبقية البيت.",
+  "admin.roomWindow.addDeviceHint": "مصباح أو ستارة أو مروحة أو منظم حرارة أو مكبر صوت أو كاميرا، أو أي حساس أو مفتاح أو قفل أو جهاز منزلي أو مقبس أو مكنسة آلية أو إنذار. أجهزة هذه الغرفة أولًا؛ واختر منطقة أخرى لبقية البيت.",
   "admin.roomWindow.shows.this": "تعرض هذه اللوحة",
   "admin.roomWindow.shows.other": "تعرض لوحة أخرى",
   "admin.roomWindow.shows.nothing": "لا تعرض شيئًا بعد",

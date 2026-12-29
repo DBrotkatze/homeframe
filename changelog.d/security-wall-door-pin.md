@@ -1,1 +1,0 @@
-- **A door from a wall needs a PIN:** opening a lock, a garage door, a gate or disarming the alarm from a shared wall screen now always asks for an adult's PIN, even where the board didn't ask for one. Locking, closing and arming are still one tap. A person's own phone app isn't asked. A house with no PIN set gets "set a PIN in the admin first" instead of opening the door.

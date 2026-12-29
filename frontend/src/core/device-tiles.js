@@ -26,13 +26,21 @@ const RUNNING_CLASSES = new Set(['running', 'power', 'plug', 'vibration', 'movin
 const STATE_DOMAINS = new Set([
   'input_number', 'input_select', 'input_text', 'input_datetime', 'number', 'select', 'counter', 'update',
 ]);
-/** The domains a household picks a device tile from (Tiles & scenes → Add a device). */
+/**
+ * The domains a household picks a device tile from (Tiles & scenes → Add a
+ * device). The room's own kinds too (#357): one more light for the kitchen, a
+ * fan, a speaker or a camera from another room is a pick from the list, not a
+ * trip to Home Assistant to put it in this room.
+ */
 export const DEVICE_DOMAINS = [
+  'light', 'cover', 'fan', 'climate', 'media_player', 'camera',
   'sensor', 'binary_sensor', 'switch', 'input_boolean', 'lock', 'vacuum', 'alarm_control_panel', ...STATE_DOMAINS,
 ];
-/** The room's own kinds, for a device of that domain picked from the list. */
+/** The room's own kinds, for a device of that domain picked from the list. A
+ *  Home Assistant camera is named by its entity id (ha/cameras.py). */
 const ROOM_KINDS = {
-  light: 'light', cover: 'cover', fan: 'fan', climate: 'climate', media_player: 'media', timer: 'timer', scene: 'scene',
+  light: 'light', cover: 'cover', fan: 'fan', climate: 'climate', media_player: 'media', camera: 'camera',
+  timer: 'timer', scene: 'scene',
 };
 
 /** Whether this sensor measures power (W, kW). */

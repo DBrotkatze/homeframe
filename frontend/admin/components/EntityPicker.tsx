@@ -36,7 +36,7 @@ import { X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import type { AreaInfo, EntityInfo } from '../types';
-import { Chip, Input, Segmented, Select } from './ui/ad';
+import { Button, Chip, Input, Segmented, Select } from './ui/ad';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 
@@ -325,6 +325,10 @@ export function EntityPicker({
     );
   };
 
+  // Gone only once the list is in and does not hold it: not while it loads,
+  // and not when it could not be read (#357).
+  const gone = Boolean(value) && !selected && !loading && !loadError && entities.length > 0;
+
   return (
     <div className="hda-picker hda-field" ref={rootRef} data-search-ms={lastSearchMs ?? ''}>
       {label ? (
@@ -336,7 +340,7 @@ export function EntityPicker({
       <button
         type="button"
         id={triggerId}
-        className={`hda-picker__trigger${open ? ' is-open' : ''}${!selected && value ? ' is-missing' : ''}`}
+        className={`hda-picker__trigger${open ? ' is-open' : ''}${gone ? ' is-missing' : ''}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         // Named by its label *and* its own text, so "Add an occupancy sensor
@@ -352,10 +356,9 @@ export function EntityPicker({
           </span>
         ) : value ? (
           // A dashboard can reference an entity that no longer exists (FR-HA-9);
-          // show the id rather than pretending nothing is set.
-          <span className="hda-picker__selected hda-picker__selected--missing">
-            <span className="hda-picker__name">{t('admin.picker.unknown')}</span>
-            <span className="hda-picker__id">{value}</span>
+          // show what it was rather than pretending nothing is set.
+          <span className="hda-picker__selected hda-picker__selected--missing" title={value}>
+            <span className="hda-picker__name">{nameFromId(value)}</span>
           </span>
         ) : (
           <span className="hda-picker__placeholder">{t('admin.picker.placeholder')}</span>
@@ -457,6 +460,17 @@ export function EntityPicker({
               </li>
             )}
           </ul>
+        </div>
+      )}
+
+      {gone && !open && (
+        // What happened and the two ways on, beside the field (#357).
+        <div className="hda-picker__gone">
+          <p className="hda-picker__gone-text">{t('admin.picker.gone')}</p>
+          <div className="hda-row">
+            <Button size="sm" onClick={() => setOpen(true)}>{t('admin.picker.chooseAnother')}</Button>
+            {allowClear && <Button size="sm" onClick={() => onChange(null)}>{t('admin.picker.clearGone')}</Button>}
+          </div>
         </div>
       )}
     </div>

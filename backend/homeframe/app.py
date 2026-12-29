@@ -192,10 +192,18 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.chores.service import chores_of
 
     await chores_of(ctx).start()
+    # Console time (consoles/, #341): play counted against a kid's console minutes.
+    from homeframe.consoles.service import console_time_of
+
+    await console_time_of(ctx).start()
     # The trip countdown (trips/): reads the travel calendars on its own clock.
     from homeframe.trips.service import trips_of
 
     await trips_of(ctx).start()
+    # Leave-by for calendar events (leave/): everyone's drives on its own clock.
+    from homeframe.leave.service import leave_of
+
+    await leave_of(ctx).start()
     # Live TV channels (tunarr/): one reader of Tunarr's guide for every screen.
     from homeframe.tunarr.service import tunarr_of
 
@@ -365,7 +373,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         ctx.household_report.flush()
         await tablet_app.stop()
         await chores_of(ctx).stop()
+        await console_time_of(ctx).stop()
         await trips_of(ctx).stop()
+        await leave_of(ctx).stop()
         await tunarr_of(ctx).stop()
         await hdhomerun_of(ctx).stop()
         await inbox_service_of(ctx).stop()
@@ -424,7 +434,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # refuse every wall panel, so the gap is logged rather than guessed at.
     allowed_hosts = settings.allowed_hosts_list
     if allowed_hosts:
-        app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+        # Loopback too: the container's own health check asks 127.0.0.1, and a
+        # list without it made Docker call a healthy server unhealthy (#361).
+        # A rebinding page can't arrive under these names.
+        loopback = [h for h in ("127.0.0.1", "localhost") if h not in allowed_hosts]
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=[*allowed_hosts, *loopback])
     else:
         log.warning(
             "allowed_hosts_unset",

@@ -295,6 +295,8 @@ data class Bundle(
     val access: MusicAccess = MusicAccess(),
     /** The language this TV says its words in and the units it gives (Language.kt); absent (an older hub): the device's. */
     val language: ScreenLanguage = ScreenLanguage(),
+    /** Who's watching and each kid's TV time today (#344, KidTimeLogic.kt); absent: a TV that doesn't ask. */
+    val kid_time: KidTimeInfo? = null,
 )
 
 /** Whether Search shows Seerr's results ([search]: Seerr is set up on the hub) and whether this TV

@@ -44,7 +44,7 @@ object Repo {
     fun init(ctx: Context) {
         appContext = ctx.applicationContext
         val cached = Prefs.cachedBundle
-        if (cached.isNotEmpty()) decodeBundle(cached)?.let { _bundle.value = it; AppLanguage.apply(appContext, it.language) }
+        if (cached.isNotEmpty()) decodeBundle(cached)?.let { _bundle.value = it; KidTime.onBundle(it); AppLanguage.apply(appContext, it.language) }
         // last known house state until HA answers (off the main thread); the demo house has its own
         if (!Prefs.demo) Thread { HaCache.load(appContext) }.start()
     }
@@ -54,6 +54,7 @@ object Repo {
         _bundle.value = b
         sleepEnds.value = (b.sleep_timer_ends * 1000).toLong()
         otherTvs.value = b.tv_activity.associateBy { it.tv }
+        KidTime.onBundle(b)
         Prefs.cachedBundle = raw
         followServer(raw)
         // its language as the app's own (Language.kt, #95): a change recreates the screens in it

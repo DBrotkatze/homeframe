@@ -19,7 +19,7 @@ import { SettingsSection } from './components/Settings';
 import { wearFace } from './components/HouseAppearance';
 import { PageHead, SECTIONS, SectionTabs, Shell, useSection, useSubRoute, type JumpTarget, type Vitals } from './components/Shell';
 import { isWindowBoard } from './lib/boards';
-import { HouseStatusContext } from './lib/houseStatus';
+import { HouseStatusContext, oneNeedingAttention } from './lib/houseStatus';
 import type { Dashboard, DeviceProfile } from './types';
 import { BoardEditor } from './components/BoardEditor';
 import { DashboardList } from './components/Boards';
@@ -333,6 +333,8 @@ export function App() {
     haConnected: houseStatus?.ha.configured ? houseStatus.ha.connected : null,
     screens: houseStatus?.counts.total,
     attention: houseStatus?.counts.attention ?? 0,
+    attentionHref: houseStatus ? oneNeedingAttention(houseStatus.screens)?.href : undefined,
+    setup: houseStatus?.counts.setup ?? 0,
     account: account ? { name: account.name } : null,
   };
   // ⌘K reaches every board and every panel by name, not only the sections.

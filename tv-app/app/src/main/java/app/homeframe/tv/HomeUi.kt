@@ -218,6 +218,7 @@ fun HomeRoot(activity: HomeActivity) {
                         "search" -> SearchScreen(look, activity)
                         "morning" -> MorningScreen(look.media, activity)
                         "night" -> NightScreen(activity, nightLook)
+                        KidTime.SCREEN -> KidTimeScreen(look, activity)
                     }
                 }
             }
@@ -378,6 +379,8 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                     Enter(2) { MusicModeChip(look) { activity.screen.value = "music_mode" } }
                     // a temporary grant to this TV (#150): how long it has left
                     Enter(3) { GrantChips(look) }
+                    // who's watching and their TV time (#344), on a TV that asks
+                    Enter(3) { KidTimeChip(look) { KidTime.reason.value = null; activity.screen.value = KidTime.SCREEN } }
                 }
                 Spacer(Modifier.weight(1f))
             } else {
@@ -392,6 +395,8 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                     Enter(5) { QuickActions(cfg, look, states, Modifier.focusRequester(HomeFocus.quickReq)) { activity.screen.value = "music" } }
                     // a temporary grant to this TV (#150): how long it has left, by what it gives
                     Enter(5) { GrantChips(look) }
+                    // who's watching and their TV time (#344), on a TV that asks
+                    Enter(5) { KidTimeChip(look) { KidTime.reason.value = null; activity.screen.value = KidTime.SCREEN } }
                     if (cfg.layout == "panel" && cfg.quick_controls.isNotEmpty()) Enter(4) { QuickControls(cfg, look, states) }
                 }
             }

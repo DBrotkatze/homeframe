@@ -317,6 +317,14 @@ class Routine(BaseModel):
         return None
 
 
+class RewardGrant(BaseModel):
+    """What a reward unlocks (#344): `minutes` more of an allowance kind today
+    ("tv"; later "console", "internet": allowance/model.py `KINDS`)."""
+
+    kind: str = Field(pattern=r"^[a-z][a-z0-9_]{0,23}$")
+    minutes: int = Field(ge=1, le=600)
+
+
 class Reward(BaseModel):
     id: str = Field(pattern=ITEM_ID_PATTERN)
     name: str = Field(min_length=1, max_length=60)
@@ -324,6 +332,8 @@ class Reward(BaseModel):
     # Who may spend on it; empty is anybody with points.
     people: list[str] = Field(default_factory=list, max_length=32)
     active: bool = True
+    # Spending on it adds time (#344): "30 minutes of TV". None: a plain reward.
+    grants: RewardGrant | None = None
 
 
 class Unlock(BaseModel):

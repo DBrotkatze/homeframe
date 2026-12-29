@@ -273,10 +273,16 @@ class AppContext:
     # Who may do what: kid, guest and simple profiles (permissions/,
     # docs/PERMISSIONS.md). Built in `build`; its check is `services.gate`.
     permissions: Any = None
+    # Published boards that use a device Home Assistant no longer has (#357,
+    # core/board_devices.py).
+    board_devices: Any = None
     # Official weather alerts on the TVs (tv/weather_alerts.py, #240): the line
     # a TV that asked shows, and waking one that asked. Set when the TV
     # runtime is wired (tv/server.py); None without it.
     tv_weather: Any = None
+    # A TV's alerts on to its fallbacks while it shows another input (tv/other_input.py,
+    # #340). Set when the TV runtime is wired (tv/server.py); None without it.
+    tv_other_input: Any = None
     # What each optional dependency is doing, for the admin (core/dependency_status.py).
     status: StatusBoard = field(default_factory=StatusBoard)
     # What the forwarded-headers middleware saw of a proxy in front (core/forwarded.py).
@@ -540,12 +546,23 @@ class AppContext:
             context, store.collection(CONFIG_COLLECTION, current_version=HA_SCHEMA_VERSION)
         )
         services.gate = context.permissions.gate
+        try:
+            # A child ticked Kid before 0.3.9, or added under Chores, was Adult.
+            context.permissions.settle_kids()
+        except Exception:  # noqa: BLE001 - the next start tries again
+            log.exception("permissions_settle_kids_failed")
         # Who used a guarded control from a shared screen (#150).
         services.witness = context.permissions.note_guarded
         # Each approved scene and script is checked as Home Assistant connects
         # and whenever its registries change (#65, permissions/scenes.py).
         ha.on_connect(context.permissions.scenes.schedule)
         registry.on_change(context.permissions.scenes.schedule)
+        # Published boards against the registry (#357): on the same two edges.
+        from homeframe.core.board_devices import BoardDevices
+
+        context.board_devices = BoardDevices(context)
+        ha.on_connect(context.board_devices.schedule)
+        registry.on_change(context.board_devices.schedule)
         # After the context for the same reason as the Fully bridge below:
         # the MQTT screen commands route through the scheduler's applied-target
         # cache, and the scheduler was only just created.

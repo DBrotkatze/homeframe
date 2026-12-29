@@ -440,8 +440,10 @@ class BasicFaces:
         from homeframe.chores.household import pin_owner
 
         if not self._pin_set():
-            # No PIN is set in the house: guarded means not from here.
-            return {"ok": False, "error": word(locale, "basic_not_allowed"), "code": "not_allowed"}
+            # No PIN is set in the house: guarded means not from here, and
+            # the screen says where to set one.
+            return {"ok": False, "error": word(locale, "basic_pin_not_set"),
+                    "code": "pin_not_configured"}
         if not all(tries.allows(panel.id) for tries in self._pin_tries):
             return {"ok": False, "error": word(locale, "basic_pin_locked"), "code": "pin_locked"}
         if not pin:

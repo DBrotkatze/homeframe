@@ -58,6 +58,7 @@
   "admin.nav.household.tab.inbox.label": "الوارد",
   "admin.nav.screensAttention": "{attention} من {total, plural, one {شاشة واحدة} two {شاشتين} few {# شاشات} many {# شاشة} other {# شاشة}} تحتاج إلى انتباه",
   "admin.nav.screensAllWorking": "{total, plural, one {شاشة واحدة تعمل} two {شاشتان تعملان} few {# شاشات تعمل} many {# شاشة تعمل} other {# شاشة تعمل}}",
+  "admin.nav.screensSettingUp": "{total, plural, one {شاشة واحدة} two {شاشتان} few {# شاشات} many {# شاشة} other {# شاشة}}، {setup} قيد الإعداد",
   "admin.nav.paletteNone": "لا شيء يطابق «{query}».",
   "admin.nav.skip": "انتقل إلى الصفحة",
   "admin.nav.jump.short": "انتقل إلى…",

@@ -1,1 +1,0 @@
-- **The admin starts lighter in English too (#332):** its English words now load a page at a time like German's and Arabic's, so the first download is about 130 KB smaller (597 KB to 466 KB). The menu, sign-in, the language picker and help stay built in, and a page waits for its words rather than showing blank labels; British spelling still applies to words that arrive later.

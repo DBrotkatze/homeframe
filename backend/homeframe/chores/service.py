@@ -750,6 +750,10 @@ class ChoreService:
             goal = self._goal_row(setup, member.id, balances.get(member.id, 0))
             if goal is not None:
                 people[-1]["goal"] = goal
+            allowances = self._allowances(setup, days, now, member.id)
+            if allowances:
+                # Time used and left today of each kind they have (#344): "TV · 25 min left".
+                people[-1]["allowances"] = allowances
             streak = self._streak_row(setup, days, now, member.id) if setup.streaks else None
             # One day is not a streak yet: it shows from the second.
             if streak is not None and streak["days"] >= 2:
@@ -771,7 +775,38 @@ class ChoreService:
         if setup.pick_goals or any("goal" in person for person in people):
             # The chart offers "Choose a goal" only in a house that uses goals.
             view["pick_goals"] = True
+        consoles = self._consoles()
+        if consoles:
+            # Who is playing each console (#341): the chart switches it.
+            view["consoles"] = consoles
         return view
+
+    def _consoles(self) -> list[dict[str, Any]]:
+        """The consoles counted against console time (consoles/), as the chart shows them."""
+        try:
+            from homeframe.consoles.service import console_time_of
+
+            return console_time_of(self._ctx).chart()
+        except Exception as exc:  # noqa: BLE001 - the chart shows without it
+            log.warning("chores_consoles_unread", error=str(exc))
+            return []
+
+    def _allowances(self, setup: ChoreSetup, days: dict[str, Any], now: datetime,
+                    person_id: str) -> dict[str, dict[str, Any]]:
+        """Their screen time today, by kind (allowance/), in the chart's shape."""
+        from homeframe.allowance.service import allowance_of
+
+        try:
+            ledger = allowance_of(self._ctx)
+            if person_id not in {a.person for a in ledger.setup().allowances if a.active}:
+                return {}
+            states = ledger.summary(person_id, chores_left=self._left(setup, days, now, person_id))
+        except Exception as exc:  # noqa: BLE001 - the chart shows without it
+            log.warning("chores_allowance_unread", person=person_id, error=str(exc))
+            return {}
+        keep = ("allowed", "used", "left", "open", "gate_open", "chores_first")
+        return {kind: {k: state[k] for k in keep} for kind, state in states.items()
+                if state.get("limited")}
 
     # --- allowance wallets (#136) --------------------------------------------
     #
@@ -1637,6 +1672,29 @@ class ChoreService:
 
     # --- finishing unlocks (#145) ---------------------------------------------
 
+    def chores_left(self, person_id: str) -> int:
+        """What `person_id` still has to do today that is already due (#344's
+        "chores first"): their chores and routines not done, leaving out any
+        whose window has not opened yet (the evening's dishes do not keep the
+        TV off all afternoon). 0 with nothing to do."""
+        with self._lock:
+            setup, days, now = self._load()
+            return self._left(setup, days, now, person_id)
+
+    def _left(self, setup: ChoreSetup, days: dict[str, Any], now: datetime,
+              person_id: str) -> int:
+        record = self._today(days, now)
+        left = sum(1 for c in self._chores_today(setup, days, now.date())
+                   if self._whose(c, days, record) == person_id
+                   and self._chore_state(c, days, record, now) not in ("done", "later"))
+        for routine in self._routines_today(setup, now.date()):
+            if routine.person != person_id or routine.id in record["routines_done"]:
+                continue
+            start = clock_time(routine.window.start)
+            if start is None or now.time() >= start:
+                left += 1
+        return left
+
     def _all_done(self, setup: ChoreSetup, days: dict[str, Any], now: datetime,
                   person_id: str) -> bool:
         """Everything of theirs today is done, and there was something to do."""
@@ -1877,6 +1935,13 @@ class ChoreService:
                 # The goal is had: the next one is theirs to pick.
                 del setup.goals[person_id]
                 self._store.save_setup(setup)
+            if reward.grants is not None:
+                # Time it unlocks (#344), added to today's in the allowance ledger.
+                from homeframe.allowance.service import allowance_of
+
+                allowance_of(self._ctx).grant(
+                    person_id, reward.grants.kind, reward.grants.minutes, source="reward",
+                    by=by, approved_by=approver, ref=reward.id, label=reward.name)
             view = self._view(setup, days, now)
         self._fire(
             publish.EVENT_REWARD,
@@ -2019,6 +2084,7 @@ class ChoreService:
         mqtt = getattr(self._ctx, "mqtt", None)
         view = view or self.today()
         self._goals_reached(view)
+        self._tell_allowance()
         if mqtt is None:
             return
         live: set[str] = set()
@@ -2068,6 +2134,16 @@ class ChoreService:
             mqtt.retire_retained(
                 f"chores:{gone}", lambda prefix, s=gone: publish.retire_messages(prefix, s)
             )
+
+    def _tell_allowance(self) -> None:
+        """A chore ticked or undone may open or shut a "chores first" gate (#344)."""
+        ledger = getattr(self._ctx, "_allowance", None)
+        if ledger is None:
+            return
+        try:
+            ledger.chores_changed()
+        except Exception as exc:  # noqa: BLE001 - the chart goes on without it
+            log.warning("chores_allowance_tell_failed", error=str(exc))
 
     def refresh(self) -> None:
         try:

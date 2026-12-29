@@ -648,4 +648,48 @@
         <item quantity="many">%1$d قناة</item>
         <item quantity="other">%1$d قناة</item>
     </plurals>
+    <!-- TV time for kids (#344): who's watching, the time left, and a grown-up's PIN (KidTimeUi.kt) -->
+    <string name="kid_time_who">من يشاهد؟</string>
+    <string name="kid_time_who_body">اختر وجهك للبدء.</string>
+    <string name="kid_time_grown_up">شخص بالغ</string>
+    <string name="kid_time_watching_adult">يشاهد شخص بالغ</string>
+    <string name="kid_time_left">متبقٍ %1$d دقيقة</string>
+    <string name="kid_time_done">انتهى لهذا اليوم</string>
+    <string name="kid_time_after_chores">بعد المهام</string>
+    <string name="kid_time_no_limit">بلا حد</string>
+    <string name="kid_time_chip">%1$s · %2$s</string>
+    <string name="kid_time_warn_title">%1$s، وقت التلفاز على وشك الانتهاء</string>
+    <string name="kid_time_up_title">انتهى وقت التلفاز لهذا اليوم يا %1$s</string>
+    <string name="kid_time_up_body">يمكن لشخص بالغ إضافة وقت برمز PIN الخاص به.</string>
+    <string name="kid_time_chores_title">المهام أولًا يا %1$s</string>
+    <string name="kid_time_blocked_title">هذا التطبيق ليس لـ%1$s</string>
+    <string name="kid_time_blocked_body">اختر تطبيقًا آخر، أو اسأل شخصًا بالغًا.</string>
+    <string name="kid_time_switch">تغيير من يشاهد</string>
+    <string name="kid_time_more">وقت إضافي (شخص بالغ)</string>
+    <string name="kid_time_let">السماح بالمشاهدة (شخص بالغ)</string>
+    <string name="kid_time_more_minutes">+%1$d دقيقة</string>
+    <string name="kid_time_pin">رمز PIN لشخص بالغ</string>
+    <string name="kid_time_pin_ok">موافق</string>
+    <string name="kid_time_pin_delete">حذف</string>
+    <string name="kid_time_pin_wrong">هذا الرمز ليس لشخص بالغ</string>
+    <string name="kid_time_pin_wait">محاولات كثيرة. انتظر بضع دقائق.</string>
+    <string name="kid_time_pin_none">لا يملك أي شخص بالغ رمز PIN بعد. عيّنه في تطبيق Homeframe.</string>
+    <string name="kid_time_failed">لم ينجح ذلك. تحقّق من الاتصال وحاول مرة أخرى.</string>
+    <string name="kid_time_back">رجوع</string>
+    <plurals name="kid_time_minutes_left">
+        <item quantity="zero">متبقٍ %1$d دقيقة</item>
+        <item quantity="one">متبقية دقيقة واحدة</item>
+        <item quantity="two">متبقيتان دقيقتان</item>
+        <item quantity="few">متبقية %1$d دقائق</item>
+        <item quantity="many">متبقية %1$d دقيقة</item>
+        <item quantity="other">متبقية %1$d دقيقة</item>
+    </plurals>
+    <plurals name="kid_time_chores_body">
+        <item quantity="zero">لا مهام قبل التلفاز</item>
+        <item quantity="one">مهمة واحدة قبل التلفاز</item>
+        <item quantity="two">مهمتان قبل التلفاز</item>
+        <item quantity="few">%1$d مهام قبل التلفاز</item>
+        <item quantity="many">%1$d مهمة قبل التلفاز</item>
+        <item quantity="other">%1$d مهمة قبل التلفاز</item>
+    </plurals>
 </resources>

@@ -533,6 +533,40 @@ class Permissions:
         self.save(config.model_copy(update={"people": people}), revision=config.revision)
         return now.profile
 
+    def settle_kids(self) -> list[str]:
+        """Anyone ticked Kid who still has the Adult profile gets the Kid one,
+        as ticking does since 0.3.9 (`follow_kid`). A child ticked before
+        that, or added under Chores, was left Adult. Run at start: the tick
+        and the profile agree everywhere else, so this only mends old records.
+        An admin account's person, and any other profile, stand. The ids moved."""
+        ctx = self._ctx
+        people = getattr(ctx, "people", None)
+        users = getattr(ctx, "users", None)
+        if people is None:
+            return []
+        admins: set[str] = set()
+        for user_id in (users.list_ids() if users is not None else []):
+            account = users.get(user_id)
+            if (account is not None and account.role == "admin"
+                    and account.person_entity_id):
+                admins.add(person_id_for(account.person_entity_id))
+        moved: list[str] = []
+        for person in people.list():
+            if not person.kid or person.id in admins:
+                continue
+            if self.person_assignment(person.id).profile != "adult":
+                continue
+            if self.follow_kid(person.id, True) == "kid":
+                moved.append(person.id)
+        if moved:
+            audit = getattr(ctx, "audit", None)
+            if audit is not None:
+                audit.record(actor="homeframe", action="permissions.update",
+                             target="people",
+                             detail={"people": {pid: {"profile": "kid"} for pid in moved},
+                                     "via": "kid"})
+        return moved
+
     def screen_assignment(self, key: str) -> Assignment:
         return self.get().screens.get(key) or Assignment()
 

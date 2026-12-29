@@ -77,6 +77,7 @@ services:
     environment:
       HOMEFRAME_HOSTNAME: ${HOMEFRAME_HOSTNAME:-}
       HOMEFRAME_PORT: ${HOMEFRAME_PORT:-8080}
+      HOMEFRAME_TLS: ${HOMEFRAME_TLS:-internal}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

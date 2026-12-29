@@ -58,6 +58,7 @@
   "admin.nav.household.tab.inbox.label": "Posteingang",
   "admin.nav.screensAttention": "{attention} von {total, plural, one {# Bildschirm} other {# Bildschirmen}} {attention, plural, one {braucht} other {brauchen}} Aufmerksamkeit",
   "admin.nav.screensAllWorking": "{total, plural, one {# Bildschirm} other {# Bildschirme}} funktionieren",
+  "admin.nav.screensSettingUp": "{total, plural, one {# Bildschirm} other {# Bildschirme}}, {setup} in Einrichtung",
   "admin.nav.paletteNone": "Nichts passt zu „{query}“.",
   "admin.nav.account.aria": "Dein Konto ({name})",
   "admin.nav.skip": "Zur Seite springen",

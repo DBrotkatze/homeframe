@@ -26,6 +26,9 @@
 .hda-picker__name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hda-picker__id { font-family: var(--font-mono); font-size: var(--text-cap); color: var(--color-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hda-picker__selected--missing .hda-picker__name { color: var(--color-alert); }
+/* A device Home Assistant no longer has: what happened, and the two ways on (#357). */
+.hda-picker__gone { display: grid; gap: var(--space-xs); margin-top: var(--space-xs); }
+.hda-picker__gone-text { margin: 0; font-size: var(--text-sm); color: var(--color-alert); max-width: var(--measure); }
 /* The second ink whole: at 80 % it was under 4.5:1 on the field (WCAG 1.4.3). */
 .hda-picker__placeholder { flex: 1 1 auto; color: var(--color-ink-2); }
 .hda-picker__caret { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--color-ink-2); }

@@ -436,6 +436,51 @@ def gather(ctx: Any) -> tuple[list[TvView], list[PersonView]]:
     return tvs, people
 
 
+def tts_for(ctx: Any, chosen: str = "") -> str:
+    """Home Assistant's text-to-speech, for a media player (a voice
+    satellite speaks with its own): the one chosen (#261) while Home
+    Assistant still has it, else the first `tts` entity, by id."""
+    snapshot = getattr(getattr(ctx, "registry", None), "snapshot", None)
+    found = sorted(e.entity_id for e in (getattr(snapshot, "entities", None) or {}).values()
+                   if e.domain == "tts" and not getattr(e, "disabled", False))
+    if chosen and chosen in found:
+        return chosen
+    if chosen:
+        log.info("doorbell_tts_gone", chosen=chosen, using=found[0] if found else None)
+    return found[0] if found else ""
+
+
+async def speak(ctx: Any, speaker: str, tts_chosen: str, words: str, *, caller: str,
+                what: str, tts: Callable[[str], str] | None = None) -> str | None:
+    """Say `words` at a speaker: a voice satellite announces them
+    (`assist_satellite.announce`), a media player is spoken to by Home
+    Assistant's text-to-speech (`tts.speak`). None when said, else `no_tts`
+    or `failed`. The doorbell's replies and TV alerts on another input
+    (tv/other_input.py) both say things this way."""
+    try:
+        if speaker.startswith("assist_satellite."):
+            result = await ctx.services.call(
+                "assist_satellite", "announce", service_data={"message": words},
+                target={"entity_id": speaker}, caller=caller)
+        else:
+            engine = (tts or (lambda chosen: tts_for(ctx, chosen)))(tts_chosen)
+            if not engine:
+                log.info("doorbell_reply_no_tts", entity=what)
+                return "no_tts"
+            result = await ctx.services.call(
+                "tts", "speak",
+                service_data={"media_player_entity_id": speaker, "message": words},
+                target={"entity_id": engine}, caller=caller)
+    except Exception as exc:  # noqa: BLE001 - the caller says it was not said
+        log.info("doorbell_reply_failed", entity=what, error=str(exc)[:200])
+        return "failed"
+    if not getattr(result, "ok", False):
+        log.info("doorbell_reply_failed", entity=what,
+                 error=str(getattr(result, "error", ""))[:200])
+        return "failed"
+    return None
+
+
 # --- the moment ---------------------------------------------------------------------
 
 
@@ -776,6 +821,9 @@ class DoorbellMoment:
             if decided.tvs_plain:
                 house.send_tvs({"action": "show_alert", "data": {
                     **chip, "key": f"{bell.key}-words", "camera": ""}}, list(decided.tvs_plain))
+            if not test or tvs:
+                self._other_input({**chip, "key": bell.key, "camera": bell.camera},
+                                  set(decided.tvs_camera) | set(decided.tvs_plain))
         sent = self._phones(bell, decided, title)
         log.info("doorbell_rang", entity=bell.entity_id, camera=bell.camera or None,
                  call=call.id if call is not None else None, rung=sorted(e.key for e in rung),
@@ -783,17 +831,7 @@ class DoorbellMoment:
         return decided
 
     def _tts(self, chosen: str = "") -> str:
-        """Home Assistant's text-to-speech, for a media player (a voice
-        satellite speaks with its own): the one chosen for this door (#261)
-        while Home Assistant still has it, else the first `tts` entity, by id."""
-        snapshot = getattr(getattr(self._ctx, "registry", None), "snapshot", None)
-        found = sorted(e.entity_id for e in (getattr(snapshot, "entities", None) or {}).values()
-                       if e.domain == "tts" and not getattr(e, "disabled", False))
-        if chosen and chosen in found:
-            return chosen
-        if chosen:
-            log.info("doorbell_tts_gone", chosen=chosen, using=found[0] if found else None)
-        return found[0] if found else ""
+        return tts_for(self._ctx, chosen)
 
     async def say(self, bell: Doorbell, words: str, *, by: str = "") -> str | None:
         """Say `words` at the door's speaker (a quick reply, #211): a voice
@@ -821,28 +859,8 @@ class DoorbellMoment:
 
     async def _speak(self, speaker: str, tts_chosen: str, words: str, *, caller: str,
                      what: str) -> str | None:
-        try:
-            if speaker.startswith("assist_satellite."):
-                result = await self._ctx.services.call(
-                    "assist_satellite", "announce", service_data={"message": words},
-                    target={"entity_id": speaker}, caller=caller)
-            else:
-                tts = self._tts(tts_chosen)
-                if not tts:
-                    log.info("doorbell_reply_no_tts", entity=what)
-                    return "no_tts"
-                result = await self._ctx.services.call(
-                    "tts", "speak",
-                    service_data={"media_player_entity_id": speaker, "message": words},
-                    target={"entity_id": tts}, caller=caller)
-        except Exception as exc:  # noqa: BLE001 - the card says it was not said
-            log.info("doorbell_reply_failed", entity=what, error=str(exc)[:200])
-            return "failed"
-        if not getattr(result, "ok", False):
-            log.info("doorbell_reply_failed", entity=what,
-                     error=str(getattr(result, "error", ""))[:200])
-            return "failed"
-        return None
+        return await speak(self._ctx, speaker, tts_chosen, words, caller=caller, what=what,
+                           tts=self._tts)
 
     async def _tell_tvs_said(self, bell: Doorbell, words: str) -> None:
         """Each TV still holding this ring's chip with its replies says what
@@ -967,6 +985,20 @@ class DoorbellMoment:
             who = who_is_there(events, now=self._clock())
             if who is not None:
                 intercom.door_who(call_id, who)
+
+    def _other_input(self, chip: dict[str, Any], reached: set[str]) -> None:
+        """The TVs the chip was not sent to (their app asleep or not connected) may still
+        be on, on another input (#340): their fallbacks decide (tv/other_input.py). The
+        TVs it was sent to are seen to as it is sent (the hub's `after_command`)."""
+        router = getattr(self._ctx, "tv_other_input", None)
+        if router is None:
+            return
+        from homeframe.messages import world
+
+        for row in world.tv_rows():
+            if row["id"] in reached or world.room_asleep(self._ctx, row.get("room")):
+                continue
+            router.consider(row["id"], chip)
 
     def _phones(self, bell: Doorbell, decided: Plan, title: str) -> int:
         if not decided.phones:

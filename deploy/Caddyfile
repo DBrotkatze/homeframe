@@ -15,8 +15,9 @@
 #     Otherwise Chromium shows an interstitial the kiosk cannot dismiss.
 
 {$HOMEFRAME_HOSTNAME} {
-	# Comment this out if you are using a public hostname with real DNS.
-	tls internal
+	# `internal` (HOMEFRAME_TLS unset): Caddy's own certificate, for the home
+	# network. HOMEFRAME_TLS=you@example.com: Let's Encrypt, for a public name.
+	tls {$HOMEFRAME_TLS:internal}
 
 	encode zstd gzip
 

@@ -43,6 +43,18 @@ export function screenOf(
   return status?.screens.find((screen) => screen.source === source && screen.id === id);
 }
 
+/** Whether a screen wants somebody: the screens `counts.attention` counts. */
+export function needsAttention(screen: StatusScreen): boolean {
+  return !['working', 'asleep', 'setup'].includes(screen.status.state);
+}
+
+/** The screen that wants somebody when it is the only one (#357): "1 of 8
+ *  screens needs attention" opens it rather than the list to find it in. */
+export function oneNeedingAttention(screens: StatusScreen[]): StatusScreen | undefined {
+  const wanting = screens.filter(needsAttention);
+  return wanting.length === 1 ? wanting[0] : undefined;
+}
+
 /** "since 9:40", "since Tuesday 04:31": the clock reading somebody can act on. */
 export function seenAt(iso: string | null | undefined, now = Date.now()): string | null {
   if (!iso) return null;

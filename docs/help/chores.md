@@ -2,7 +2,7 @@
 
 Chores, routines and rewards are set up under **Household → Chores** and ticked off on any screen from the house menu. Because Homeframe knows your home, four things go further than a paper chart: a sensor can create a chore, finishing the day's chores can switch something on, an away person's chore is offered to whoever is home, and pets get a "fed" row. A chore can also be [for anyone](#a-chore-for-anyone).
 
-Rewards go further too: [a goal to save for](#a-goal-to-save-for), [streaks](#streaks), [chores that take turns](#whose-turn-it-is) on a schedule, and optional [allowance wallets](#allowance-wallets). Each is off or invisible until you set it up.
+Rewards go further too: [a goal to save for](#a-goal-to-save-for), [streaks](#streaks), [chores that take turns](#whose-turn-it-is) on a schedule, optional [allowance wallets](#allowance-wallets), [TV time for kids](#tv-time-for-kids) and [console time](#console-time). Each is off or invisible until you set it up.
 
 ![A child's chore chart on a wall screen: today's chores, a bedtime routine, and what they unlock](../images/chores-kid.png)
 
@@ -170,6 +170,37 @@ A child whose wallet gives points a worth (**A point is worth** above 0) gets **
 The points leave the balance and their worth is added to the wallet, as "Points traded" in its ledger, with the screen it was done on and the grown-up who approved it. It's also recorded in Activity. A trade can never take points below zero: asking for more than they have is refused. A child's own PIN isn't a grown-up's, so a child can't approve their own trade, and on a child's own phone they can trade only their own points. After five wrong PINs a screen waits a few minutes before it takes another. The chart shows what points are worth, never what a wallet holds, unless you tick **Show wallet balances on wall screens**.
 
 A new wallet starts counting the day you add it: its first allowance is added on the next pay day. If Homeframe was off on a pay day, the allowance is added when it next starts, for pay days up to two weeks back.
+
+## TV time for kids
+
+On a TV running Homeframe for TV, a kid's TV time can be counted and limited. It is off until you set it up: Household → Chores → **Screen time** → **Add screen time**.
+
+- **TV a day**: the minutes they get each day, with a different amount on weekends if you fill it in. A new day starts with the day's own minutes again: nothing carries over.
+- **Chores first**: their TV apps stay locked until the chores and routines due so far today are done. One that only starts later (dishes after 6:00 PM) doesn't count until then.
+- **Apps**: every app counts toward their time unless you mark it **Free** (it doesn't count) or **Blocked** (it never opens for them). The list is the apps the TVs have reported. Homeframe's own Live TV counts; its home screen, pages and screensaver never do.
+- **TVs that ask who's watching**: tick the TVs this applies to (the living room, a kid's bedroom). On those TVs a kid picks their face before an app opens. **Grown-up** needs a grown-up's PIN, the same one that approves a reward, and then nothing is counted or locked. Each day, and each time the TV wakes, it asks again.
+- **A reward can add TV time**: in a reward's form, **Adds time** is the minutes it unlocks that day, and **Time for** says TV or Console. Spending points on it works like any reward, with a grown-up's approval.
+
+The time left shows on the chore chart, under each kid's face ("TV · 25 min left"), and on the TV's home screen. A few minutes before it runs out (5 by default, **Heads-up before time's up**) the TV says so over whatever is playing. At the end it goes back to Homeframe's home screen and their apps stay locked. There a grown-up can type their PIN to add 15, 30 or 60 minutes, or, before the chores are done, let them watch anyway for today. **15 more minutes today** in the admin's row menu does the same from your phone. Each of these is recorded in Activity.
+
+The TV counts on its own clock between reports, so a TV that loses its connection still stops at zero. [Console time](#console-time) uses the same daily minutes, and internet time will too.
+
+## Console time
+
+A PlayStation, Xbox or any other console can count a kid's console time while it's on. Nothing is installed on the console and nothing is modded: Homeframe reads what Home Assistant already knows about it. Set it up under Household → Chores → **Screen time** → **Consoles**.
+
+1. **Add console time** for each kid: their minutes a day, a different amount on weekends if you like, and **Chores first** if you want it. These minutes are shared by every console in the house.
+2. **Add a console**:
+   - **What says it's on**: the console's media player from its Home Assistant integration (PlayStation or Xbox), or the smart plug it's plugged into. A plug's switch counts while it's on. A plug's power sensor counts at or above **In use at (watts)**, 20 W if you leave it empty, because a console at rest still draws a few watts. Look at the sensor while the console is resting and while a game runs, and pick a number in between.
+   - **Usually played by**: the kid whose time counts. On the chore chart, **Who's playing?** switches it: a kid taps "Sam on the PS5", and a grown-up does the same with their PIN, and then nothing counts. The choice lasts until the console goes off; the next game starts with the usual player again.
+   - **Room**: where the heads-up shows. Pick **No room, phone only** for a console in a room without screens.
+   - **When time's up**: **Only the heads-up** is the default. **Turn off the plug or console** turns off a switch (the console's smart plug) or its media player. **Run a script** runs a Home Assistant script of yours, given `console` and `person`.
+
+The heads-up comes a few minutes before the time runs out (the same **Heads-up before time's up** as the TV's): an alert on the walls and TVs in the console's room, and a note on the kid's phone if they have the app. When the time is up it says so again ("Robin: console time is up"), and if you picked an action it happens a minute later, once. If the console goes on before the chores are done and **Chores first** is on, the heads-up says chores come first.
+
+**Turning off the plug cuts the console's power right away.** A game that isn't saved is lost, and cutting the power during a system update can harm the console. If your console's integration has a media player that can turn it off (an Xbox goes to sleep), pick that instead, or run a script that does something gentler first.
+
+The chore chart shows the time left under each kid's face ("Console · 20 min left"). A reward can add console minutes, and **15 more minutes today** in the admin's row menu adds time from your phone. Time counts every 15 seconds while the console is on.
 
 ## In Home Assistant
 

@@ -223,7 +223,19 @@ def bind(ctx: Any) -> None:
     # or Android kept it behind another app (tv/acks.py).
     from homeframe.tv.acks import acks
 
-    hub.after_command = acks.sent
+    # A TV on another input (a console, a cable box) sends its alerts on to the
+    # fallbacks it was given (tv/other_input.py, #340).
+    from homeframe.tv.other_input import OtherInput
+
+    ctx.tv_other_input = OtherInput(ctx)
+
+    def after_command(tv_id: str, message: dict[str, Any], delivered: bool) -> None:
+        try:
+            acks.sent(tv_id, message, delivered)
+        finally:
+            ctx.tv_other_input.after_command(tv_id, message, delivered)
+
+    hub.after_command = after_command
     acks.send = hub.send
     ha_proxy.bind(ctx)
 
@@ -254,6 +266,15 @@ def bind(ctx: Any) -> None:
     tv_api.ha_hooks = (lambda: hooks.get().scripts) if hooks is not None else None
     # What each TV is doing, to Home Assistant and the other TVs.
     activity.bind(ctx)
+    # TV time for kids (#344, tv/kid_time.py): who's watching, and the TVs told
+    # when a kid's minutes change.
+    from homeframe.tv import kid_time
+
+    try:
+        loop: asyncio.AbstractEventLoop | None = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    kid_time.bind(ctx, loop)
 
 
 class TvRuntime:

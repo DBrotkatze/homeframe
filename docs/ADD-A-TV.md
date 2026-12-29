@@ -203,6 +203,35 @@ The TV answers every command, and the server logs the answer:
 
 Only TV apps from 0.20 on answer. The server doesn't wait for older ones.
 
+### Alerts while another input is on
+
+Alerts come up over other apps on the Homeframe box, but not over another
+HDMI input: a console, a cable box or a second streamer. On the TV's page,
+**Alerts while another input is on** sends this TV's alerts somewhere else
+while Homeframe isn't the picture. No console mods are needed.
+
+How Homeframe knows:
+
+- **An input entity (optional).** A Home Assistant entity that says what the
+  TV shows, plus the values that mean another source. For example, the TV's
+  `media_player` with its `source` attribute (`PlayStation 5`, `HDMI 2`), or
+  an HDMI switch or sync box `select` read from its state. You can list
+  Homeframe's own input instead, and then any other value counts as another
+  source.
+- **The TV and the app.** If the TV set is on (see *TV set's address*) but the
+  Homeframe app is asleep or not connected, the TV is showing something else.
+- If the TV is off, nobody is told. If the app is awake on Homeframe's input,
+  the alert shows on the TV as usual and is sent nowhere else.
+
+Where the alerts go: any Home Assistant `notify` entity or action (an LG
+webOS TV's `notify.<tv>` shows a pop-up over any input), an announcement on a
+speaker or voice assistant, a short light flash, and people's phones.
+Urgent alerts always go to all of these. Urgent means the doorbell, smoke,
+leaks, and any alert raised as `alert` or `critical`. Other alerts wait on
+the TV, go to the phones, or show only as the pop-up, as you choose. The
+speaker and the lights are only used for urgent alerts. Each target hears an
+alert once, even when several TVs in the room have it.
+
 ## How a TV reaches Home Assistant
 
 Each TV's **Home Assistant connection** (in its settings) is one of two:

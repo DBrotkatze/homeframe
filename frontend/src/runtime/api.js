@@ -242,6 +242,21 @@ export function createApi() {
     },
 
     /**
+     * Leave-by for calendar events (backend leave/, #349): the leave-bys of the
+     * people this screen may show (the server decides whose), soonest first:
+     * `[{ person, name, event, at_ms, start_ms, minutes, stage }]`; [] when off
+     * or unreadable.
+     */
+    async leaveBy() {
+      try {
+        const body = await getJson('/api/leave/here');
+        return Array.isArray(body?.leave) ? body.leave : [];
+      } catch {
+        return [];
+      }
+    },
+
+    /**
      * The house's next trip (backend trips/): `{ text: "Vietnam in 4 days", ... }`,
      * or null with none within the horizon or when it cannot be read.
      */

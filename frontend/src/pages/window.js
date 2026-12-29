@@ -152,6 +152,10 @@ function createWindowFace(ctx) {
       // Home Assistant is away: the words its grayed tiles carry (window-away.js),
       // for a control that is not a tile (a sheet's switch, a dock's button).
       if (code === 'not_connected') return w.showNote(awayWords(), 'info');
+      // A door from a shared wall with no PIN in the house: where to set one.
+      if (code === 'pin_not_configured') {
+        return w.showNote(what ? t('window.note.thingPinNotSet', { what }) : t('window.note.pinNotSet'), 'info');
+      }
       w.showNote(code === 'rate_limited' ? t('window.note.rateLimited')
         : code === 'not_allowed' ? t('window.note.notAllowed')
           : what ? t(slow ? 'window.note.thingSlow' : 'window.note.thingFailed', { what })
@@ -250,6 +254,8 @@ function createWindowFace(ctx) {
     trip: null,
     // Trash day as the server says it now (window-glance.js refreshTrip), or null.
     trash: null,
+    // Leave-by for calendar events (window-glance.js refreshLeave, #349).
+    leave: [],
     // The camera snapshot tick (snapshotFor): a new picture every fifteen seconds.
     snapTick: Math.floor(Date.now() / 15_000),
     speakers: () => idsOf(config.speakers) ?? [],
@@ -422,6 +428,7 @@ function createWindowFace(ctx) {
     w.refreshMeals();
     w.refreshBrief();
     w.refreshTrip();
+    w.refreshLeave();
   }
   // A deep link into the face (`?nav=house/rooms`, window-menu.js openPath): once, at mount.
   let deepLink = null;
@@ -454,6 +461,8 @@ function createWindowFace(ctx) {
       w.paintAlarm();
       // The brief starts and ends by the clock; the lines' own guard keeps this free.
       w.paintLines(w.live.states);
+      // A face's leave-by badge counts down (window-leave.js); its own guard too.
+      if (w.leave?.length) w.paintQuiet(w.live.states);
     }
     // Camera tiles take a new snapshot each tick while somebody could see them.
     if (!isResting()) {
@@ -481,10 +490,12 @@ function createWindowFace(ctx) {
   const forecast = w.phone ? 0 : setInterval(w.refreshForecast, 30 * 60_000);
   const calendar = w.phone ? 0 : setInterval(() => { w.refreshEvents(); w.refreshBrief(); w.refreshTrip(); }, 10 * 60_000);
   const meals = w.phone ? 0 : setInterval(w.refreshMeals, 30 * 60_000);
+  // Leave-by (#349): a traffic change shows within a couple of minutes.
+  const leaving = w.phone ? 0 : setInterval(w.refreshLeave, 2 * 60_000);
   // Waking also rasters ahead the parked sheets that changed at rest (window-park.js).
   const stopWake = onWake(() => {
     if (w.phone) return;
-    w.paintClock(); w.refreshEvents(); w.refreshBrief(); w.refreshTrip(); w.primeLater();
+    w.paintClock(); w.refreshEvents(); w.refreshBrief(); w.refreshTrip(); w.refreshLeave(); w.primeLater();
   });
 
   return {
@@ -542,6 +553,7 @@ function createWindowFace(ctx) {
       clearInterval(forecast);
       clearInterval(calendar);
       clearInterval(meals);
+      clearInterval(leaving);
       clearTimeout(deepTimer);
       stopWake();
     },

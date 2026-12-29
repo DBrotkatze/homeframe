@@ -231,6 +231,8 @@ DIRECT_CALLS = {
     "homeframe/core/calendar_read.py": "reads only: calendar.get_events",
     "homeframe/messages/push.py": "a message to its person's own notify service, set by "
     "the admin under People; no person's tap",
+    "homeframe/leave/travel.py": "a route lookup (waze_travel_time.get_travel_times) that "
+    "changes nothing, on the server's own clock while event_leave_by is on; no person's tap",
     "homeframe/inbox/readers.py": "the household inbox's reader (ai_task.generate_data), "
     "chosen by the admin; it writes nothing, its proposals go through the funnel when approved",
 }

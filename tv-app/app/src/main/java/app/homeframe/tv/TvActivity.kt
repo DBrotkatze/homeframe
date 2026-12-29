@@ -82,6 +82,10 @@ object TvActivity {
             val app = MusicModeLogic.foregroundGuess(runCatching { foregroundApp(ctx) }.getOrDefault(""),
                 Repo.homeVisible.value, ctx.packageName, sessions.any { it.packageName in MusicModeLogic.CAST_RECEIVERS })
             MusicMode.onForeground(ctx, app)          // the Cast receiver over music mode: take the screen back
+            // TV time for kids (#344): count a kid's app, warn, and come home at the end; the
+            // screensaver is Homeframe's own, never a kid's app
+            KidTime.onForeground(ctx, if (Repo.screensaverActive.value) ctx.packageName else app,
+                (ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive)
             val session = sessions.let { s -> s.firstOrNull { it.packageName == app } ?: s.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } }
             // A true pause vs skipping: scrubbing in Plex/YouTube reports "paused" while the position
             // jumps around. "paused" only once the position has held still for 6 s; until then

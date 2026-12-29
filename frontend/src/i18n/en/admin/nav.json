@@ -59,6 +59,7 @@
   "admin.nav.household.tab.inbox.label": "Inbox",
   "admin.nav.screensAttention": "{attention} of {total, plural, one {# screen} other {# screens}} {attention, plural, one {needs} other {need}} attention",
   "admin.nav.screensAllWorking": "{total, plural, one {# screen} other {# screens}} working",
+  "admin.nav.screensSettingUp": "{total, plural, one {# screen} other {# screens}}, {setup} setting up",
   "admin.nav.paletteNone": "Nothing matches “{query}”.",
   "admin.nav.skip": "Skip to the page",
   "admin.nav.jump.short": "Jump to…",
