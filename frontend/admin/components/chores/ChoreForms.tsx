@@ -85,7 +85,7 @@ function ScheduleFields({ value, onChange }: { value: Schedule; onChange: (next:
   const toggle = (day: number) => onChange({
     ...value, days: value.days.includes(day) ? value.days.filter((d) => d !== day) : [...value.days, day].sort(),
   });
-  const kinds = KINDS.map((kind) => ({ value: kind, label: t(`admin.chores.schedule.kind.${kind}`) }));
+  const kinds = KINDS.map((kind) => ({ value: kind, label: t(`admin.chores.kind.${kind}`) }));
   return (
     <>
       <Field label={t('admin.chores.schedule.label')} as="div">
