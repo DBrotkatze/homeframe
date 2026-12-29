@@ -727,6 +727,8 @@
     <string name="kid_time_let">Schauen lassen (Erwachsene)</string>
     <string name="kid_time_more_minutes">+%1$d Min.</string>
     <string name="kid_time_pin">PIN eines Erwachsenen</string>
+    <string name="kid_time_pin_kid">PIN von %1$s oder eines Erwachsenen</string>
+    <string name="kid_time_pin_wrong_kid">Diese PIN stimmt nicht</string>
     <string name="kid_time_pin_ok">OK</string>
     <string name="kid_time_pin_delete">Löschen</string>
     <string name="kid_time_pin_wrong">Das ist keine PIN eines Erwachsenen</string>

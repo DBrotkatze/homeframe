@@ -87,6 +87,8 @@ def today(ctx: AppContext = Depends(get_context), who=Depends(require_viewer)) -
 
     account = owner(ctx, who) or who
     view["adult_here"] = isinstance(account, User) and is_adult(ctx, account)
+    # A kid on their own phone: no grown-up's buttons ("15 more minutes").
+    view["kid_here"] = _only_for(ctx, who) is not None
     return view
 
 
@@ -234,6 +236,40 @@ async def console_player(console_id: str, body: PlayerBody, request: Request,
         raise HTTPException(error.status, detail={"error": error.message,
                                                   "code": error.code}) from error
     return await asyncio.to_thread(chores_of(ctx).today)
+
+
+class MoreBody(BaseModel):
+    minutes: int = Field(default=15, ge=1, le=60)
+    pin: str | None = Field(default=None, max_length=12)
+
+
+@router.post("/screen-time/{person_id}/{kind}/more")
+def more_screen_time(person_id: str, kind: str, body: MoreBody, request: Request,
+                     ctx: AppContext = Depends(get_context),
+                     who=Depends(require_viewer)) -> dict:
+    """A grown-up adds minutes of a kid's screen time today (#364): on their
+    own phone with a tap, on a wall with their PIN (as a spend is). Never from
+    a kid's own phone. Written in the ledger and the audit."""
+    from homeframe.allowance.service import AllowanceError, allowance_of
+
+    if _only_for(ctx, who) is not None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={
+            "error": "A grown-up adds screen time", "code": "grown_up_only"})
+    ledger = allowance_of(ctx)
+    if ledger.setup().rule(person_id, kind) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={
+            "error": "They have no screen time of that kind", "code": "no_allowance"})
+    approver = _approver(ctx, who, body.pin)
+    by = _actor(ctx, who).by
+    try:
+        ledger.grant(person_id, kind, body.minutes, source="override", by=by,
+                     approved_by=approver.id, label="More time")
+    except AllowanceError as error:
+        raise HTTPException(error.status, detail={"error": error.message,
+                                                  "code": error.code}) from error
+    ctx.audit.record(actor=approver.id, action="allowance.more", target=f"{person_id}/{kind}",
+                     detail={"minutes": body.minutes, "by": by}, request=request)
+    return chores_of(ctx).today()
 
 
 class CheckBody(BaseModel):

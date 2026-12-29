@@ -669,6 +669,8 @@
     <string name="kid_time_let">السماح بالمشاهدة (شخص بالغ)</string>
     <string name="kid_time_more_minutes">+%1$d دقيقة</string>
     <string name="kid_time_pin">رمز PIN لشخص بالغ</string>
+    <string name="kid_time_pin_kid">رمز PIN الخاص بـ %1$s أو رمز شخص بالغ</string>
+    <string name="kid_time_pin_wrong_kid">هذا الرمز غير صحيح</string>
     <string name="kid_time_pin_ok">موافق</string>
     <string name="kid_time_pin_delete">حذف</string>
     <string name="kid_time_pin_wrong">هذا الرمز ليس لشخص بالغ</string>

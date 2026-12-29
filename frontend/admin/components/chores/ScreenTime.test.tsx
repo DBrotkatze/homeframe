@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   saveOptions: vi.fn(async (warn: number) => ({ warn_minutes: warn })),
   saveTv: vi.fn(async (tv: unknown) => tv),
   saveConsoles: vi.fn(async (consoles: unknown) => ({ consoles, now: [] })),
+  setKidPin: vi.fn(async (person: string) => ({ person, pin: true })),
+  removeKidPin: vi.fn(async (person: string) => ({ person, pin: false })),
   listTvs: vi.fn(),
   listRooms: vi.fn(async () => ({ rooms: [{ id: 'den', name: 'Den room', occupancy_sources: [] }] })),
 }));
@@ -120,6 +122,25 @@ describe('screen time', () => {
     render(<ScreenTime version={0} />);
     expect(await screen.findByText(/Screen time is for kids/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Add screen time' })).toBeNull();
+  });
+
+  it("gives a kid a PIN for the TV's picker, and takes it away (#364)", async () => {
+    render(<ScreenTime version={0} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const field = screen.getByLabelText(/PIN on the TV/);
+    fireEvent.change(field, { target: { value: '12' } });
+    expect(screen.getByText('4 to 12 digits')).toBeTruthy();
+    fireEvent.change(field, { target: { value: '7391' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]!);
+    await waitFor(() => expect(mocks.setKidPin).toHaveBeenCalledWith('local_robin', '7391'));
+    cleanup();
+    mocks.setup.mockResolvedValue({ ...setup(), tv: { ...setup().tv, pins: ['local_robin'] } });
+    render(<ScreenTime version={0} />);
+    expect((await screen.findByText('Robin')).closest('tr')!.textContent).toContain('PIN');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByLabelText(/No PIN/));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]!);
+    await waitFor(() => expect(mocks.removeKidPin).toHaveBeenCalledWith('local_robin'));
   });
 
   it('saves how early the heads-up comes', async () => {

@@ -44,7 +44,9 @@ object Repo {
     fun init(ctx: Context) {
         appContext = ctx.applicationContext
         val cached = Prefs.cachedBundle
-        if (cached.isNotEmpty()) decodeBundle(cached)?.let { _bundle.value = it; KidTime.onBundle(it); AppLanguage.apply(appContext, it.language) }
+        // TV time for kids (#364): what the TV kept first, so nothing plays on the cached config's older block
+        KidTime.restore()
+        if (cached.isNotEmpty()) decodeBundle(cached)?.let { _bundle.value = it; KidTime.onBundle(it, cached = true); AppLanguage.apply(appContext, it.language) }
         // last known house state until HA answers (off the main thread); the demo house has its own
         if (!Prefs.demo) Thread { HaCache.load(appContext) }.start()
     }

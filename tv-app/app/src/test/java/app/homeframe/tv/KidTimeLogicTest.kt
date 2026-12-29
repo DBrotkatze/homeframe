@@ -110,4 +110,51 @@ class KidTimeLogicTest {
         assertFalse(KidTimeLogic.askAgain(wasAwake = true, awake = true, lastDay = "2026-11-04", today = "2026-11-04"))
         assertFalse(KidTimeLogic.askAgain(wasAwake = true, awake = true, lastDay = "", today = "2026-11-04"))
     }
+
+    // --- the leftovers (#364) ------------------------------------------------------------
+
+    @Test fun aFaceIsTheirPhotoInTheirCropWithTheColorAsFallback() {
+        val b = json.decodeFromString<Bundle>("""{"kid_time": {"on": true, "people": [{"id": "local_robin", "name": "Robin",
+            "photo": "/api/tv/kid-time/photo/local_robin?v=3", "crop": {"focal_x": 0.25, "focal_y": 0.5, "zoom": 2.0}, "pin": true}]}}""")
+        val robin = b.kid_time!!.people.single()
+        assertTrue(robin.pin)
+        assertEquals("http://hub:8000/api/tv/kid-time/photo/local_robin?v=3", KidTimeLogic.photoUrl("http://hub:8000/", robin.photo))
+        assertEquals(-0.5f to 0f, KidTimeLogic.faceBias(robin.crop))
+        // an older server: no photo, no PIN, the default crop
+        val old = KidDay(id = "local_sky")
+        assertNull(KidTimeLogic.photoUrl("http://hub:8000", old.photo))
+        assertFalse(old.pin)
+        assertEquals(0f to -0.24f, KidTimeLogic.faceBias(old.crop).let { (x, y) -> x to Math.round(y * 100) / 100f })
+        assertEquals(1f to 1f, KidTimeLogic.faceBias(FaceCrop(focal_x = 3f, focal_y = 9f)))
+    }
+
+    @Test fun timeCountedOverMidnightIsEachDaysOwn() {
+        var unreported = KidTimeLogic.counted(emptyMap(), "2026-11-04", 600_500)
+        unreported = KidTimeLogic.counted(unreported, "2026-11-05", 300_000)
+        unreported = KidTimeLogic.counted(unreported, "2026-11-05", 0)
+        assertEquals(listOf("2026-11-04" to 600L, "2026-11-05" to 300L), KidTimeLogic.reports(unreported))
+        // only the block's own day and after count against it
+        assertEquals(300_000L, KidTimeLogic.unreportedSince(unreported, "2026-11-05"))
+        assertEquals(900_500L, KidTimeLogic.unreportedSince(unreported, "2026-11-04"))
+        assertEquals(900_500L, KidTimeLogic.unreportedSince(unreported, ""))
+        // sent: what's left under a second waits; a day with nothing left goes
+        unreported = KidTimeLogic.sent(unreported, "2026-11-04", 600)
+        assertEquals(mapOf("2026-11-04" to 500L, "2026-11-05" to 300_000L), unreported)
+        assertEquals(listOf("2026-11-05" to 300L), KidTimeLogic.reports(unreported))
+        assertEquals(mapOf("2026-11-04" to 500L), KidTimeLogic.sent(unreported, "2026-11-05", 300))
+    }
+
+    @Test fun aRestartKeepsWhatWasCountedAndTheNewestBlock() {
+        val kept = KidTimeSaved(info(), mapOf("2026-11-04" to 45_000L), 60)
+        val again = json.decodeFromString(KidTimeSaved.serializer(), json.encodeToString(KidTimeSaved.serializer(), kept))
+        assertEquals(kept, again)
+        // the restored block, less what was counted: not the minute back
+        assertEquals(600 - 60 - 45L, KidTimeLogic.leftSeconds(robin, again.unconfirmed_s, KidTimeLogic.unreportedSince(again.unreported, "")))
+        // the cached config's older block never replaces it; a newer one, or none kept, does
+        val at = info().copy(at_ms = 2_000)
+        assertFalse(KidTimeLogic.cachedIsNewer(at, info().copy(at_ms = 1_000)))
+        assertFalse(KidTimeLogic.cachedIsNewer(at, null))
+        assertTrue(KidTimeLogic.cachedIsNewer(at, info().copy(at_ms = 3_000)))
+        assertTrue(KidTimeLogic.cachedIsNewer(null, info()))
+    }
 }

@@ -729,6 +729,8 @@
     <string name="kid_time_let">Let them watch (grown-up)</string>
     <string name="kid_time_more_minutes">+%1$d min</string>
     <string name="kid_time_pin">A grown-up\'s PIN</string>
+    <string name="kid_time_pin_kid">%1$s\'s PIN, or a grown-up\'s</string>
+    <string name="kid_time_pin_wrong_kid">That PIN isn\'t right</string>
     <string name="kid_time_pin_ok">OK</string>
     <string name="kid_time_pin_delete">Delete</string>
     <string name="kid_time_pin_wrong">That PIN isn\'t a grown-up\'s</string>

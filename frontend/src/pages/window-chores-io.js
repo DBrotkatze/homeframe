@@ -29,6 +29,9 @@ export const choresIo = {
     postJson(`/api/chores/routines/${encodeURIComponent(routineId)}/check`, pin ? { pin } : {}),
   swap: (choreId, person, pin = null) =>
     postJson(`/api/chores/${encodeURIComponent(choreId)}/swap`, { person, ...(pin ? { pin } : {}) }),
+  /** A grown-up's minutes more of a kid's screen time today (#364): their phone, or a wall with their PIN. */
+  more: (person, kind, pin = null, minutes = 15) =>
+    postJson(`/api/chores/screen-time/${encodeURIComponent(person)}/${encodeURIComponent(kind)}/more`, { minutes, ...(pin ? { pin } : {}) }),
   player: (consoleId, person, pin = null) =>
     postJson(`/api/chores/consoles/${encodeURIComponent(consoleId)}/player`, { person, ...(pin ? { pin } : {}) }),
 };

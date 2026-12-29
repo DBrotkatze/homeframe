@@ -611,7 +611,6 @@
         <item quantity="one">%1$d channel</item>
         <item quantity="other">%1$d channels</item>
     </plurals>
-    <!-- TV time for kids (#344): who's watching, the time left, and a grown-up's PIN (KidTimeUi.kt) -->
     <string name="kid_time_who">Who\'s watching?</string>
     <string name="kid_time_who_body">Pick your face to start.</string>
     <string name="kid_time_grown_up">Grown-up</string>
@@ -632,6 +631,8 @@
     <string name="kid_time_let">Let them watch (grown-up)</string>
     <string name="kid_time_more_minutes">+%1$d min</string>
     <string name="kid_time_pin">A grown-up\'s PIN</string>
+    <string name="kid_time_pin_kid">%1$s\'s PIN, or a grown-up\'s</string>
+    <string name="kid_time_pin_wrong_kid">That PIN isn\'t right</string>
     <string name="kid_time_pin_ok">OK</string>
     <string name="kid_time_pin_delete">Delete</string>
     <string name="kid_time_pin_wrong">That PIN isn\'t a grown-up\'s</string>

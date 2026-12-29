@@ -61,6 +61,10 @@ object Prefs {
         set(v) = secure.edit().putString("ha_token", v).apply()
 
     /** Last config bundle from the hub, so the TV draws itself with the hub down. */
+    /** TV time for kids (#364, KidTime.restore): the last block and the time not sent yet. Never the demo's. */
+    var kidTime: String
+        get() = if (Demo.active) "" else plain.getString("kid_time", "") ?: ""
+        set(v) { if (!demo) plain.edit().putString("kid_time", v).apply() }
     var cachedBundle: String
         get() = if (Demo.active) "" else plain.getString("bundle", "") ?: ""
         // the demo's config is never kept: Leave demo comes back to the house's own
