@@ -151,5 +151,7 @@
   "admin.featureNeed.remote_access.reverse_proxy": "Stelle Homeframe hinter einen Reverse Proxy oder einen Tunnel und nenne Homeframe seine Adresse.",
   "admin.featureNeed.remote_access.tls_domain": "Nutze HTTPS mit einem Domainnamen.",
   "admin.featureNeed.remote_access.forward_auth": "Nutze Authelia oder Authentik, um Personen anzumelden.",
-  "admin.featureNeed.network_discovery.host_networking": "Betreibe Homeframe mit Host-Netzwerk (das Add-on und die mitgelieferte Compose-Datei tun das)."
+  "admin.featureNeed.network_discovery.host_networking": "Betreibe Homeframe mit Host-Netzwerk (das Add-on und die mitgelieferte Compose-Datei tun das).",
+  "admin.featureNeed.energy_screens.ha_energy": "Richte zuerst das Energie-Dashboard von Home Assistant ein, mit deinem Netz und, falls vorhanden, Solar oder einer Batterie.",
+  "admin.featureNeed.energy_screens.car_integration": "Füge in Home Assistant die Integration deines Autos oder deiner Wallbox hinzu."
 }

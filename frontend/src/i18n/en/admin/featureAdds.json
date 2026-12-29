@@ -85,5 +85,6 @@
   "admin.featureAdds.voice_search.voice_pipeline": "Stops listening as soon as you finish speaking.",
   "admin.featureAdds.voice_search.speaker_address": "Homeframe's own chime before listening.",
   "admin.featureAdds.tablet_speaker.esphome": "A media player in Home Assistant, for announcements and chimes on the tablet.",
-  "admin.featureAdds.remote_access.forward_auth": "One sign-in for all your home apps, with two-factor."
+  "admin.featureAdds.remote_access.forward_auth": "One sign-in for all your home apps, with two-factor.",
+  "admin.featureAdds.energy_screens.car_integration": "\"The car is done charging\" on the screens."
 }

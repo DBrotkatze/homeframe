@@ -254,6 +254,9 @@ function createWindowFace(ctx) {
     trip: null,
     // Trash day as the server says it now (window-glance.js refreshTrip), or null.
     trash: null,
+    // Energy on the screens as the server says it now (#347, window-glance.js refreshTrip
+    // and the Energy tile, window-tiles.js), or null.
+    energyNow: null,
     // The camera snapshot tick (snapshotFor): a new picture every fifteen seconds.
     snapTick: Math.floor(Date.now() / 15_000),
     speakers: () => idsOf(config.speakers) ?? [],

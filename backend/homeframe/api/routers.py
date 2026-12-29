@@ -41,6 +41,7 @@ NAMES: tuple[str, ...] = (
     "dashboards",
     "dependency_status",
     "device_health",
+    "energy",
     "esp_screens",
     "features",
     "frames",

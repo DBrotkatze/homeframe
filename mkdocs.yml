@@ -240,6 +240,7 @@ nav:
           - Heating and cooling: help/thermostat.md
           - Robot vacuum: help/vacuum.md
           - Energy: help/energy.md
+          - Energy on the screens: help/energy-on-screens.md
           - Tiles for any device: help/tiles-for-any-device.md
           - MQTT broker: help/mqtt.md
       - People and presence:

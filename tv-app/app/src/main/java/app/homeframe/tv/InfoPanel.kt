@@ -17,6 +17,10 @@ object InfoPanel {
     fun trash(t: TrashLine?, shown: List<String>): Line? =
         t?.text?.trim()?.takeIf { it.isNotEmpty() && "trash" in shown }?.let { Line(it, icon = "🗑") }
 
+    /** Energy's line (#347) when the server sent one and this TV shows it; null otherwise. */
+    fun energy(e: EnergyLine?, shown: List<String>): Line? =
+        e?.text?.trim()?.takeIf { it.isNotEmpty() && "energy" in shown }?.let { Line(it, icon = "⚡") }
+
     /** A leave-by that is still worth showing: whose (may be empty), the time, minutes until it. */
     data class Leave(val name: String, val time: String, val mins: Long)
 

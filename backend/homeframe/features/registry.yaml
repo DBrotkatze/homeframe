@@ -1791,6 +1791,31 @@ features:
         user_explanation: Set up Home Assistant's energy dashboard first.
         when_missing: The tile says "Energy data unavailable".
 
+  - id: energy_screens
+    name: Energy on the screens
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and unit-tested; not yet run in a real house. The Energy tile and its card say what the house uses now and today against a normal day, solar, what goes to the grid and the battery's charge where the house has them, a good time to run the dishwasher or laundry, and when the car is done charging; TVs and the morning brief get a line. Power sensors named only outside the energy dashboard may need picking by hand. Report anything odd on GitHub."
+    standalone: "no"
+    summary: What the house uses now and today against a normal day, solar and the home battery where you have them, a good time to run the dishwasher or laundry, and when the car is done charging, on the Energy tile, the TVs and the morning brief. Off until you turn it on.
+    devices: [wall, tablet, phone, tv]
+    builds_on: [energy]
+    enable:
+      admin: "Household → Energy"
+    help_article: energy-on-screens
+    depends_on:
+      - id: ha_energy
+        required: true
+        user_explanation: Set up Home Assistant's energy dashboard first, with your grid, and solar or a battery if you have them.
+        when_missing: Nothing about energy is shown, except what you pick by hand under Household → Energy.
+      - id: car_integration
+        required: false
+        adds: "\"The car is done charging\" on the screens."
+        user_explanation: Add your car's or charger's integration in Home Assistant.
+        when_missing: No car line.
+
   - id: rules
     name: Rules
     tier: recommended

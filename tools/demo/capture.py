@@ -93,7 +93,7 @@ RUNTIME_GETS = [
     "/api/alarms/sounds", "/api/intercom", "/api/voice", "/api/photos/manifest",
     "/api/photos/send/targets", "/api/ha/energy/summary", "/api/cover-limits", "/api/ignored",
     "/api/media/watch/targets", "/api/chores/board", "/api/chores", "/api/where",
-    "/api/standalone/countdowns/next", "/api/standalone/trash/next",
+    "/api/standalone/countdowns/next", "/api/standalone/trash/next", "/api/energy/now",
 ]
 
 #: The admin's GETs whose paths the source builds from a variable, and those a

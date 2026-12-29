@@ -196,6 +196,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.trips.service import trips_of
 
     await trips_of(ctx).start()
+    # Energy on the screens (energy/): holds its sensors while on, and the TVs' line.
+    from homeframe.energy.service import energy_of
+
+    await energy_of(ctx).start()
     # Live TV channels (tunarr/): one reader of Tunarr's guide for every screen.
     from homeframe.tunarr.service import tunarr_of
 
@@ -366,6 +370,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await tablet_app.stop()
         await chores_of(ctx).stop()
         await trips_of(ctx).stop()
+        await energy_of(ctx).stop()
         await tunarr_of(ctx).stop()
         await hdhomerun_of(ctx).stop()
         await inbox_service_of(ctx).stop()

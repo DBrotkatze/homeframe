@@ -10,6 +10,7 @@
   "admin.tv.weather.night": "Auch in seinen Ruhezeiten, nur bei Extrem-Warnungen",
   "admin.tv.entitiesFailed": "Die Entitätsliste von Home Assistant ist nicht verfügbar ({error}); die Auswahlen bleiben leer, bis sie es ist.",
   "admin.tv.info.trash": "Mülltag (am Abend davor und am Tag selbst)",
+  "admin.tv.info.energy": "Energie (Auto fertig geladen, gute Zeit für die Spülmaschine, ein Tag weit über normal)",
   "admin.tv.cameras.notInFrigate": "{camera} (nicht in Frigate)",
   "admin.tv.cameras.notInHa": "{camera} (nicht in Home Assistant)",
   "admin.tv.liveTvRow": "Live-TV-Reihe: Antennen- und Tunarr-Kanäle mit dem aktuellen Programm (spielt in der Homeframe-App)",

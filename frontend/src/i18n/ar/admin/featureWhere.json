@@ -80,5 +80,6 @@
   "admin.featureWhere.ai_assistants": "الميزات → مساعدو الذكاء الاصطناعي، ثم مفتاح ضمن الإعدادات → واجهة API والمساعدون",
   "admin.featureWhere.household_report": "الإعدادات → النظام → تقرير البيت",
   "admin.featureWhere.remote_access": "الإعدادات → الشبكة وتسجيل الدخول",
-  "admin.featureWhere.network_discovery": "مفعّلة مع شبكة المضيف أو الوظيفة الإضافية"
+  "admin.featureWhere.network_discovery": "مفعّلة مع شبكة المضيف أو الوظيفة الإضافية",
+  "admin.featureWhere.energy_screens": "الأسرة → الطاقة"
 }

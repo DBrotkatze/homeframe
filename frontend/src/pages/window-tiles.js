@@ -26,6 +26,7 @@ import { onHaAway } from '../core/health.js';
 import { awayReason, awayWords, houseGate, tileNeedsHouse } from './window-away.js';
 import { customTile } from './window-custom.js';
 import { tileNames } from './window-names.js';
+import { energyTileValue } from './window-energy.js';
 import { deviceSheetsPart } from './window-open.js';
 import { installPages } from './window-pages.js';
 import { namedPagesOf, sortOntoPages } from '../core/named-pages.js';
@@ -97,6 +98,9 @@ const PET_FACES = 3;
 
 /** How often a board with the energy tile reads today's use again (statistics gain a row an hour). */
 const ENERGY_REFRESH_MS = 5 * 60_000;
+/** Energy on the screens' power now (#347) is read this often; today's use every few of them. */
+const ENERGY_NOW_MS = 60_000;
+const ENERGY_SUMMARY_EVERY = ENERGY_REFRESH_MS / ENERGY_NOW_MS;
 
 /** How often a board with the Pets fed tile reads the feedings again. */
 const PETS_REFRESH_MS = 3 * 60_000;
@@ -249,6 +253,9 @@ export function tileValue(tile, states, ctx = {}) {
       return { value: stateWords(s), on: String(s.state).startsWith('armed'), attention: ALARM_LOUD.has(s.state) };
     }
     case 'energy': {
+      // Energy on the screens (#347), when it is on: the house's power now.
+      const now = energyTileValue(ctx.energyNow);
+      if (now) return now;
       // Today's use (Home Assistant's energy dashboard), as the face last read it.
       const summary = ctx.energy;
       if (summary === undefined || summary === null) return { value: '—' };
@@ -506,7 +513,7 @@ export function installTiles(w) {
       // An appliance's memory (it ran, it finished, somebody tapped "Done") outlives a reload.
       const appliance = t.tile.kind === 'appliance' ? t.tile.entity : null;
       t.memory ??= appliance ? keptMemory(appliance) : {};
-      const v = holdThroughGap(t, tileValue(t.tile, states, { frigate: w.live.frigate, speakers: w.speakers(), snapTick: w.snapTick, pets: w.pets, energy: w.energy, liveTv: w.liveTv, memory: t.memory }));
+      const v = holdThroughGap(t, tileValue(t.tile, states, { frigate: w.live.frigate, speakers: w.speakers(), snapTick: w.snapTick, pets: w.pets, energy: w.energy, energyNow: w.energyNow, liveTv: w.liveTv, memory: t.memory }));
       if (appliance) keepMemory(appliance, t.memory);
       // Quiet until it matters: a washer that finished, a door left unlocked, the alarm going off.
       t.node.classList.toggle('is-attention', Boolean(v.attention));
@@ -719,18 +726,33 @@ export function installTiles(w) {
    * dashboard on mount and every few minutes, as the energy card reads it. A
    * board without the tile asks nothing. */
   const hasEnergyTile = w.roomTiles.some((t) => t.tile.kind === 'energy');
-  const energyIo = w.energyIo ?? { summary: () => getJson('/api/ha/energy/summary') };
+  const energyIo = w.energyIo ?? { summary: () => getJson('/api/ha/energy/summary'), now: () => getJson('/api/energy/now') };
+  /* With Energy on the screens on (#347), the power now every minute too:
+   * the server answers from what it holds, and `{on: false}` when it is off,
+   * after which only the five-minute read asks again. */
+  let energyLooks = 0;
   async function refreshEnergy() {
-    try {
-      w.energy = await energyIo.summary();
-    } catch {
-      // The last figure stays; with none yet, the tile says nothing ("—").
-      w.energy ??= null;
+    const whole = energyLooks % ENERGY_SUMMARY_EVERY === 0;
+    energyLooks += 1;
+    if (whole) {
+      try {
+        w.energy = await energyIo.summary();
+      } catch {
+        // The last figure stays; with none yet, the tile says nothing ("—").
+        w.energy ??= null;
+      }
+    }
+    if (typeof energyIo.now === 'function' && (whole || w.energyNow?.on)) {
+      try {
+        w.energyNow = await energyIo.now();
+      } catch {
+        w.energyNow ??= null;
+      }
     }
     paintTiles(w.live.states);
   }
   if (hasEnergyTile) {
-    w.energyTimer = setInterval(refreshEnergy, ENERGY_REFRESH_MS);
+    w.energyTimer = setInterval(refreshEnergy, ENERGY_NOW_MS);
     void refreshEnergy();
   }
 

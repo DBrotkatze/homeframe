@@ -281,6 +281,19 @@ export function createApi() {
       }
     },
 
+    /**
+     * Energy on the screens (#347, backend energy/service.py `snapshot`):
+     * `{ on, power?, battery?, today?, hint?, car? }`, each key only when it is
+     * known; `{ on: false }` with the feature off; null when it cannot be read.
+     */
+    async energyNow() {
+      try {
+        return (await getJson('/api/energy/now')) ?? null;
+      } catch {
+        return null;
+      }
+    },
+
     /** The room's TV (api/tv_remote.py): status, its remote keys, its own apps. */
     roomTv: (room) => getJson(`/api/rooms/${encodeURIComponent(room)}/tv`),
     roomTvKey: (room, key) => postJson(`/api/rooms/${encodeURIComponent(room)}/tv/key`, { key }),

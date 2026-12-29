@@ -73,5 +73,6 @@
   "admin.nav.more": "المزيد",
   "admin.nav.jump.keyMac": "⌘K",
   "admin.nav.jump.keyOther": "Ctrl K",
-  "admin.nav.household.tab.sports.label": "الرياضة"
+  "admin.nav.household.tab.sports.label": "الرياضة",
+  "admin.nav.household.tab.energy.label": "الطاقة"
 }

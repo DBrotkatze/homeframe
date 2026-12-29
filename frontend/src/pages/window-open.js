@@ -158,7 +158,7 @@ export function installOpen(w) {
       return;
     }
     if (tile.kind === 'energy') {
-      withDeviceSheets(({ energySheet }) => openBuilt(energySheet(() => w.energy), { route: 'energy' }));
+      withDeviceSheets(({ energySheet }) => openBuilt(energySheet(() => w.energy, () => w.energyNow), { route: 'energy' }));
       return;
     }
     if (tile.kind === 'scene' && tile.entity) {
