@@ -227,6 +227,12 @@ def bind(ctx: Any) -> None:
     energy = energy_of(ctx)
     tv_api.energy_now = energy.tv_line
     energy.on_change(tvs.push_all)
+    # The air, pollen and UV the same way (#371, air/service.py `line`).
+    from homeframe.air.service import air_of
+
+    air = air_of(ctx)
+    tv_api.air_now = air.line
+    air.on_change(tvs.push_all)
     # Official weather alerts on the TVs that asked (tv/weather_alerts.py, #240):
     # in their config, sent again when the alerts change, and the waking.
     from homeframe.tv.weather_alerts import TvWeatherAlerts

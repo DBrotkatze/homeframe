@@ -49,6 +49,7 @@ import { glyph, idOf, idsOf, snapshotFor } from './window-common.js';
 import { alertLine, alertsIn, alertsSheet } from '../core/weather-alerts.js';
 import { leaveByLine } from './window-day.js';
 import { leaveLines } from './window-leave.js';
+import { airLines } from './window-air.js';
 import { chip, chips, optimistic, row, rowLevel, rowName, rowOpen, rows, lineWords, stateWords, switchButton } from './window-parts.js';
 import { choreLine, choresIo, countingLines, screenWords, walletWords } from './window-chores-io.js';
 import { createMiniPlayer } from './window-phone-player.js';
@@ -304,6 +305,9 @@ export function installPhone(w, doc = globalThis.document) {
         if (text) out.push(['car', text]);
       }
       out.push(...leave.rest);
+      // The air, pollen and UV when they matter (#371): a wall's most pressing line,
+      // or on a kid's phone the "outside today" hint.
+      out.push(...airLines(w.air, null, 1));
       if (w.changed('phone-lines', JSON.stringify(out))) {
         lines.replaceChildren(...out.map(([iconName, text, opens, cls = null]) => (opens === 'alerts'
           // The alert's line opens every alert in full (#240): the line has
@@ -702,11 +706,20 @@ export function installPhone(w, doc = globalThis.document) {
     paintPhone(w.live.states);
   }
 
+  /* The air, pollen and UV (#371, GET /api/air/now): at the leave-by's pace. */
+  async function refreshAir() {
+    if (!hasStatus || doc?.hidden || typeof w.live.api?.air !== 'function') return;
+    const got = await w.live.api.air();
+    w.air = Array.isArray(got) ? got : [];
+    paintPhone(w.live.states);
+  }
+
   // Their day: now, every few minutes, and when the phone comes back to it.
   const onVisible = () => {
     if (doc?.hidden) return;
     if (dayCards.length) refreshDay();
     refreshLeave();
+    refreshAir();
   };
   if (dayCards.length) {
     refreshDay();
@@ -714,7 +727,9 @@ export function installPhone(w, doc = globalThis.document) {
   }
   if (hasStatus) {
     refreshLeave();
+    refreshAir();
     timers.push(setInterval(refreshLeave, LEAVE_REFRESH_MS));
+    timers.push(setInterval(refreshAir, LEAVE_REFRESH_MS));
     timers.push(setInterval(() => { if (w.leave?.length && !doc?.hidden) { w.paintQuiet?.(w.live.states); paintPhone(w.live.states); } }, LEAVE_TICK_MS));
   }
   if (dayCards.length || hasStatus) doc?.addEventListener?.('visibilitychange', onVisible);

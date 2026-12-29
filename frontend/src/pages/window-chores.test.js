@@ -372,6 +372,64 @@ describe('a grown-up adds screen time from the chart (#364)', () => {
   });
 });
 
+describe("a kid's internet on the chart (#345)", () => {
+  const withNet = (internet, extra = {}) => {
+    const data = { ...today(), ...extra };
+    data.people[1].internet = { devices: 1, paused: false, blocked: false, counting: [], blocks: true, ...internet };
+    data.people[1].allowances = { internet: { allowed: 120, used: 30, left: 90, open: true, gate_open: true, chores_first: false,
+      ...(internet.paused ? { paused: true } : {}) } };
+    return data;
+  };
+
+  it('says it is paused under their face, and what is counting', () => {
+    expect(screenWords({ internet: { allowed: 60, used: 0, left: 60, open: true, gate_open: true, paused: true } }))
+      .toEqual(['Internet · paused']);
+    const view = { people: [{ id: 'local_robin', internet: { counting: ['Tablet'] } }],
+      consoles: [{ id: 'ps5', name: 'PS5', on: true, player: 'local_robin' }] };
+    expect(countingLines(view, 'local_robin')).toEqual(['Counting now: PS5', 'Counting now: Tablet']);
+    expect(countingLines(view, 'local_sam')).toEqual([]);
+  });
+
+  it('on a wall, pauses with a grown-up\'s PIN', async () => {
+    const io = { today: vi.fn(async () => withNet({})), internet: vi.fn(async () => withNet({ paused: true, blocked: true })) };
+    const { root, say, built } = await mount(io);
+    chipNamed(root, 'Pause internet').click();
+    expect(io.internet).not.toHaveBeenCalled();
+    expect(root.querySelector('.hd-chores__pin').textContent).toContain("Pause Robin's internet: a grown-up's PIN");
+    for (const d of ['1', '2', '3', '4']) chipNamed(root, d).click();
+    chipNamed(root, 'Pause').click();
+    expect(io.internet).toHaveBeenCalledWith('local_robin', 'pause', '1234');
+    await flush();
+    expect(say).toHaveBeenCalledWith("Robin's internet is paused");
+    const lines = [...root.querySelectorAll('.hd-chores__screen-line')].map((p) => p.textContent);
+    expect(lines).toContain('Internet paused');
+    expect(chipNamed(root, 'Resume internet')).toBeDefined();
+    built.destroy();
+  });
+
+  it("on a grown-up's phone, resumes with a tap and says when the day is over", async () => {
+    const io = { today: vi.fn(async () => withNet({ paused: true, until: '2026-11-04T19:30:00' }, { adult_here: true })),
+      internet: vi.fn(async () => withNet({ blocked: true })) };
+    const { root, say, built } = await mount(io);
+    const lines = [...root.querySelectorAll('.hd-chores__screen-line')].map((p) => p.textContent);
+    expect(lines.some((line) => /^Internet paused until 7:30/.test(line))).toBe(true);
+    chipNamed(root, 'Resume internet').click();
+    expect(io.internet).toHaveBeenCalledWith('local_robin', 'resume');
+    await flush();
+    expect(say).toHaveBeenCalledWith("Robin's internet isn't paused, but their internet time is over for today");
+    built.destroy();
+  });
+
+  it("isn't offered on a kid's own phone, nor for devices that are only counted", async () => {
+    const kids = await mount({ today: vi.fn(async () => withNet({}, { kid_here: true })) });
+    expect(chipNamed(kids.root, 'Pause internet')).toBeUndefined();
+    kids.built.destroy();
+    const counted = await mount({ today: vi.fn(async () => withNet({ blocks: false }, { adult_here: true })) });
+    expect(chipNamed(counted.root, 'Pause internet')).toBeUndefined();
+    counted.built.destroy();
+  });
+});
+
 describe('chores the house knows about (#145)', () => {
   it('says what a sensor chore, an unlock and a feeding are', () => {
     expect(choreLine({ state: 'open', window: { start: null, end: null }, sensor: true, due_at: '2026-11-05T08:00:00', points: 2 }))

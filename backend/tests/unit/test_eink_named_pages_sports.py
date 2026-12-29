@@ -243,3 +243,49 @@ async def test_the_screen_is_sent_the_game_of_the_moment(monkeypatch) -> None:
 
     monkeypatch.setattr(esp_state, "gather", quiet)
     assert "sports" not in await esp_state.state_for(SimpleNamespace(), screen, NOW)
+
+
+async def test_the_air_takes_the_line_of_the_moment_on_a_screen_without_a_game(
+    monkeypatch,
+) -> None:
+    """#371: with the air on, a screen gets the line under the weather even
+    without a Sports tile; the game comes first, the air while none is on."""
+    air_only = yaml.load(config_yaml(EspSpec(  # noqa: S506 - a SafeLoader subclass
+        id="kitchen-remote", name="Kitchen remote", model="guition_4848s040",
+        server="http://192.0.2.10:8080", room="Kitchen", controls=FULL, air=True)), Loader=_Loader)
+    assert "sports_label" in _ids(air_only["lvgl"]["pages"][0])
+    assert "sports_text" in {g["id"] for g in air_only["globals"]}
+    assert config_yaml(EspSpec(id="k", name="K", model="guition_4848s040",
+                               server="http://192.0.2.10:8080", air=True, sports=True)) == \
+        config_yaml(EspSpec(id="k", name="K", model="guition_4848s040",
+                            server="http://192.0.2.10:8080", sports=True))
+
+    teams = sports.lines(VIEW, NOW, True, "en-US")
+    face = replace(sample_face(NOW), alerts=[], air="Tree pollen high today")
+
+    async def with_game(ctx, display, now, cjk=False):
+        return Gathered(face, Presence(), [], [], teams)
+
+    async def no_game(ctx, display, now, cjk=False):
+        return Gathered(face, Presence(), [], [], [])
+
+    monkeypatch.setattr(esp_state, "screen_locale", lambda ctx, screen: "en-US")
+    screen = EspScreen(id="kitchen-remote", name="Kitchen remote", model="guition_4848s040")
+    monkeypatch.setattr(esp_state, "gather", with_game)
+    game = await esp_state.state_for(SimpleNamespace(), screen, NOW)
+    assert game["sports"].startswith("Kraken")
+    monkeypatch.setattr(esp_state, "gather", no_game)
+    out = await esp_state.state_for(SimpleNamespace(), screen, NOW)
+    assert out["sports"] == "Tree pollen high today"
+
+
+def test_a_chinese_houses_screen_font_holds_the_airs_words() -> None:
+    from homeframe.air import words as air_words
+
+    glyphs = set(air_words.glyphs("zh-CN"))
+    for notice in ({"kind": "pollen", "band": "high", "pollen": "tree"},
+                   {"kind": "uv", "band": "extreme", "uv": 11},
+                   {"kind": "dry", "humidity": 20}):
+        line = air_words.line("zh-CN", notice)
+        assert {ch for ch in line if ord(ch) > 0x7F} <= glyphs, line
+    assert air_words.glyphs("ja") != air_words.glyphs("zh")

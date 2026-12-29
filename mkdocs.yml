@@ -114,11 +114,13 @@ nav:
       - Connecting Home Assistant: help/home-assistant.md
       - Rooms and areas: help/rooms-and-areas.md
       - Arranging a board: help/arranging-boards.md
+      - A house with many screens: help/many-screens.md
       - Custom tiles: help/custom-tiles.md
       - People: help/people.md
       - Chores the house knows about: help/chores.md
       - Allowance money: help/allowance-money.md
       - Chores made by sensors: help/sensor-chores.md
+      - Internet time: help/internet-time.md
       - Trash day: help/trash-day.md
       - Pets: help/pets.md
       - Sports scores: help/sports.md

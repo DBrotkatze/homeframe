@@ -154,5 +154,18 @@
   "admin.arrange.onPage": "page {page}",
   "admin.arrange.pageSaid": "{label} is on page {page} now.",
   "admin.arrange.onlyWhenRule": "only {rule}",
-  "admin.arrange.mode.tiles": "Tiles & scenes"
+  "admin.arrange.mode.tiles": "Tiles & scenes",
+  "admin.arrange.swap.button": "Change device",
+  "admin.arrange.swap.open": "Change the device behind {label}",
+  "admin.arrange.swap.label": "New device for {label}",
+  "admin.arrange.swap.hint": "Its exact id from Home Assistant, the same kind of device. The tile keeps its place, size and rule.",
+  "admin.arrange.swap.apply": "Change",
+  "admin.arrange.swap.cancel": "Cancel",
+  "admin.arrange.swap.done": "{label} shows the new device now. Save to keep it.",
+  "admin.arrange.swap.refused.notAnId": "That is not a device id. It looks like light.kitchen.",
+  "admin.arrange.swap.refused.otherKind": "That is another kind of device. A tile only swaps for one of its own kind.",
+  "admin.arrange.swap.refused.same": "The tile shows that device already.",
+  "admin.arrange.swap.refused.onBoard": "The board has a tile for that device already.",
+  "admin.arrange.swap.refused.noTile": "That tile is not on the board anymore.",
+  "admin.arrange.swap.refused.unknown": "Home Assistant has no device with that id."
 }

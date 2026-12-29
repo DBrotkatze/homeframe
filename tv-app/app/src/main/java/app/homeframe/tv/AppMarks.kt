@@ -47,6 +47,8 @@ object AppMarks {
         "calendar" to { c -> calendar(c) },
         "lists" to { c -> checklist(c) },
         "guide" to { c -> book(c) },
+        // the guests' Wi-Fi code (#370)
+        "wifi" to { c -> wifi(c) },
     )
     private val words = mapOf(
         "com.apple.atve.androidtv.appletv" to "tv",
@@ -205,6 +207,17 @@ object AppMarks {
     }
 
     /** An open book: two pages either side of the spine. */
+    /** Three arcs over a dot, as every Wi-Fi sign. */
+    private fun DrawScope.wifi(c: Color) {
+        val s = size.minDimension
+        val st = stroke()
+        val center = Offset(s * .5f, s * .78f)
+        for (r in listOf(.2f, .38f, .56f)) {
+            drawArc(c, 225f, 90f, false, Offset(center.x - s * r, center.y - s * r), Size(s * r * 2, s * r * 2), style = st)
+        }
+        drawCircle(c, s * .065f, center)
+    }
+
     private fun DrawScope.book(c: Color) {
         val s = size.minDimension
         for (side in listOf(-1f, 1f)) {

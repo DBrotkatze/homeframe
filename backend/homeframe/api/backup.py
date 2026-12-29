@@ -179,7 +179,15 @@ def export_all(
     admin: User = Depends(require_admin),
 ) -> dict:
     """Every non-secret collection, and a list of the media files beside them."""
-    export = {
+    export = build_export(ctx)
+    ctx.audit.record(actor=admin.id, action="backup.export", request=request)
+    return export
+
+
+def build_export(ctx: AppContext) -> dict:
+    """The export itself: what a download carries and what the nightly copy
+    keeps (system/auto_backup.py)."""
+    return {
         "format_version": BACKUP_FORMAT_VERSION,
         "exported_at": utcnow_iso(),
         "dashboards": [d.to_record() for d in ctx.dashboards.list_drafts()],
@@ -229,8 +237,6 @@ def export_all(
             "hub's images/ directory from the volume backup (docs/BACKUP-AND-RESTORE.md)."
         ),
     }
-    ctx.audit.record(actor=admin.id, action="backup.export", request=request)
-    return export
 
 
 # How a problem names its record: "dashboard 'broken'", "person 'ghost'".
@@ -594,3 +600,59 @@ def audit_trail(
 ) -> dict:
     """FR-SEC-7: the audit trail, newest first."""
     return {"entries": ctx.audit.tail(min(max(limit, 1), 500))}
+
+
+# --- the nightly copy (#359, system/auto_backup.py) -------------------------
+
+
+class ScheduleRequest(BaseModel):
+    enabled: bool
+    at: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+@router.get("/schedule")
+def backup_schedule(
+    ctx: AppContext = Depends(get_context),
+    _admin: User = Depends(require_admin),
+) -> dict:
+    """When Homeframe makes its own backup, the copies it keeps, and the last
+    backup of either kind: its own, or one somebody downloaded."""
+    from homeframe.system import auto_backup
+
+    return auto_backup.describe(ctx)
+
+
+@router.put("/schedule")
+def set_backup_schedule(
+    body: ScheduleRequest,
+    request: Request,
+    ctx: AppContext = Depends(get_context),
+    admin: User = Depends(require_admin),
+) -> dict:
+    from homeframe.system import auto_backup
+
+    auto_backup.save_settings(ctx, enabled=body.enabled, at=body.at)
+    ctx.audit.record(
+        actor=admin.id,
+        action="backup.schedule",
+        detail={"enabled": body.enabled, "at": body.at},
+        request=request,
+    )
+    return auto_backup.describe(ctx)
+
+
+@router.get("/copies/{name}")
+def backup_copy(
+    name: str,
+    request: Request,
+    ctx: AppContext = Depends(get_context),
+    admin: User = Depends(require_admin),
+) -> dict:
+    """One kept nightly copy, as the file a download is: restorable as one."""
+    from homeframe.system import auto_backup
+
+    found = auto_backup.read_copy(ctx, name)
+    if found is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No such backup")
+    ctx.audit.record(actor=admin.id, action="backup.export", detail={"copy": name}, request=request)
+    return found

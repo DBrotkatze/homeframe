@@ -17,7 +17,22 @@ export const haApi = {
   listDomains: () => request<{ domains: string[] }>('GET', '/api/ha/domains'),
   /** Each group's direct members (a member may be a group with its own entry). */
   listHaGroups: () => request<{ groups: Record<string, string[]> }>('GET', '/api/ha/groups'),
+  /** Where each device is used (#359): the boards, rules, alerts and screens that name it. */
+  deviceUses: (entityId?: string) =>
+    request<{ uses: Record<string, DeviceUse[]> }>('GET', '/api/ha/uses', undefined, entityId ? { entity_id: entityId } : undefined),
 };
+
+/** One place a device is named (backend core/device_uses.py). */
+export interface DeviceUse {
+  kind: 'board' | 'rule' | 'alert' | 'screen';
+  id: string;
+  name: string;
+  /** A board: the tile's label, or `settings`. A rule: `trigger`, `conditions` or `action`.
+   *  An alert: `listed` or `kind`. A screen: `night`, `wake` or `brightness`. */
+  where: string;
+  /** Where it is changed in the admin. */
+  href: string;
+}
 
 export const connectionsApi = {
   // --- connections (the setup wizard) -----------------------------------

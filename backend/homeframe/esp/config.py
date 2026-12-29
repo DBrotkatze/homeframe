@@ -151,6 +151,16 @@ class Spec:
     #: The room's board has a Sports tile (#316): a line for the game of the
     #: moment under the weather, empty and hidden while no team plays.
     sports: bool = False
+    #: The house shows the air, pollen and UV (#371): the same line says the
+    #: air's most pressing line while no team plays, hidden while both are quiet.
+    air: bool = False
+
+    @property
+    def moment(self) -> bool:
+        """The screen has the line of the moment under the weather: the game,
+        else the air (its widget and its text keep the game's ids, so a screen
+        flashed for the game shows the air with no new config)."""
+        return self.sports or self.air
 
 
 # --- names -----------------------------------------------------------------------
@@ -625,13 +635,14 @@ def _info(spec: Spec, lay: Layout) -> dict:
                 line("date_label", spec.room, "${text}"),
                 line("weather_label", "", "${dim}"),
                 *([{"label": {
-                    # The game of the moment (#316): one line, hidden while no team plays.
+                    # The game of the moment (#316), else the air's line (#371): one
+                    # line, hidden while neither has anything to say.
                     "id": Raw("sports_label"), "text": "", "hidden": True,
                     "width": lay.info_w, "height": lay.lines * lay.line_h,
                     "long_mode": Raw("DOT"),
                     "text_color": Raw("${text}"), "text_align": text_align,
                     **edge, **(_lift(lay.body_font) if arabic else {}),
-                }}] if spec.sports else []),
+                }}] if spec.moment else []),
                 {"obj": {
                     "id": Raw("alert_box"), "hidden": True, "width": lay.info_w,
                     "height": lay.alert_h, "bg_color": Raw("${alert}"), "bg_opa": Raw("COVER"),
@@ -1015,7 +1026,7 @@ def _scripts(spec: Spec, secret: str) -> list[dict]:
                         '  id(date_text) = root["date"] | "";\n'
                         '  id(weather_text) = root["weather"] | "";\n'
                         '  id(alert_text) = root["alert"] | "";\n'
-                        + ('  id(sports_text) = root["sports"] | "";\n' if spec.sports else "")
+                        + ('  id(sports_text) = root["sports"] | "";\n' if spec.moment else "")
                         + '  id(alert_critical) = root["critical"] | false;\n'
                         '  id(night) = root["night"] | false;\n'
                         "  return true;\n"
@@ -1044,7 +1055,7 @@ def _scripts(spec: Spec, secret: str) -> list[dict]:
                     }},
                     {"lvgl.widget.show": Raw("sports_label")},
                 ],
-            }}] if spec.sports else []),
+            }}] if spec.moment else []),
             {"if": {
                 "condition": {"lambda": Raw("'return id(alert_text).empty();'")},
                 "then": [{"lvgl.widget.hide": Raw("alert_box")}],
@@ -1128,7 +1139,7 @@ def _globals(spec: Spec) -> list[dict]:
 
     out = [text("date_text"), text("weather_text"), text("alert_text"),
            flag("alert_critical"), flag("alert_woke"), flag("night"), flag("night_shown")]
-    if spec.sports:
+    if spec.moment:
         out.append(text("sports_text"))
     if spec.home_assistant and spec.controls.climate:
         out.append({"id": Raw("climate_target"), "type": Raw("float"), "restore_value": False,
@@ -1202,7 +1213,7 @@ def config_yaml(spec: Spec) -> str:
     controls = _labelled(spec.controls, spec.words) if with_ha else Controls()
     spec = Spec(**{**spec.__dict__, "controls": controls, "server": server,
                    "room": label(spec.room, "", spec.words, 32)})
-    lay = layout_for(board.width, board.height, controls=bool(controls), sports=spec.sports)
+    lay = layout_for(board.width, board.height, controls=bool(controls), sports=spec.moment)
     secret = secret_name(spec.id)
     palette = spec.palette
     name = screen_text(spec.name, 64) or "Room screen"

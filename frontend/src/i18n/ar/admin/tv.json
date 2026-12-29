@@ -11,6 +11,7 @@
   "admin.tv.entitiesFailed": "قائمة كيانات Home Assistant غير متاحة ({error})؛ وتبقى أدوات الاختيار فارغة حتى تتوفر.",
   "admin.tv.info.trash": "يوم النفايات (مساء اليوم السابق واليوم نفسه)",
   "admin.tv.info.energy": "الطاقة (اكتمال شحن السيارة، وقت مناسب لغسالة الصحون، يوم فوق المعتاد بكثير)",
+  "admin.tv.info.air": "الهواء وحبوب اللقاح والأشعة فوق البنفسجية (هواء سيئ في الخارج أو في غرفة، حبوب لقاح كثيرة، شمس قوية)",
   "admin.tv.liveTvRow": "صف البث المباشر: قنوات الهوائي وTunarr مع ما يُعرض الآن (يُشغَّل في تطبيق Homeframe)",
   "admin.tv.rows.label": "ترتيب صفوف الشاشة الرئيسية",
   "admin.tv.rows.plex_live_tv_apps": "Plex، ثم البث المباشر، ثم التطبيقات",
@@ -347,7 +348,6 @@
   "admin.tv.otherInput.tried": "أُرسل إلى {reached} من {total}.",
   "admin.tv.otherInput.triedFailed": "لم تستقبله هذه: {targets}",
   "admin.tv.otherInput.tryWait": "انتظر دقيقة قبل المحاولة مرة أخرى.",
-  "admin.tv.extras.library_rows": "صفوف Jellyfin وEmby: الجديد، ومتابعة المشاهدة، والتالي، والمفضلة (تُفتح في تطبيقهما على التلفاز)",
   "admin.tv.tab.look": "المظهر",
   "admin.tv.tab.home": "الشاشة الرئيسية",
   "admin.tv.tab.buttons": "الأزرار",
@@ -359,5 +359,6 @@
   "admin.tv.page.preview": "معاينة",
   "admin.tv.page.previewHint": "الشاشة الرئيسية مع تغييراتك. يحصل عليها التلفاز عند الحفظ.",
   "admin.tv.notSaved": "غير محفوظ",
+  "admin.tv.extras.library_rows": "صفوف Jellyfin وEmby: الجديد، ومتابعة المشاهدة، والتالي، والمفضلة (تُفتح في تطبيقهما على التلفاز)",
   "admin.tv.extras.twitch_live": "Twitch: صف «مباشر الآن» بالقنوات المتابَعة التي تبث الآن، تحت البث المباشر (يُفتح في تطبيق Twitch)"
 }

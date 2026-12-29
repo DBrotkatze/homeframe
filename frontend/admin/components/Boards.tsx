@@ -17,6 +17,32 @@ import type { DeviceProfile } from '../types';
 import { ViewAsPanel } from './ViewAs';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
+import { ListTools } from './ui/ListTools';
+import { ShownId } from './ui/ShownId';
+import { MANY, matches, sortBy } from '../lib/listTools';
+
+/** What the Boards list can be narrowed to and ordered by (#359). */
+export type BoardFilter = 'all' | 'live' | 'changed' | 'draft' | 'unshown';
+export type BoardSort = 'name' | 'changed' | 'screens';
+
+/** The boards that answer the search and the filter, in the order asked for. */
+export function shownBoards(
+  dashboards: DashboardSummary[],
+  showing: (board: DashboardSummary) => PanelInfo[],
+  query: string,
+  filter: BoardFilter,
+  sort: BoardSort,
+): DashboardSummary[] {
+  const kept = dashboards.filter((board) => matches(query, board.name, board.id, ...showing(board).map((panel) => panel.name))
+    && (filter === 'all'
+      || (filter === 'live' && board.published && !board.has_unpublished_changes)
+      || (filter === 'changed' && board.published && Boolean(board.has_unpublished_changes))
+      || (filter === 'draft' && !board.published)
+      || (filter === 'unshown' && showing(board).length === 0)));
+  if (sort === 'changed') return sortBy(kept, (board) => board.updated_at, (board) => board.name, true);
+  if (sort === 'screens') return sortBy(kept, (board) => showing(board).length, (board) => board.name, true);
+  return sortBy(kept, (board) => board.name, (board) => board.name);
+}
 
 /** What a screen shows under the one rule: its own board, else its room's. */
 const shownOn = (panel: PanelInfo) => panel.board?.board_id ?? panel.dashboard_id;
@@ -53,6 +79,26 @@ export function DashboardList({
   /** Which published board is open in the view-as-panel overlay (#120). */
   const [viewing, setViewing] = useState<DashboardSummary | null>(null);
   const [deleteStatus, setDeleteStatus] = useState<{ tone: 'busy' | 'ok' | 'error'; message: string } | null>(null);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<BoardFilter>('all');
+  const [sort, setSort] = useState<BoardSort>('name');
+  const showingOf = (board: DashboardSummary) => (panels ?? []).filter((panel) => shownOn(panel) === board.id);
+  const many = dashboards.length > MANY;
+  const listed = many ? shownBoards(dashboards, showingOf, query, filter, sort) : dashboards;
+
+  /** A copy of the board's draft, unpublished (#359), opened in its editor to be changed. */
+  const duplicate = async (dashboard: DashboardSummary) => {
+    setDeleteStatus({ tone: 'busy', message: t('admin.boards.copying', { name: isolate(dashboard.name) }) });
+    try {
+      const copy = await api.duplicateDashboard(dashboard.id);
+      await onDeleted();
+      setDeleteStatus(null);
+      showUndo(t('admin.boards.copied', { name: isolate(copy.name) }), null);
+      onOpen(copy.id);
+    } catch (cause) {
+      setDeleteStatus({ tone: 'error', message: t('admin.boards.copyFailed', { error: cause instanceof Error ? cause.message : String(cause) }) });
+    }
+  };
 
   const removeDashboard = async (dashboard: DashboardSummary) => {
     // Which walls are showing it, resolved per tap like every other control —
@@ -105,6 +151,35 @@ export function DashboardList({
       <div className="grid min-w-0 gap-xs [&_.hda-rows]:border-t [&_.hda-rows]:border-rule">
         {deleteStatus ? <Status status={deleteStatus} /> : null}
 
+        {many ? (
+          <ListTools<BoardFilter, BoardSort>
+            id="boards"
+            query={query}
+            onQuery={setQuery}
+            placeholder={t('admin.list.boards.find')}
+            filters={[
+              { value: 'all', label: t('admin.list.boards.all') },
+              { value: 'live', label: t('admin.list.boards.live') },
+              { value: 'changed', label: t('admin.list.boards.changed') },
+              { value: 'draft', label: t('admin.list.boards.draft') },
+              { value: 'unshown', label: t('admin.list.boards.unshown') },
+            ]}
+            filter={filter}
+            onFilter={setFilter}
+            sorts={[
+              { value: 'name', label: t('admin.list.sort.name') },
+              { value: 'changed', label: t('admin.list.sort.changed') },
+              { value: 'screens', label: t('admin.list.sort.screens') },
+            ]}
+            sort={sort}
+            onSort={setSort}
+            shown={listed.length}
+            total={dashboards.length}
+          />
+        ) : null}
+
+        {dashboards.length > 0 && listed.length === 0 ? <Empty nothingToDo>{t('admin.list.none')}</Empty> : null}
+
         {dashboards.length === 0 ? (
           <EmptyState
             title="No boards yet"
@@ -114,7 +189,7 @@ export function DashboardList({
           </EmptyState>
         ) : (
           <ul className="hda-rows">
-            {dashboards.map((dashboard) => {
+            {listed.map((dashboard) => {
               const profile = profiles.find((candidate) => candidate.id === dashboard.profile_id);
               const profileText = describeProfile(profile, dashboard.profile_id);
               const showing = (panels ?? []).filter((panel) => shownOn(panel) === dashboard.id);
@@ -146,6 +221,7 @@ export function DashboardList({
                       {!retired && dashboard.proposal ? (
                         <Chip tone="warn">{t('admin.boards.proposal')}</Chip>
                       ) : null}
+                      <ShownId id={dashboard.id} />
                     </div>
                     <p className="m-0 flex flex-wrap items-baseline gap-x-xs text-sm text-ink-2 tabular-nums">
                       {profileText ? <span>{profileText}</span> : <span>A screen size that is no longer set up</span>}
@@ -178,6 +254,10 @@ export function DashboardList({
                         dialog carries the weight. */}
                     <RowMenu name={dashboard.name} actions={[
                       ...(retired ? [] : [{
+                        label: t('admin.boards.duplicate'),
+                        disabled: deleteStatus?.tone === 'busy',
+                        onSelect: () => void duplicate(dashboard),
+                      }, {
                         label: t('admin.boards.share'),
                         onSelect: () => { window.location.hash = `#/design/templates/share/board/${encodeURIComponent(dashboard.id)}`; },
                       }]),

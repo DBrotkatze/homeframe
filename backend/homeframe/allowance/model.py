@@ -11,15 +11,15 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from homeframe.chores.model import PERSON_REF_PATTERN
 
 # A kind's name: "tv", later "console" and "internet". Free-form so a new kind
 # needs no change here; KINDS is the list the admin offers.
 KIND_PATTERN = r"^[a-z][a-z0-9_]{0,23}$"
-#: The kinds Homeframe knows. Only "tv" is enforced so far (#344); the others
-#: are kept for #341 (console) and #345 (internet).
+#: The kinds Homeframe knows: TV (#344, the TV app), console (#341,
+#: consoles/) and internet (#345, internet/: the router blocks a kid's devices).
 KINDS: tuple[str, ...] = ("tv", "console", "internet")
 
 #: Where added minutes came from: a reward bought with points, a grown-up's
@@ -45,13 +45,24 @@ class Allowance(BaseModel):
     # whatever minutes are left, with the same heads-up as running out. A
     # grown-up's minutes added in the heads-up before it, or after it, move it later.
     bedtime: str | None = Field(default=None, pattern=BEDTIME_PATTERN)
+    # Until when bedtime lasts the next morning (#345): from midnight to this
+    # local time the kind stays over, so the internet does not come back at
+    # midnight. None: the new day's time opens at midnight, as before. Only
+    # with a bedtime; the admin offers it for internet time.
+    morning: str | None = Field(default=None, pattern=BEDTIME_PATTERN)
     # Paused: no limit at all, as if there were no record.
     active: bool = True
 
-    @field_validator("bedtime", mode="before")
+    @field_validator("bedtime", "morning", mode="before")
     @classmethod
     def _no_bedtime(cls, value: object) -> object:
         return None if value == "" else value
+
+    @model_validator(mode="after")
+    def _morning_needs_bedtime(self) -> Allowance:
+        if not self.bedtime:
+            self.morning = None
+        return self
 
     def minutes_on(self, weekday: int) -> int:
         """The day's own minutes, 0 Monday … 6 Sunday."""

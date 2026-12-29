@@ -22,12 +22,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import type { PanelInfo, DashboardSummary, RoomInfo } from '../api';
 import { roomLabel, tvHub, type TvInfo } from '../tvhub';
-import { Button, Check, EmptyState, Field, Input, Note, Segmented, Select, Status, Table, RowForm, FIELD_FLOW } from './ui/ad';
+import { Button, Check, Empty, EmptyState, Field, Input, Note, Segmented, Select, Status, Table, RowForm, FIELD_FLOW } from './ui/ad';
+import { ListTools } from './ui/ListTools';
+import { ShownId } from './ui/ShownId';
+import { BulkScreens, TickScreen } from './screen/BulkScreens';
+import { MANY, matches, sortBy } from '../lib/listTools';
+import { useShowIds } from '../lib/showIds';
 import { ACTIONS, NAME_CELL, STATUS_CELL, STATUS_SENTENCE } from './screenCells';
 import { Section } from './Shell';
 import { EntityListPicker, EntityPicker } from './EntityPicker';
 import { ScreenStatusCell } from './ScreenStatus';
-import { KIND_WORDS, screenOf, useHouseStatus, useRefreshHouseStatus } from '../lib/houseStatus';
+import { KIND_WORDS, needsAttention, screenOf, useHouseStatus, useRefreshHouseStatus } from '../lib/houseStatus';
 import { t } from '../../src/core/i18n.js';
 import { rowHints } from '../lib/screenHealth';
 import { useAction } from './action';
@@ -418,7 +423,7 @@ export function ScreenPolicyEditor({
       )}
 
       <div className="hda-row">
-        <Button variant="primary" state={saving ? 'loading' : 'idle'} disabled={saving || clockNeedsStart} onClick={save}>
+        <Button variant="primary" state={saving ? 'loading' : 'idle'} disabled={saving || clockNeedsStart} onClick={save} data-save-shortcut="">
           {saving ? 'Saving…' : 'Save'}
         </Button>
         <Button onClick={onClose}>Cancel</Button>
@@ -439,17 +444,60 @@ function number(value: number | null | undefined, unit = ''): string {
   return typeof value === 'number' ? `${Math.round(value)}${unit}` : '—';
 }
 
+/** What the Screens list can be narrowed to (#359). */
+export type ScreenFilter = 'all' | 'attention' | 'walls' | 'tvs' | 'small' | 'noRoom';
+export type ScreenSort = 'name' | 'room' | 'status';
+
+/** One row of the list, whatever kind of screen it is, for searching and ordering. */
+interface ScreenEntry {
+  key: string;
+  family: 'panel' | 'small' | 'tv';
+  name: string;
+  id: string;
+  roomId: string | null;
+  roomName: string;
+  shows: string;
+  /** Its verdict wants somebody (lib/houseStatus.tsx `needsAttention`). */
+  attention: boolean;
+  render: () => React.ReactNode;
+}
+
+/** The rows that answer the search and the filter, in the order asked for. */
+export function shownScreens<T extends Pick<ScreenEntry, 'family' | 'name' | 'id' | 'roomId' | 'roomName' | 'shows' | 'attention'>>(
+  rows: T[], query: string, filter: ScreenFilter, sort: ScreenSort,
+): T[] {
+  const kept = rows.filter((row) => matches(query, row.name, row.roomName, row.shows, row.id)
+    && (filter === 'all'
+      || (filter === 'attention' && row.attention)
+      || (filter === 'walls' && row.family === 'panel')
+      || (filter === 'tvs' && row.family === 'tv')
+      || (filter === 'small' && row.family === 'small')
+      || (filter === 'noRoom' && !row.roomId)));
+  if (sort === 'room') return sortBy(kept, (row) => (row.roomId ? row.roomName : ''), (row) => row.name);
+  if (sort === 'status') return sortBy(kept, (row) => (row.attention ? 0 : 1), (row) => row.name);
+  return sortBy(kept, (row) => row.name, (row) => row.name);
+}
+
 /**
  * Every screen in the house in one list: walls and tablets (panels) and TVs,
  * with the same columns — room, what it is doing, what it shows, its
  * screensaver — and each kind's own actions on its row.
+ *
+ * Past `MANY` screens (#359) the list grows a search, a filter and an order,
+ * and past `MANY` walls and tablets each of theirs a tick box: several
+ * ticked take one change at once (screen/BulkScreens.tsx).
  */
 export function ScreenList({ dashboards }: { dashboards: DashboardSummary[] }) {
   const [panels, setPanels] = useState<PanelInfo[] | null>(null);
   const [tvs, setTvs] = useState<TvInfo[]>([]);
   const [rooms, setRooms] = useState<RoomInfo[]>([]);
   const [issued, setIssued] = useState<Issued | null>(null);
-  const { status, run } = useAction();
+  const { status } = useAction();
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<ScreenFilter>('all');
+  const [sort, setSort] = useState<ScreenSort>('name');
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
+  const withIds = useShowIds();
 
   /** Why the list could not be read, said above it rather than as "Loading…" forever. */
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -483,6 +531,106 @@ export function ScreenList({ dashboards }: { dashboards: DashboardSummary[] }) {
     const boardId = rooms.find((room) => room.id === id)?.board_id;
     return boardId ? (dashboards.find((board) => board.id === boardId)?.name ?? boardId) : null;
   };
+  const wanting = (source: 'panel' | 'tv' | 'esp' | 'eink', id: string) => {
+    const found = screenOf(house, source, id);
+    return found ? needsAttention(found) : false;
+  };
+
+  const many = (panels?.length ?? 0) + tvs.length + touchscreens.length > MANY;
+  const ticking = (panels?.length ?? 0) > MANY;
+  const tick = (id: string, on: boolean) => setTicked((current) => {
+    const next = new Set(current);
+    if (on) next.add(id);
+    else next.delete(id);
+    return next;
+  });
+
+  const entries: ScreenEntry[] = [
+    ...(panels ?? []).map((panel): ScreenEntry => {
+      const fully = (panel.kind ?? 'agent') === 'fully';
+      // The Homeframe tablet app: an agent, but no Pi to SSH into.
+      const tablet = panel.platform === 'android' || panel.platform === 'ios';
+      const href = `#/screens/panel/${encodeURIComponent(panel.id)}`;
+      // A Frame shows its photos, whatever board it once had.
+      const shows = panel.frame ? 'Frame' : panel.dashboard_id
+        ? (dashboards.find((board) => board.id === panel.dashboard_id)?.name ?? t('admin.screen.list.retired'))
+        : roomBoardName(panel.room_id) ? t('admin.screen.list.roomBoard', { name: roomBoardName(panel.room_id) }) : t('admin.screen.list.nothing');
+      return {
+        key: `panel-${panel.id}`, family: 'panel', name: panel.name, id: panel.id, roomId: panel.room_id ?? null,
+        roomName: panel.room_id ? roomName(panel.room_id) : '', shows, attention: wanting('panel', panel.id),
+        render: () => (
+          <tr key={`panel-${panel.id}`} data-panel={panel.id}>
+            <td className={NAME_CELL}>
+              {/* The name is the way in: every screen has its page (ScreenPage). */}
+              <span className="flex items-center">
+                {ticking ? <TickScreen panel={panel} ticked={ticked.has(panel.id)} onTick={(on) => tick(panel.id, on)} /> : null}
+                <a className="hda-table__name block text-base" href={href} dir="auto">{panel.name}</a>
+              </span>
+              <span className="hda-table__meta">{fully ? t('admin.screen.list.fully') : panel.kind === 'kiosk' ? kioskKindLine(panel) : KIND_WORDS[screenOf(house, 'panel', panel.id)?.kind ?? (tablet ? (panel.form === 'phone' ? 'phone' : 'tablet') : 'wall')]}</span>
+              {withIds ? <span className="hda-table__meta"><ShownId id={panel.id} /></span> : null}
+              {rowHints(panel).map((hint) => (
+                <span key={hint.text} data-health-hint={hint.tone} className={`hda-table__meta${hint.tone === 'warn' ? ' text-warn' : ''}`}>{hint.text}</span>
+              ))}
+            </td>
+            <td data-label={t('admin.screen.list.col.room')}>{panel.room_id ? roomName(panel.room_id) : t('admin.screen.list.noRoom')}</td>
+            <td data-label={t('admin.screen.list.col.status')} className={STATUS_CELL}>
+              <ScreenStatusCell source="panel" id={panel.id} sentenceClassName={STATUS_SENTENCE} />
+            </td>
+            <td data-label={t('admin.screen.list.col.shows')}>{shows}</td>
+            <td>
+              <div className={ACTIONS}>
+                <a className="hda-btn hda-btn--sm" href={href} aria-label={t('admin.screen.list.open', { name: panel.name })}>{t('admin.screen.list.openButton')}</a>
+              </div>
+            </td>
+          </tr>
+        ),
+      };
+    }),
+    ...touchscreens.map((screen): ScreenEntry => {
+      const shows = screen.source === 'eink' ? t('admin.screen.list.einkShows') : t('admin.esp.shows');
+      return {
+        key: `${screen.source}-${screen.id}`, family: 'small', name: screen.name, id: screen.id, roomId: screen.room_id,
+        roomName: screen.room_id ? roomName(screen.room_id) : '', shows, attention: needsAttention(screen),
+        render: () => (
+          <tr key={`${screen.source}-${screen.id}`} {...(screen.source === 'eink' ? { 'data-eink': screen.id } : { 'data-esp': screen.id })}>
+            <td className={NAME_CELL}>
+              <a className="hda-table__name block text-base" href={screen.href} dir="auto">{screen.name}</a>
+              <span className="hda-table__meta">{KIND_WORDS[screen.kind]}</span>
+              {withIds ? <span className="hda-table__meta"><ShownId id={screen.id} /></span> : null}
+            </td>
+            <td data-label={t('admin.screen.list.col.room')}>{screen.room_id ? roomName(screen.room_id) : t('admin.esp.row.noRoom')}</td>
+            <td data-label={t('admin.screen.list.col.status')} className={STATUS_CELL}>
+              <ScreenStatusCell source={screen.source} id={screen.id} sentenceClassName={STATUS_SENTENCE} />
+            </td>
+            <td data-label={t('admin.screen.list.col.shows')}>{shows}</td>
+            <td>
+              <div className={ACTIONS}>
+                <a className="hda-btn hda-btn--sm" href={screen.href} aria-label={t('admin.esp.openNamed', { name: screen.name })}>{t('admin.esp.open')}</a>
+              </div>
+            </td>
+          </tr>
+        ),
+      };
+    }),
+    ...tvs.map((tv): ScreenEntry => ({
+      key: `tv-${tv.id}`, family: 'tv', name: tv.name, id: tv.id, roomId: tv.room || null,
+      roomName: tv.room ? roomName(tv.room) : '', shows: '', attention: wanting('tv', tv.id),
+      render: () => (
+        <TvRow
+          key={`tv-${tv.id}`}
+          tv={tv}
+          rooms={rooms}
+          roomName={roomName}
+          columns={COLUMNS}
+          onChanged={refresh}
+          onIssued={setIssued}
+        />
+      ),
+    })),
+  ];
+  // A short list keeps its own order (walls, small screens, TVs); a long one is searched and sorted.
+  const shown = many ? shownScreens(entries, query, filter, sort) : entries;
+  const shownPanels = (panels ?? []).filter((panel) => shown.some((entry) => entry.key === `panel-${panel.id}`));
 
   return (
     <>
@@ -504,80 +652,56 @@ export function ScreenList({ dashboards }: { dashboards: DashboardSummary[] }) {
             {t('admin.screen.list.noneBody')}
           </EmptyState>
         ) : (
-          <Table className={SCREENS_TABLE}>
-            <thead>
-              <tr>
-                <th scope="col">{t('admin.screen.list.col.screen')}</th>
-                <th scope="col">{t('admin.screen.list.col.room')}</th>
-                <th scope="col">{t('admin.screen.list.col.status')}</th>
-                <th scope="col">{t('admin.screen.list.col.shows')}</th>
-                <th scope="col"><span className="hda-sr-only">{t('admin.screen.list.col.actions')}</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {panels.map((panel) => {
-                const fully = (panel.kind ?? 'agent') === 'fully';
-                // The Homeframe tablet app: an agent, but no Pi to SSH into.
-                const tablet = panel.platform === 'android' || panel.platform === 'ios';
-                const href = `#/screens/panel/${encodeURIComponent(panel.id)}`;
-                // A Frame shows its photos, whatever board it once had.
-                const shows = panel.frame ? 'Frame' : panel.dashboard_id
-                  ? (dashboards.find((board) => board.id === panel.dashboard_id)?.name ?? t('admin.screen.list.retired'))
-                  : roomBoardName(panel.room_id) ? t('admin.screen.list.roomBoard', { name: roomBoardName(panel.room_id) }) : t('admin.screen.list.nothing');
-                return (
-                  <tr key={panel.id} data-panel={panel.id}>
-                    <td className={NAME_CELL}>
-                      {/* The name is the way in: every screen has its page (ScreenPage). */}
-                      <a className="hda-table__name block text-base" href={href} dir="auto">{panel.name}</a>
-                      <span className="hda-table__meta">{fully ? t('admin.screen.list.fully') : panel.kind === 'kiosk' ? kioskKindLine(panel) : KIND_WORDS[screenOf(house, 'panel', panel.id)?.kind ?? (tablet ? (panel.form === 'phone' ? 'phone' : 'tablet') : 'wall')]}</span>
-                      {rowHints(panel).map((hint) => (
-                        <span key={hint.text} data-health-hint={hint.tone} className={`hda-table__meta${hint.tone === 'warn' ? ' text-warn' : ''}`}>{hint.text}</span>
-                      ))}
-                    </td>
-                    <td data-label={t('admin.screen.list.col.room')}>{panel.room_id ? roomName(panel.room_id) : t('admin.screen.list.noRoom')}</td>
-                    <td data-label={t('admin.screen.list.col.status')} className={STATUS_CELL}>
-                      <ScreenStatusCell source="panel" id={panel.id} sentenceClassName={STATUS_SENTENCE} />
-                    </td>
-                    <td data-label={t('admin.screen.list.col.shows')}>{shows}</td>
-                    <td>
-                      <div className={ACTIONS}>
-                        <a className="hda-btn hda-btn--sm" href={href} aria-label={t('admin.screen.list.open', { name: panel.name })}>{t('admin.screen.list.openButton')}</a>
-                      </div>
-                    </td>
+          <>
+            {many ? (
+              <ListTools<ScreenFilter, ScreenSort>
+                id="screens"
+                query={query}
+                onQuery={setQuery}
+                placeholder={t('admin.list.screens.find')}
+                filters={[
+                  { value: 'all', label: t('admin.list.screens.all') },
+                  { value: 'attention', label: t('admin.list.screens.attention') },
+                  { value: 'walls', label: t('admin.list.screens.walls') },
+                  ...(tvs.length ? [{ value: 'tvs' as const, label: t('admin.list.screens.tvs') }] : []),
+                  ...(touchscreens.length ? [{ value: 'small' as const, label: t('admin.list.screens.small') }] : []),
+                  { value: 'noRoom', label: t('admin.list.screens.noRoom') },
+                ]}
+                filter={filter}
+                onFilter={setFilter}
+                sorts={[
+                  { value: 'name', label: t('admin.list.sort.name') },
+                  { value: 'room', label: t('admin.list.sort.room') },
+                  { value: 'status', label: t('admin.list.sort.attention') },
+                ]}
+                sort={sort}
+                onSort={setSort}
+                shown={shown.length}
+                total={entries.length}
+              />
+            ) : null}
+            {ticking ? (
+              <BulkScreens panels={shownPanels} ticked={ticked} onTicked={setTicked} onApplied={() => void refresh()} />
+            ) : null}
+            {shown.length === 0 ? (
+              <Empty nothingToDo>{t('admin.list.none')}</Empty>
+            ) : (
+              <Table className={SCREENS_TABLE}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('admin.screen.list.col.screen')}</th>
+                    <th scope="col">{t('admin.screen.list.col.room')}</th>
+                    <th scope="col">{t('admin.screen.list.col.status')}</th>
+                    <th scope="col">{t('admin.screen.list.col.shows')}</th>
+                    <th scope="col"><span className="hda-sr-only">{t('admin.screen.list.col.actions')}</span></th>
                   </tr>
-                );
-              })}
-              {touchscreens.map((screen) => (
-                <tr key={`${screen.source}-${screen.id}`} {...(screen.source === 'eink' ? { 'data-eink': screen.id } : { 'data-esp': screen.id })}>
-                  <td className={NAME_CELL}>
-                    <a className="hda-table__name block text-base" href={screen.href} dir="auto">{screen.name}</a>
-                    <span className="hda-table__meta">{KIND_WORDS[screen.kind]}</span>
-                  </td>
-                  <td data-label={t('admin.screen.list.col.room')}>{screen.room_id ? roomName(screen.room_id) : t('admin.esp.row.noRoom')}</td>
-                  <td data-label={t('admin.screen.list.col.status')} className={STATUS_CELL}>
-                    <ScreenStatusCell source={screen.source} id={screen.id} sentenceClassName={STATUS_SENTENCE} />
-                  </td>
-                  <td data-label={t('admin.screen.list.col.shows')}>{screen.source === 'eink' ? t('admin.screen.list.einkShows') : t('admin.esp.shows')}</td>
-                  <td>
-                    <div className={ACTIONS}>
-                      <a className="hda-btn hda-btn--sm" href={screen.href} aria-label={t('admin.esp.openNamed', { name: screen.name })}>{t('admin.esp.open')}</a>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {tvs.map((tv) => (
-                <TvRow
-                  key={`tv-${tv.id}`}
-                  tv={tv}
-                  rooms={rooms}
-                  roomName={roomName}
-                  columns={COLUMNS}
-                  onChanged={refresh}
-                  onIssued={setIssued}
-                />
-              ))}
-            </tbody>
-          </Table>
+                </thead>
+                <tbody>
+                  {shown.map((entry) => entry.render())}
+                </tbody>
+              </Table>
+            )}
+          </>
         )}
 
         {issued && <TokenReveal issued={issued} onDone={() => setIssued(null)} />}

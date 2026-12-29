@@ -70,6 +70,12 @@ export const backupApi = {
   // --- backup (NFR-10, #116) ----------------------------------------------
   /** The full instance export — everything needed to rebuild it, minus credentials. */
   exportBackup: () => request<BackupExport>('GET', '/api/backup'),
+  /** Homeframe's own nightly backup (#359): when, the copies kept, the last backup. */
+  backupSchedule: () => request<BackupSchedule>('GET', '/api/backup/schedule'),
+  saveBackupSchedule: (enabled: boolean, at: string) =>
+    request<BackupSchedule>('PUT', '/api/backup/schedule', { enabled, at }),
+  /** One kept nightly copy, as the file a download is. */
+  backupCopy: (name: string) => request<BackupExport>('GET', `/api/backup/copies/${encodeURIComponent(name)}`),
   /**
    * Restore an export onto this instance. Without `replace` the server
    * refuses with 409 when dashboards already exist — the confirm step.
@@ -117,4 +123,24 @@ export interface RestoreResult {
   problems: string[];
   /** Restored panels have no tokens — each needs a new one issued. */
   panels_need_reprovisioning: boolean;
+}
+
+/** One nightly copy Homeframe keeps (backend system/auto_backup.py). */
+export interface BackupCopy {
+  name: string;
+  /** The day it is of, YYYY-MM-DD. */
+  day: string;
+  at: string;
+  size: number;
+}
+
+export interface BackupSchedule {
+  enabled: boolean;
+  /** "03:00", the house's clock. */
+  at: string;
+  keep: number;
+  next_at: string | null;
+  copies: BackupCopy[];
+  last_copy: BackupCopy | null;
+  last_download: { at: string; by_name: string } | null;
 }

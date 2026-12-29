@@ -11,6 +11,7 @@
   "admin.tv.entitiesFailed": "Die Entitätsliste von Home Assistant ist nicht verfügbar ({error}); die Auswahlen bleiben leer, bis sie es ist.",
   "admin.tv.info.trash": "Mülltag (am Abend davor und am Tag selbst)",
   "admin.tv.info.energy": "Energie (Auto fertig geladen, gute Zeit für die Spülmaschine, ein Tag weit über normal)",
+  "admin.tv.info.air": "Luft, Pollen und UV (schlechte Luft draußen oder in einem Raum, viele Pollen, starke Sonne)",
   "admin.tv.cameras.notInFrigate": "{camera} (nicht in Frigate)",
   "admin.tv.cameras.notInHa": "{camera} (nicht in Home Assistant)",
   "admin.tv.liveTvRow": "Live-TV-Reihe: Antennen- und Tunarr-Kanäle mit dem aktuellen Programm (spielt in der Homeframe-App)",
@@ -347,7 +348,6 @@
   "admin.tv.otherInput.tried": "An {reached} von {total} gesendet.",
   "admin.tv.otherInput.triedFailed": "Diese haben ihn nicht angenommen: {targets}",
   "admin.tv.otherInput.tryWait": "Warte eine Minute, bevor du es noch mal versuchst.",
-  "admin.tv.extras.library_rows": "Jellyfin- und Emby-Reihen: Neu, Weiterschauen, Als Nächstes, Favoriten (öffnet in deren TV-App)",
   "admin.tv.tab.look": "Aussehen",
   "admin.tv.tab.home": "Startbildschirm",
   "admin.tv.tab.buttons": "Tasten",
@@ -359,5 +359,6 @@
   "admin.tv.page.preview": "Vorschau",
   "admin.tv.page.previewHint": "Der Startbildschirm mit deinen Änderungen. Der Fernseher bekommt sie, wenn du speicherst.",
   "admin.tv.notSaved": "Nicht gespeichert",
+  "admin.tv.extras.library_rows": "Jellyfin- und Emby-Reihen: Neu, Weiterschauen, Als Nächstes, Favoriten (öffnet in deren TV-App)",
   "admin.tv.extras.twitch_live": "Twitch: Reihe „Jetzt live“ mit den gefolgten Kanälen, die gerade streamen, unter Live-TV (öffnet in der Twitch-App)"
 }

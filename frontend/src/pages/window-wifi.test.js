@@ -60,6 +60,14 @@ describe("the guests' Wi-Fi card", () => {
     expect(root.querySelector('svg.hd-wifi__code')).not.toBeNull();
   });
 
+  it('says how a laptop joins a hidden network (#370)', async () => {
+    const wifi = vi.fn(async () => ({ wifi: { ssid: 'Guest', password: 'welcome-in', security: 'WPA', hidden: true, qr: 'WIFI:T:WPA;S:Guest;P:welcome-in;H:true;;' } }));
+    const sheet = wifiSheet({ live: { api: { wifi } } });
+    sheet.start();
+    for (let i = 0; i < 20 && !sheet.sections[0].querySelector('svg'); i += 1) await flush();
+    expect(sheet.sections[0].textContent).toContain('The network is hidden');
+  });
+
   it('says to ask the host when there is no card', async () => {
     const sheet = wifiSheet({ live: { api: { wifi: vi.fn(async () => { throw new Error('404'); }) } } });
     sheet.start();

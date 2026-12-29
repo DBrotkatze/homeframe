@@ -17,7 +17,8 @@
  *
  * Shape: a field whose control is the current choice (its name; the id in the tooltip); open,
  * it becomes a popover — a search input, an area filter, and rows of entity
- * name · id · domain chip. Shared by a dozen screens, so its props are its
+ * name · room · where it is used already (#359) · domain chip, the id too
+ * with "Show ids" on (lib/showIds.ts). Shared by a dozen screens, so its props are its
  * contract and stay put.
  *
  * Searching is one way in; browsing is the other (#307): "By room" and "By
@@ -39,6 +40,8 @@ import type { AreaInfo, EntityInfo } from '../types';
 import { Button, Chip, Input, Segmented, Select } from './ui/ad';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
+import { useDeviceUses, usesLine } from '../lib/deviceUses';
+import { useShowIds } from '../lib/showIds';
 
 /** Rendering more than this is wasted work — nobody scans a thousand rows. */
 const MAX_RENDERED = 100;
@@ -124,6 +127,12 @@ async function ensureLoaded(): Promise<void> {
   await inflight;
 }
 
+/** Every entity Home Assistant has, from the shared cache (Jump to's devices, #359). */
+export async function loadEntities(): Promise<EntityInfo[]> {
+  await ensureLoaded();
+  return entityCache ?? [];
+}
+
 /** Members are a nicety: without them a group is still a row to pick. */
 async function loadGroups(): Promise<Record<string, string[]>> {
   try {
@@ -180,6 +189,10 @@ export function EntityPicker({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lastSearchMs, setLastSearchMs] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  // Where each device is used already (#359), read when the list first opens;
+  // its id only with "Show ids" on.
+  const uses = useDeviceUses(open);
+  const withIds = useShowIds();
   const labelId = useId();
   const triggerId = useId();
 
@@ -298,7 +311,8 @@ export function EntityPicker({
               <span className="hda-picker__name" dir="auto">{name}</span>
               <span className="hda-picker__sub">
                 {entity?.area_name && <bdi className="hda-picker__where">{entity.area_name}</bdi>}
-                <span className="hda-picker__id">{entityId}</span>
+                {uses?.[entityId]?.length ? <span className="hda-picker__uses" data-uses={entityId}>{usesLine(uses[entityId])}</span> : null}
+                {withIds ? <span className="hda-picker__id" data-advanced="">{entityId}</span> : null}
               </span>
             </span>
             <Chip tone="plain" className="hda-picker__domain">{domain}</Chip>

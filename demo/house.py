@@ -107,6 +107,9 @@ ENTITIES: list[tuple[str, str, str | None, str | None, str | None, str, dict[str
     ("sensor.office_temperature", "Temperature", "office", "temperature", "°C", "20.1", {}),
     ("sensor.office_humidity", "Humidity", "office", "humidity", "%", "44", {}),
     ("binary_sensor.office_presence", "Presence", "office", "occupancy", None, "on", {}),
+    # A room's CO2 (#350): the office is stuffy, so the walls say to open a window.
+    ("sensor.office_co2", "CO2", "office", "carbon_dioxide", "ppm", "1180",
+     {"state_class": "measurement"}),
     # The house
     ("person.alex", "Alex", None, None, None, "home", {}),
     ("person.sam", "Sam", None, None, None, "not_home", {}),
@@ -136,6 +139,13 @@ ENTITIES: list[tuple[str, str, str | None, str | None, str | None, str, dict[str
      {"state_class": "measurement"}),
     ("sensor.alex_travel_time_studio", "Alex to the studio", None, "duration", "min", "26",
      {"state_class": "measurement"}),
+    # The air outside, the pollen and the UV (air/, #350, #371): an air quality
+    # index and a UV index that are fine, and tree pollen that is high, so the
+    # walls, the TVs, the e-ink face and the brief have a line to say.
+    ("sensor.outdoor_air_quality", "Air Quality Index", None, "aqi", None, "38",
+     {"state_class": "measurement"}),
+    ("sensor.tree_pollen", "Tree Pollen", None, None, None, "high", {}),
+    ("sensor.uv_index", "UV Index", None, None, "UV index", "2", {}),
     ("sun.sun", "Sun", None, None, None, "above_horizon", {"elevation": 21.0}),
     # A made-up place: the demo house is nowhere in particular (0°, 0° is at sea).
     ("zone.home", "Home", None, None, None, "2",

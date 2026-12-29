@@ -332,10 +332,27 @@ def _escape(value: str) -> str:
     return "".join("\\" + c if c in '\\;,:"' else c for c in value)
 
 
-def wifi_qr_text(details: dict[str, str]) -> str:
-    """What a phone's camera reads to join: `WIFI:T:WPA;S:<name>;P:<password>;;`."""
+_HEX = re.compile(r"^[0-9A-Fa-f]+$")
+
+
+def _ssid(value: str) -> str:
+    """The name as the code carries it: escaped, and in double quotes when it
+    is all hex digits, so a phone reads "CAFE" as the name and not as the
+    bytes 0xCA 0xFE (ZXing's Barcode Contents, Wi-Fi). The password is not
+    quoted: Android's readers already take a hex password shorter than 64
+    digits as a passphrase, and a digits-only guest password is common
+    enough not to risk a reader that keeps the quotes."""
+    escaped = _escape(value)
+    return f'"{escaped}"' if _HEX.match(value) else escaped
+
+
+def wifi_qr_text(details: dict[str, Any]) -> str:
+    """What a phone's camera reads to join: `WIFI:T:WPA;S:<name>;P:<password>;;`,
+    and `H:true` for a network that does not announce its name."""
     security = details.get("security") or "WPA"
-    parts = [f"T:{security}", f"S:{_escape(details['ssid'])}"]
+    parts = [f"T:{security}", f"S:{_ssid(details['ssid'])}"]
     if security != "nopass" and details.get("password"):
         parts.append(f"P:{_escape(details['password'])}")
+    if details.get("hidden"):
+        parts.append("H:true")
     return "WIFI:" + ";".join(parts) + ";;"

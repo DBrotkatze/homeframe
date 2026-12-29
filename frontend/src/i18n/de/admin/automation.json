@@ -221,5 +221,6 @@
   "admin.automation.alerts.enabled": "{name} aktiviert",
   "admin.automation.alerts.close": "Schließen",
   "admin.automation.alerts.edit": "Bearbeiten",
-  "admin.automation.alerts.shapes": "Mit einem Beispiel beginnen"
+  "admin.automation.alerts.shapes": "Mit einem Beispiel beginnen",
+  "admin.automation.apiDocs": "Jeder Aufruf, den ein Schlüssel machen kann, mit Beispielen"
 }

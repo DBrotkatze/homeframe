@@ -36,6 +36,7 @@ from custom_components.homeframe.const import (
     INTENT_ADD_TO_LIST,
     INTENT_CLEAR_SCREEN,
     INTENT_GRANT_ACCESS,
+    INTENT_PAUSE_INTERNET,
     INTENT_REQUEST_MEDIA,
     INTENT_SEND_MESSAGE,
     INTENT_SHOW_CAMERA,
@@ -52,7 +53,7 @@ from .test_scoped_voice import YES, _agent
 SENTENCES = (Path(__file__).parent.parent / "custom_components" / "homeframe" / "sentences"
              / "en")
 OURS = (INTENT_SHOW_CAMERA, INTENT_SHOW_ON_SCREEN, INTENT_ADD_TO_LIST, INTENT_WHATS_ON,
-        INTENT_CLEAR_SCREEN, INTENT_GRANT_ACCESS)
+        INTENT_CLEAR_SCREEN, INTENT_GRANT_ACCESS, INTENT_PAUSE_INTERNET)
 SHOWN = {"handled": True, "ok": True,
          "speech": "Okay, the front door camera is on the kitchen screen."}
 KID_NO = {"handled": True, "ok": False, "speech": "That needs a grown-up.", "why": "room",
@@ -300,6 +301,33 @@ async def test_a_refused_grant_is_said_as_homeframe_says_it(
     aioclient_mock.post(f"{API}/voice/action", json={"handled": True, "ok": False,
                                                      "speech": no})
     assert await _say(hass, "let Sam use the front door for an hour", kitchen) == no
+
+
+@pytest.mark.parametrize(("said", "asked"), [
+    ("pause Sam's internet", {"who": "Sam", "state": "pause"}),
+    ("pause Sam's wifi for an hour", {"who": "Sam", "state": "pause", "duration": "an hour"}),
+    ("pause the internet for Mia for 30 minutes",
+     {"who": "Mia", "state": "pause", "duration": "30 minutes"}),
+    ("pause the internet for Sam", {"who": "Sam", "state": "pause"}),
+    ("turn off Sam's internet", {"who": "Sam", "state": "pause"}),
+    ("turn Sam's internet back on", {"who": "Sam", "state": "resume"}),
+    ("resume the internet for Mia", {"who": "Mia", "state": "resume"}),
+    ("unpause Sam's wi-fi", {"who": "Sam", "state": "resume"}),
+    ("give Sam their internet back", {"who": "Sam", "state": "resume"}),
+])
+async def test_a_grown_up_pauses_a_kids_internet(
+    hass: HomeAssistant, kitchen: str, aioclient_mock: AiohttpClientMocker,
+    said: str, asked: dict[str, str],
+) -> None:
+    """Homeframe decides who is speaking and whose internet it is (#345,
+    backend voice/internet.py); here is what reaches it and what is said back."""
+    answer = "Okay, Sam's internet is paused until you turn it back on."
+    aioclient_mock.post(f"{API}/voice/action", json={"handled": True, "ok": True,
+                                                     "speech": answer})
+    assert await _say(hass, said, kitchen) == answer
+    [body] = _actions(aioclient_mock)
+    assert _what(body) == {"action": "internet", **asked}
+    assert body["device"] == kitchen and body["text"] == said
 
 
 @pytest.mark.parametrize("said", [

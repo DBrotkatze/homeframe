@@ -219,6 +219,7 @@ fun HomeRoot(activity: HomeActivity) {
                         "morning" -> MorningScreen(look.media, activity)
                         "night" -> NightScreen(activity, nightLook)
                         KidTime.SCREEN -> KidTimeScreen(look, activity)
+                        GuestWifi.SCREEN -> GuestWifiScreen(look)
                     }
                 }
             }
@@ -342,6 +343,8 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
     val guest = states[cfg.entities.guest_mode]?.state == "on" && cfg.guest_hide_personal
     // what this TV's profile may use (#66): the Lists button only where it may read them (#241)
     val access = Repo.bundle.collectAsState().value.access
+    // the guests' Wi-Fi button (#370): the server says which TVs have it
+    val wifiHere = Repo.bundle.collectAsState().value.wifi
     var appsOpen by remember(cfg.layout) { mutableStateOf(cfg.layout != "minimal") }
     val firstApp = remember { FocusRequester() }
 
@@ -439,6 +442,11 @@ fun HomeScreen(cfg: TvConfig, look: Look, activity: HomeActivity, visible: Boole
                             if (access.guide && !guest) {
                                 Spacer(Modifier.width(12.dp))
                                 MarkButton("guide", stringResource(R.string.guide_title), look, Modifier.homeFocus("guide")) { Guide.ask(null); activity.screen.value = "guide" }
+                            }
+                            // the guests' Wi-Fi code (#370): on a TV the house picked, and on a Guest TV
+                            if (wifiHere) {
+                                Spacer(Modifier.width(12.dp))
+                                MarkButton("wifi", stringResource(R.string.wifi_title), look, Modifier.homeFocus("wifi")) { activity.screen.value = GuestWifi.SCREEN }
                             }
                             Spacer(Modifier.width(12.dp))
                             GearButton(look, Modifier.homeFocus("gear")) { activity.screen.value = "settings" }
@@ -686,9 +694,11 @@ fun AtHome(cfg: TvConfig, look: Look, states: Map<String, EntityState>, guest: B
     val shown = if (packages != null) cfg.info_panel - "packages" else cfg.info_panel
     // energy (#347): the car done charging, a good time to run the dishwasher; only when ticked
     val energy = InfoPanel.energy(Repo.bundle.collectAsState().value.energy, cfg.info_panel)
+    // the air, pollen and UV (#371): bad air, high pollen, strong sun; only when ticked
+    val air = InfoPanel.air(Repo.bundle.collectAsState().value.air, cfg.info_panel)
     // a followed team on now or playing today (#311, Sports.kt), from the server
     val sport = if (cfg.show_sports) sportsLines() else emptyList()
-    val lines = (listOfNotNull(official, packages?.takeIf { it.alert }, trash, energy, rainSoon) + sport + listOfNotNull(packages?.takeIf { !it.alert }) +
+    val lines = (listOfNotNull(official, packages?.takeIf { it.alert }, trash, air, energy, rainSoon) + sport + listOfNotNull(packages?.takeIf { !it.alert }) +
         InfoPanel.lines(shown, states, guest, cfg, Prefs.room) + listOfNotNull(tomorrow)).take(max)
     if (lines.isEmpty()) return
     Column(Modifier.width(380.dp).glass(look).padding(22.dp, 18.dp)) {

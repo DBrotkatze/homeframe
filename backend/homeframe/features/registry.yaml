@@ -1608,8 +1608,8 @@ features:
     maturity: beta
     maturity_note: "Built and unit-tested; not yet run in a real house. The screens say when the air outside or in a room is bad, the pollen is high or the UV is strong, from your Home Assistant sensors, and the morning brief says the day's. Sensors named in unusual ways may not be found; add them by hand. Report anything odd on GitHub."
     standalone: "no"
-    summary: A calm line on the screens only when it matters (bad air, high pollen, strong sun), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
-    devices: [wall, tablet]
+    summary: A calm line on the screens only when it matters (bad air, high pollen, strong sun, a stuffy, damp or dry room), the day's in the morning brief, and an alert you can turn on when the air turns bad. Off until you turn it on.
+    devices: [wall, tablet, phone, tv]
     builds_on: [weather]
     enable:
       admin: "Settings → Calendars & weather → Air, pollen and UV"
@@ -1999,8 +1999,8 @@ features:
     maturity: beta
     maturity_note: "The card, its code and who sees the password are tested in a browser and against recorded Home Assistant states; the code has not yet been scanned from a real wall by an iPhone and an Android phone. Tell us on GitHub if your phone does not offer to join."
     standalone: full
-    summary: A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls and tablets you pick. Never on a screen you did not pick, and never your main network.
-    devices: [wall, tablet]
+    summary: A Guest Wi-Fi card with a code a guest's phone joins with, on Guest screens and the walls, tablets and TVs you pick. Never on a screen you did not pick, and never your main network.
+    devices: [wall, tablet, tv]
     enable:
       admin: "Settings → On its own → The guests' Wi-Fi"
     help_article: guest-wifi
@@ -2902,6 +2902,32 @@ features:
       admin: "Household → Chores → Allowance wallets → Allowance money"
     help_article: allowance-money
     depends_on: []
+
+  - id: internet_time
+    name: Internet time
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: the switch under
+    # Household → Chores → Screen time → Internet time, or here, does it.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and tested against stand-ins for UniFi Network, FRITZ Box Tools and a firewall rule's switch; not yet run against a real router. A kid's devices counted against their internet minutes and paused at the router when the time is up, at bedtime, while chores come first, or when a grown-up pauses them from the chart or by voice. Report anything odd on GitHub."
+    standalone: "no"
+    summary: Each kid's devices get daily internet minutes, a bedtime and "chores first", and are paused through your router's Home Assistant integration (UniFi Network, FRITZ Box Tools, OPNsense, or a script for AdGuard Home or Pi-hole) when the time is up. Rewards add minutes, and a grown-up can pause or resume a kid's internet from the chart or by voice. Off until you turn it on.
+    devices: [wall, tablet, phone, admin]
+    builds_on: [chores]
+    enable:
+      admin: "Household → Chores → Screen time → Internet time"
+    help_article: internet-time
+    depends_on:
+      - id: home_assistant
+        required: true
+        user_explanation: Your router's devices and switches come through Home Assistant.
+        when_missing: Nothing can be paused.
+      - id: ha_companion_app
+        required: false
+        adds: The heads-up on the kid's phone before their internet goes off.
+        user_explanation: Install the Home Assistant app on the kid's phone for the heads-up.
+        when_missing: The chore chart shows the time left, and no heads-up comes to a phone.
 
   - id: ok_to_wake
     name: OK-to-wake clock

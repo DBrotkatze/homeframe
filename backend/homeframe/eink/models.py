@@ -45,6 +45,21 @@ HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
 # The daily notes along the bottom of the face.
 MAX_NOTES = 100
 MAX_NOTE_LENGTH = 120
+# The shortest a page stays up before it turns on its own (#353): every turn
+# is a full refresh of the panel (the flash), and a panel that flashes every
+# few minutes wears and is tiring to look at. A panel of grays draws slower
+# and flashes longer, so its pages stay twice as long. A press of its button
+# still turns the page at once.
+MIN_PAGE_MINUTES = 15
+MIN_PAGE_MINUTES_GRAYS = 30
+# A board's named page id (models/dashboard.py `NamedPage.id`).
+PAGE_ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,31}$"
+
+
+def page_floor(levels: int) -> int:
+    """The shortest a page may stay before it turns on its own, on a panel of
+    this many levels (MIN_PAGE_MINUTES; a panel of grays MIN_PAGE_MINUTES_GRAYS)."""
+    return MIN_PAGE_MINUTES if levels <= 2 else MIN_PAGE_MINUTES_GRAYS
 
 Protocol = Literal["trmnl", "esphome"]
 UrgentSeverity = Literal["off", "info", "warning", "critical"]
@@ -200,6 +215,10 @@ class EinkDisplay(BaseModel):
     # many minutes after it was shown, 0 never; a display with a button turns
     # it with that too.
     page_minutes: int = Field(default=30, ge=0, le=1440)
+    # One of its board's named pages (#353, `NamedPage.id`) to show, and only
+    # that one: a display in the kids' room shows Kids. None: every page in
+    # turn. A page the board no longer has is every page in turn again.
+    named_page: str | None = Field(default=None, pattern=PAGE_ID_PATTERN)
 
     # TRMNL: the device's MAC (its `ID` header) and the code it shows.
     mac: str | None = Field(default=None, pattern=MAC_PATTERN)
@@ -259,6 +278,14 @@ class EinkDisplay(BaseModel):
     def to_record(self) -> dict[str, Any]:
         return self.model_dump(mode="json")
 
+    @property
+    def turn_minutes(self) -> int:
+        """How often its page turns on its own, as it is used: `page_minutes`,
+        never below the panel's floor (page_floor); 0 never."""
+        if self.page_minutes <= 0:
+            return 0
+        return max(self.page_minutes, page_floor(self.levels))
+
     def public(self, now: datetime | None = None) -> dict[str, Any]:
         """What the admin sees: never the key's hash."""
         data = self.model_dump(mode="json", exclude={"token_hash"})
@@ -267,6 +294,8 @@ class EinkDisplay(BaseModel):
         data["model_name"] = model.name if model else self.model
         data["reader"] = model.reader if model else None
         data["overdue"] = self.overdue(now)
+        # The shortest Turn the page it may be set to (#353, page_floor).
+        data["page_floor"] = page_floor(self.levels)
         return data
 
     def overdue(self, now: datetime | None = None) -> bool:

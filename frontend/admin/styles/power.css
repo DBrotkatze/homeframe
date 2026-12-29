@@ -1,0 +1,31 @@
+/* Power-user tools (#359): tick boxes on the screens, the change for all the
+   ticked ones, the shortcuts list, and where a device is used. */
+
+/* A screen's tick box: a 44px target on a phone, in the name cell. */
+.hda-tick {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin-inline-end: var(--space-2xs);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.hda-tick input { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+@media (max-width: 767px) { .hda-tick { inline-size: 2.75rem; block-size: 2.75rem; } }
+
+/* The ticked screens' change, over the list. */
+.hda-bulk { min-width: 0; }
+
+/* The shortcuts: the key, then what it does; one column on a phone. */
+.hda-keys { display: grid; gap: var(--space-xs); margin: 0; }
+.hda-keys__row { display: grid; grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr); align-items: baseline; gap: var(--space-sm); }
+.hda-keys__row dt, .hda-keys__row dd { margin: 0; }
+.hda-keys__row .hda-kbd { white-space: nowrap; }
+@media (max-width: 420px) { .hda-keys__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-3xs); } }
+
+/* Where a device is used: the places, a link and where on it. */
+.hda-uses { max-block-size: calc(100dvh - 2 * var(--space-lg)); overflow-y: auto; }
+.hda-uses__list { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+.hda-uses__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-xs); min-width: 0; }
+.hda-uses__list a { min-height: 44px; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
