@@ -16,6 +16,7 @@ const KIND_FEATURE = {
   cover: 'blinds',
   pets: 'pets_fed',
   sports: 'sports',
+  packages: 'packages',
   custom: 'custom_tiles',
   wifi: 'guest_wifi',
 };

@@ -356,6 +356,17 @@ class BriefService:
             air = []
         if air:
             brief["air"] = air
+        # Packages (deliveries/, #348): how many come today, what was delivered,
+        # one at the door; left out with the feature off or nothing to say.
+        try:
+            from homeframe.deliveries.service import deliveries_of
+
+            packages = deliveries_of(self._ctx).brief_facts()
+        except Exception as exc:  # noqa: BLE001 - a brief without them is still a brief
+            log.info("brief_packages_failed", error=str(exc))
+            packages = None
+        if packages:
+            brief["packages"] = packages
         return brief
 
     async def _house_trip(self) -> dict[str, Any] | None:

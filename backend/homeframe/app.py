@@ -250,6 +250,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from homeframe.moments.doorbell import doorbell_of
 
     await doorbell_of(ctx).start()
+    # Packages (deliveries/, #348): today's deliveries and a package at the door,
+    # read from Home Assistant only while the feature is on.
+    from homeframe.deliveries.service import deliveries_of
+
+    await deliveries_of(ctx).start()
     # A guest's evening lights, and the morning: waking, the kitchen, the lights
     # on the way (moments/guest.py, moments/morning.py).
     from homeframe.moments.guest import guest_of
@@ -390,6 +395,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         from homeframe.moments.doorbell import doorbell_of
 
         await doorbell_of(ctx).stop()
+        from homeframe.deliveries.service import deliveries_of
+
+        await deliveries_of(ctx).stop()
         from homeframe.moments.guest import guest_of
         from homeframe.moments.morning import morning_of
 

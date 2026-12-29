@@ -205,6 +205,13 @@ def bind(ctx: Any) -> None:
     tv_api.trash_now = tv_trash.now
     if getattr(ctx, "local", None) is not None:
         ctx.local.on_tick(tv_trash.tick)
+    # Packages on the TVs whose info card shows them (#348): in their config, and
+    # every TV told again when the line changes (deliveries/service.py).
+    from homeframe.deliveries.service import deliveries_of
+
+    deliveries = deliveries_of(ctx)
+    deliveries.push_tvs = tvs.push_all
+    tv_api.packages_now = deliveries.tv_line
     # Official weather alerts on the TVs that asked (tv/weather_alerts.py, #240):
     # in their config, sent again when the alerts change, and the waking.
     from homeframe.tv.weather_alerts import TvWeatherAlerts

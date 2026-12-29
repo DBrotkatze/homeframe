@@ -11,6 +11,7 @@
   "admin.depWhy.ha_cameras": "Cameras on screens and the doorbell's camera without Frigate. Homeframe reads them through Home Assistant.",
   "admin.depWhy.ha_calendar": "Today's events on screens, each person's day in the morning brief, trip countdowns and adding events from a screen.",
   "admin.depWhy.ha_teamtracker": "The Sports tile reads your teams' games from it first, so Homeframe asks nothing of ESPN for a team TeamTracker follows.",
+  "admin.depWhy.ha_package_tracking": "How many packages come today, and which ones were delivered, on the screens and in the morning brief.",
   "admin.depWhy.ha_todo": "A shopping list on the kitchen screen, and a meal plan's ingredients sent to it.",
   "admin.depWhy.ha_companion_app": "Alerts on your phone when you are away from the screens, and home/away tracking for each person.",
   "admin.depWhy.homeframe_integration": "Automations can raise alerts, show cameras, announce, leave notes and control the TVs, and each screen appears as a device.",

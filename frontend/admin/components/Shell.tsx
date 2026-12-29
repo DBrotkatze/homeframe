@@ -124,6 +124,7 @@ export const SECTIONS: [Section, ...Section[]] = [
       { value: 'trash', get label() { return t('admin.nav.household.tab.trash.label'); } },
       { value: 'records', get label() { return t('admin.nav.household.tab.records.label'); } },
       { value: 'sports', get label() { return t('admin.nav.household.tab.sports.label'); } },
+      { value: 'packages', get label() { return t('admin.nav.household.tab.packages.label'); }, feature: 'packages' },
     ] },
   { id: 'features', get label() { return t('admin.nav.features.label'); }, icon: Blocks,
     get hint() { return t('admin.nav.features.hint'); } },

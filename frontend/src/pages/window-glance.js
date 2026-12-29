@@ -12,12 +12,13 @@ import { el, setText } from '../core/dom.js';
 import { formatTime, friendlyName, isolate } from '../core/format.js';
 import { t, formatLocale } from '../core/i18n.js';
 import { getNotes } from '../core/notes.js';
+import { getPackages } from '../core/packages.js';
 import { haAway, needsHouse } from '../core/health.js';
 import { pictureFor } from '../widgets/people.js';
 import { extras, glyph, idOf, idsOf } from './window-common.js';
 import {
   briefLeaveLine, briefNames, dayWeatherLine, hourStrip, isMorningFor, joinNames, leaveByLine, nextEventLines,
-  countdownLines, personBriefLines, placeMarker, roomBriefLines, splitClock, todayLines, trashLine, tripLine, weatherLine, withBriefEvents,
+  countdownLines, packagesLine, personBriefLines, placeMarker, roomBriefLines, splitClock, todayLines, trashLine, tripLine, weatherLine, withBriefEvents,
 } from './window-day.js';
 import { faceCircle, lineWords } from './window-parts.js';
 import { faceLeave, leaveLines, saidByLeave } from './window-leave.js';
@@ -157,6 +158,10 @@ export function installGlance(w) {
     const trash = trashLine(w.trash);
     const trashEntry = trash ? [w.trash.recycling ? 'autorenew' : 'calendar', trash] : null;
     if (trashEntry) out.push(trashEntry);
+    // Packages (#348, Household → Packages): one at the door, else today's.
+    const packages = packagesLine(getPackages());
+    const packagesEntry = packages ? ['package', packages.text] : null;
+    if (packagesEntry) out.push(packagesEntry);
     // Tonight's dinner from the meal plan (window-meals.js), morning and evening.
     for (const text of w.mealLines?.(morning) ?? []) out.push(['food', text]);
     // What this room is playing leads the lines, at rest too.
@@ -165,9 +170,11 @@ export function installGlance(w) {
     // Time to leave leads even that.
     out.unshift(...leaving.filter((l) => l.lead).map((l) => l.entry));
     // A short glass (800 x 480) holds one line at rest, and the rest were not drawn
-    // (#262): a Severe or worse alert leads, else trash day, else the usual lead.
+    // (#262): a Severe or worse alert leads, else a package at the door (#348),
+    // else trash day, else the usual lead.
     const urgent = (root.clientHeight || globalThis.innerHeight) < 560
-      && (['extreme', 'severe'].includes(alerts[0]?.severity) ? alertEntry : trashEntry);
+      && (['extreme', 'severe'].includes(alerts[0]?.severity) ? alertEntry
+        : packages?.porch ? packagesEntry : trashEntry);
     if (urgent) out.unshift(...out.splice(out.indexOf(urgent), 1));
     // Family notes, the same ones the TVs show (backend tv/notes.py): quiet
     // lines, newest first, two on a big screen and one on the desk's.
@@ -347,6 +354,7 @@ export function installGlance(w) {
     if (typeof w.live.api?.leaveBy !== 'function') return;
     const got = await w.live.api.leaveBy();
     w.leave = Array.isArray(got) ? got : [];
+    await w.refreshPackages?.();
     paintLines(w.live.states);
     paintQuiet(w.live.states);
   }

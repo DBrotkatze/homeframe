@@ -11,6 +11,7 @@
   "admin.depNameInSentence.ha_cameras": "Kameras in Home Assistant",
   "admin.depNameInSentence.ha_calendar": "Kalender in Home Assistant",
   "admin.depNameInSentence.ha_teamtracker": "TeamTracker in Home Assistant",
+  "admin.depNameInSentence.ha_package_tracking": "Sendungsverfolgung in Home Assistant",
   "admin.depNameInSentence.ha_todo": "To-do- und Einkaufslisten in Home Assistant",
   "admin.depNameInSentence.ha_companion_app": "die Home-Assistant-App auf Handys",
   "admin.depNameInSentence.homeframe_integration": "die Homeframe-Integration für Home Assistant",

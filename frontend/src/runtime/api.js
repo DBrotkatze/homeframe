@@ -310,6 +310,20 @@ export function createApi() {
       }
     },
 
+    /**
+     * Packages as the screens say them now (backend deliveries/service.py `view`):
+     * `{ on, today, delivered, delivered_count, on_the_way, porch }`, or null
+     * with the feature off or when it cannot be read.
+     */
+    async packages() {
+      try {
+        const body = await getJson('/api/deliveries');
+        return body?.packages?.on ? body.packages : null;
+      } catch {
+        return null;
+      }
+    },
+
     /** The room's TV (api/tv_remote.py): status, its remote keys, its own apps. */
     roomTv: (room) => getJson(`/api/rooms/${encodeURIComponent(room)}/tv`),
     roomTvKey: (room, key) => postJson(`/api/rooms/${encodeURIComponent(room)}/tv/key`, { key }),

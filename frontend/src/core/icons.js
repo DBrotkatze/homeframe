@@ -116,6 +116,8 @@ export const ICONS = {
   chevronRight: m('M9.4 6.6 14.8 12l-5.4 5.4'),
   // A fork and a knife: the week's meals (pages/meals.js).
   food: s('M7 3.8v6.4M5 3.8v4.4a2 2 0 0 0 4 0V3.8M7 10.2v10M16.6 20.2V3.8c-2 .9-3.2 3.3-3.2 6.2v3.4h3.2'),
+  // A box with its lid's seam: packages (pages/window-day.js packagesLine, #348).
+  package: s('M4 7.6 12 3.8l8 3.8v8.8L12 20.2 4 16.4ZM4 7.6l8 3.8 8-3.8M12 11.4v8.8M8 5.7l8 3.8'),
   close: s('M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8'),
   alert: s('M12 4.2 3.2 19h17.6ZM12 10v4.2M12 16.6h.01'),
   helpCircle: s('M12 3.7a8.3 8.3 0 1 0 0 16.6a8.3 8.3 0 0 0 0-16.6ZM9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.6-2.5 2-2.5 3.6M12 16.8h.01'),

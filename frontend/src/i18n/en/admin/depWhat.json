@@ -11,6 +11,7 @@
   "admin.depWhat.ha_cameras": "Any camera Home Assistant has, such as Reolink, UniFi Protect, Ring, Nest, ONVIF or an RTSP camera.",
   "admin.depWhat.ha_calendar": "Any calendar Home Assistant can read, such as Google Calendar, CalDAV (iCloud, Nextcloud, Fastmail) or a local calendar.",
   "admin.depWhat.ha_teamtracker": "TeamTracker, a community integration for Home Assistant (installed through HACS) that follows a team's games.",
+  "admin.depWhat.ha_package_tracking": "An integration in Home Assistant that follows your deliveries, such as 17TRACK or Mail and Packages (from HACS).",
   "admin.depWhat.ha_todo": "A to-do list in Home Assistant, such as its built-in Shopping list, Local To-do, or a synced list from Google Tasks or Todoist.",
   "admin.depWhat.ha_companion_app": "The official Home Assistant app for iPhone and Android. It tracks whether you are home and receives notifications.",
   "admin.depWhat.homeframe_integration": "Homeframe's own Home Assistant integration, installed from HACS. It gives your automations actions such as \"show a camera on the screens\".",

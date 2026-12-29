@@ -83,6 +83,8 @@ import { withCustomTiles } from '../core/custom-tiles.js';
 import { onAlerts } from '../core/alerts.js';
 import { onMessages } from '../core/messages.js';
 import { onNotes } from '../core/notes.js';
+import { onPackages, setPackages } from '../core/packages.js';
+import { featureOn } from '../core/features.js';
 import { el } from '../core/dom.js';
 import { friendlyName, isolate } from '../core/format.js';
 import { t } from '../core/i18n.js';
@@ -416,6 +418,18 @@ function createWindowFace(ctx) {
   // Messages for a person or a room ride the same card (window-messages.js).
   const stopMessages = onMessages(w.messageList);
   const stopNotes = onNotes(() => w.paintLines(w.live.states));
+  // Packages (#348): read at mount and with the calendar, pushed when they
+  // change; the glance's line and a Packages tile repaint from them.
+  w.refreshPackages = async () => {
+    if (!featureOn('packages') || typeof w.live.api?.packages !== 'function') return;
+    setPackages(await w.live.api.packages());
+  };
+  const stopPackages = onPackages(() => {
+    if (w.phone) w.paintPhone?.(w.live.states);
+    else { w.paintLines(w.live.states); w.paintTiles(w.live.states); }
+  });
+  // A wall reads them with the trip (window-glance.js refreshTrip); a phone, for its tiles, here.
+  if (w.phone) void w.refreshPackages();
   const stopPeople = onPeopleLoaded(() => w.paintQuiet(w.live.states));
   // Home Assistant away or back: the doors' pill (it must not go on saying "All
   // secure" from before, #180) and whatever registered itself, now.
@@ -520,6 +534,7 @@ function createWindowFace(ctx) {
       stopAlerts();
       stopMessages();
       stopNotes();
+      stopPackages();
       w.releaseAttention();
       w.releaseGreet();
       w.releaseBedside();

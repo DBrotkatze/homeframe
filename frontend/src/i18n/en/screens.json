@@ -1044,5 +1044,14 @@
   "chores.console.me": "{name} on the {console}",
   "chores.console.pin": "{name} on the {console}: a grown-up's PIN",
   "chores.console.do": "Switch",
-  "chores.console.done": "{name} is on the {console}"
+  "chores.console.done": "{name} is on the {console}",
+  "packages.porch": "A package is at the door",
+  "packages.today": "{count, plural, one {# package today} other {# packages today}}",
+  "packages.delivered": "Delivered: {names}",
+  "packages.deliveredSome": "{count} delivered",
+  "packages.tile.porch": "At the door",
+  "packages.tile.coming": "{count} coming",
+  "packages.tile.delivered": "{count} delivered",
+  "packages.tile.onTheWay": "{count} on the way",
+  "packages.tile.none": "None today"
 }

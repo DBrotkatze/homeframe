@@ -248,6 +248,17 @@ dependencies:
     detect:
       found: {method: ha_integration, domain: teamtracker}
 
+  - id: ha_package_tracking
+    name: Package tracking in Home Assistant
+    kind: ha_integration
+    core: false
+    what_it_is: An integration in Home Assistant that follows your deliveries, such as 17TRACK or Mail and Packages (from HACS).
+    why_you_might_want_it: How many packages come today, and which ones were delivered, on the screens and in the morning brief.
+    setup_link: https://www.home-assistant.io/integrations/seventeentrack/
+    help_article: packages
+    detect:
+      found: {method: ha_integration, domains: [seventeentrack, mail_and_packages]}
+
   - id: ha_todo
     name: To-do and shopping lists in Home Assistant
     kind: ha_integration
@@ -2693,6 +2704,35 @@ features:
         adds: Your teams' games from Home Assistant, with no requests to ESPN from Homeframe.
         user_explanation: Reads TeamTracker first when Home Assistant has it.
         when_missing: Games come from ESPN's public scores, which are unofficial and could change.
+
+  - id: packages
+    name: Packages
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: a person turns it on.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and tested against recorded Home Assistant sensors; not yet run in a real house. How many packages come today, the ones delivered, and a package left at the door, on the wall, a Packages tile, the TV and the morning brief. Report anything odd on GitHub."
+    standalone: "no"
+    summary: How many packages come today and which ones were delivered, from package tracking in Home Assistant, and a package left at the door, seen by a camera. Optional alerts, with a reminder if it's still there at dusk. Off until you turn it on.
+    devices: [wall, tablet, phone, tv]
+    enable:
+      admin: "Household → Packages"
+    help_article: packages
+    depends_on:
+      - id: home_assistant
+        required: true
+        user_explanation: Packages come from your sensors in Home Assistant.
+        when_missing: Nothing is shown.
+      - id: ha_package_tracking
+        required: false
+        adds: How many packages come today, and which ones were delivered.
+        user_explanation: Add 17TRACK or Mail and Packages to Home Assistant.
+        when_missing: No count of today's packages. A package at the door still shows when a camera sees it.
+      - any_of: [frigate, ha_cameras]
+        required: false
+        adds: A package left at the door, with a picture.
+        user_explanation: A camera that spots packages, through Frigate or Home Assistant, says when one is at the door.
+        when_missing: No line for a package at the door.
 
   - id: kids
     name: Kids' profiles

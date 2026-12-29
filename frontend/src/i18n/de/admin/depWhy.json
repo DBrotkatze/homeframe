@@ -11,6 +11,7 @@
   "admin.depWhy.ha_cameras": "Kameras auf Bildschirmen und die Türklingelkamera ohne Frigate. Homeframe liest sie über Home Assistant.",
   "admin.depWhy.ha_calendar": "Die heutigen Termine auf Bildschirmen, der Tag jeder Person im Morgenbriefing, Reise-Countdowns und Termine hinzufügen von einem Bildschirm aus.",
   "admin.depWhy.ha_teamtracker": "Die Sport-Kachel liest die Spiele deiner Teams zuerst daraus, sodass Homeframe bei ESPN nichts für ein Team anfragt, dem TeamTracker folgt.",
+  "admin.depWhy.ha_package_tracking": "Wie viele Pakete heute kommen und welche zugestellt wurden, auf den Bildschirmen und im Morgenüberblick.",
   "admin.depWhy.ha_todo": "Eine Einkaufsliste auf dem Küchenbildschirm, und die Zutaten eines Essensplans werden darauf gesendet.",
   "admin.depWhy.ha_companion_app": "Warnungen auf deinem Handy, wenn du nicht bei den Bildschirmen bist, und Zuhause/unterwegs-Erkennung für jede Person.",
   "admin.depWhy.homeframe_integration": "Automationen können Warnungen auslösen, Kameras zeigen, Durchsagen machen, Notizen hinterlassen und die TVs steuern, und jeder Bildschirm erscheint als Gerät.",

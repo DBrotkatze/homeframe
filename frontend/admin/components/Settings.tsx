@@ -66,6 +66,7 @@ const HouseRecords = lazyPage(() => import('./HouseRecords').then((m) => m.House
 const Moments = lazyPage(() => import('./Moments').then((m) => m.Moments));
 const MorningBrief = lazyPage(() => import('./brief/MorningBrief').then((m) => m.MorningBrief));
 const MusicMode = lazyPage(() => import('./MusicMode').then((m) => m.MusicMode));
+const Packages = lazyPage(() => import('./Packages').then((m) => m.Packages));
 const Permissions = lazyPage(() => import('./Permissions').then((m) => m.Permissions));
 const Rules = lazyPage(() => import('./Rules').then((m) => m.Rules));
 const Sports = lazyPage(() => import('./Sports').then((m) => m.Sports));
@@ -150,6 +151,7 @@ export function SettingsSection({
         : tab === 'trash' ? <TrashDay />
         : tab === 'records' ? <HouseRecords />
         : tab === 'sports' ? <Sports />
+        : tab === 'packages' ? <><DependencyBadge feature="packages" /><Packages /></>
         : tab === 'seasons' ? <><DependencyBadge feature="seasons" /><Seasons /></>
         : <><SendMessage /><Messages /></>;
     case 'automations':

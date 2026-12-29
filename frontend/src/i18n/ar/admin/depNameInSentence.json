@@ -11,6 +11,7 @@
   "admin.depNameInSentence.ha_cameras": "الكاميرات في Home Assistant",
   "admin.depNameInSentence.ha_calendar": "التقويمات في Home Assistant",
   "admin.depNameInSentence.ha_teamtracker": "TeamTracker في Home Assistant",
+  "admin.depNameInSentence.ha_package_tracking": "تتبّع الطرود في Home Assistant",
   "admin.depNameInSentence.ha_todo": "قوائم المهام والتسوق في Home Assistant",
   "admin.depNameInSentence.ha_companion_app": "تطبيق Home Assistant على الهواتف",
   "admin.depNameInSentence.homeframe_integration": "تكامل Homeframe مع Home Assistant",

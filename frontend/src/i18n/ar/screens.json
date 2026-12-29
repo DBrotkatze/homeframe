@@ -1044,5 +1044,14 @@
   "chores.console.me": "{name} على {console}",
   "chores.console.pin": "{name} على {console}: رمز PIN لشخص بالغ",
   "chores.console.do": "تبديل",
-  "chores.console.done": "{name} على {console} الآن"
+  "chores.console.done": "{name} على {console} الآن",
+  "packages.porch": "طرد عند الباب",
+  "packages.today": "{count, plural, one {طرد واحد اليوم} two {طردان اليوم} few {# طرود اليوم} many {# طردًا اليوم} other {# طرد اليوم}}",
+  "packages.delivered": "سُلِّم: {names}",
+  "packages.deliveredSome": "سُلِّم {count}",
+  "packages.tile.porch": "عند الباب",
+  "packages.tile.coming": "{count} في الطريق اليوم",
+  "packages.tile.delivered": "سُلِّم {count}",
+  "packages.tile.onTheWay": "{count} في الطريق",
+  "packages.tile.none": "لا شيء اليوم"
 }

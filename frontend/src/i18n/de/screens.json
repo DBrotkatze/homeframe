@@ -1044,5 +1044,14 @@
   "chores.console.me": "{name} an der {console}",
   "chores.console.pin": "{name} an der {console}: PIN eines Erwachsenen",
   "chores.console.do": "Wechseln",
-  "chores.console.done": "{name} ist an der {console}"
+  "chores.console.done": "{name} ist an der {console}",
+  "packages.porch": "Ein Paket liegt vor der Tür",
+  "packages.today": "{count, plural, one {Heute # Paket} other {Heute # Pakete}}",
+  "packages.delivered": "Zugestellt: {names}",
+  "packages.deliveredSome": "{count} zugestellt",
+  "packages.tile.porch": "Vor der Tür",
+  "packages.tile.coming": "{count} kommen",
+  "packages.tile.delivered": "{count} zugestellt",
+  "packages.tile.onTheWay": "{count} unterwegs",
+  "packages.tile.none": "Heute keins"
 }

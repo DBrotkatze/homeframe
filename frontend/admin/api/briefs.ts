@@ -2,7 +2,7 @@
 
 import { request } from './http';
 
-export type BriefSectionId = 'weather' | 'events' | 'leave_by' | 'doors' | 'car' | 'bins' | 'reminders' | 'sleep';
+export type BriefSectionId = 'weather' | 'events' | 'leave_by' | 'doors' | 'car' | 'bins' | 'packages' | 'reminders' | 'sleep';
 export type BriefTriggerKind = 'left_bedroom' | 'off_charger' | 'awake' | 'first_motion' | 'time';
 export type BriefGuardKind = 'away' | 'vacation' | 'guests' | 'asleep';
 

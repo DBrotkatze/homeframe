@@ -75,5 +75,6 @@
   "admin.nav.design.tab.night.label": "الليل",
   "admin.nav.household.tab.trash.label": "يوم النفايات",
   "admin.nav.automations.tab.moments.label": "جاهزة",
-  "admin.nav.settings.tab.language.label": "اللغة والوحدات"
+  "admin.nav.settings.tab.language.label": "اللغة والوحدات",
+  "admin.nav.household.tab.packages.label": "الطرود"
 }
