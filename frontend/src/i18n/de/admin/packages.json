@@ -51,5 +51,7 @@
   "admin.packages.alerts.after": "Nach einer Weile",
   "admin.packages.alerts.after.hint": "Wie lange ein Paket vor der Tür liegen darf, bevor erinnert wird.",
   "admin.packages.alerts.hours": "{count, plural, one {# Stunde} other {# Stunden}}",
-  "admin.packages.alerts.never": "Nur in der Dämmerung oder bei Regen"
+  "admin.packages.alerts.never": "Nur in der Dämmerung oder bei Regen",
+  "admin.packages.alerts.phones": "Auch an unsere Handys senden",
+  "admin.packages.alerts.phones.hint": "Alle Erwachsenen, deren Handy unter Personen eingerichtet ist, bekommen die oben eingeschalteten Hinweise. Ein Paket vor der Tür verschwindet vom Handy, sobald es reingeholt ist."
 }

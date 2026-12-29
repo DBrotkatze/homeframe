@@ -25,7 +25,21 @@ until it is gone; and a reminder while it is still there: at dusk (the sun
 down, from Home Assistant's `sun.sun`), when it rains (the house's weather),
 or after a while (two hours unless set). Each reminder is said once a visit.
 The alerts are this server's own (alerts/house.py `raise_alert`), in the
-house's language (words.py).
+house's language (words.py), and with **To phones** on, also a notification
+on each adult's phone, the way a message for their phone goes (messages/,
+People → the person's notifications: Homeframe's app, Home Assistant's, ntfy);
+the one for a package at the door is taken back when it is gone.
+
+**The cameras** (#372): a screen whose profile may not see them (a Guest
+screen, permissions/service.py `sees_cameras`) is told a package is at the
+door, never which camera or its picture: the view it reads and the one
+pushed to it leave both out, as the camera routes refuse it anyway.
+The picture (`porch.snapshot`) is Frigate's own of the package event once
+it is found (its best still), else the camera's latest, through the camera
+routes (api/frigate.py, api/ha_camera.py).
+
+**The day's 17TRACK deliveries** are kept in the store, so a restart does
+not forget them; a new day (the house's midnight) starts empty.
 """
 
 from __future__ import annotations
@@ -46,6 +60,8 @@ log = get_logger(__name__)
 FEATURE = "packages"
 COLLECTION = "packages"
 RECORD = "settings"
+#: The day's memory of 17TRACK's deliveries, kept across a restart.
+DAY_RECORD = "day"
 DELIVERED_KEY = "packages-delivered"
 PORCH_KEY = "packages-porch"
 KIND = "package"
@@ -64,11 +80,16 @@ DUSK_HOUR = 18
 SUN = "sun.sun"
 RAIN = frozenset({"rainy", "pouring", "lightning-rainy", "snowy-rainy", "hail"})
 MAX_PICKED = 20
+#: How long a package's phone notification is kept (hours).
+PHONE_HOURS = 12
+#: A Frigate package event this much older than the sensor turning on is
+#: another visit's (seconds).
+EVENT_SLACK = 900.0
 
 
 def default_settings() -> dict[str, Any]:
     return {"picked": [], "ignored": [], "alert_delivered": False, "alert_porch": False,
-            "remind": False, "remind_after_minutes": REMIND_AFTER_MINUTES}
+            "remind": False, "remind_after_minutes": REMIND_AFTER_MINUTES, "phones": False}
 
 
 def clean_settings(raw: dict[str, Any] | None) -> dict[str, Any]:
@@ -85,7 +106,7 @@ def clean_settings(raw: dict[str, Any] | None) -> dict[str, Any]:
                            "name": str(item.get("name") or "").strip()[:40]})
     out["picked"] = picked[:MAX_PICKED]
     out["ignored"] = sorted({str(i) for i in raw.get("ignored") or [] if "." in str(i)})[:100]
-    for key in ("alert_delivered", "alert_porch", "remind"):
+    for key in ("alert_delivered", "alert_porch", "remind", "phones"):
         out[key] = bool(raw.get(key, False))
     try:
         minutes = int(raw.get("remind_after_minutes", REMIND_AFTER_MINUTES))
@@ -103,6 +124,20 @@ def snapshot_path(camera: str) -> str | None:
     if camera.startswith("camera."):
         return f"/api/ha-camera/snapshot/{camera}"
     return f"/api/frigate/snapshot/{camera}"
+
+
+def event_snapshot_path(event_id: str) -> str:
+    """Frigate's picture of one event: its best still of the package (api/frigate.py)."""
+    return f"/api/frigate/events/{event_id}/snapshot"
+
+
+def without_camera(view: dict[str, Any]) -> dict[str, Any]:
+    """The view for a screen that may not see the cameras: the package at the
+    door, without which camera or its picture."""
+    porch = view.get("porch")
+    if not porch:
+        return view
+    return {**view, "porch": {**porch, "camera": None, "snapshot": None}}
 
 
 class DeliveriesService:
@@ -134,11 +169,22 @@ class DeliveriesService:
         # A package at the door: which sensors were on, and the reminders said.
         self._porch_seen: set[str] | None = None
         self._reminded: set[str] = set()
+        # Frigate's package event for the package there now: (camera, id), and
+        # when it was last asked for.
+        self._porch_event: tuple[str, str] | None = None
+        self._event_asked = 0.0
+        # The phone notifications for a package at the door, taken back when it goes.
+        self._phone_messages: list[str] = []
+        # The day's memory read back from the store once (after a restart).
+        self._restored = False
+        self._quiet_once = False
         self._view: dict[str, Any] = {"on": False}
         #: Called with nothing when the TVs' line changed (tv/server.py binds it).
         self.push_tvs: Callable[[], Awaitable[Any]] | None = None
         #: What the alerts raised, for the tests: (key, title, message).
         self.raised: list[tuple[str, str, str]] = []
+        #: What was sent to the phones, for the tests: (person, text).
+        self.phoned: list[tuple[str, str]] = []
 
     # --- settings ---------------------------------------------------------------
 
@@ -169,6 +215,7 @@ class DeliveriesService:
     # --- lifecycle ----------------------------------------------------------------
 
     async def start(self) -> None:
+        self._restore_day()
         states = getattr(self._ctx, "states", None)
         if states is not None:
             self._unlisten = states.listen(self._on_change)
@@ -295,11 +342,48 @@ class DeliveriesService:
         return {entity_id: states.get(entity_id) for entity_id in self._held}
 
     def _new_day(self) -> None:
+        if not self._restored:
+            self._restore_day()
         day = self._now().date().isoformat()
         if day != self._day:
             self._day = day
-            self._tracked_today = []
+            if self._tracked_today:
+                self._tracked_today = []
+                self._save_day()
             self._reminded = set()
+
+    # --- the day's memory, across a restart -----------------------------------------
+
+    def _restore_day(self) -> None:
+        """The day's 17TRACK deliveries and the counts they grew from, as kept
+        before a restart: today's only. A count that grew while the server was
+        down is a delivery today too, put on the screens without an alert."""
+        self._restored = True
+        try:
+            kept = self._col().get(DAY_RECORD)
+        except Exception:  # noqa: BLE001 - nothing kept yet: the first read is the baseline
+            return
+        if not isinstance(kept, dict) or kept.get("day") != self._now().date().isoformat():
+            return
+        self._day = str(kept["day"])
+        self._tracked_today = [str(n)[:60] for n in kept.get("delivered") or []][:100]
+        counts = kept.get("counts")
+        if isinstance(counts, dict):
+            self._tracked = {str(k): int(v) for k, v in counts.items()
+                             if isinstance(v, int) and not isinstance(v, bool)}
+            names = kept.get("names") if isinstance(kept.get("names"), dict) else {}
+            self._tracked_names = {str(k): [str(n)[:60] for n in v or []][:100]
+                                   for k, v in names.items() if isinstance(v, list)}
+            self._quiet_once = True
+
+    def _save_day(self) -> None:
+        try:
+            self._col().put(DAY_RECORD, {
+                "day": self._day, "delivered": self._tracked_today,
+                "counts": self._tracked, "names": self._tracked_names,
+            })
+        except Exception:  # noqa: BLE001 - a store that cannot write: kept in memory still
+            log.exception("packages_day_not_kept")
 
     async def evaluate(self) -> dict[str, Any]:
         """Read the sensors, say what is new, and tell the screens when it changed."""
@@ -334,16 +418,20 @@ class DeliveriesService:
             "sources": len(self.sources),
         }
         if fresh and settings["alert_delivered"]:
-            self._alert_delivered(fresh)
+            self._alert_delivered(fresh, phones=settings["phones"])
         self._porch_alerts(reading, porch, settings, states)
         return self._publish(view)
 
     def _tracked_deliveries(self, reading: src.Reading, states: dict[str, Any]) -> list[str]:
         """17TRACK's delivered counts that grew since the last read: delivered now."""
         names_now = {e: src.package_names(states.get(e)) for e in reading.tracked}
+        quiet, self._quiet_once = self._quiet_once, False
         if self._tracked is None:
             self._tracked, self._tracked_names = dict(reading.tracked), names_now
+            if reading.tracked:
+                self._save_day()
             return []
+        before_counts = dict(self._tracked)
         fresh: list[str] = []
         for entity_id, count in reading.tracked.items():
             before = self._tracked.get(entity_id)
@@ -353,7 +441,10 @@ class DeliveriesService:
                 fresh += (new + ["17TRACK"] * (count - before))[: count - before]
         self._tracked, self._tracked_names = dict(reading.tracked), names_now
         self._tracked_today += fresh
-        return fresh
+        if fresh or before_counts != self._tracked:
+            self._save_day()
+        # Grown while the server was down: today's, said on the screens, not alerted.
+        return [] if quiet else fresh
 
     def _carrier_deliveries(self, reading: src.Reading) -> list[str]:
         """Mail and Packages' carriers whose delivered count grew since the last read."""
@@ -370,8 +461,42 @@ class DeliveriesService:
             return None
         source, since = min(reading.porch, key=lambda pair: pair[1] or self._clock())
         camera = next((s.camera for s, _ in reading.porch if s.camera), "")
+        event = self._porch_event
+        snapshot = (event_snapshot_path(event[1]) if event and event[0] == camera
+                    else snapshot_path(camera))
         return {"since": since, "place": source.name, "camera": camera or None,
-                "snapshot": snapshot_path(camera), "entity_id": source.entity_id}
+                "snapshot": snapshot, "entity_id": source.entity_id}
+
+    def _find_event(self, camera: str, since: float | None) -> None:
+        """Ask Frigate for its package event at this camera, once a minute
+        until it answers: its picture is the tile's while the package is there."""
+        if not camera or camera.startswith("camera.") or self._porch_event is not None:
+            return
+        frigate = getattr(self._ctx, "frigate", None)
+        if frigate is None or not hasattr(frigate, "events"):
+            return
+        if self._clock() - self._event_asked < TICK_SECONDS:
+            return
+        self._event_asked = self._clock()
+        self._spawn(self._ask_event(frigate, camera, since))
+
+    async def _ask_event(self, frigate: Any, camera: str, since: float | None) -> None:
+        try:
+            events = await frigate.events(camera=camera, label="package", limit=5)
+        except Exception as exc:  # noqa: BLE001 - no Frigate: the camera's latest picture
+            log.debug("packages_event_unknown", camera=camera, error=str(exc)[:200])
+            return
+        floor = (since or self._clock()) - EVENT_SLACK
+        for event in events or []:
+            started = event.get("start_time")
+            if not event.get("id") or not event.get("has_snapshot"):
+                continue
+            if event.get("end_time") is None or (isinstance(started, (int, float))
+                                                 and started >= floor):
+                if self._porch_seen:
+                    self._porch_event = (camera, str(event["id"]))
+                    await self.evaluate()
+                return
 
     # --- alerts -------------------------------------------------------------------
 
@@ -398,13 +523,58 @@ class DeliveriesService:
         if house is not None and key in getattr(house, "alerts", {}):
             self._spawn(house.dismiss(key, caller="packages"))
 
-    def _alert_delivered(self, fresh: list[str]) -> None:
+    def _alert_delivered(self, fresh: list[str], *, phones: bool = False) -> None:
         tag = self._tag()
         names = sorted(set(fresh), key=fresh.index)
-        self._raise(DELIVERED_KEY, words.counted(tag, "alert_delivered", len(fresh)),
-                    words.names(tag, [n for n in names if n != "17TRACK"] or names),
-                    seconds=DELIVERED_SECONDS)
+        title = words.counted(tag, "alert_delivered", len(fresh))
+        message = words.names(tag, [n for n in names if n != "17TRACK"] or names)
+        self._raise(DELIVERED_KEY, title, message, seconds=DELIVERED_SECONDS)
+        if phones:
+            self._to_phones(tag, title, message)
         log.info("packages_delivered", count=len(fresh))
+
+    # --- phones -------------------------------------------------------------------
+
+    def _phone_people(self) -> list[str]:
+        """Every adult a phone message can reach (house_records/remind.py's)."""
+        from homeframe.house_records.remind import adults_with_phones
+
+        try:
+            return adults_with_phones(self._ctx)
+        except Exception as exc:  # noqa: BLE001 - no people or no messages: no phones
+            log.info("packages_phones_unknown", error=str(exc)[:200])
+            return []
+
+    def _messages(self) -> Any:
+        from homeframe.messages.service import messages_of
+
+        return messages_of(self._ctx)
+
+    def _to_phones(self, tag: str, title: str, message: str, *, keep: bool = False) -> int:
+        """The alert as a notification on each adult's phone (messages/, `deliver="phone"`)."""
+        text = words.say(tag, "joined", first=title, second=message) if message else title
+        sent = 0
+        for person in self._phone_people():
+            try:
+                kept = self._messages().send(text=text, person=person, deliver="phone",
+                                             hours=PHONE_HOURS, sender=words.say(tag, "sender"))
+            except Exception as exc:  # noqa: BLE001 - one phone is not the others
+                log.info("packages_phone_not_sent", error=str(exc)[:200])
+                continue
+            sent += 1
+            self.phoned.append((person, text))
+            if keep:
+                self._phone_messages.append(str(kept.id))
+        return sent
+
+    def _take_back_phones(self) -> None:
+        """The package was brought in: its notifications go from the phones."""
+        ids, self._phone_messages = self._phone_messages, []
+        for message_id in ids:
+            try:
+                self._messages().cancel(message_id)
+            except Exception as exc:  # noqa: BLE001 - already seen or gone is gone enough
+                log.debug("packages_phone_gone", id=message_id, error=str(exc)[:200])
 
     def _dark(self, states: dict[str, Any]) -> bool:
         sun = (states.get(SUN) or {}).get("state")
@@ -419,14 +589,21 @@ class DeliveriesService:
         before, self._porch_seen = self._porch_seen, on_now
         if not on_now:
             self._reminded = set()
+            self._porch_event = None
+            self._event_asked = 0.0
             if before:
                 self._clear(PORCH_KEY)
+                self._take_back_phones()
             return
         tag = self._tag()
         camera = (porch or {}).get("camera") or ""
         place = (porch or {}).get("place") or ""
+        self._find_event(camera, (porch or {}).get("since"))
         if before is not None and on_now - before and settings["alert_porch"]:
-            self._raise(PORCH_KEY, words.say(tag, "porch"), place, camera=camera)
+            title = words.say(tag, "porch")
+            self._raise(PORCH_KEY, title, place, camera=camera)
+            if settings["phones"]:
+                self._to_phones(tag, title, place, keep=True)
             log.info("packages_at_the_door", camera=camera or None)
         if not settings["remind"] or before is None:
             return
@@ -449,15 +626,20 @@ class DeliveriesService:
             message = words.counted(tag, "reason_while", hours, hours=hours)
         else:
             message = words.say(tag, f"reason_{reason}")
-        self._raise(PORCH_KEY, words.say(tag, "alert_still"), message, camera=camera,
-                    severity="warn")
+        title = words.say(tag, "alert_still")
+        self._raise(PORCH_KEY, title, message, camera=camera, severity="warn")
+        if settings["phones"]:
+            self._to_phones(tag, title, message, keep=True)
         log.info("packages_reminded", reason=reason)
 
     # --- telling the screens --------------------------------------------------------
 
     def _publish(self, view: dict[str, Any], *, clear: bool = False) -> dict[str, Any]:
         if clear:
-            self._tracked = None
+            if not self._quiet_once:
+                # (Kept through a start-up with Home Assistant not there yet:
+                # the counts read back from the store are still the baseline.)
+                self._tracked = None
             self._delivered_seen = None
             if self._porch_seen:
                 self._clear(PORCH_KEY)
@@ -469,16 +651,41 @@ class DeliveriesService:
         directives = getattr(self._ctx, "directives", None)
         if directives is not None:
             try:
-                directives.send_all({"type": "packages", "packages": view})
+                self._push_screens(directives, view)
             except Exception:  # noqa: BLE001 - a screen asks again on its own clock
                 log.exception("packages_push_failed")
         if self.push_tvs is not None and words.line("en", view) != tv_before:
             self._spawn(self.push_tvs())
         return view
 
-    def view(self) -> dict[str, Any]:
-        """What the screens show now."""
-        return dict(self._view) if self._view.get("on") else {"on": False}
+    def _permissions(self) -> Any | None:
+        """The house's profiles, when any screen or person is restricted."""
+        permissions = getattr(self._ctx, "permissions", None)
+        try:
+            return permissions if permissions is not None and (
+                permissions.get().restricts_anything) else None
+        except Exception:  # noqa: BLE001 - unreadable: ask each caller (which shows no camera)
+            return permissions
+
+    def _push_screens(self, directives: Any, view: dict[str, Any]) -> None:
+        full = {"type": "packages", "packages": view}
+        permissions = self._permissions()
+        if permissions is None or not view.get("porch") or not hasattr(directives, "send_each"):
+            directives.send_all(full)
+            return
+        plain = {"type": "packages", "packages": without_camera(view)}
+        directives.send_each(
+            lambda key: full if permissions.screen_sees_cameras(key) else plain)
+
+    def view(self, *, cameras: bool = True) -> dict[str, Any]:
+        """What the screens show now; without the camera for one that may not see it."""
+        out = dict(self._view) if self._view.get("on") else {"on": False}
+        return out if cameras else without_camera(out)
+
+    def view_for(self, caller: str | None) -> dict[str, Any]:
+        """The view as this caller (`user:<id>`, `panel:<id>`) may be told it."""
+        permissions = self._permissions()
+        return self.view(cameras=permissions is None or permissions.sees_cameras(caller))
 
     def tv_line(self, tag: str | None) -> dict[str, Any] | None:
         """The TV's line in its language, `{text, porch}`; None with nothing to say."""
@@ -492,7 +699,10 @@ class DeliveriesService:
             return None
         facts = {"today": view.get("today") or 0, "delivered": list(view.get("delivered") or []),
                  "porch": bool(view.get("porch"))}
-        return facts if (facts["today"] or facts["delivered"] or facts["porch"]) else None
+        if not (facts["today"] or facts["delivered"] or facts["porch"]):
+            return None
+        # The house's language, for the brief's spoken line (brief/words.py `_packages`).
+        return {**facts, "said": words.brief(self._tag(), facts)}
 
     def admin_view(self) -> dict[str, Any]:
         """For Household → Packages: the sources found, the settings, and the view."""

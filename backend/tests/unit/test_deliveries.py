@@ -272,7 +272,8 @@ def test_the_view_and_its_push(made) -> None:
     run(service.evaluate())
     assert len(ctx.directives.sent) == pushes, "nothing new: nothing sent"
     assert service.tv_line("en") == {"text": "3 packages today · Delivered: UPS", "porch": False}
-    assert service.brief_facts() == {"today": 3, "delivered": ["UPS"], "porch": False}
+    assert service.brief_facts() == {"today": 3, "delivered": ["UPS"], "porch": False,
+                                     "said": "3 packages come today. Delivered: UPS."}
 
 
 def test_a_delivery_is_an_alert_only_when_asked_and_not_at_the_first_look(made) -> None:
@@ -379,3 +380,203 @@ def test_no_sources_is_on_with_nothing_to_say(made) -> None:
     view = service.view()
     assert view["on"] is True and view["sources"] == 0 and view["today"] is None
     assert service.tv_line("en") is None
+
+
+# --- #372: the cameras, the brief's language, the day kept, the phones, the picture ----------
+
+
+class Permissions:
+    """A house with a Guest screen (`guest`) and a phone (`viewer:sam`) that may see the cameras."""
+
+    def get(self) -> Any:
+        return SimpleNamespace(restricts_anything=True)
+
+    def sees_cameras(self, caller: str | None) -> bool:
+        return caller != "panel:guest"
+
+    def screen_sees_cameras(self, key: str) -> bool:
+        return self.sees_cameras(f"panel:{key}" if not key.startswith("viewer:") else "user:x")
+
+
+class EachDirectives(Directives):
+    keys = ("kitchen", "guest", "viewer:sam")
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.each: dict[str, list[dict[str, Any]]] = {}
+
+    def send_each(self, shape: Any) -> int:
+        for key in self.keys:
+            self.each.setdefault(key, []).append(shape(key))
+        return len(self.keys)
+
+
+def test_a_screen_that_may_not_see_the_cameras_is_never_told_the_camera(made) -> None:
+    service, ctx, clock = made
+    ctx.permissions = Permissions()
+    ctx.directives = EachDirectives()
+    door = "binary_sensor.front_door_package_occupancy"
+    put(ctx, door, "on", changed=clock["now"])
+    run(service.refresh())
+    assert service.view_for("panel:kitchen")["porch"]["camera"] == "front_door"
+    plain = service.view_for("panel:guest")["porch"]
+    assert plain["camera"] is None and plain["snapshot"] is None and plain["since"] == clock["now"]
+    pushed = {key: sent[-1]["packages"]["porch"] for key, sent in ctx.directives.each.items()}
+    assert pushed["kitchen"]["camera"] == "front_door"
+    assert pushed["viewer:sam"]["snapshot"] == "/api/frigate/snapshot/front_door"
+    assert pushed["guest"]["camera"] is None and pushed["guest"]["snapshot"] is None
+    # Nothing at the door: nothing to keep from anybody, one push for all.
+    put(ctx, door, "off")
+    put(ctx, "sensor.mail_packages_in_transit", 2)
+    run(service.evaluate())
+    assert ctx.directives.sent[-1]["packages"]["today"] == 2
+
+
+def test_the_brief_says_packages_in_the_houses_language(made, monkeypatch) -> None:
+    service, ctx, _ = made
+    monkeypatch.setattr(DeliveriesService, "_tag", lambda self: "de-DE")
+    put(ctx, "sensor.mail_packages_in_transit", 2)
+    run(service.refresh())
+    facts = service.brief_facts()
+    assert facts["said"] == "Heute kommen 2 Pakete."
+    assert brief_words.facts({"packages": facts}, ["packages"]) == ["Heute kommen 2 Pakete."]
+    monkeypatch.setattr(DeliveriesService, "_tag", lambda self: "ar-EG")
+    put(ctx, "sensor.mail_packages_in_transit", 3)
+    run(service.evaluate())
+    assert service.brief_facts()["said"] == "تصل ٣ طرود اليوم."
+
+
+def test_seventeentracks_day_is_kept_across_a_restart_and_starts_again_at_midnight(made) -> None:
+    service, ctx, clock = made
+    run(service.save_settings({"alert_delivered": True}))
+    put(ctx, "sensor.17track_delivered", 3, packages=[{"friendly_name": "Old"}])
+    run(service.evaluate())
+    put(ctx, "sensor.17track_delivered", 4,
+        packages=[{"friendly_name": "Old"}, {"friendly_name": "Shoes"}])
+    run(service.evaluate())
+    assert service.view()["delivered"] == ["Shoes"]
+    # A restart: the day is read back, and nothing is said again.
+    day = {"now": datetime(2026, 12, 28, 18, 0)}
+    again = DeliveriesService(ctx, clock=lambda: clock["now"], now=lambda: day["now"])
+    ctx.house.alerts.clear()
+    run(again.refresh())
+    assert again.view()["delivered"] == ["Shoes"]
+    assert DELIVERED_KEY not in ctx.house.alerts
+    # One more delivered while it was down: today's, on the screens, not alerted.
+    third = DeliveriesService(ctx, clock=lambda: clock["now"], now=lambda: day["now"])
+    put(ctx, "sensor.17track_delivered", 5, packages=[
+        {"friendly_name": "Old"}, {"friendly_name": "Shoes"}, {"friendly_name": "Book"}])
+    run(third.refresh())
+    assert third.view()["delivered"] == ["Shoes", "Book"]
+    assert DELIVERED_KEY not in ctx.house.alerts
+    # After that, a delivery is an alert again.
+    put(ctx, "sensor.17track_delivered", 6, packages=[
+        {"friendly_name": "Old"}, {"friendly_name": "Shoes"}, {"friendly_name": "Book"},
+        {"friendly_name": "Lamp"}])
+    run(third.evaluate())
+    assert ctx.house.alerts[DELIVERED_KEY]["message"] == "Lamp"
+    # Midnight: a new day starts empty, and a restart the next day does not bring it back.
+    day["now"] = datetime(2026, 12, 29, 0, 1)
+    run(third.evaluate())
+    assert third.view()["delivered"] == []
+    fourth = DeliveriesService(ctx, clock=lambda: clock["now"], now=lambda: day["now"])
+    run(fourth.refresh())
+    assert fourth.view()["delivered"] == []
+
+
+class Messages:
+    def __init__(self) -> None:
+        self.sent: list[dict[str, Any]] = []
+        self.canceled: list[str] = []
+
+    def send(self, **kw: Any) -> Any:
+        self.sent.append(kw)
+        return SimpleNamespace(id=f"m{len(self.sent)}")
+
+    def cancel(self, message_id: str) -> None:
+        self.canceled.append(message_id)
+
+
+def test_the_alerts_go_to_the_phones_only_when_asked(made, monkeypatch) -> None:
+    service, ctx, clock = made
+    messages = Messages()
+    monkeypatch.setattr(DeliveriesService, "_messages", lambda self: messages)
+    monkeypatch.setattr(DeliveriesService, "_phone_people", lambda self: ["person.sam"])
+    door = "binary_sensor.front_door_package_occupancy"
+    run(service.save_settings({"alert_porch": True, "alert_delivered": True}))
+    put(ctx, door, "off")
+    put(ctx, "sensor.mail_ups_delivered", 0)
+    run(service.evaluate())
+    put(ctx, door, "on", changed=clock["now"])
+    run(service.evaluate())
+    assert PORCH_KEY in ctx.house.alerts and messages.sent == [], "off until switched on"
+    put(ctx, door, "off")
+    run(service.evaluate())
+    run(service.save_settings({"phones": True}))
+    put(ctx, door, "on", changed=clock["now"])
+    put(ctx, "sensor.mail_ups_delivered", 1)
+    run(service.evaluate())
+    said = {m["text"] for m in messages.sent}
+    assert said == {"Package delivered · UPS", "A package is at the door"}
+    assert all(m["person"] == "person.sam" and m["deliver"] == "phone" for m in messages.sent)
+    assert messages.sent[0]["sender"] == "Packages"
+
+    async def gone() -> None:
+        put(ctx, door, "off")
+        await service.evaluate()
+        await asyncio.sleep(0)
+
+    run(gone())
+    porch_id = f"m{[m['text'] for m in messages.sent].index('A package is at the door') + 1}"
+    assert messages.canceled == [porch_id], "brought in: taken off the phones"
+
+
+class Frigate:
+    def __init__(self, events: list[dict[str, Any]]) -> None:
+        self.events_ = events
+        self.asked: list[dict[str, Any]] = []
+
+    async def events(self, **kw: Any) -> list[dict[str, Any]]:
+        self.asked.append(kw)
+        return self.events_
+
+
+def test_the_tiles_picture_is_frigates_package_event_once_found(made) -> None:
+    service, ctx, clock = made
+    ctx.frigate = Frigate([
+        {"id": "1735.old", "start_time": clock["now"] - 86_400, "end_time": clock["now"] - 80_000,
+         "has_snapshot": True},
+        {"id": "1736.pkg", "start_time": clock["now"] - 30, "end_time": None, "has_snapshot": True},
+    ])
+    ctx.frigate.events_.reverse()  # newest first, as Frigate answers
+    door = "binary_sensor.front_door_package_occupancy"
+
+    async def look() -> None:
+        put(ctx, door, "on", changed=clock["now"])
+        await service.refresh()
+        for _ in range(5):
+            await asyncio.sleep(0)
+
+    run(look())
+    assert ctx.frigate.asked[0] == {"camera": "front_door", "label": "package", "limit": 5}
+    assert service.view()["porch"]["snapshot"] == "/api/frigate/events/1736.pkg/snapshot"
+
+    async def gone() -> None:
+        put(ctx, door, "off")
+        await service.evaluate()
+        put(ctx, door, "on", changed=clock["now"])
+        await service.evaluate()
+
+    ctx.frigate.events_ = []
+    run(gone())
+    assert service.view()["porch"]["snapshot"] == "/api/frigate/snapshot/front_door", (
+        "a new visit: the camera's latest until Frigate has its event")
+
+
+def test_a_home_assistant_cameras_package_is_its_snapshot(made) -> None:
+    service, ctx, clock = made
+    ctx.frigate = Frigate([])
+    put(ctx, "binary_sensor.porch_package_detected", "on", changed=clock["now"])
+    run(service.refresh())
+    assert service.view()["porch"]["snapshot"] == "/api/ha-camera/snapshot/camera.porch_high"
+    assert ctx.frigate.asked == [], "Frigate is not asked of Home Assistant's camera"

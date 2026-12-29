@@ -51,5 +51,7 @@
   "admin.packages.alerts.after": "بعد مدة",
   "admin.packages.alerts.after.hint": "كم يمكن أن يبقى الطرد عند الباب قبل التذكير.",
   "admin.packages.alerts.hours": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
-  "admin.packages.alerts.never": "عند الغروب أو المطر فقط"
+  "admin.packages.alerts.never": "عند الغروب أو المطر فقط",
+  "admin.packages.alerts.phones": "أرسلها إلى هواتفنا أيضًا",
+  "admin.packages.alerts.phones.hint": "يتلقى كل بالغ أُعِدَّ هاتفه في «الأشخاص» التنبيهات المفعّلة أعلاه. ويختفي تنبيه الطرد عند الباب من الهاتف بعد إدخاله."
 }

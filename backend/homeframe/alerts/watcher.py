@@ -287,7 +287,19 @@ class AlertWatcher:
         if alerts == self._last:
             return
         self._last = alerts
-        self._ctx.directives.send_all({"type": "alerts", "alerts": alerts})
+        directives = self._ctx.directives
+        permissions = restricted(self._ctx)
+        if permissions is None or not any(a.get("camera") for a in alerts) or not hasattr(
+                directives, "send_each"):
+            directives.send_all({"type": "alerts", "alerts": alerts})
+            return
+        # A screen that may not see the cameras (a Guest screen) is told what
+        # is wrong, never which camera shows it (#372): the camera routes
+        # refuse it anyway, and the card offers no live view it cannot open.
+        full = {"type": "alerts", "alerts": alerts}
+        plain = {"type": "alerts", "alerts": without_cameras(alerts)}
+        directives.send_each(
+            lambda key: full if permissions.screen_sees_cameras(key) else plain)
 
     # --- the TVs -------------------------------------------------------------
 
@@ -495,3 +507,19 @@ class AlertWatcher:
                              "admin.status.phone.ok", {"service": call.notify_service})
         finally:
             self._notify_in_flight.discard(key)
+
+
+def restricted(ctx: Any) -> Any | None:
+    """The house's profiles when any screen or person is restricted, else None."""
+    permissions = getattr(ctx, "permissions", None)
+    if permissions is None:
+        return None
+    try:
+        return permissions if permissions.get().restricts_anything else None
+    except Exception:  # noqa: BLE001 - unreadable: ask each screen (which shows no camera)
+        return permissions
+
+
+def without_cameras(alerts: list[dict]) -> list[dict]:
+    """The alerts for a screen that may not see the cameras: their words, no camera."""
+    return [{**alert, "camera": None} if alert.get("camera") else alert for alert in alerts]

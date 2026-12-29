@@ -24,7 +24,7 @@ const STATE: PackagesAdmin = {
     { entity_id: 'binary_sensor.front_door_package_occupancy', role: 'porch', name: 'Front door', kind: 'frigate', camera: 'front_door' },
   ],
   ignored: [],
-  settings: { picked: [], ignored: [], alert_delivered: false, alert_porch: false, remind: false, remind_after_minutes: 120 },
+  settings: { picked: [], ignored: [], alert_delivered: false, alert_porch: false, remind: false, remind_after_minutes: 120, phones: false },
   view: { on: true, today: 2, delivered: ['UPS'], delivered_count: 1, on_the_way: null, porch: null, sources: 2 },
 };
 
@@ -61,6 +61,14 @@ describe('Household → Packages', () => {
     expect((porch as HTMLInputElement).checked).toBe(false);
     fireEvent.click(porch);
     await waitFor(() => expect(mocked.save).toHaveBeenCalledWith({ alert_porch: true }));
+  });
+
+  it('sends the alerts to the phones only when asked', async () => {
+    render(<Packages />);
+    const phones = await screen.findByRole('checkbox', { name: 'Send these to our phones too' });
+    expect((phones as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(phones);
+    await waitFor(() => expect(mocked.save).toHaveBeenCalledWith({ phones: true }));
   });
 
   it('says what to add when Home Assistant has nothing', async () => {

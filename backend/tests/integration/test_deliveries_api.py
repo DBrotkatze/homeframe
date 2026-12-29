@@ -36,6 +36,9 @@ def ha() -> MockHA:
             registry, state = _sensor(entity_id, value, "mail_and_packages")
             server.state.entity_registry.append(registry)
             server.state.states[entity_id] = state
+        registry, state = _sensor("binary_sensor.front_door_package_occupancy", "on", "frigate")
+        server.state.entity_registry.append(registry)
+        server.state.states[registry["entity_id"]] = state
         yield server
 
 
@@ -91,3 +94,40 @@ def test_the_settings_are_for_admins(admin_client: AdminClient, ha: MockHA) -> N
         assert anonymous.get("/api/deliveries/admin").status_code in (401, 403)
         assert anonymous.put("/api/deliveries/settings", json={}).status_code in (401, 403)
         assert anonymous.get("/api/deliveries").status_code in (401, 403)
+
+
+def test_a_guest_screen_is_told_of_the_package_never_its_camera(
+    admin_client: AdminClient, ha: MockHA
+) -> None:
+    """#372: the camera's name and picture are kept from a screen whose profile
+    may not see the cameras, as the camera routes refuse it (permissions/http.py)."""
+    admin_client.post("/api/setup/ha", json={"base_url": ha.http_url, "token": VALID_TOKEN})
+    _synced(admin_client)
+    assert admin_client.put("/api/features/packages", json={"enabled": True}).status_code == 200
+    made = admin_client.post("/api/panels", json={"id": "hall", "name": "Hall"})
+    assert made.status_code == 201, made.text
+    headers = {"X-Panel-Token": made.json()["token"]}
+    porch = _until(lambda: admin_client.get("/api/deliveries").json()["packages"],
+                   lambda view: bool(view.get("porch")))["porch"]
+    assert porch["camera"] == "front_door"
+    ctx = admin_client.raw.app.state.ctx
+    ctx.house.raise_alert(key="packages-porch", title="A package is at the door",
+                          kind="package", camera="front_door", tvs=False)
+    with without_session(admin_client) as anonymous:
+        adult = anonymous.get("/api/deliveries", headers=headers).json()["packages"]["porch"]
+        assert adult["camera"] == "front_door"
+    current = admin_client.get("/api/permissions").json()["config"]
+    saved = admin_client.put("/api/permissions", json={
+        **current, "screens": {**current.get("screens", {}), "panel:hall": {"profile": "guest"}}})
+    assert saved.status_code == 200, saved.text
+    with without_session(admin_client) as anonymous:
+        guest = anonymous.get("/api/deliveries", headers=headers).json()["packages"]["porch"]
+        assert guest["camera"] is None and guest["snapshot"] is None and "place" in guest
+        alerts = anonymous.get("/api/alerts/live", headers=headers).json()["alerts"]
+        alert = next(a for a in alerts if a.get("key") == "packages-porch")
+        assert alert["camera"] is None and alert["name"] == "A package is at the door"
+        assert anonymous.get("/api/frigate/snapshot/front_door",
+                             headers=headers).status_code == 403
+    # The admin (an Adult) still sees it.
+    alerts = admin_client.get("/api/alerts/live").json()["alerts"]
+    assert next(a for a in alerts if a.get("key") == "packages-porch")["camera"] == "front_door"

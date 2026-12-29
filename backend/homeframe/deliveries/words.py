@@ -33,6 +33,7 @@ WORDS: dict[str, dict[str, str]] = {
         "brief_today_other": "{count} packages come today.",
         "brief_delivered": "Delivered: {names}.",
         "brief_porch": "A package is at the door.",
+        "sender": "Packages",
     },
     "de": {
         "today_one": "Heute 1 Paket",
@@ -54,6 +55,7 @@ WORDS: dict[str, dict[str, str]] = {
         "brief_today_other": "Heute kommen {count} Pakete.",
         "brief_delivered": "Zugestellt: {names}.",
         "brief_porch": "Ein Paket liegt vor der Tür.",
+        "sender": "Pakete",
     },
     "ar": {
         "today_one": "طرد واحد اليوم",
@@ -84,6 +86,7 @@ WORDS: dict[str, dict[str, str]] = {
         "brief_today_many": "يصل {count} طردًا اليوم.",
         "brief_delivered": "سُلِّم: {names}.",
         "brief_porch": "طرد عند الباب.",
+        "sender": "الطرود",
     },
 }
 

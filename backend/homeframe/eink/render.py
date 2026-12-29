@@ -786,9 +786,18 @@ def _trash_bin(c: Canvas, x: float, cy: float, size: float) -> None:
                (x + 15 * u, cy + 9 * u), (x + 5 * u, cy + 9 * u)])
 
 
+def _package_box(c: Canvas, x: float, cy: float, size: float) -> None:
+    """A parcel: a box with its tape across the top and down the middle."""
+    u = size / 20
+    c.rect((x + 2 * u, cy - 7 * u, x + 18 * u, cy + 8 * u), outline=BLACK,
+           width=max(1, round(2 * u)))
+    c.rect((x + 8.5 * u, cy - 7 * u, x + 11.5 * u, cy + 8 * u), fill=BLACK)
+
+
 def _day_lines(face: Face) -> list[tuple[str, str]]:
     """What goes under the date, by kind: the room's ok-to-wake clock first
-    (in a child's room it is the line that matters), the trip, trash day."""
+    (in a child's room it is the line that matters), the trip, trash day,
+    packages."""
     out: list[tuple[str, str]] = []
     if face.okwake:
         out.append((f"okwake_{face.okwake.stage}", face.okwake.text))
@@ -796,6 +805,8 @@ def _day_lines(face: Face) -> list[tuple[str, str]]:
         out.append(("trip", face.trip))
     if face.trash:
         out.append(("trash", face.trash))
+    if face.packages:
+        out.append(("packages", face.packages))
     return out
 
 
@@ -811,6 +822,8 @@ def _day_line(c: Canvas, kind: str, text: str, x: int, top: int, room: int, s: f
         _wake_moon(c, x, mid, size)
     elif kind in ("okwake_almost", "okwake_ok"):
         _wake_sun(c, x, mid, size, rising=kind == "okwake_almost")
+    elif kind == "packages":
+        _package_box(c, x, mid, size)
     else:
         _trash_bin(c, x, mid, size)
     indent = size + round(8 * s)
@@ -908,6 +921,8 @@ def _strip(c: Canvas, face: Face) -> None:
         line = f"{face.events[0].when}  {face.events[0].title}"
     elif face.trash:
         line = face.trash
+    elif face.packages:
+        line = face.packages
     elif face.trip:
         line = face.trip
     elif face.note:
