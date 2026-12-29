@@ -411,5 +411,14 @@
   "admin.chores.consoles.off": "off",
   "admin.chores.consoles.does.none": "Only the heads-up",
   "admin.chores.consoles.does.turnOff": "Turns off {entity}",
-  "admin.chores.consoles.does.script": "Runs {entity}"
+  "admin.chores.consoles.does.script": "Runs {entity}",
+  "admin.chores.screen.bedtime": "Bedtime",
+  "admin.chores.screen.bedtime.hint": "Optional. From this time on, their TV time is over for the day, even with minutes left. The heads-up comes before it, as before time runs out. Minutes a grown-up adds in the heads-up or after bedtime go past it.",
+  "admin.chores.screen.console.bedtime.hint": "Optional. From this time on, their console time is over for the day, even with minutes left. The heads-up comes before it, then your When time's up. Minutes a grown-up adds in the heads-up or after bedtime go past it.",
+  "admin.chores.screen.bedtime.short": "Bedtime {time}",
+  "admin.chores.consoles.action.limit": "Use the console's own parental controls",
+  "admin.chores.consoles.action.limitWhich": "Screen time limit",
+  "admin.chores.consoles.action.limitHint": "For a Nintendo Switch with Home Assistant's Nintendo Switch Parental Controls: pick its Max screentime today. Homeframe sets it to 0, and with the Switch's Suspend software on, the Switch suspends the game itself. Time added later puts the limit back. Xbox and PlayStation don't offer this in Home Assistant: use their media player or remote instead.",
+  "admin.chores.consoles.action.limitPick": "Max screentime today",
+  "admin.chores.consoles.does.limit": "Sets {entity} to 0"
 }

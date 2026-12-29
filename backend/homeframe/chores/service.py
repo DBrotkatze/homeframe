@@ -804,8 +804,11 @@ class ChoreService:
         except Exception as exc:  # noqa: BLE001 - the chart shows without it
             log.warning("chores_allowance_unread", person=person_id, error=str(exc))
             return {}
-        keep = ("allowed", "used", "left", "open", "gate_open", "chores_first")
-        return {kind: {k: state[k] for k in keep} for kind, state in states.items()
+        keep = ("allowed", "used", "left", "open", "gate_open", "chores_first",
+                # Bedtime (#367), when they have one: "HH:MM", when today's time
+                # ends (later when a grown-up added some after it), and whether it has.
+                "bedtime", "ends_at", "bedtime_up")
+        return {kind: {k: state[k] for k in keep if k in state} for kind, state in states.items()
                 if state.get("limited")}
 
     # --- allowance wallets (#136) --------------------------------------------

@@ -678,6 +678,12 @@
     <string name="kid_time_pin_none">لا يملك أي شخص بالغ رمز PIN بعد. عيّنه في تطبيق Homeframe.</string>
     <string name="kid_time_failed">لم ينجح ذلك. تحقّق من الاتصال وحاول مرة أخرى.</string>
     <string name="kid_time_back">رجوع</string>
+    <string name="kid_time_bedtime">وقت النوم</string>
+    <string name="kid_time_bedtime_title">حان وقت النوم يا %1$s</string>
+    <string name="kid_time_bedtime_body">انتهى وقت التلفاز لهذه الليلة. يمكن لشخص بالغ إضافة وقت برمز PIN الخاص به.</string>
+    <string name="kid_time_console">وقت لعب إضافي (شخص بالغ)</string>
+    <string name="kid_time_console_more">%1$s · +%2$d دقيقة</string>
+    <string name="kid_time_pin_console">رمز PIN لشخص بالغ: %1$d دقيقة لعب إضافية لـ %2$s</string>
     <plurals name="kid_time_minutes_left">
         <item quantity="zero">متبقٍ %1$d دقيقة</item>
         <item quantity="one">متبقية دقيقة واحدة</item>

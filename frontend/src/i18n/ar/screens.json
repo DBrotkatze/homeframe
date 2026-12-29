@@ -1034,5 +1034,8 @@
   "chores.console.me": "{name} على {console}",
   "chores.console.pin": "{name} على {console}: رمز PIN لشخص بالغ",
   "chores.console.do": "تبديل",
-  "chores.console.done": "{name} على {console} الآن"
+  "chores.console.done": "{name} على {console} الآن",
+  "chores.screen.bedtime": "{what} · انتهى لهذه الليلة",
+  "chores.screen.until": "{what} ينتهي عند {time} (وقت النوم)",
+  "chores.console.counting": "يُحتسب الآن: {console}"
 }

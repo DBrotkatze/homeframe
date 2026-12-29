@@ -22,7 +22,7 @@ from __future__ import annotations
 import secrets
 import threading
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from homeframe.allowance.model import (
@@ -156,6 +156,12 @@ class AllowanceService:
         left_s = max(0, allowed * 60 - used_s)
         gate_by = slot.get("gate")
         gate_open = not rule.chores_first or chores_left == 0 or bool(gate_by)
+        ends = AllowanceService._ends(rule, now, added, setup.warn_minutes)
+        bedtime_up = False
+        if ends is not None:
+            until_s = max(0, int((ends - now).total_seconds()))
+            bedtime_up = until_s == 0
+            left_s = min(left_s, until_s)
         return {
             "person": rule.person,
             "kind": rule.kind,
@@ -176,7 +182,37 @@ class AllowanceService:
             **({"gate_by": gate_by} if gate_by else {}),
             "open": gate_open and left_s > 0,
             "warn_minutes": setup.warn_minutes,
+            # Bedtime (#367): when today's time ends whatever is left, and
+            # whether it has; `ends_at` is later than bedtime when a grown-up
+            # added minutes after it.
+            **({"bedtime": rule.bedtime, "ends_at": ends.isoformat(timespec="seconds"),
+                "bedtime_up": bedtime_up} if ends is not None else {}),
         }
+
+    @staticmethod
+    def _ends(rule: Allowance, now: datetime, added: list[AllowanceEntry],
+              warn_minutes: int) -> datetime | None:
+        """When `rule`'s bedtime ends today's time: bedtime itself, or later
+        when a grown-up added minutes in the heads-up before it or after it.
+        Those move the end later by as many minutes, from the end or from when
+        they were added, whichever is later. None without a bedtime."""
+        if not rule.bedtime:
+            return None
+        hours, mins = (int(part) for part in rule.bedtime.split(":"))
+        ends = datetime.combine(now.date(), time(hours, mins), tzinfo=now.tzinfo)
+        bedtime = ends
+        for entry in sorted(added, key=lambda e: e.at):
+            if entry.source == "reward" or entry.minutes <= 0:
+                continue
+            try:
+                at = datetime.fromisoformat(entry.at)
+            except ValueError:
+                continue
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=now.tzinfo)
+            if at >= bedtime - timedelta(minutes=warn_minutes):
+                ends = max(ends, at) + timedelta(minutes=entry.minutes)
+        return ends
 
     def summary(self, person: str, *, chores_left: int | None = None) -> dict[str, dict[str, Any]]:
         """Every limited kind of `person`'s, by kind: what the chores chart shows."""

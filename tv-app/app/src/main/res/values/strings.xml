@@ -738,6 +738,12 @@
     <string name="kid_time_pin_none">No grown-up has a PIN yet. Set one in the Homeframe app.</string>
     <string name="kid_time_failed">That didn\'t work. Check the connection and try again.</string>
     <string name="kid_time_back">Back</string>
+    <string name="kid_time_bedtime">Bedtime</string>
+    <string name="kid_time_bedtime_title">It\'s bedtime, %1$s</string>
+    <string name="kid_time_bedtime_body">TV time is over for tonight. A grown-up can add more with their PIN.</string>
+    <string name="kid_time_console">More console time (grown-up)</string>
+    <string name="kid_time_console_more">%1$s · +%2$d min</string>
+    <string name="kid_time_pin_console">A grown-up\'s PIN: %1$d more min of console time for %2$s</string>
     <plurals name="kid_time_minutes_left">
         <item quantity="one">%1$d minute left</item>
         <item quantity="other">%1$d minutes left</item>

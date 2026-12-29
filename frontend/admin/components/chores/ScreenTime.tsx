@@ -2,7 +2,8 @@
  * Screen time (#344), on the Chores page: each kid's daily TV minutes, a
  * different amount on weekends if wanted, "chores first", and the apps that
  * are blocked for them or don't count, and (#364) a PIN so a sibling can't
- * pick their face on the TV. Below, the TVs that ask "Who's watching?" (the
+ * pick their face on the TV, and (#367) a bedtime after which it's over
+ * for the day. Below, the TVs that ask "Who's watching?" (the
  * TV's own page links here) and how early the heads-up comes. A reward can add minutes
  * (the reward form's "Adds TV time"); a grown-up's PIN on the TV adds more.
  *
@@ -20,7 +21,7 @@ import { RowMenu } from '../RowMenu';
 import { Consoles } from './Consoles';
 import { Section } from '../Shell';
 import { Button, Check, EmptyState, Field, FIELD_FLOW, Input, RowForm, Select, Status, Table } from '../ui/ad';
-import { isolate } from '../../../src/core/format.js';
+import { formatTime, isolate } from '../../../src/core/format.js';
 import { t } from '../../../src/core/i18n.js';
 
 type Feedback = { tone: 'ok' | 'error' | 'busy'; message: string } | null;
@@ -56,6 +57,13 @@ function minutesFrom(value: string): number | null {
 export type PinChange = { pin: string } | { remove: true } | null;
 
 /** 4 to 12 digits, as the server takes a PIN; '' is no change. */
+/** " · Bedtime 8:00 PM" after a rule's minutes (#367), or nothing. */
+export function bedtimeWords(bedtime?: string | null): string {
+  if (!bedtime) return '';
+  const [h, m] = bedtime.split(':').map(Number);
+  return ` · ${t('admin.chores.screen.bedtime.short', { time: formatTime(new Date(2000, 0, 1, h, m)) })}`;
+}
+
 export const pinOk = (pin: string) => pin === '' || /^[0-9]{4,12}$/.test(pin);
 
 /** A kid's daily minutes of one kind. TV's has their apps and their PIN too; a console's has neither. */
@@ -97,6 +105,9 @@ export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel
         </Field>
         <Field label={t('admin.chores.screen.weekend')} hint={t('admin.chores.screen.weekend.hint')}>
           <Input type="number" inputMode="numeric" min={0} max={1440} value={weekend} onChange={(event) => setWeekend(event.target.value)} />
+        </Field>
+        <Field label={t('admin.chores.screen.bedtime')} hint={t(words('bedtime.hint'))}>
+          <Input type="time" value={draft.bedtime ?? ''} onChange={(event) => setDraft({ ...draft, bedtime: event.target.value || null })} />
         </Field>
       </div>
       <Field as="div" label={t('admin.chores.screen.choresFirst')} hint={t(words('choresFirst.hint'))}>
@@ -233,7 +244,7 @@ export function ScreenTime({ version }: { version: number }) {
                   <tr key={rule.person}>
                     <td><span className="hda-table__name" dir="auto">{name}</span>{rule.chores_first ? ` · ${t('admin.chores.screen.choresFirst.short')}` : ''}{pins.has(rule.person) ? ` · ${t('admin.chores.screen.pin.short')}` : ''}</td>
                     <td>{rule.weekend_minutes === null ? minutesWords(rule.daily_minutes)
-                      : t('admin.chores.screen.withWeekend', { daily: minutesWords(rule.daily_minutes), weekend: minutesWords(rule.weekend_minutes) })}</td>
+                      : t('admin.chores.screen.withWeekend', { daily: minutesWords(rule.daily_minutes), weekend: minutesWords(rule.weekend_minutes) })}{bedtimeWords(rule.bedtime)}</td>
                     <td>{day?.limited ? t('admin.chores.screen.today', { used: minutesWords(day.used), left: minutesWords(day.left) }) : '—'}</td>
                     <td>{t('admin.chores.screen.appsCount', { blocked: own.blocked.length, free: own.free.length })}</td>
                     <td><div className="hda-table__actions">

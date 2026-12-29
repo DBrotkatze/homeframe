@@ -46,7 +46,7 @@ import { glyph, idOf, idsOf, snapshotFor } from './window-common.js';
 import { alertLine, alertsIn, alertsSheet } from '../core/weather-alerts.js';
 import { leaveByLine } from './window-day.js';
 import { chip, chips, optimistic, row, rowLevel, rowName, rowOpen, rows, lineWords, stateWords, switchButton } from './window-parts.js';
-import { choreLine, choresIo } from './window-chores-io.js';
+import { choreLine, choresIo, countingLines, screenWords } from './window-chores-io.js';
 import { createMiniPlayer } from './window-phone-player.js';
 import { locksSheet } from './window-sheets.js';
 import { setPointText } from './window-sheet-values.js';
@@ -87,6 +87,14 @@ export function eventLine(event, now = new Date()) {
 export function choresFor(view, personId) {
   const mine = (view?.people ?? []).find((p) => p.id === personId);
   return (mine?.chores ?? []).filter((c) => c.state !== 'done');
+}
+
+/** Their screen time today on their own phone (#367): "Console · 25 min left", then what is
+ *  counting against it now ("Counting now: PS5"). Nothing for a person with no limit. */
+export function screenFor(view, personId) {
+  const mine = (view?.people ?? []).find((p) => p.id === personId);
+  if (!mine) return [];
+  return [...screenWords(mine.allowances ?? {}), ...countingLines(view, personId)];
 }
 
 /** A camera picture's refresh while the page is in view (the live picture is a tap away). */
@@ -316,9 +324,16 @@ export function installPhone(w, doc = globalThis.document) {
         view = null;
       }
       const due = choresFor(view, whose?.id).slice(0, CHORES_MAX);
-      node.hidden = !due.length;
-      if (!w.changed('phone-chores', JSON.stringify(due.map((c) => [c.id, c.state])))) return;
-      list.replaceChildren(...due.map((c) => {
+      const screen = screenFor(view, whose?.id);
+      node.hidden = !due.length && !screen.length;
+      if (!w.changed('phone-chores', JSON.stringify([due.map((c) => [c.id, c.state]), screen]))) return;
+      const time = screen.map((text) => {
+        const open = rowOpen([el('span', { class: 'hd-ph__climate-text', children: [rowName(text)] })],
+          () => w.openPath?.('chores'));
+        open.classList.add('hd-ph__climate', 'hd-ph__screen');
+        return open;
+      });
+      list.replaceChildren(...time, ...due.map((c) => {
         const level = rowLevel();
         setText(level, choreLine(c));
         const open = rowOpen([el('span', { class: 'hd-ph__climate-text', children: [rowName(c.name ?? ''), level] })],

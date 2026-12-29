@@ -20,9 +20,10 @@ KIND = "console"
 
 #: What "on" can be read from.
 WATCH_DOMAINS = frozenset({"media_player", "switch", "binary_sensor", "sensor", "input_boolean"})
-#: What the end-of-time action may turn off: a plug, or the console's own
-#: player (an Xbox goes to sleep through `media_player.turn_off`).
-OFF_DOMAINS = frozenset({"switch", "media_player"})
+#: What the end-of-time action may turn off: a plug, the console's own player
+#: (an Xbox goes to sleep through `media_player.turn_off`), or its remote (the
+#: Xbox integration's `remote`, whose `turn_off` is the console's own).
+OFF_DOMAINS = frozenset({"switch", "media_player", "remote"})
 
 #: A media player in one of these is not being played.
 NOT_PLAYING = frozenset({"off", "standby", "unavailable", "unknown", ""})
@@ -30,7 +31,20 @@ NOT_PLAYING = frozenset({"off", "standby", "unavailable", "unknown", ""})
 #: the admin says otherwise (a console in rest mode draws a few watts).
 DEFAULT_WATTS = 20.0
 
-Action = Literal["none", "turn_off", "script"]
+#: "limit": the console's own parental controls (#367), through their Home
+#: Assistant integration: a Nintendo Switch's "Max screentime today" number
+#: (Nintendo Switch Parental Controls) set to 0, which with its "Suspend
+#: software" switch on puts the game to rest the console's own way.
+Action = Literal["none", "turn_off", "script", "limit"]
+#: What each action may name.
+ACTION_DOMAINS: dict[str, frozenset[str]] = {
+    "turn_off": OFF_DOMAINS, "script": frozenset({"script"}), "limit": frozenset({"number"}),
+}
+ACTION_ERRORS = {
+    "turn_off": "pick a plug or player to turn off",
+    "script": "pick a script to run",
+    "limit": "pick the console's screen-time limit (a number)",
+}
 
 
 class Console(BaseModel):
@@ -46,7 +60,8 @@ class Console(BaseModel):
     # nothing counts until a kid is picked).
     player: str = Field(default="", pattern=r"^(|[a-z0-9][a-z0-9_]{0,96})$")
     # When the time is up: nothing more than the heads-up (the default), turn
-    # off `action_entity` (a plug or the console's player), or run a script.
+    # off `action_entity` (a plug, the console's player or remote), run a
+    # script, or set the console's own screen-time limit to 0 ("limit").
     action: Action = "none"
     action_entity: str = ""
     active: bool = True
@@ -65,10 +80,8 @@ class Console(BaseModel):
             return self
         entity = self.action_entity
         domain = entity.split(".", 1)[0] if "." in entity else ""
-        wanted = OFF_DOMAINS if self.action == "turn_off" else frozenset({"script"})
-        if not valid_entity_id(entity) or domain not in wanted:
-            raise ValueError("pick a plug or player to turn off" if self.action == "turn_off"
-                             else "pick a script to run")
+        if not valid_entity_id(entity) or domain not in ACTION_DOMAINS[self.action]:
+            raise ValueError(ACTION_ERRORS[self.action])
         return self
 
     def in_use(self, state: str | None) -> bool:

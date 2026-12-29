@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  choreLine, choresSheet, fedWords, firstPerson, goalsReached, goalWords, grabWords, nextStep, personColour, screenLines, screenWords, stepPicture, streakNote, streakWords, tradeWorth, turnWords, unlockWords, windowWords,
+  choreLine, choresSheet, countingLines, fedWords, firstPerson, goalsReached, goalWords, grabWords, nextStep, personColour, screenLines, screenWords, stepPicture, streakNote, streakWords, tradeWorth, turnWords, unlockWords, windowWords,
 } from './window-chores.js';
 
 /** A made-up family: Robin (a kid profile) and Alex (a grown-up with one chore). */
@@ -273,6 +273,29 @@ describe('screen time on the chart (#344)', () => {
     expect(faces[0].querySelector('.hd-chores__screen')).toBeNull();
     expect(root.querySelector('.hd-chores__screen-line').textContent).toBe('TV time today: 25 of 60 min used');
     built.destroy();
+  });
+});
+
+describe('bedtime and what is counting (#367)', () => {
+  const console_ = { allowed: 60, used: 10, left: 20, open: true, gate_open: true, chores_first: false, bedtime: '20:00' };
+
+  it('says when bedtime ends the time, and that it has', () => {
+    const [used, until] = screenLines({ console: console_ });
+    expect(used).toBe('Console time today: 10 of 60 min used');
+    expect(until).toMatch(/^Console time stops at 8:00\s?PM \(bedtime\)$/);
+    expect(screenWords({ console: { ...console_, open: false, left: 0, bedtime_up: true } })).toEqual(['Console · over for tonight']);
+    expect(screenLines({ console: { ...console_, bedtime_up: true } })).toEqual(['Console time today: 10 of 60 min used']);
+  });
+
+  it("names each console on with the kid playing it, and no one else's", () => {
+    const view = { consoles: [
+      { id: 'ps5', name: 'PS5', on: true, player: 'local_robin' },
+      { id: 'xbox', name: 'Xbox', on: false, player: 'local_robin' },
+      { id: 'switch', name: 'Switch', on: true, player: 'local_sam' },
+    ] };
+    expect(countingLines(view, 'local_robin')).toEqual(['Counting now: PS5']);
+    expect(countingLines(view, 'local_kim')).toEqual([]);
+    expect(countingLines(null, 'local_robin')).toEqual([]);
   });
 });
 

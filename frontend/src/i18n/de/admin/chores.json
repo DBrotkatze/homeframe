@@ -411,5 +411,14 @@
   "admin.chores.consoles.off": "aus",
   "admin.chores.consoles.does.none": "Nur der Hinweis",
   "admin.chores.consoles.does.turnOff": "Schaltet {entity} aus",
-  "admin.chores.consoles.does.script": "Führt {entity} aus"
+  "admin.chores.consoles.does.script": "Führt {entity} aus",
+  "admin.chores.screen.bedtime": "Schlafenszeit",
+  "admin.chores.screen.bedtime.hint": "Optional. Ab dieser Uhrzeit ist die Fernsehzeit für heute vorbei, auch wenn noch Minuten übrig sind. Der Hinweis kommt vorher, wie vor dem Ende der Zeit. Minuten, die ein Erwachsener während des Hinweises oder nach der Schlafenszeit gibt, gehen darüber hinaus.",
+  "admin.chores.screen.console.bedtime.hint": "Optional. Ab dieser Uhrzeit ist die Konsolenzeit für heute vorbei, auch wenn noch Minuten übrig sind. Der Hinweis kommt vorher, dann das, was unter Wenn die Zeit um ist steht. Minuten, die ein Erwachsener während des Hinweises oder nach der Schlafenszeit gibt, gehen darüber hinaus.",
+  "admin.chores.screen.bedtime.short": "Schlafenszeit {time}",
+  "admin.chores.consoles.action.limit": "Die eigene Kindersicherung der Konsole nutzen",
+  "admin.chores.consoles.action.limitWhich": "Limit der Spielzeit",
+  "admin.chores.consoles.action.limitHint": "Für eine Nintendo Switch mit Nintendo Switch Parental Controls in Home Assistant: wähle ihr Max screentime today. Homeframe setzt es auf 0, und mit eingeschaltetem Suspend software unterbricht die Switch das Spiel selbst. Später gegebene Zeit setzt das Limit zurück. Xbox und PlayStation bieten das in Home Assistant nicht: nimm stattdessen ihren Mediaplayer oder ihre Fernbedienung.",
+  "admin.chores.consoles.action.limitPick": "Max screentime today",
+  "admin.chores.consoles.does.limit": "Setzt {entity} auf 0"
 }

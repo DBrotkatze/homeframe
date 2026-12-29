@@ -1034,5 +1034,8 @@
   "chores.console.me": "{name} on the {console}",
   "chores.console.pin": "{name} on the {console}: a grown-up's PIN",
   "chores.console.do": "Switch",
-  "chores.console.done": "{name} is on the {console}"
+  "chores.console.done": "{name} is on the {console}",
+  "chores.screen.bedtime": "{what} · over for tonight",
+  "chores.screen.until": "{what} stops at {time} (bedtime)",
+  "chores.console.counting": "Counting now: {console}"
 }

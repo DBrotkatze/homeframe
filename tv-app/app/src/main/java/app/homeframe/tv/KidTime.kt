@@ -95,7 +95,8 @@ object KidTime {
     /** The viewer's seconds left now, on this TV's clock; null with nobody limited watching. */
     @Synchronized fun leftS(i: KidTimeInfo? = info.value): Long? {
         val kid = KidTimeLogic.kid(i, i?.viewer ?: "")?.takeIf { it.limited } ?: return null
-        return KidTimeLogic.leftSeconds(kid, unconfirmedS, KidTimeLogic.unreportedSince(unreported, i?.day ?: ""))
+        return KidTimeLogic.leftSeconds(kid, unconfirmedS, KidTimeLogic.unreportedSince(unreported, i?.day ?: ""),
+            System.currentTimeMillis())
     }
 
     private fun verdict(ctx: Context, app: String): KidVerdict =
@@ -177,8 +178,9 @@ object KidTime {
         put("person", person); if (pin.isNotEmpty()) put("pin", pin)
     })
 
-    fun more(person: String, minutes: Int, pin: String) = send("more", buildJsonObject {
-        put("person", person); put("minutes", minutes); put("pin", pin)
+    /** A grown-up's minutes more: TV time, or with [kind] "console" console time (#367). */
+    fun more(person: String, minutes: Int, pin: String, kind: String = "") = send("more", buildJsonObject {
+        put("person", person); put("minutes", minutes); put("pin", pin); if (kind.isNotEmpty()) put("kind", kind)
     })
 
     fun openGate(person: String, pin: String) = send("gate", buildJsonObject { put("person", person); put("pin", pin) })

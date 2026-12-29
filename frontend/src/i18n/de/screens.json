@@ -1034,5 +1034,8 @@
   "chores.console.me": "{name} an der {console}",
   "chores.console.pin": "{name} an der {console}: PIN eines Erwachsenen",
   "chores.console.do": "Wechseln",
-  "chores.console.done": "{name} ist an der {console}"
+  "chores.console.done": "{name} ist an der {console}",
+  "chores.screen.bedtime": "{what} · für heute Abend vorbei",
+  "chores.screen.until": "{what} endet um {time} (Schlafenszeit)",
+  "chores.console.counting": "Zählt gerade: {console}"
 }

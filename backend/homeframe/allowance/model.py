@@ -27,6 +27,8 @@ KINDS: tuple[str, ...] = ("tv", "console", "internet")
 Source = Literal["reward", "override", "adjust"]
 
 MAX_DAY_MINUTES = 24 * 60
+#: A bedtime, "HH:MM" on the 24-hour clock (the house's local time).
+BEDTIME_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 
 class Allowance(BaseModel):
@@ -39,8 +41,17 @@ class Allowance(BaseModel):
     daily_minutes: int = Field(default=60, ge=0, le=MAX_DAY_MINUTES)
     weekend_minutes: int | None = Field(default=None, ge=0, le=MAX_DAY_MINUTES)
     chores_first: bool = False
+    # Bedtime (#367): from this local time on, the kind is over for the day
+    # whatever minutes are left, with the same heads-up as running out. A
+    # grown-up's minutes added in the heads-up before it, or after it, move it later.
+    bedtime: str | None = Field(default=None, pattern=BEDTIME_PATTERN)
     # Paused: no limit at all, as if there were no record.
     active: bool = True
+
+    @field_validator("bedtime", mode="before")
+    @classmethod
+    def _no_bedtime(cls, value: object) -> object:
+        return None if value == "" else value
 
     def minutes_on(self, weekday: int) -> int:
         """The day's own minutes, 0 Monday … 6 Sunday."""
