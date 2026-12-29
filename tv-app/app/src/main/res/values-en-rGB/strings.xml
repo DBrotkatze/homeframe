@@ -397,6 +397,9 @@
     <string name="wifi_ask">No camera? Ask for the password.</string>
     <string name="wifi_code">Code to join the Wi-Fi</string>
     <string name="wifi_hidden">The network is hidden: on a laptop, add it by its name.</string>
+    <string name="games_title">Games</string>
+    <string name="games_opening">Opening games…</string>
+    <string name="games_failed">Games couldn\'t open. Try again in a moment.</string>
     <string name="guide_none">The guide has no pages yet.</string>
     <string name="guide_page_unavailable">This page can\'t be read right now.</string>
     <string name="lists_details">Details</string>

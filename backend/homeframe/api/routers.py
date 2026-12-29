@@ -51,6 +51,7 @@ NAMES: tuple[str, ...] = (
     "frames",
     "frigate",
     "gallery",
+    "games",
     "groceries",
     "groups",
     "ha",

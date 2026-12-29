@@ -570,7 +570,8 @@ class ChoreSetup(BaseModel):
         return value
 
 
-EntryKind = Literal["chore", "routine", "reward", "undo", "adjust", "streak", "convert"]
+# "game": a Kids' quiz's points (#355, games/payouts.py), as a grown-up set them.
+EntryKind = Literal["chore", "routine", "reward", "undo", "adjust", "streak", "convert", "game"]
 
 WalletKind = Literal["earned", "allowance", "payout", "adjust", "chore"]
 

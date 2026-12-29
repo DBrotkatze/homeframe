@@ -31,6 +31,8 @@ import THEMES from './themes.json';
 import { refusalWords } from '../core/access.js';
 import { setMusicAccess } from '../core/music-access.js';
 import { choresIo } from '../pages/window-chores-io.js';
+import { gamesIo } from '../pages/games/sheet.js';
+import { crawlGameSocket } from './crawl-games.js';
 import { tileKeys } from '../core/arrange.js';
 
 const params = new URLSearchParams(globalThis.location.search);
@@ -114,6 +116,9 @@ if (access === 'guest') setMusicAccess({ music: 'queue', play_next: params.get('
 // here instead of by a server: a chore the dishwasher made, an away person's
 // chore up for grabs, what finishing unlocks, and a pet that has been fed.
 if (params.get('chores') === 'house') Object.assign(choresIo, houseChores());
+// Games (#355): a made-up game instead of the server's socket, so the crawl
+// walks the picker, a lobby with its join code, a game and the scores.
+Object.assign(gamesIo, { pass: async () => 'crawl', socket: crawlGameSocket() });
 
 document.documentElement.dataset.tier = board.tier;
 // `?theme=<id>`: the board wearing a shipped theme (core/world.js; the catalog

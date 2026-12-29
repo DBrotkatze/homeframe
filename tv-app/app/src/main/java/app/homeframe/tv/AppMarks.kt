@@ -49,6 +49,8 @@ object AppMarks {
         "guide" to { c -> book(c) },
         // the guests' Wi-Fi code (#370)
         "wifi" to { c -> wifi(c) },
+        // games on the TV, phones as controllers (#355)
+        "games" to { c -> gamepad(c) },
     )
     private val words = mapOf(
         "com.apple.atve.androidtv.appletv" to "tv",
@@ -206,7 +208,6 @@ object AppMarks {
         for (row in 0..1) for (col in 0..2) drawCircle(c, s * .045f, Offset(s * (.32f + col * .18f), s * (.52f + row * .16f)))
     }
 
-    /** An open book: two pages either side of the spine. */
     /** Three arcs over a dot, as every Wi-Fi sign. */
     private fun DrawScope.wifi(c: Color) {
         val s = size.minDimension
@@ -218,6 +219,18 @@ object AppMarks {
         drawCircle(c, s * .065f, center)
     }
 
+    /** A game controller: a rounded body, a cross on the left, two buttons on the right. */
+    private fun DrawScope.gamepad(c: Color) {
+        val s = size.minDimension
+        val st = stroke()
+        drawRoundRect(c, Offset(s * .08f, s * .3f), Size(s * .84f, s * .44f), CornerRadius(s * .22f), style = st)
+        drawLine(c, Offset(s * .22f, s * .52f), Offset(s * .4f, s * .52f), st.width, StrokeCap.Round)
+        drawLine(c, Offset(s * .31f, s * .43f), Offset(s * .31f, s * .61f), st.width, StrokeCap.Round)
+        drawCircle(c, s * .045f, Offset(s * .64f, s * .56f))
+        drawCircle(c, s * .045f, Offset(s * .74f, s * .46f))
+    }
+
+    /** An open book: two pages either side of the spine. */
     private fun DrawScope.book(c: Color) {
         val s = size.minDimension
         for (side in listOf(-1f, 1f)) {

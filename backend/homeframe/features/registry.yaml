@@ -2978,6 +2978,27 @@ features:
         user_explanation: Install the Home Assistant app on the kid's phone for the heads-up.
         when_missing: The chore chart shows the time left, and no heads-up comes to a phone.
 
+  - id: party_games
+    name: Games
+    tier: optional
+    # Never switched on by an upgrade or the setup guide: only this switch does it.
+    opt_in: true
+    maturity: beta
+    maturity_note: "Built and tested in a browser and against stand-in phones; not yet played on a real TV with real phones. A game screen on walls, tablets and Homeframe for TV, phones that join by QR code with no app, a Kids' quiz that can pay points or TV minutes, and Household trivia from your own house. Report anything odd on GitHub."
+    standalone: full
+    summary: Party and family games on a TV or a wall, with phones as the controllers. Phones join by scanning a code, no app or account; your family plays as themselves, visitors as guests. A Kids' quiz (spelling and math at each child's level) can pay chore points or TV minutes, and Household trivia asks about your own house. Off until you turn it on.
+    devices: [wall, tablet, tv, phone, admin]
+    builds_on: [chores]
+    enable:
+      admin: "Features → Games, then Household → Chores → Games for what a quiz pays"
+    help_article: party-games
+    depends_on:
+      - id: home_assistant
+        required: false
+        adds: Household trivia's questions about your rooms and lights.
+        user_explanation: Rooms and lights come from Home Assistant.
+        when_missing: Household trivia asks about chores, points and birthdays only.
+
   - id: ok_to_wake
     name: OK-to-wake clock
     tier: optional

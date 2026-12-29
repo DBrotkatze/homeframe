@@ -1,0 +1,24 @@
+/**
+ * The games the screens can draw, by the id the server's rules use
+ * (backend games/sessions.py CATALOG). A game is its two views here and its
+ * rules there; a game the server offers that this build cannot draw is not
+ * offered on this screen.
+ */
+
+import { formatNumber, t } from '../../core/i18n.js';
+import * as quiz from './quiz.js';
+import * as trivia from './trivia.js';
+
+export const VIEWS = { quiz, trivia };
+
+/** The words of each option's choices (the server says the values). */
+export function optionWords(key, value) {
+  if (key === 'subject') return t(`games.setup.subject.${value}`);
+  if (key === 'level') return t('games.level', { level: value });
+  return formatNumber(value);
+}
+
+/** The heading over an option's choices. */
+export function optionLabel(key) {
+  return t(`games.setup.${key}`);
+}

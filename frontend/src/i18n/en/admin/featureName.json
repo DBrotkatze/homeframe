@@ -92,5 +92,6 @@
   "admin.featureName.energy_screens": "Energy on the screens",
   "admin.featureName.library_rows": "Jellyfin and Emby rows on TVs",
   "admin.featureName.twitch_live": "Twitch Live now row on TVs",
-  "admin.featureName.game_mode": "Game mode and playing now"
+  "admin.featureName.game_mode": "Game mode and playing now",
+  "admin.featureName.party_games": "Games"
 }

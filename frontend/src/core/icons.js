@@ -135,6 +135,8 @@ export const ICONS = {
   sleep: s('M19.6 14.6A7.9 7.9 0 1 1 9.4 4.4a6.3 6.3 0 0 0 10.2 10.2Z'),
   // The guests' Wi-Fi card (pages/window-wifi.js).
   wifi: s('M3.6 9.4a12 12 0 0 1 16.8 0M6.4 12.4a8 8 0 0 1 11.2 0M9.2 15.4a4 4 0 0 1 5.6 0M12 18.6h.01'),
+  // A game controller (#355, Games): its body, the cross on the left, two buttons on the right.
+  gamepad: s('M7 7h10a5 5 0 0 1 4.6 7l-1 2.4a2.4 2.4 0 0 1-4 .5L15 15H9l-1.6 1.9a2.4 2.4 0 0 1-4-.5l-1-2.4A5 5 0 0 1 7 7zM7.5 10v4M5.5 12h4M15.5 11h.01M17.5 13h.01'),
   phone: s('M6.6 3.8h2.6l1.3 3.7-1.9 1.3a10.6 10.6 0 0 0 6.6 6.6l1.3-1.9 3.7 1.3v2.6a1.9 1.9 0 0 1-2 1.9A15.6 15.6 0 0 1 4.7 5.8a1.9 1.9 0 0 1 1.9-2Z'),
   clockOutline: s('M12 3.7a8.3 8.3 0 1 0 0 16.6a8.3 8.3 0 0 0 0-16.6ZM12 7.6V12l3.2 2'),
   tune: s('M4 7.2h9M17 7.2h3M13 4.9v4.6M4 16.8h3M11 16.8h9M7 14.5v4.6'),

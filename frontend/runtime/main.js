@@ -132,6 +132,13 @@ if (config.surface === 'send') {
   import('../src/pages/send/index.js')
     .then(({ mountSend }) => mountSend(mountPoint))
     .catch((error) => reportBootFailure(mountPoint, error, bumpAttempt()));
+} else if (config.surface === 'play' || config.surface === 'game-screen') {
+  // Games (#355, backend api/games.py): a phone's controller, or Homeframe for
+  // TV's game page. Pages of their own, fetched only here (NFR-2).
+  const page = config.surface === 'play'
+    ? import('../src/pages/games/phone.js').then(({ mountPlay }) => mountPlay(mountPoint))
+    : import('../src/pages/games/tv.js').then(({ mountGameScreen }) => mountGameScreen(mountPoint));
+  page.catch((error) => reportBootFailure(mountPoint, error, bumpAttempt()));
 } else if (!dashboardId) {
   mountPoint.textContent = 'No dashboard specified.';
 } else {
