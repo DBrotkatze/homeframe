@@ -100,11 +100,21 @@ export function placeLooksUnset(place: HaPlace | null | undefined, browserZone?:
 
 const RANK: Record<Tone, number> = { alert: 0, warn: 1, idle: 2 };
 
-/** The window settings that name devices, in words; any other is the board's settings. */
-const GONE_WHERE = ['speakers', 'locks', 'climate', 'people', 'calendars', 'weather', 'morning', 'night', 'car', 'scenes', 'rooms'];
+/** Every window setting that names devices (pages/window.js and its parts), in words. */
+export const GONE_WHERE = [
+  'speakers', 'locks', 'climate', 'people', 'calendars', 'weather', 'morning', 'night', 'car', 'scenes', 'rooms',
+  'cameras', 'media', 'handheld', 'lines', 'phone', 'todo',
+];
 
-function goneWhere(gone: GoneDevice): string {
-  return t(`admin.home.goneDevice.where.${gone.place === 'setting' && GONE_WHERE.includes(gone.label) ? gone.label : 'other'}`);
+/** Where on the board: a window setting by its words; one without words yet, or
+ *  another widget, by its own name (#366), never just "Board settings". */
+export function goneWhere(gone: GoneDevice): string {
+  if (gone.place === 'setting' && GONE_WHERE.includes(gone.label)) return t(`admin.home.goneDevice.where.${gone.label}`);
+  const name = gone.label.replace(/[_-]+/g, ' ').trim();
+  if (!name) return t('admin.home.goneDevice.where.other');
+  return gone.place === 'widget'
+    ? t('admin.home.goneDevice.where.widget', { name })
+    : t('admin.home.goneDevice.where.setting', { name });
 }
 
 /** Everything worth somebody's attention, worst first. Pure, so it is tested on its own. */
