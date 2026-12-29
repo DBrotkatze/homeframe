@@ -64,9 +64,9 @@ On a person's phone face the pages are a row of buttons over the Quick tiles: Ho
 
 A board shared as a file carries its named pages: their names, pictures and which of the shared tiles each one shows. A tile the file leaves out leaves its page too. The person who imports it gets the pages on their own tiles.
 
-On a TV, the pages of its room's board are a row of buttons on the home screen, under its own buttons: press one with the remote and its tiles come up under the row, as the TV's quick controls do. A tile of one light, switch, fan, blind, lock, scene or reading is shown; a tile of several lights, a camera or a speaker is left out on the TV. The row goes back to Home a minute after a page was picked.
+On a TV, the pages of its room's board are a row of buttons on the home screen, under its own buttons: press one with the remote and its tiles come up under the row, as the TV's quick controls do. A tile of one light, switch, fan, blind, lock, scene or reading is shown; a tile of several lights, a camera or a speaker is left out on the TV. With the remote, the page names work like the TV's other tab rows: coming into the row puts the highlight on the page that's showing, Right past the last name goes on to that page's tiles, and Left from the tiles comes back to its name. **Back** on another page shows Home again with the highlight on its name; one more **Back** does what it always does on the home screen. The row goes back to Home a minute after a page was picked, once the highlight has left the row. A board with one page has no row, and the TV's home screen looks as it always has.
 
-The e-ink displays still show the board's tiles as one set.
+An e-ink display shows the pages one at a time, or stays on one of them: see [E-ink displays](eink-displays.md#named-pages).
 
 ## A tile's icon, from the screen
 

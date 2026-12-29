@@ -67,6 +67,12 @@ export interface EinkDisplay {
   large_text?: boolean;
   /** How often a long house list's page turns on its own, in minutes; 0 never. Absent on an old server. */
   page_minutes?: number;
+  /** The shortest Turn the page it may be set to, in minutes (#353): a turn is a full refresh. Absent on an old server. */
+  page_floor?: number;
+  /** The one named page of its board it shows (#353); null: every page in turn. Absent on an old server. */
+  named_page?: string | null;
+  /** Its board's named pages, for Show; none for a board of one page. Absent on an old server. */
+  board_pages?: { id: string; name: string }[];
   urgent?: EinkUrgentLog;
   mac: string | null;
   /** The code a waiting TRMNL shows. */
@@ -171,6 +177,8 @@ export const einkApi = {
     locale?: string;
     large_text?: boolean;
     page_minutes?: number;
+    /** One of its board's named pages; an empty string is every page in turn. */
+    named_page?: string;
     rotation?: 0 | 90 | 180 | 270;
     room_id?: string; board_id?: string; clear_room?: boolean; clear_board?: boolean;
   }) => request<{ display: EinkDisplay }>('PATCH', `/api/eink/displays/${encodeURIComponent(id)}`, body),

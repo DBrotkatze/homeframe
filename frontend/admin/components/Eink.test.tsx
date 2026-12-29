@@ -126,6 +126,56 @@ describe('Screens → E-ink', () => {
     expect(await screen.findByText(/Saved/)).toBeTruthy();
   });
 
+  it('keeps a display on one of its board\'s named pages, or shows them all in turn (#353)', async () => {
+    const pages = [{ id: 'home', name: 'Home' }, { id: 'kids', name: 'Kids' }];
+    mocks.einkDisplays.mockResolvedValue({ ...LISTING, displays: [display({ board_pages: pages, named_page: null })] });
+    render(<Eink dashboards={[]} />);
+    const hall = await screen.findByRole('listitem', { name: 'Hall' });
+    fireEvent.click(Array.from(hall.querySelectorAll('button')).find((b) => b.textContent === 'Settings')!);
+    const show = screen.getByLabelText('Show') as HTMLSelectElement;
+    expect(show.value).toBe('');
+    expect(Array.from(show.options).map((option) => option.text)).toEqual(['Every page, in turn', 'Only Home', 'Only Kids']);
+    expect(screen.getByText(/keep this display on one/)).toBeTruthy();
+    fireEvent.change(show, { target: { value: 'kids' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() => expect(mocks.patchEink).toHaveBeenCalled());
+    expect(mocks.patchEink.mock.calls[0]![1]).toMatchObject({ named_page: 'kids', page_minutes: 30 });
+  });
+
+  it('has no Show for a board of one page, and a page its board lost is every page in turn', async () => {
+    mocks.einkDisplays.mockResolvedValue({ ...LISTING, displays: [display({ named_page: 'kids', board_pages: [] })] });
+    const { unmount } = render(<Eink dashboards={[]} />);
+    let hall = await screen.findByRole('listitem', { name: 'Hall' });
+    fireEvent.click(Array.from(hall.querySelectorAll('button')).find((b) => b.textContent === 'Settings')!);
+    expect(screen.queryByLabelText('Show')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() => expect(mocks.patchEink).toHaveBeenCalled());
+    expect(mocks.patchEink.mock.calls[0]![1]).not.toHaveProperty('named_page');
+    unmount();
+    mocks.einkDisplays.mockResolvedValue({ ...LISTING, displays: [display({ named_page: 'garage',
+      board_pages: [{ id: 'home', name: 'Home' }, { id: 'kids', name: 'Kids' }] })] });
+    render(<Eink dashboards={[]} />);
+    hall = await screen.findByRole('listitem', { name: 'Hall' });
+    fireEvent.click(Array.from(hall.querySelectorAll('button')).find((b) => b.textContent === 'Settings')!);
+    expect((screen.getByLabelText('Show') as HTMLSelectElement).value).toBe('');
+  });
+
+  it('never offers a page turn faster than the panel can take (#353)', async () => {
+    mocks.einkDisplays.mockResolvedValue({ ...LISTING, displays: [display({ levels: 16, page_floor: 30, page_minutes: 15 })] });
+    render(<Eink dashboards={[]} />);
+    const hall = await screen.findByRole('listitem', { name: 'Hall' });
+    fireEvent.click(Array.from(hall.querySelectorAll('button')).find((b) => b.textContent === 'Settings')!);
+    const pages = screen.getByLabelText(/Turn the page/) as HTMLSelectElement;
+    // Kept from before the floor, it is shown and saved at the floor.
+    expect(pages.value).toBe('30');
+    expect(Array.from(pages.options).map((option) => option.text)).toEqual([
+      'Never on its own', 'Every 30 minutes', 'Every hour', 'Every 2 hours', 'Every 4 hours']);
+    expect(screen.getByText(/never more often than every 30 minutes/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() => expect(mocks.patchEink).toHaveBeenCalled());
+    expect(mocks.patchEink.mock.calls[0]![1]).toMatchObject({ page_minutes: 30 });
+  });
+
   it('refuses a note that is too long', async () => {
     render(<Eink dashboards={[]} />);
     const hall = await screen.findByRole('listitem', { name: 'Hall' });

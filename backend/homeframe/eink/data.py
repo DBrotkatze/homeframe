@@ -100,8 +100,8 @@ def _id_of(value: Any) -> str | None:
 
 
 def named_pages_for(ctx, board_id: str | None) -> list[dict[str, Any]]:
-    """The board's named pages (#305) as [{name, tiles}], or none: fewer than
-    two is the board as one set (panels/basic_face.py `named_pages_of`)."""
+    """The board's named pages (#305) as [{id, name, tiles}], or none: fewer
+    than two is the board as one set (panels/basic_face.py `named_pages_of`)."""
     if not board_id:
         return []
     board = ctx.dashboards.get_published(board_id)
@@ -109,7 +109,7 @@ def named_pages_for(ctx, board_id: str | None) -> list[dict[str, Any]]:
     pages = list(named.pages) if named is not None else []
     if len(pages) < 2:
         return []
-    return [{"name": page.name, "tiles": list(page.tiles)} for page in pages]
+    return [{"id": page.id, "name": page.name, "tiles": list(page.tiles)} for page in pages]
 
 
 def window_config(ctx, board_id: str | None) -> dict[str, Any] | None:
@@ -409,12 +409,20 @@ def states_from(
 def named_lists(
     states: dict, config: dict, pages: list[dict[str, Any]], locale: str = "en-US",
     now: datetime | None = None, sports: list[State] | None = None,
+    only: str | None = None,
 ) -> list[NamedList]:
     """A house list per named page (#305): each page's tiles; a tile no page
     names is on the first, as on the walls (core/named-pages.js). The first
     is home: the doors and locks are on it, and so is every line on another
     page that wants a look, so the home page never hides an open door. A page
-    with no line to draw (only cameras, say) is left out."""
+    with no line to draw (only cameras, say) is left out.
+
+    `only`: a display that shows one page (#353, `EinkDisplay.named_page`)
+    gets that page alone, under its name, with every line elsewhere that
+    wants a look (an open door) as home has them; even with nothing of its
+    own to draw, it is the page asked for. A page the board no longer has:
+    every page, as without."""
+    at_only = next((at for at, page in enumerate(pages) if only and page.get("id") == only), None)
     keyed = tile_lines(states, config, locale, now, sports)
     claimed = {key for page in pages for key in page["tiles"]}
     lists: list[list[State]] = [[] for _ in pages]
@@ -422,9 +430,17 @@ def named_lists(
         for at, page in enumerate(pages):
             if key in page["tiles"] or (at == 0 and key not in claimed):
                 lists[at].extend(lines)
-    home = doors_from(states, config.get("locks"), locale) + lists[0]
+    doors = doors_from(states, config.get("locks"), locale)
+    if at_only is not None and at_only > 0:
+        own = list(lists[at_only])
+        own += [line for other in [doors, *lists[:at_only], *lists[at_only + 1:]]
+                for line in other if line.attention and line not in own]
+        return [NamedList(pages[at_only]["name"], _attention_first(own))]
+    home = doors + lists[0]
     home += [line for other in lists[1:] for line in other
              if line.attention and line not in home]
+    if at_only == 0:
+        return [NamedList(pages[0]["name"], _attention_first(home))]
     out = [NamedList(pages[0]["name"], _attention_first(home))]
     out += [NamedList(page["name"], _attention_first(lines))
             for page, lines in zip(pages[1:], lists[1:], strict=True) if lines]
@@ -743,7 +759,8 @@ async def gather(ctx, display: EinkDisplay, now: datetime | None = None, *,
     states, got_forecast = in_screen_units(states, weather_id, got_forecast, appearance, locale)
     teams = await sports_for(ctx, config, now, hour12, locale)
     pages = named_pages_for(ctx, board_id)
-    named = named_lists(states, config, pages, locale, now, teams) if pages else []
+    named = (named_lists(states, config, pages, locale, now, teams, only=display.named_page)
+             if pages else [])
 
     face = Face(
         title=title,
