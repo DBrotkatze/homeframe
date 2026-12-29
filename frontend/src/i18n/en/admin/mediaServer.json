@@ -1,7 +1,7 @@
 {
   "admin.mediaServer.hint": "Optional. {name}'s rows on the TVs (New, Continue watching, Next up, Favorites), {name} in the TV's search, Watch on TV, and the seasonal rows when Plex is not set up. Saving asks {name} for its name.",
   "admin.mediaServer.addressHint": "Where {name}'s web page opens. The TVs never reach it: their posters come through Homeframe.",
-  "admin.mediaServer.keyHint.jellyfin": "In Jellyfin: Dashboard → API Keys → New API key. Kept encrypted on this server; the TVs never see it.",
+  "admin.mediaServer.keyHint.jellyfin": "In Jellyfin's administration settings: API Keys → add a key. Kept encrypted on this server; the TVs never see it.",
   "admin.mediaServer.keyHint.emby": "In Emby: Settings → Advanced → API Keys → New API Key. Kept encrypted on this server; the TVs never see it.",
   "admin.mediaServer.user": "User (optional)",
   "admin.mediaServer.userHint": "Whose Continue watching, Next up and Favorites the TVs show, by the name you sign in to it with. Empty: its first administrator.",

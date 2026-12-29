@@ -91,7 +91,7 @@ function MediaServerForm({ kind }: { kind: MediaServerKind }) {
     >
       <div className="hda-fields hda-fields--pair">
         <Field label={t('admin.connections.form.address')} hint={t('admin.mediaServer.addressHint', { name })}>
-          <Input mono value={baseUrl} placeholder={`http://${kind}.local:8096`} autoComplete="off"
+          <Input mono value={baseUrl} placeholder="http://host:8096" autoComplete="off"
             onChange={(event) => setBaseUrl(event.target.value)} />
         </Field>
         <Field label={t('admin.connections.form.apiKey')}
