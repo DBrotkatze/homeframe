@@ -274,8 +274,12 @@ export function RoutineForm({ initial, people, isNew, saving, onSave, onCancel }
   );
 }
 
+/** The kinds of time a reward can add (backend allowance/model.py KINDS that are counted). */
+const GRANT_KINDS = ['tv', 'console'] as const;
+
 export function RewardForm({ initial, people, isNew, saving, onSave, onCancel }: FormProps<Reward>) {
   const [draft, setDraft] = useState(initial);
+  const [grantKind, setGrantKind] = useState<string>(initial.grants?.kind ?? 'tv');
   const ok = Boolean(draft.name.trim()) && draft.cost >= 1;
   const toggle = (id: string) => setDraft({
     ...draft, people: draft.people.includes(id) ? draft.people.filter((p) => p !== id) : [...draft.people, id],
@@ -286,13 +290,24 @@ export function RewardForm({ initial, people, isNew, saving, onSave, onCancel }:
         <Field label="Reward"><Input value={draft.name} placeholder="Pick the film" maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
         <PointsField label="Costs" min={1} value={draft.cost} onChange={(cost) => setDraft({ ...draft, cost })} />
       </div>
-      <Field label={t('admin.chores.reward.grants')} hint={t('admin.chores.reward.grants.hint')}>
-        <Input type="number" inputMode="numeric" min={0} max={600} value={draft.grants?.minutes ?? 0}
-          onChange={(e) => {
-            const minutes = Math.max(0, Math.min(600, Math.round(Number(e.target.value) || 0)));
-            setDraft({ ...draft, grants: minutes ? { kind: 'tv', minutes } : null });
-          }} />
-      </Field>
+      <div className={FIELD_FLOW}>
+        <Field label={t('admin.chores.reward.grants')} hint={t('admin.chores.reward.grants.hint')}>
+          <Input type="number" inputMode="numeric" min={0} max={600} value={draft.grants?.minutes ?? 0}
+            onChange={(e) => {
+              const minutes = Math.max(0, Math.min(600, Math.round(Number(e.target.value) || 0)));
+              setDraft({ ...draft, grants: minutes ? { kind: grantKind, minutes } : null });
+            }} />
+        </Field>
+        <Field label={t('admin.chores.reward.grants.kind')}>
+          <Select value={grantKind} onChange={(e) => {
+            const kind = e.target.value;
+            setGrantKind(kind);
+            if (draft.grants) setDraft({ ...draft, grants: { ...draft.grants, kind } });
+          }}>
+            {GRANT_KINDS.map((kind) => <option key={kind} value={kind}>{t(`admin.chores.reward.kind.${kind}`)}</option>)}
+          </Select>
+        </Field>
+      </div>
       <Field label="Who can spend on it" as="div" hint="Nobody ticked is everybody.">
         <div className="flex flex-wrap gap-sm">
           {people.map((p) => <Check key={p.id} label={p.name} checked={draft.people.includes(p.id)} onChange={() => toggle(p.id)} />)}

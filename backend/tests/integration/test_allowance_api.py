@@ -97,3 +97,66 @@ def test_a_reward_bought_on_a_wall_adds_tv_time_to_the_chart(admin_client, ctx, 
         robin = next(p for p in spent.json()["people"] if p["id"] == kid)
         assert robin["allowances"]["tv"]["allowed"] == 60
         assert robin["allowances"]["tv"]["left"] == 60
+
+
+# --- consoles (#341) ------------------------------------------------------------
+
+
+def ps5(kid: str, **kw) -> dict:
+    return {"id": "ps5", "name": "PS5", "entity_id": "media_player.ps5", "room": "den",
+            "player": kid, **kw}
+
+
+def test_the_admin_sets_up_a_console_and_its_minutes(admin_client, kid) -> None:
+    put = admin_client.put(f"/api/allowance/rules/{kid}/console",
+                           json={**rule(kid), "kind": "console", "daily_minutes": 40})
+    assert put.status_code == 200, put.text
+    saved = admin_client.put("/api/allowance/consoles", json={"consoles": [ps5(
+        kid, entity_id="sensor.ps5_plug_power", watts=35, action="turn_off",
+        action_entity="switch.ps5_plug")]})
+    assert saved.status_code == 200, saved.text
+    got = admin_client.get("/api/allowance").json()
+    assert got["consoles"]["consoles"][0]["action_entity"] == "switch.ps5_plug"
+    assert got["consoles"]["now"] == [{"id": "ps5", "name": "PS5", "on": False, "player": kid,
+                                       "player_name": "Robin"}]
+    assert got["today"][kid]["console"]["left"] == 40
+    # A plug to turn off must be a switch or a player; a default player must be somebody.
+    assert admin_client.put("/api/allowance/consoles", json={"consoles": [ps5(
+        kid, action="turn_off", action_entity="light.den")]}).status_code == 422
+    assert admin_client.put("/api/allowance/consoles", json={"consoles": [ps5(
+        "local_nobody")]}).status_code == 422
+
+
+def test_a_reward_can_add_console_minutes(admin_client, kid) -> None:
+    reward = admin_client.put("/api/chores/setup/rewards/play20", json={
+        "id": "play20", "name": "20 min on the PS5", "cost": 5,
+        "grants": {"kind": "console", "minutes": 20}})
+    assert reward.status_code == 200, reward.text
+
+
+def test_the_chart_switches_who_is_playing(admin_client, ctx, kid) -> None:
+    ctx.users.set_pin(ctx.users.get("admin"), PIN)
+    admin_client.put("/api/allowance/consoles", json={"consoles": [ps5(kid)]})
+    admin_client.post("/api/panels", json={"id": "kitchen", "name": "Kitchen"})
+    token = admin_client.post("/api/panels/kitchen/token").json()["token"]
+    other = admin_client.post("/api/chores/profiles", json={"name": "Sam"}).json()["id"]
+    from homeframe.models.person import Person
+
+    ctx.people.save(Person(id="local_alex", entity_id="", display_name="Alex", kid=False))
+    with without_session(admin_client) as raw:
+        raw.cookies.set(CSRF_COOKIE_NAME, CSRF)
+        headers = {"X-Panel-Token": token, CSRF_HEADER_NAME: CSRF}
+        assert raw.get("/api/chores/today", headers=headers).json()["consoles"][0]["player"] == kid
+        # A kid takes it with a tap.
+        sam = raw.post("/api/chores/consoles/ps5/player", json={"person": other}, headers=headers)
+        assert sam.status_code == 200, sam.text
+        assert sam.json()["consoles"][0]["player_name"] == "Sam"
+        # A grown-up needs their PIN on a wall.
+        admin = "local_alex"
+        assert raw.post("/api/chores/consoles/ps5/player", json={"person": admin},
+                        headers=headers).status_code == 403
+        took = raw.post("/api/chores/consoles/ps5/player", json={"person": admin, "pin": PIN},
+                        headers=headers)
+        assert took.status_code == 200, took.text
+        assert raw.post("/api/chores/consoles/nope/player", json={"person": other},
+                        headers=headers).status_code == 404

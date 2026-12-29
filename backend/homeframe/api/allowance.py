@@ -20,6 +20,8 @@ from homeframe.allowance.service import AllowanceError, allowance_of
 from homeframe.auth.deps import get_context, require_admin
 from homeframe.auth.users import User
 from homeframe.chores.household import household
+from homeframe.consoles.model import ConsoleSetup
+from homeframe.consoles.service import console_time_of
 from homeframe.core.context import AppContext
 from homeframe.tv import kid_time
 from homeframe.tv.kid_time import TvTimeSetup
@@ -55,7 +57,15 @@ def get_allowance(ctx: AppContext = Depends(get_context),
         "today": {m.id: ledger.summary(m.id) for m in people
                   if any(a.person == m.id for a in setup.allowances)},
         "tv": _tv_time(ctx).setup().model_dump(mode="json"),
+        # The consoles counted against console minutes (#341, consoles/), each
+        # with whether it is on and who is playing it now.
+        "consoles": _consoles(ctx),
     }
+
+
+def _consoles(ctx: AppContext) -> dict:
+    service = console_time_of(ctx)
+    return {**service.setup().model_dump(mode="json"), "now": service.chart()}
 
 
 @router.put("/rules/{person}/{kind}")
@@ -137,3 +147,20 @@ def put_tv(setup: TvTimeSetup, request: Request, ctx: AppContext = Depends(get_c
     ctx.audit.record(actor=admin.id, action="allowance.tv", target="tv",
                      detail={"tvs": saved.tvs}, request=request)
     return saved.model_dump(mode="json")
+
+
+@router.put("/consoles")
+async def put_consoles(setup: ConsoleSetup, request: Request,
+                       ctx: AppContext = Depends(get_context),
+                       admin: User = Depends(require_admin)) -> dict:
+    """The consoles (#341): what says each is on, its room and default player,
+    and what happens when the time is up. Async: the console service is the
+    event loop's (consoles/service.py)."""
+    for console in setup.consoles:
+        if console.player:
+            _known(ctx, console.player)
+    saved = console_time_of(ctx).save(setup)
+    ctx.audit.record(actor=admin.id, action="allowance.consoles", target="consoles",
+                     detail={"consoles": [c.model_dump(mode="json") for c in saved.consoles]},
+                     request=request)
+    return _consoles(ctx)

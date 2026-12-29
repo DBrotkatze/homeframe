@@ -29,6 +29,8 @@ export const choresIo = {
     postJson(`/api/chores/routines/${encodeURIComponent(routineId)}/check`, pin ? { pin } : {}),
   swap: (choreId, person, pin = null) =>
     postJson(`/api/chores/${encodeURIComponent(choreId)}/swap`, { person, ...(pin ? { pin } : {}) }),
+  player: (consoleId, person, pin = null) =>
+    postJson(`/api/chores/consoles/${encodeURIComponent(consoleId)}/player`, { person, ...(pin ? { pin } : {}) }),
 };
 
 /** "by 6:00 PM", "after 3:00 PM", "3:00–6:00 PM", or nothing. */

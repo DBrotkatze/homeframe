@@ -5,8 +5,9 @@
  * watching?" and how early the heads-up comes. A reward can add minutes
  * (the reward form's "Adds TV time"); a grown-up's PIN on the TV adds more.
  *
- * The minutes are the shared allowance ledger's (backend allowance/): TV is
- * the only kind so far; console (#341) and internet (#345) join it later.
+ * The minutes are the shared allowance ledger's (backend allowance/): TV, and
+ * console time (#341, ./Consoles.tsx: the consoles and each kid's minutes on
+ * them); internet (#345) joins it later.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -15,6 +16,7 @@ import { ApiError } from '../../api';
 import { allowanceApi, type Allowance, type AllowanceSetup, type KidApps, type TvTime } from '../../api/allowance';
 import { tvHub, type TvInfo } from '../../tvhub';
 import { RowMenu } from '../RowMenu';
+import { Consoles } from './Consoles';
 import { Section } from '../Shell';
 import { Button, Check, EmptyState, Field, FIELD_FLOW, Input, RowForm, Select, Status, Table } from '../ui/ad';
 import { isolate } from '../../../src/core/format.js';
@@ -49,10 +51,13 @@ function minutesFrom(value: string): number | null {
   return Number.isFinite(n) ? Math.max(0, Math.min(1440, n)) : null;
 }
 
-function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel }: {
+/** A kid's daily minutes of one kind. TV's has their apps too; a console's has none. */
+export function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel, kind = KIND }: {
   initial: Allowance; isNew: boolean; kids: { id: string; name: string }[]; apps: App[]; kidApps: KidApps;
-  onSave: (rule: Allowance, apps: KidApps) => void; onCancel: () => void;
+  onSave: (rule: Allowance, apps: KidApps) => void; onCancel: () => void; kind?: string;
 }) {
+  const tvKind = kind === KIND;
+  const words = (key: string) => (tvKind ? `admin.chores.screen.${key}` : `admin.chores.screen.console.${key}`);
   const [draft, setDraft] = useState(initial);
   const [daily, setDaily] = useState(String(initial.daily_minutes));
   const [weekend, setWeekend] = useState(initial.weekend_minutes === null ? '' : String(initial.weekend_minutes));
@@ -66,8 +71,8 @@ function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel }: {
   });
   const markOf = (pkg: string) => (chosen.blocked.includes(pkg) ? 'blocked' : chosen.free.includes(pkg) ? 'free' : 'counts');
   return (
-    <RowForm reveal title={isNew ? t('admin.chores.screen.form.new') : t('admin.chores.screen.form', { name })}
-      hint={t('admin.chores.screen.form.hint')}>
+    <RowForm reveal title={isNew ? t(words('form.new')) : t(words('form'), { name })}
+      hint={t(words('form.hint'))}>
       <div className={FIELD_FLOW}>
         {isNew && (
           <Field label={t('admin.chores.screen.person')}>
@@ -76,7 +81,7 @@ function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel }: {
             </Select>
           </Field>
         )}
-        <Field label={t('admin.chores.screen.daily')} hint={t('admin.chores.screen.daily.hint')}
+        <Field label={t(words('daily'))} hint={t('admin.chores.screen.daily.hint')}
           error={dailyMinutes === null ? t('admin.chores.screen.minutes.bad') : undefined}>
           <Input type="number" inputMode="numeric" min={0} max={1440} value={daily} onChange={(event) => setDaily(event.target.value)} />
         </Field>
@@ -84,11 +89,11 @@ function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel }: {
           <Input type="number" inputMode="numeric" min={0} max={1440} value={weekend} onChange={(event) => setWeekend(event.target.value)} />
         </Field>
       </div>
-      <Field as="div" label={t('admin.chores.screen.choresFirst')} hint={t('admin.chores.screen.choresFirst.hint')}>
-        <Check label={t('admin.chores.screen.choresFirst.on')} checked={draft.chores_first}
+      <Field as="div" label={t('admin.chores.screen.choresFirst')} hint={t(words('choresFirst.hint'))}>
+        <Check label={t(words('choresFirst.on'))} checked={draft.chores_first}
           onChange={(event) => setDraft({ ...draft, chores_first: event.target.checked })} />
       </Field>
-      <Field as="div" label={t('admin.chores.screen.apps')} hint={apps.length ? t('admin.chores.screen.apps.hint') : t('admin.chores.screen.apps.none')}>
+      {tvKind && <Field as="div" label={t('admin.chores.screen.apps')} hint={apps.length ? t('admin.chores.screen.apps.hint') : t('admin.chores.screen.apps.none')}>
         {apps.length > 0 && (
           <Table>
             <thead><tr><th scope="col">{t('admin.chores.screen.apps.col')}</th><th scope="col">{t('admin.chores.screen.apps.mark')}</th></tr></thead>
@@ -109,10 +114,10 @@ function RuleForm({ initial, isNew, kids, apps, kidApps, onSave, onCancel }: {
             </tbody>
           </Table>
         )}
-      </Field>
+      </Field>}
       <div className="flex flex-wrap gap-xs">
         <Button variant="primary" disabled={!ok}
-          onClick={() => onSave({ ...draft, kind: KIND, daily_minutes: dailyMinutes ?? 0, weekend_minutes: minutesFrom(weekend) }, chosen)}>
+          onClick={() => onSave({ ...draft, kind, daily_minutes: dailyMinutes ?? 0, weekend_minutes: minutesFrom(weekend) }, chosen)}>
           {t('admin.chores.house.action.save')}
         </Button>
         <Button variant="quiet" onClick={onCancel}>{t('admin.chores.house.action.cancel')}</Button>
@@ -154,15 +159,17 @@ export function ScreenTime({ version }: { version: number }) {
   const without = kids.filter((k) => !rules.some((r) => r.person === k.id));
   const tv: TvTime = setup.tv;
 
-  async function run(action: () => Promise<unknown>, message: string) {
+  async function run(action: () => Promise<unknown>, message: string): Promise<boolean> {
     setStatus({ tone: 'busy', message: t('admin.chores.screen.saving') });
     try {
       await action();
       setEditing(null);
       setStatus({ tone: 'ok', message });
       await read();
+      return true;
     } catch (error) {
       setStatus({ tone: 'error', message: (error as ApiError).message });
+      return false;
     }
   }
 
@@ -238,6 +245,7 @@ export function ScreenTime({ version }: { version: number }) {
           {t('admin.chores.house.action.save')}
         </Button>
       </div>
+      {kids.length > 0 && <Consoles setup={setup} kids={kids} nameOf={nameOf} run={run} />}
       <Status status={status} />
     </Section>
   );

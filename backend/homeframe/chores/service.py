@@ -775,7 +775,21 @@ class ChoreService:
         if setup.pick_goals or any("goal" in person for person in people):
             # The chart offers "Choose a goal" only in a house that uses goals.
             view["pick_goals"] = True
+        consoles = self._consoles()
+        if consoles:
+            # Who is playing each console (#341): the chart switches it.
+            view["consoles"] = consoles
         return view
+
+    def _consoles(self) -> list[dict[str, Any]]:
+        """The consoles counted against console time (consoles/), as the chart shows them."""
+        try:
+            from homeframe.consoles.service import console_time_of
+
+            return console_time_of(self._ctx).chart()
+        except Exception as exc:  # noqa: BLE001 - the chart shows without it
+            log.warning("chores_consoles_unread", error=str(exc))
+            return []
 
     def _allowances(self, setup: ChoreSetup, days: dict[str, Any], now: datetime,
                     person_id: str) -> dict[str, dict[str, Any]]:

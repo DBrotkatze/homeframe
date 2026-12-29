@@ -1014,5 +1014,12 @@
   "chores.screen.left": "{what} · {count, plural, zero {تبقى # دقيقة} one {تبقى دقيقة واحدة} two {تبقى دقيقتان} few {تبقى # دقائق} many {تبقى # دقيقة} other {تبقى # دقيقة}}",
   "chores.screen.up": "{what} · انتهى لهذا اليوم",
   "chores.screen.after": "{what} · بعد المهام",
-  "chores.screen.line": "{what} اليوم: استُخدم {used} من {allowed} دقيقة"
+  "chores.screen.line": "{what} اليوم: استُخدم {used} من {allowed} دقيقة",
+  "chores.console.title": "من يلعب؟",
+  "chores.console.playing": "{console}: يلعب {name}",
+  "chores.console.nobody": "{console}: لم يُختر أحد",
+  "chores.console.me": "{name} على {console}",
+  "chores.console.pin": "{name} على {console}: رمز PIN لشخص بالغ",
+  "chores.console.do": "تبديل",
+  "chores.console.done": "{name} على {console} الآن"
 }

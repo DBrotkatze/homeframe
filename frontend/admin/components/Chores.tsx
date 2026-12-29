@@ -454,7 +454,7 @@ export function Chores() {
             <tbody>
               {setup.rewards.map((r: Reward) => (
                 <tr key={r.id}>
-                  <td><span className="hda-table__name" dir="auto">{r.name}</span> {paused(r.active)}{r.grants ? ` · ${t('admin.chores.reward.grantsTv', { count: r.grants.minutes })}` : ''}</td>
+                  <td><span className="hda-table__name" dir="auto">{r.name}</span> {paused(r.active)}{r.grants ? ` · ${t(r.grants.kind === 'console' ? 'admin.chores.reward.grantsConsole' : 'admin.chores.reward.grantsTv', { count: r.grants.minutes })}` : ''}</td>
                   <td className="hda-num">{r.cost}</td>
                   <td>{r.people.length ? r.people.map((id) => isolate(nameOf(id))).join(', ') : t('admin.chores.reward.anybody')}</td>
                   <td>{menu('rewards', r)}</td>
