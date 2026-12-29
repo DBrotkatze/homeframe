@@ -50,3 +50,18 @@ def test_nothing_without_signing_in(admin_client: AdminClient) -> None:
         assert admin_client.raw.get("/api/leave/here").status_code in (401, 403)
     finally:
         admin_client.raw.cookies.update(cookies)
+
+
+def test_the_admin_says_who_a_shared_calendar_is_for(admin_client: AdminClient) -> None:
+    """Saved with the house's appearance (#365), and refused when it names no calendar."""
+    current = admin_client.get("/api/appearance").json()
+    assert current["calendar_goers"] == {}
+    goers = {"calendar.house": {"who": "people", "people": ["person.sam"]}}
+    saved = admin_client.put("/api/appearance", json={**current, "calendar_goers": goers})
+    assert saved.status_code == 200, saved.text
+    assert admin_client.get("/api/appearance").json()["calendar_goers"] == goers
+    current = admin_client.get("/api/appearance").json()
+    bad = admin_client.put("/api/appearance", json={
+        **current, "calendar_goers": {"sensor.house": {"who": "everyone", "people": []}},
+    })
+    assert bad.status_code == 422

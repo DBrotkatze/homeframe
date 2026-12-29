@@ -67,5 +67,13 @@
   "admin.home.goneDevice.where.car": "السيارة",
   "admin.home.goneDevice.where.scenes": "المشاهد",
   "admin.home.goneDevice.where.rooms": "قائمة الغرف",
+  "admin.home.goneDevice.where.cameras": "الكاميرات",
+  "admin.home.goneDevice.where.media": "الوسائط",
+  "admin.home.goneDevice.where.handheld": "العرض باليد",
+  "admin.home.goneDevice.where.lines": "أسطر إضافية",
+  "admin.home.goneDevice.where.phone": "عرض الهاتف",
+  "admin.home.goneDevice.where.todo": "قائمة التسوق",
+  "admin.home.goneDevice.where.setting": "إعداد اللوحة «{name}»",
+  "admin.home.goneDevice.where.widget": "الأداة «{name}»",
   "admin.home.goneDevice.where.other": "إعدادات اللوحة"
 }

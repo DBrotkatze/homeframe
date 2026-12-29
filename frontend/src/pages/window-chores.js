@@ -76,9 +76,10 @@ import { t } from '../core/i18n.js';
 import { petMeal } from '../core/pets.js';
 import sheetUrl from './window-chores.css?url';
 import { lazySheet } from '../core/lazy.js';
-import { choreLine, choresIo, clock, windowWords } from './window-chores-io.js';
+import { SCREEN_KINDS, choreLine, choresIo, clock, countingLines, screenWords, windowWords } from './window-chores-io.js';
 
-export { choresIo, choreLine, turnWords, windowWords } from './window-chores-io.js';
+// screenWords and countingLines live in the start-up module: a phone face shows them too.
+export { choresIo, choreLine, countingLines, screenWords, turnWords, windowWords } from './window-chores-io.js';
 
 /** The chart's stylesheet (window-chores.css), linked once: the chart and the inbox's rows wait for it. */
 export const styles = () => lazySheet(sheetUrl);
@@ -129,27 +130,29 @@ export function unlockWords(unlock) {
   return t('chores.unlock.locked', { name: unlock.name });
 }
 
-/** A kid's screen time under their face (#344): "TV · 25 min left", "TV · after
- *  chores", "TV · done for today". One line a kind they have. */
-export function screenWords(allowances = {}) {
-  return Object.entries(allowances).map(([kind, a]) => {
-    const what = t(`chores.screen.kind.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
-    if (!a.gate_open) return t('chores.screen.after', { what });
-    if (!a.open) return t('chores.screen.up', { what });
-    return t('chores.screen.left', { what, count: a.left });
+/** The chart's longer line: "TV time today: 35 of 60 min used", and with a bedtime (#367)
+ *  still to come, "Console time stops at 8:00 PM (bedtime)". */
+export function screenLines(allowances = {}) {
+  return Object.entries(allowances).flatMap(([kind, a]) => {
+    const what = t(`chores.screen.time.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
+    const line = t('chores.screen.line', { what, used: Math.min(a.used, a.allowed), allowed: a.allowed });
+    if (!a.bedtime || a.bedtime_up) return [line];
+    // When it ends: bedtime, or later when a grown-up added minutes after it.
+    const ends = a.ends_at ? new Date(a.ends_at) : null;
+    const [h, m] = a.bedtime.split(':').map(Number);
+    const at = ends && !Number.isNaN(ends.getTime()) ? ends : new Date(2000, 0, 1, h, m);
+    return [line, t('chores.screen.until', { what, time: formatTime(at) })];
   });
 }
 
-/** The chart's longer line: "TV time today: 35 of 60 min used". */
-export function screenLines(allowances = {}) {
-  return Object.entries(allowances).map(([kind, a]) => t('chores.screen.line', {
-    what: t(`chores.screen.time.${SCREEN_KINDS.has(kind) ? kind : 'other'}`),
-    used: Math.min(a.used, a.allowed), allowed: a.allowed,
-  }));
+/** What a grown-up adds from the chart in one go (#364): "TV · +15 min". */
+export const MORE_MINUTES = 15;
+
+/** The words for one kind of screen time: short ("TV") or long ("TV time"). */
+export function screenKind(kind, long = false) {
+  return t(`chores.screen.${long ? 'time' : 'kind'}.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
 }
 
-/** The kinds of screen time the chart has words for (backend allowance/model.py KINDS). */
-const SCREEN_KINDS = new Set(['tv', 'console', 'internet']);
 
 /** "3 more to go", or that the goal is reached and waits for a grown-up. */
 export function goalWords(goal) {
@@ -268,7 +271,7 @@ export function drawTick(row, done) {
 export function choresSheet(io = choresIo, { say = () => {} } = {}) {
   let view = null;
   let chosen = null;
-  let asking = null; // { reward | trade | swap | check | player, person, digits } while the PIN pad is open
+  let asking = null; // { reward | trade | swap | check | player | more, person, digits } while the PIN pad is open
   let swapping = null; // { chore } while who takes the turn is being picked
   let trading = null; // { person, digits } while the points to trade are being chosen
   let armedPet = null; // the pet whose second "fed" tap is being waited for
@@ -687,7 +690,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
   /** On a wall: a grown-up's PIN, typed here, checked by the server. For a
    *  reward, or for points traded for money. */
   function pinPad() {
-    const { reward, trade, swap, check, player, person } = asking;
+    const { reward, trade, swap, check, player, more, person } = asking;
     const shown = el('div', { class: 'hd-chores__pin-dots', attrs: { 'aria-live': 'polite' }, text: '•'.repeat(asking.digits.length) || ' ' });
     const press = (key) => {
       if (key === 'back') asking.digits = asking.digits.slice(0, -1);
@@ -699,9 +702,10 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       if (pin.length < 4) return say('A PIN is at least four digits');
       const pad = root.querySelector('.hd-chores__pin');
       pad?.classList.add('is-pending');
-      const call = player ? io.player(player.id, person.id, pin) : check ? io.check(check.id, pin) : swap ? io.swap(swap.chore.id, swap.to.id, pin)
+      const call = more ? io.more(person.id, more, pin, MORE_MINUTES) : player ? io.player(player.id, person.id, pin) : check ? io.check(check.id, pin) : swap ? io.swap(swap.chore.id, swap.to.id, pin)
         : trade ? io.trade(person.id, trade, pin) : io.redeem(reward.id, person.id, pin);
       call.then((next) => {
+        if (more) return added(next, more, person);
         if (player) return playing(next, player, person);
         if (check) {
           asking = null;
@@ -717,20 +721,21 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       }, (error) => {
         if (gone) return;
         // A wrong PIN keeps the pad, emptied; anything else closes it.
-        asking = error?.code === 'pin_wrong' ? { reward, trade, swap, check, player, person, digits: '' } : null;
+        asking = error?.code === 'pin_wrong' ? { reward, trade, swap, check, player, more, person, digits: '' } : null;
         say(error?.message && error.status < 500 ? error.message : t('chores.failed'));
         draw();
       });
     };
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'].map((key) => {
       if (key === 'back') return chip(null, () => press('back'), { iconName: 'backspace', label: 'Delete' });
-      if (key === 'ok') return chip(player ? t('chores.console.do') : check ? t('chores.homework.do') : swap ? t('chores.swap.do') : trade ? t('chores.trade.do') : 'Spend', send, { solid: true });
+      if (key === 'ok') return chip(more ? t('chores.screen.moreDo') : player ? t('chores.console.do') : check ? t('chores.homework.do') : swap ? t('chores.swap.do') : trade ? t('chores.trade.do') : 'Spend', send, { solid: true });
       return chip(key, () => press(key));
     });
     return el('div', {
       class: 'hd-chores__pin',
       children: [
-        label(player ? t('chores.console.pin', { name: isolate(person.name), console: isolate(player.name) })
+        label(more ? t('chores.screen.morePin', { count: MORE_MINUTES, what: screenKind(more, true), name: isolate(person.name) })
+          : player ? t('chores.console.pin', { name: isolate(person.name), console: isolate(player.name) })
           : check ? t('chores.homework.pin', { name: isolate(check.name), person: isolate(person?.name ?? '') })
           : swap ? t('chores.swap.pin', swapWords(swap, person))
           : trade ? t('chores.trade.pin', tradeWords(person, trade)) : `${isolate(reward.name)} for ${isolate(person.name)} — a grown-up's PIN`),
@@ -739,6 +744,36 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
         chips([chip('Cancel', () => { asking = null; draw(); })]),
       ],
     });
+  }
+
+  /** Minutes of `kind` added for `person`: the chart again and a line that says so. */
+  function added(next, kind, person) {
+    asking = null;
+    take(next);
+    if (!gone) say(t('chores.screen.added', { count: MORE_MINUTES, what: screenKind(kind, true), name: isolate(person.name) }));
+  }
+
+  /** "TV · +15 min", a kind each, for a grown-up (#364): a tap on their own phone, their PIN on a
+   *  wall. Never on a kid's own phone. */
+  function moreChips(person) {
+    const kinds = Object.keys(person.allowances ?? {});
+    if (view.kid_here || !kinds.length) return null;
+    return chips(kinds.map((kind) => {
+      const node = chip(t('chores.screen.more', { what: screenKind(kind), count: MORE_MINUTES }), () => {
+        if (!view.adult_here) {
+          asking = { more: kind, person, digits: '' };
+          return draw();
+        }
+        node.classList.add('is-pending');
+        io.more(person.id, kind, null, MORE_MINUTES).then((next) => added(next, kind, person), (error) => {
+          if (gone) return;
+          node.classList.remove('is-pending');
+          say(error?.message && error.status < 500 ? error.message : t('chores.notSaved'));
+        });
+        return undefined;
+      });
+      return node;
+    }));
   }
 
   /** A console (`box`) now played by `person`: the chart again and a line that says so. */
@@ -857,6 +892,8 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       streakNote(person.streak) ? el('p', { class: 'hd-chores__streak-note', text: streakNote(person.streak) }) : null,
       walletLine(person),
       ...screenLines(person.allowances).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
+      ...countingLines(view, person.id).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
+      moreChips(person),
       goalBlock(person),
       chores ? label('Today') : null,
       chores,

@@ -223,3 +223,52 @@ def test_a_grown_up_opens_the_gate_for_today_only(house) -> None:
 def test_nothing_to_do_is_an_open_gate(house) -> None:
     house.ledger.save_rule(tv(60, chores_first=True))
     assert house.ledger.state(ROBIN, "tv")["gate_open"] is True
+
+
+# --- bedtime (#367) -----------------------------------------------------------------
+
+
+def test_bedtime_ends_the_day_whatever_is_left(house) -> None:
+    house.ledger.save_rule(tv(120, bedtime="16:30"))
+    state = house.ledger.state(ROBIN, "tv")
+    # Two hours a day, but bedtime is half an hour away: that is what is left.
+    assert (state["left_s"], state["left"], state["open"]) == (1800, 30, True)
+    assert (state["bedtime"], state["bedtime_up"]) == ("16:30", False)
+    assert state["ends_at"].startswith("2026-11-04T16:30")
+    house.clock.at = house.clock.at.replace(minute=30)
+    state = house.ledger.state(ROBIN, "tv")
+    assert (state["left_s"], state["open"], state["bedtime_up"]) == (0, False, True)
+    # A new day starts open again.
+    house.clock.at += timedelta(hours=10)
+    assert house.ledger.state(ROBIN, "tv")["open"] is True
+
+
+def test_a_grown_ups_minutes_after_bedtime_run_past_it(house) -> None:
+    house.ledger.save_rule(tv(120, bedtime="16:30"))
+    # Before the heads-up, more minutes add to the day; bedtime still ends it.
+    house.ledger.grant(ROBIN, "tv", 15, source="override", by="panel:hall", approved_by="alex")
+    assert house.ledger.state(ROBIN, "tv")["left_s"] == 1800
+    # In the heads-up (5 min before), or after bedtime, they move bedtime later.
+    house.clock.at = house.clock.at.replace(minute=27)
+    house.ledger.grant(ROBIN, "tv", 15, source="override", by="panel:hall", approved_by="alex")
+    state = house.ledger.state(ROBIN, "tv")
+    assert state["ends_at"].startswith("2026-11-04T16:45")
+    assert state["left_s"] == 18 * 60
+    house.clock.at = house.clock.at.replace(minute=50)
+    assert house.ledger.state(ROBIN, "tv")["bedtime_up"] is True
+    house.ledger.grant(ROBIN, "tv", 10, source="override", by="tv:den", approved_by="alex")
+    state = house.ledger.state(ROBIN, "tv")
+    assert (state["left_s"], state["open"]) == (600, True)
+    # A reward spent after bedtime doesn't: only a grown-up's word does.
+    house.clock.at = house.clock.at.replace(hour=17, minute=10)
+    house.ledger.grant(ROBIN, "tv", 20, source="reward", by="panel:hall", ref="r")
+    assert house.ledger.state(ROBIN, "tv")["open"] is False
+
+
+def test_no_bedtime_is_empty(house) -> None:
+    assert tv(bedtime="").bedtime is None
+    for bad in ("24:00", "7pm", "7:5"):
+        with pytest.raises(ValueError):
+            tv(bedtime=bad)
+    house.ledger.save_rule(tv(60))
+    assert "bedtime" not in house.ledger.state(ROBIN, "tv")

@@ -3,9 +3,11 @@
 An event counts when it is timed, has a place you drive to (not a video call's
 link), and starts within `LOOKAHEAD`. Who goes is who the event names
 ("Alex: dentist", "Sam and Alex swim"), with the calendar's owner when it is
-one person's; with nobody named, everyone whose calendar it is. A calendar
-nobody has as their own names nobody, so the house's shared calendars stay
-off everyone's face.
+one person's; with nobody named, everyone whose calendar it is. Home
+Assistant's events carry no attendees, so a shared house calendar says who
+it is for in the admin (Appearance `calendar_goers`, #365, `with_shared`):
+everyone, the people chosen (both as if it were theirs), or only the people
+the title names. A shared calendar not chosen there names nobody.
 
 How loud, by how long until it is time to leave (`stage`):
 
@@ -63,6 +65,27 @@ class Goer:
     name: str
     words: tuple[str, ...]
     calendars: tuple[str, ...]
+
+
+def with_shared(people: Iterable[Goer], shared: Mapping[str, Any]) -> list[Goer]:
+    """The people, each with the shared calendars that are theirs too: one for
+    "everyone", or one that chose them. A "title" calendar is nobody's (only the
+    names in an event's title go)."""
+    out = []
+    for person in people:
+        extra = []
+        for calendar, goers in shared.items():
+            who = _field(goers, "who")
+            chosen = _field(goers, "people") or ()
+            if who == "everyone" or (who == "people" and person.entity_id in chosen):
+                extra.append(calendar)
+        calendars = tuple(dict.fromkeys([*person.calendars, *extra]))
+        out.append(Goer(person.entity_id, person.name, person.words, calendars))
+    return out
+
+
+def _field(value: Any, name: str) -> Any:
+    return value.get(name) if isinstance(value, Mapping) else getattr(value, name, None)
 
 
 def drivable(location: str) -> bool:

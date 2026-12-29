@@ -156,7 +156,7 @@
   "admin.featureNeed.remote_access.forward_auth": "Nutze Authelia oder Authentik, um Personen anzumelden.",
   "admin.featureNeed.network_discovery.host_networking": "Betreibe Homeframe mit Host-Netzwerk (das Add-on und die mitgelieferte Compose-Datei tun das).",
   "admin.featureNeed.event_leave_by.waze_route_lookup": "Füge Waze Travel Time in Home Assistant hinzu (kostenlos, ohne Schlüssel), damit jeder Ort nachgeschlagen werden kann, oder wähle für jede Person einen Fahrzeit-Sensor.",
-  "admin.featureNeed.event_leave_by.ha_calendar": "Wähle unter Personen die Kalender jeder Person; das Losfahren gilt für die Personen, die ein Termin nennt oder in deren Kalender er steht.",
+  "admin.featureNeed.event_leave_by.ha_calendar": "Wähle unter Personen die Kalender jeder Person und lege unter Design → Aussehen fest, für wen ein gemeinsamer Kalender des Hauses ist; das Losfahren gilt für die Personen, die ein Termin nennt oder in deren Kalender er steht.",
   "admin.featureNeed.event_leave_by.bermuda": "Mit Raumerkennung sagen dir die Bildschirme in deiner Nähe, wann du losmusst.",
   "admin.featureNeed.guest_wifi.home_assistant": "Wähle eine Home-Assistant-Entität mit dem Gästepasswort, dann hat die Karte immer das aktuelle.",
   "admin.featureNeed.air_quality.air_sensors": "Füge in Home Assistant eine Integration für Luftqualität, Pollen oder UV hinzu (AirNow, Google Pollen, OpenUV) oder einen PM2.5- oder CO2-Sensor.",

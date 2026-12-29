@@ -15,13 +15,13 @@ import { roomsApi, type RoomInfo } from '../../api/household';
 import { EntityPicker } from '../EntityPicker';
 import { RowMenu } from '../RowMenu';
 import { Button, Field, FIELD_FLOW, Input, Note, RowForm, Select, Table } from '../ui/ad';
-import { minutesWords, RuleForm } from './ScreenTime';
+import { bedtimeWords, minutesWords, RuleForm } from './ScreenTime';
 import { isolate } from '../../../src/core/format.js';
 import { t } from '../../../src/core/i18n.js';
 
 const KIND = 'console';
 const WATCH_DOMAINS = ['media_player', 'switch', 'sensor', 'binary_sensor', 'input_boolean'];
-const OFF_DOMAINS = ['switch', 'media_player'];
+const OFF_DOMAINS = ['switch', 'media_player', 'remote'];
 const NO_APPS = { blocked: [], free: [] };
 
 type Run = (action: () => Promise<unknown>, message: string) => Promise<boolean>;
@@ -92,6 +92,7 @@ function ConsoleForm({ initial, isNew, kids, rooms, onSave, onCancel }: {
           <option value="none">{t('admin.chores.consoles.action.none')}</option>
           <option value="turn_off">{t('admin.chores.consoles.action.turnOff')}</option>
           <option value="script">{t('admin.chores.consoles.action.script')}</option>
+          <option value="limit">{t('admin.chores.consoles.action.limit')}</option>
         </Select>
       </Field>
       {draft.action === 'turn_off' && (
@@ -104,6 +105,12 @@ function ConsoleForm({ initial, isNew, kids, rooms, onSave, onCancel }: {
       {draft.action === 'script' && (
         <Field as="div" label={t('admin.chores.consoles.action.scriptWhich')} hint={t('admin.chores.consoles.action.scriptHint')}>
           <EntityPicker label={t('admin.chores.consoles.action.scriptPick')} value={draft.action_entity || null} domains={['script']}
+            onChange={(id) => setDraft({ ...draft, action_entity: id ?? '' })} />
+        </Field>
+      )}
+      {draft.action === 'limit' && (
+        <Field as="div" label={t('admin.chores.consoles.action.limitWhich')} hint={t('admin.chores.consoles.action.limitHint')}>
+          <EntityPicker label={t('admin.chores.consoles.action.limitPick')} value={draft.action_entity || null} domains={['number']}
             onChange={(id) => setDraft({ ...draft, action_entity: id ?? '' })} />
         </Field>
       )}
@@ -123,6 +130,7 @@ function ConsoleForm({ initial, isNew, kids, rooms, onSave, onCancel }: {
 function actionWords(console: Console): string {
   if (console.action === 'turn_off') return t('admin.chores.consoles.does.turnOff', { entity: console.action_entity });
   if (console.action === 'script') return t('admin.chores.consoles.does.script', { entity: console.action_entity });
+  if (console.action === 'limit') return t('admin.chores.consoles.does.limit', { entity: console.action_entity });
   return t('admin.chores.consoles.does.none');
 }
 
@@ -180,7 +188,7 @@ export function Consoles({ setup, kids, nameOf, run }: {
                 <tr key={rule.person}>
                   <td><span className="hda-table__name" dir="auto">{name}</span>{rule.chores_first ? ` · ${t('admin.chores.screen.choresFirst.short')}` : ''}</td>
                   <td>{rule.weekend_minutes === null ? minutesWords(rule.daily_minutes)
-                    : t('admin.chores.screen.withWeekend', { daily: minutesWords(rule.daily_minutes), weekend: minutesWords(rule.weekend_minutes) })}</td>
+                    : t('admin.chores.screen.withWeekend', { daily: minutesWords(rule.daily_minutes), weekend: minutesWords(rule.weekend_minutes) })}{bedtimeWords(rule.bedtime)}</td>
                   <td>{day?.limited ? t('admin.chores.screen.today', { used: minutesWords(day.used), left: minutesWords(day.left) }) : '—'}</td>
                   <td><div className="hda-table__actions">
                     <Button size="tiny" onClick={() => setEditingRule({ person: rule.person })}>{t('admin.chores.house.action.edit')}</Button>

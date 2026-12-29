@@ -1778,7 +1778,7 @@ features:
     devices: [wall, tablet, tv, phone]
     builds_on: [calendar]
     enable:
-      admin: "the Features list; People → a person → Advanced → Their calendars"
+      admin: "the Features list; People → a person → Advanced → Their calendars; Design → Look → Shared calendars"
     help_article: travel-time
     depends_on:
       - any_of: [waze_route_lookup, travel_time]
@@ -1787,7 +1787,7 @@ features:
         when_missing: No leave-by for events.
       - id: ha_calendar
         required: true
-        user_explanation: Pick each person's calendars under People; the leave-by is for the people an event names, or whose calendar it is on.
+        user_explanation: Pick each person's calendars under People, and say who a shared house calendar is for under Design → Look; the leave-by is for the people an event names, or whose calendar it is on.
         when_missing: No leave-by for events.
       - id: bermuda
         required: false

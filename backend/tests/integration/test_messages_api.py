@@ -572,3 +572,35 @@ def test_a_kids_phone_messages_people_but_not_rooms_or_chosen_screens(
         person = raw.post("/api/agent/personal/do", headers=headers, json={
             "kind": "message", "person": "person.sam", "text": "Hi"})
         assert person.status_code == 200, person.text
+
+
+def test_a_message_for_everyone_shows_on_every_screen_and_is_audited(admin_client, house) -> None:
+    sent = admin_client.post("/api/messages", json={"everyone": True, "text": "Dinner's ready"})
+    assert sent.status_code == 200, sent.text
+    message = sent.json()["message"]
+    assert (message["to_kind"], message["to_name"]) == ("house", "Everyone")
+    assert message["reason"] == "On every screen in the house"
+    for seen in (house.kitchen, house.office):
+        [shown] = pushed(seen)
+        assert (shown["to_kind"], shown["text"]) == ("house", "Dinner's ready")
+        assert shown["masked"] is False
+    both = admin_client.post(
+        "/api/messages", json={"everyone": True, "room": "kitchen", "text": "Hi"})
+    assert both.status_code == 422
+    assert any(e["action"] == "POST /api/messages" and e["outcome"] == "ok"
+               for e in house.ctx.audit.tail(20))
+    token = admin_client.post("/api/integration/tokens", json={"name": "Home Assistant"}).json()[
+        "token"
+    ]
+    with without_session(admin_client) as raw:
+        out = raw.post(
+            "/api/integration/v1/notify_person",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"everyone": True, "message": "Leaving in 5"},
+        )
+        assert out.status_code == 200, out.text
+        assert raw.post("/api/messages", json={"everyone": True, "text": "Hi"}).status_code in (
+            401, 403)
+    assert [m["text"] for m in pushed(house.office)] == ["Leaving in 5", "Dinner's ready"]
+    audited = [e for e in house.ctx.audit.tail(20) if e["action"] == "automation.notify_person"]
+    assert [e["outcome"] for e in audited] == ["ok"]

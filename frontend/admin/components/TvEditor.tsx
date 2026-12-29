@@ -21,6 +21,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 
 import { api, ApiError } from '../api';
 import { ArrowLeft } from 'lucide-react';
+import { allowanceApi } from '../api/allowance';
 import { passDraft, useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { screenOf, statusLine, useHouseStatus } from '../lib/houseStatus';
 import { ROW_ORDERS, rowOrderName, rowOrderOf, tvHub, type AdbAction, type HaEntityLite, type TvAlbum, type TvConfig, type TvEntities, type TvInfo, type TvLeaveBy, type NotifyTarget, type OtherInputTry, type TvOtherInput, type TvVehicle } from '../tvhub';
@@ -679,6 +680,8 @@ export function TvEditor({ id, onBack, tab }: {
   const house = useHouseLanguage();
   /** The house's row order (#315), named by "Use the house default". */
   const [houseRows, setHouseRows] = useState(undefined as string[] | undefined);
+  /** Whether this TV asks "Who's watching?" (#344): set under Screen time, said here (#364). */
+  const [asksWho, setAsksWho] = useState(undefined as boolean | undefined);
 
   useEffect(() => {
     // The guide opens at the top of the page; Connect again is at the bottom.
@@ -699,6 +702,7 @@ export function TvEditor({ id, onBack, tab }: {
     tvHub.listAlbums().then((list) => live && setAlbums(list)).catch(() => undefined);
     tvHub.vehicles().then(({ vehicles: list }) => live && setVehicles(list)).catch(() => undefined);
     tvHub.homeRows().then(({ home_rows: rows }) => live && setHouseRows(rows)).catch(() => undefined);
+    allowanceApi.setup().then((setup) => live && setAsksWho(setup.tv.tvs.includes(id))).catch(() => undefined);
     // The cameras the TV can show, as the server works them out (tv/defaults.py
     // `house_cameras`): Frigate's with a Frigate connection, else Home Assistant's.
     api.listCameras()
@@ -1133,6 +1137,11 @@ export function TvEditor({ id, onBack, tab }: {
                   <Check label={t('admin.tv.bedtime.warm')} checked={cfg.bedtime.warm !== false} onChange={(event) => setIn('bedtime', 'warm', event.target.checked)} />
                 </>
               )}
+            {/* TV time for kids (#344): which TVs ask is Screen time's, with the kids' minutes (#364). */}
+            <div className="hda-row" data-testid="tv-who-watching">
+              <span className="hda-grow">{t(asksWho ? 'admin.tv.whoWatching.on' : 'admin.tv.whoWatching.off')}</span>
+              <a className="hda-btn hda-btn--sm" href="#/household/chores">{t('admin.tv.whoWatching.open')}</a>
+            </div>
             </Section>
           </>) : null}
           {tabNow === 'buttons' ? (<>

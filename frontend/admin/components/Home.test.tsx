@@ -9,7 +9,7 @@ import { translatedAdmin } from '../../src/i18n/translated-admin';
 
 import type { Integration, StatusScreen } from '../api';
 import type { FeatureCatalog } from '../api/features';
-import { concerns, isNewHouse, nextSteps, opensGuide, type Concern, type HouseState } from './Home';
+import { concerns, GONE_WHERE, goneWhere, isNewHouse, nextSteps, opensGuide, type Concern, type HouseState } from './Home';
 
 const NOW = Date.UTC(2026, 9, 29, 15, 0, 0);
 const BASE: HouseState = { haConnected: true, screens: [], alerts: [], checkin: null };
@@ -127,6 +127,25 @@ describe('what needs attention', () => {
         'Doors and locks: Side gate is no longer in Home Assistant. Open the board to choose another.',
         '#/design/board/kitchen', 'warn'],
     ]);
+  });
+
+  it('names every window setting a gone device can be in, and any other by its own name (#366)', () => {
+    const at = (place: 'setting' | 'widget' | 'tile', label: string) => goneWhere({ board_id: 'b', board_name: 'B', place, label, entity_id: 'sensor.x' });
+    expect(at('setting', 'handheld')).toBe('Handheld view');
+    expect(at('setting', 'cameras')).toBe('Cameras');
+    expect(at('setting', 'todo')).toBe('Shopping list');
+    // A setting without words of its own yet is still named, not "Board settings".
+    expect(at('setting', 'sleep_sensor')).toBe('The board’s “sleep sensor” setting');
+    expect(at('widget', 'clock')).toBe('The “clock” widget');
+    expect(at('setting', '')).toBe('Board settings');
+    // Every one has its words in each admin language.
+    const de = translatedAdmin('de');
+    const ar = translatedAdmin('ar');
+    for (const key of GONE_WHERE) {
+      expect(at('setting', key), key).not.toMatch(/admin\.home|Board settings/);
+      expect(de[`admin.home.goneDevice.where.${key}`], `de ${key}`).toBeTruthy();
+      expect(ar[`admin.home.goneDevice.where.${key}`], `ar ${key}`).toBeTruthy();
+    }
   });
 
   it('says what to try when Home Assistant is down (#357)', () => {

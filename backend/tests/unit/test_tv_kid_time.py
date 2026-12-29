@@ -199,3 +199,83 @@ def test_a_burst_of_changes_is_one_send_to_each_tv(house, monkeypatch) -> None:
     sent = [m for _tv, m in house.hub.sent if m["type"] == "kid_time"]
     assert len(sent) == 1
     assert kid(sent[0], ROBIN)["used_s"] == 60
+
+
+# --- the leftovers (#364) -------------------------------------------------------------
+
+
+def test_a_kid_with_a_pin_is_picked_with_it_or_a_grown_ups(house, monkeypatch) -> None:
+    monkeypatch.setattr(household, "household_pin_holder", lambda _ctx: None)
+    house.service.set_kid_pin(ROBIN, "7391")
+    # Never anybody else's PIN: a grown-up's, or a sibling's.
+    with pytest.raises(kid_time.KidTimeError) as refused:
+        house.service.set_kid_pin(SKY, PIN)
+    assert refused.value.code == "pin_taken"
+    with pytest.raises(kid_time.KidTimeError):
+        house.service.set_kid_pin(SKY, "7391")
+    with pytest.raises(kid_time.KidTimeError):
+        house.service.set_kid_pin(SKY, "12")
+    block = house.service.block_for("den")
+    assert (kid(block, ROBIN)["pin"], kid(block, SKY)["pin"]) == (True, False)
+    # The hash is never in what a TV is told.
+    assert "argon2" not in str(block)
+    assert ask(house, op="viewer", person=ROBIN)["code"] == "pin_required"
+    assert ask(house, op="viewer", person=ROBIN, pin="0000")["code"] == "pin_wrong"
+    assert ask(house, op="viewer", person=ROBIN, pin="7391")["ok"] is True
+    assert ask(house, op="viewer", person=ROBIN, pin=PIN)["ok"] is True
+    # A kid with none is still a tap.
+    assert ask(house, op="viewer", person=SKY)["ok"] is True
+    house.service.set_kid_pin(ROBIN, None)
+    assert ask(house, op="viewer", person=ROBIN)["ok"] is True
+
+
+def test_a_kids_face_is_their_photo_for_a_tv_that_asks(house) -> None:
+    robin = house.ctx.people.get(ROBIN)
+    house.ctx.people.set_photo(robin, b"\x89PNG\r\n\x1a\nface", "image/png")
+    face = kid(house.service.block_for("den"), ROBIN)
+    assert face["photo"].startswith(f"/api/tv/kid-time/photo/{ROBIN}?v=")
+    assert face["crop"]["zoom"] == 1.0
+    assert kid(house.service.block_for("den"), SKY)["photo"] == ""
+    assert house.service.photo(ROBIN) == (b"\x89PNG\r\n\x1a\nface", "image/png")
+    # Never a grown-up's, nor anybody's without a photo.
+    assert house.service.photo("person_alex") is None
+    assert house.service.photo(SKY) is None
+
+
+def test_time_counted_offline_over_midnight_goes_to_its_own_day(house) -> None:
+    # 12:05 AM: the TV comes back with 10 minutes from before midnight, 5 after.
+    house.clock.at = datetime(2026, 11, 5, 0, 5).astimezone()
+    assert ask(house, op="used", person=ROBIN, seconds=600, day="2026-11-04")["ok"] is True
+    assert ask(house, op="used", person=ROBIN, seconds=300, day="2026-11-05")["ok"] is True
+    assert kid(house.service.block_for("den"), ROBIN)["used_s"] == 300
+    days = house.ctx._allowance.store.days()  # noqa: SLF001
+    assert days["2026-11-04"][ROBIN]["tv"]["used"] == 600
+    # A day long gone counts for nothing; a TV clock ahead counts today.
+    assert ask(house, op="used", person=ROBIN, seconds=60, day="2026-11-01")["ok"] is True
+    assert "2026-11-01" not in house.ctx._allowance.store.days()  # noqa: SLF001
+    assert ask(house, op="used", person=ROBIN, seconds=60, day="2026-11-09")["ok"] is True
+    assert kid(house.service.block_for("den"), ROBIN)["used_s"] == 360
+    assert ask(house, op="used", person=ROBIN, seconds=60, day="yesterday")["code"] == "bad_day"
+
+
+def test_bedtime_and_console_time_come_in_the_block(house) -> None:
+    """#367: when the TV's time ends at bedtime, and a grown-up's console minutes here."""
+    house.ctx._allowance.save_rule(Allowance(  # noqa: SLF001
+        person=ROBIN, kind="tv", daily_minutes=30, bedtime="16:10"))
+    house.ctx._allowance.save_rule(Allowance(  # noqa: SLF001
+        person=ROBIN, kind="console", daily_minutes=20))
+    robin = kid(house.service.block_for("den"), ROBIN)
+    assert robin["left_s"] == 600
+    assert robin["ends_ms"] == int(house.clock.at.replace(minute=10).timestamp() * 1000)
+    assert (robin["bedtime_up"], robin["console"]) == (False, {"open": True})
+    sky = kid(house.service.block_for("den"), SKY)
+    assert (sky["ends_ms"], "console" in sky) == (0, False)
+    assert ask(house, op="more", person=ROBIN, minutes=15, kind="console", pin=PIN)["ok"] is True
+    day = house.ctx._allowance.state(ROBIN, "console")  # noqa: SLF001
+    assert day["allowed"] == 35
+    assert house.audit[-1]["detail"]["kind"] == "console"
+    # Only a kind the TV knows, and one the kid has.
+    assert ask(house, op="more", person=ROBIN, minutes=15, kind="internet", pin=PIN)["code"] == (
+        "bad_kind")
+    assert ask(house, op="more", person=SKY, minutes=15, kind="console", pin=PIN)["code"] == (
+        "no_allowance")

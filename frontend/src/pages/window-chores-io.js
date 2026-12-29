@@ -29,6 +29,9 @@ export const choresIo = {
     postJson(`/api/chores/routines/${encodeURIComponent(routineId)}/check`, pin ? { pin } : {}),
   swap: (choreId, person, pin = null) =>
     postJson(`/api/chores/${encodeURIComponent(choreId)}/swap`, { person, ...(pin ? { pin } : {}) }),
+  /** A grown-up's minutes more of a kid's screen time today (#364): their phone, or a wall with their PIN. */
+  more: (person, kind, pin = null, minutes = 15) =>
+    postJson(`/api/chores/screen-time/${encodeURIComponent(person)}/${encodeURIComponent(kind)}/more`, { minutes, ...(pin ? { pin } : {}) }),
   player: (consoleId, person, pin = null) =>
     postJson(`/api/chores/consoles/${encodeURIComponent(consoleId)}/player`, { person, ...(pin ? { pin } : {}) }),
 };
@@ -66,3 +69,25 @@ export function turnWords(turn) {
   ].filter(Boolean);
 }
 
+/** The kinds of screen time the chart has words for (backend allowance/model.py KINDS). */
+export const SCREEN_KINDS = new Set(['tv', 'console', 'internet']);
+
+/** A kid's screen time under their face (#344): "TV · 25 min left", "TV · after
+ *  chores", "TV · done for today". One line a kind they have. */
+export function screenWords(allowances = {}) {
+  return Object.entries(allowances).map(([kind, a]) => {
+    const what = t(`chores.screen.kind.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
+    if (!a.gate_open) return t('chores.screen.after', { what });
+    if (a.bedtime_up) return t('chores.screen.bedtime', { what });
+    if (!a.open) return t('chores.screen.up', { what });
+    return t('chores.screen.left', { what, count: a.left });
+  });
+}
+
+/** What is counting against `personId`'s console time right now (#367): each console on with
+ *  them playing it, "Counting now: PS5". */
+export function countingLines(view, personId) {
+  return (view?.consoles ?? [])
+    .filter((box) => box.on && box.player === personId)
+    .map((box) => t('chores.console.counting', { console: isolate(box.name) }));
+}

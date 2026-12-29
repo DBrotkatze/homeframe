@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  choreLine, choresSheet, fedWords, firstPerson, goalsReached, goalWords, grabWords, nextStep, personColour, screenLines, screenWords, stepPicture, streakNote, streakWords, tradeWorth, turnWords, unlockWords, windowWords,
+  choreLine, choresSheet, countingLines, fedWords, firstPerson, goalsReached, goalWords, grabWords, nextStep, personColour, screenLines, screenWords, stepPicture, streakNote, streakWords, tradeWorth, turnWords, unlockWords, windowWords,
 } from './window-chores.js';
 
 /** A made-up family: Robin (a kid profile) and Alex (a grown-up with one chore). */
@@ -276,6 +276,29 @@ describe('screen time on the chart (#344)', () => {
   });
 });
 
+describe('bedtime and what is counting (#367)', () => {
+  const console_ = { allowed: 60, used: 10, left: 20, open: true, gate_open: true, chores_first: false, bedtime: '20:00' };
+
+  it('says when bedtime ends the time, and that it has', () => {
+    const [used, until] = screenLines({ console: console_ });
+    expect(used).toBe('Console time today: 10 of 60 min used');
+    expect(until).toMatch(/^Console time stops at 8:00\s?PM \(bedtime\)$/);
+    expect(screenWords({ console: { ...console_, open: false, left: 0, bedtime_up: true } })).toEqual(['Console · over for tonight']);
+    expect(screenLines({ console: { ...console_, bedtime_up: true } })).toEqual(['Console time today: 10 of 60 min used']);
+  });
+
+  it("names each console on with the kid playing it, and no one else's", () => {
+    const view = { consoles: [
+      { id: 'ps5', name: 'PS5', on: true, player: 'local_robin' },
+      { id: 'xbox', name: 'Xbox', on: false, player: 'local_robin' },
+      { id: 'switch', name: 'Switch', on: true, player: 'local_sam' },
+    ] };
+    expect(countingLines(view, 'local_robin')).toEqual(['Counting now: PS5']);
+    expect(countingLines(view, 'local_kim')).toEqual([]);
+    expect(countingLines(null, 'local_robin')).toEqual([]);
+  });
+});
+
 describe('consoles on the chart (#341)', () => {
   const withConsole = (player = 'person_alex', name = 'Alex') => ({
     ...today(), consoles: [{ id: 'ps5', name: 'PS5', on: true, player, player_name: name }],
@@ -312,6 +335,40 @@ describe('consoles on the chart (#341)', () => {
     await flush();
     expect(root.querySelector('.hd-chores__pin')).toBeNull();
     built.destroy();
+  });
+});
+
+describe('a grown-up adds screen time from the chart (#364)', () => {
+  const withTv = (extra = {}) => {
+    const data = { ...today(), ...extra };
+    data.people[1].allowances = { tv: { allowed: 60, used: 60, left: 0, open: false, gate_open: true, chores_first: false } };
+    return data;
+  };
+
+  it('on a wall, takes their PIN', async () => {
+    const io = { today: vi.fn(async () => withTv()), more: vi.fn(async () => withTv()) };
+    const { root, say, built } = await mount(io);
+    chipNamed(root, 'TV · +15 min').click();
+    expect(io.more).not.toHaveBeenCalled();
+    expect(root.querySelector('.hd-chores__pin').textContent).toContain("15 more minutes of TV time for Robin: a grown-up's PIN");
+    for (const d of ['1', '2', '3', '4']) chipNamed(root, d).click();
+    chipNamed(root, 'Add').click();
+    expect(io.more).toHaveBeenCalledWith('local_robin', 'tv', '1234', 15);
+    await flush();
+    expect(say).toHaveBeenCalledWith('15 more minutes of TV time for Robin today');
+    expect(root.querySelector('.hd-chores__pin')).toBeNull();
+    built.destroy();
+  });
+
+  it("on a grown-up's phone, is a tap; on a kid's own phone, isn't there", async () => {
+    const io = { today: vi.fn(async () => withTv({ adult_here: true })), more: vi.fn(async () => withTv()) };
+    const { root, built } = await mount(io);
+    chipNamed(root, 'TV · +15 min').click();
+    expect(io.more).toHaveBeenCalledWith('local_robin', 'tv', null, 15);
+    built.destroy();
+    const kids = await mount({ today: vi.fn(async () => withTv({ kid_here: true })) });
+    expect(chipNamed(kids.root, '+15 min')).toBeUndefined();
+    kids.built.destroy();
   });
 });
 

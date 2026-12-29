@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -40,6 +41,7 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 
@@ -148,6 +150,8 @@ class LiveTvActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume(); window.decorView.post { A11yQuiet.apply(this) }
+        // TV time for kids (#364): back in front (Recents, a restart) is opening it again
+        if (!KidTime.mayLaunch(this, KidTimeLogic.LIVE_TV)) { finish(); return }
         LiveTv.watching.value = channel.value.ifEmpty { null }
     }
 
@@ -164,6 +168,8 @@ class LiveTvActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         channel.value = intent.getStringExtra(EXTRA).orEmpty()
         banner.longValue = System.currentTimeMillis()
+        // Time up, or a kid's Live TV blocked (#364): the channel stops now, not when Home covers it
+        lifecycleScope.launch { KidTime.stopLive.collect { LiveTv.watching.value = null; finish() } }
         setContent {
             val b by Repo.bundle.collectAsState()
             val worn = rememberLook(b.config, b.world).media
@@ -194,8 +200,12 @@ class LiveTvActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA = "channel"
-        fun open(ctx: Context, id: String) = ctx.startActivity(Intent(ctx, LiveTvActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(EXTRA, id))
+        /** A channel, full screen; on a TV that asks who's watching, only when they may (#364). */
+        fun open(ctx: Context, id: String) {
+            if (!KidTime.mayLaunch(ctx, KidTimeLogic.LIVE_TV)) return
+            ctx.startActivity(Intent(ctx, LiveTvActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(EXTRA, id))
+        }
     }
 }
 

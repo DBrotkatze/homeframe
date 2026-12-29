@@ -925,6 +925,28 @@ async def image(
     return FileResponse(path, headers={"Cache-Control": "public, max-age=604800, immutable"})
 
 
+@router.get("/api/tv/kid-time/photo/{person}")
+async def kid_photo(person: str, x_device_token: str | None = Header(None)):
+    """A kid's face for the "Who's watching?" picker (#364, kid_time.py): only
+    for a TV that asks, and only a kid's. The address carries the photo's
+    revision, so it caches hard."""
+    from homeframe.tv import kid_time
+
+    tv = tv_for_token(x_device_token)
+    found = kid_time.service()
+    if found is None or tv["id"] not in found.setup().tvs:
+        raise HTTPException(404)
+    picture = await asyncio.to_thread(found.photo, person)
+    if picture is None:
+        raise HTTPException(404)
+    data, content_type = picture
+    return Response(content=data, media_type=content_type, headers={
+        "Cache-Control": "private, max-age=31536000, immutable",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
 @router.get("/icon/{package}")
 async def icon(package: str, t: str | None = None, x_device_token: str | None = Header(None)):
     tv_for_token(x_device_token or t)

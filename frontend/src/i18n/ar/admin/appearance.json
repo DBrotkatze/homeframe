@@ -100,8 +100,15 @@
   "admin.appearance.summary.noNight": "شاشة الليل الخاصة بها مطفأة.",
   "admin.appearance.summary.pinned": "تستخدم هذه اللوحة دائمًا {look, select, day {مظهر النهار} evening {مظهر المساء} other {مظهر الليل}}، أيًّا كانت الساعة.",
   "admin.appearance.textSize.title": "حجم النص على كل الشاشات",
-  "admin.appearance.textSize.hint": "أقل حجم ترسم به كل شاشة. يمكن ضبط شاشة على حجم أكبر من صفحتها، ويبقى حجم الشخص نفسه هو الغالب على هاتفه.",
+  "admin.appearance.textSize.hint": "الحجم الذي ترسم به كل شاشة، ما لم يكن لشاشة حجمها الخاص في صفحتها، أصغر أو أكبر. ويبقى حجم الشخص نفسه هو الغالب على هاتفه.",
   "admin.appearance.unsaved.look": "مظهر المنزل",
   "admin.appearance.unsaved.language": "لغة المنزل ووحداته",
-  "admin.appearance.unsaved.night": "ليل المنزل"
+  "admin.appearance.unsaved.night": "ليل المنزل",
+  "admin.appearance.save.look": "حفظ المظهر",
+  "admin.appearance.save.night": "حفظ الليل",
+  "admin.appearance.saving": "جارٍ الحفظ…",
+  "admin.appearance.saved": "{count, plural, =0 {تم الحفظ. لم تحتج أي شاشة إلى إعادة التحميل.} one {تم الحفظ. أُعيد تحميل شاشة واحدة.} two {تم الحفظ. أُعيد تحميل شاشتين.} few {تم الحفظ. أُعيد تحميل # شاشات.} other {تم الحفظ. أُعيد تحميل # شاشة.}}",
+  "admin.appearance.loading": "جارٍ التحميل…",
+  "admin.appearance.loadFailed": "تعذّر تحميل هذه الإعدادات",
+  "admin.appearance.saveFailed": "تعذّر الحفظ"
 }

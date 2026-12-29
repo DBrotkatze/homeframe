@@ -41,6 +41,7 @@ import { PersonChoreHistory } from './chores/History';
 import { isolate } from '../../src/core/format.js';
 import { t } from '../../src/core/i18n.js';
 import { withBase } from '../lib/base';
+import { rowId } from '../lib/spotlight';
 import { AddPerson, PersonColour } from './standalone/AddPerson';
 
 /** Longest edge after downscaling. The biggest avatar we ever draw is 96px;
@@ -429,7 +430,7 @@ function PersonRow({
   const roleId = `person-role-${person.id}`;
   const role = local.kid ? 'kid' : local.profile === 'guest' || local.profile === 'simple' ? local.profile : 'adult';
   return (
-    <li aria-label={local.name} className={`grid min-w-0 gap-sm border-b border-rule py-md last:border-b-0${local.in_ha || local.local ? '' : ' is-orphan'}`}>
+    <li id={rowId('person', person.id)} aria-label={local.name} className={`grid min-w-0 gap-sm border-b border-rule py-md last:border-b-0${local.in_ha || local.local ? '' : ' is-orphan'}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-md max-[720px]:grid-cols-1">
         <div className="flex min-w-0 flex-wrap items-end gap-md">
           <Avatar person={local} size={56} />

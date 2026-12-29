@@ -12,6 +12,7 @@ Cookie policy, in one place so it cannot drift between login and logout:
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from homeframe.auth import oidc
@@ -396,14 +397,15 @@ def set_pin(
         )
     try:
         ctx.users.set_pin(user, body.pin)
-    except PinTaken as exc:
+    except PinTaken:
         PIN_TAKEN_LIMITER.check(key)
         log.warning("pin_taken", user=user.id)
         ctx.audit.record(actor=user.id, action="pin.taken", request=request)
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Someone in the house already uses that PIN. Choose a different one",
-        ) from exc
+        # `code` beside the words: the admin says it in its own language. Another
+        # account's PIN and a kid's TV picker PIN (#364) are refused alike.
+        return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={
+            "detail": "Someone in the house already uses that PIN. Choose a different one",
+            "code": "pin_taken"})
     except PasswordError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)

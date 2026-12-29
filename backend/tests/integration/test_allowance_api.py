@@ -160,3 +160,84 @@ def test_the_chart_switches_who_is_playing(admin_client, ctx, kid) -> None:
         assert took.status_code == 200, took.text
         assert raw.post("/api/chores/consoles/nope/player", json={"person": other},
                         headers=headers).status_code == 404
+
+
+# --- the leftovers (#364) ---------------------------------------------------------
+
+
+def test_a_grown_up_adds_15_minutes_from_a_wall_with_their_pin(admin_client, ctx, kid) -> None:
+    ctx.users.set_pin(ctx.users.get("admin"), PIN)
+    admin_client.put(f"/api/allowance/rules/{kid}/tv", json=rule(kid, daily_minutes=30))
+    admin_client.post("/api/panels", json={"id": "kitchen", "name": "Kitchen"})
+    token = admin_client.post("/api/panels/kitchen/token").json()["token"]
+    with without_session(admin_client) as raw:
+        raw.cookies.set(CSRF_COOKIE_NAME, CSRF)
+        headers = {"X-Panel-Token": token, CSRF_HEADER_NAME: CSRF}
+        assert raw.get("/api/chores/today", headers=headers).json()["kid_here"] is False
+        url = f"/api/chores/screen-time/{kid}/tv/more"
+        bare = raw.post(url, json={}, headers=headers)
+        assert (bare.status_code, bare.json()["detail"]["code"]) == (403, "pin_required")
+        assert raw.post(url, json={"pin": "1111"}, headers=headers).json()["detail"][
+            "code"] == "pin_wrong"
+        more = raw.post(url, json={"pin": PIN}, headers=headers)
+        assert more.status_code == 200, more.text
+        robin = next(p for p in more.json()["people"] if p["id"] == kid)
+        assert robin["allowances"]["tv"]["allowed"] == 45
+        # Only for a kind they have.
+        assert raw.post(f"/api/chores/screen-time/{kid}/console/more", json={"pin": PIN},
+                        headers=headers).status_code == 404
+    entry = admin_client.get(f"/api/allowance/ledger?person={kid}").json()[0]
+    assert (entry["source"], entry["minutes"], entry["approved_by"], entry["by"]) == (
+        "override", 15, "admin", "panel:kitchen")
+    done = [e for e in ctx.audit.tail(200) if e.get("action") == "allowance.more"]
+    assert done[-1]["target"] == f"{kid}/tv"
+
+
+def test_a_grown_ups_own_phone_adds_time_with_a_tap(admin_client, kid) -> None:
+    admin_client.put(f"/api/allowance/rules/{kid}/tv", json=rule(kid, daily_minutes=30))
+    more = admin_client.post(f"/api/chores/screen-time/{kid}/tv/more", json={})
+    assert more.status_code == 200, more.text
+    assert next(p for p in more.json()["people"] if p["id"] == kid)["allowances"]["tv"][
+        "allowed"] == 45
+
+
+def test_a_kid_gets_a_picker_pin_that_is_never_sent_back(admin_client, ctx, kid) -> None:
+    ctx.users.set_pin(ctx.users.get("admin"), PIN)
+    url = f"/api/allowance/tv/pins/{kid}"
+    assert admin_client.put(url, json={"pin": "12ab"}).status_code == 422
+    # A grown-up's PIN would open more than a face.
+    taken = admin_client.put(url, json={"pin": PIN})
+    assert (taken.status_code, taken.json()["detail"]["code"]) == (409, "pin_taken")
+    assert admin_client.put(url, json={"pin": "7391"}).status_code == 200
+    got = admin_client.get("/api/allowance").json()
+    assert got["tv"]["pins"] == [kid]
+    assert "7391" not in str(got)
+    assert admin_client.put("/api/allowance/tv/pins/person_nobody", json={
+        "pin": "5555"}).status_code == 422
+    assert admin_client.delete(url).json() == {"person": kid, "pin": False}
+    assert admin_client.get("/api/allowance").json()["tv"]["pins"] == []
+
+
+def test_a_grown_ups_pin_is_never_a_kids_tv_pin(admin_client, ctx, kid, monkeypatch) -> None:
+    """Both ways (#364): a kid's picker PIN can't be a grown-up's (above), and a
+    grown-up can't take a kid's picker PIN for their account, or it would pass
+    as theirs."""
+    from homeframe.auth import router as auth_router
+
+    monkeypatch.setattr(auth_router, "PIN_TAKEN_LIMITER", auth_router.RateLimiter(5, 86400))
+    kid_pin = admin_client.put(f"/api/allowance/tv/pins/{kid}", json={"pin": "7391"})
+    assert kid_pin.status_code == 200
+    taken = admin_client.put("/api/auth/pin", json={"pin": "7391"})
+    assert taken.status_code == 422
+    assert "already uses that PIN" in taken.json()["detail"]
+    assert "7391" not in taken.text
+    assert admin_client.get("/api/auth/pin").json()["pin_set"] is False
+    # The store refuses it whichever route asks.
+    from homeframe.auth.users import PinTaken
+
+    with pytest.raises(PinTaken):
+        ctx.users.set_pin(ctx.users.get("admin"), "7391")
+    assert admin_client.put("/api/auth/pin", json={"pin": "2468"}).status_code == 200
+    # Once the kid's PIN is gone, it's free again.
+    admin_client.delete(f"/api/allowance/tv/pins/{kid}")
+    assert admin_client.put("/api/auth/pin", json={"pin": "7391"}).status_code == 200

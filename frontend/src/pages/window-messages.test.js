@@ -102,4 +102,12 @@ describe('messages on the attention card', () => {
     expect(card(root).getAttribute('aria-label')).toBe('For everyone in Kitchen');
     root._destroy();
   });
+
+  it('a message for everyone says so, and who it is from (#368)', async () => {
+    const { root, messagesMod } = await mount({});
+    messagesMod.setMessages([{ ...forSam, to_kind: 'house', for: 'Everyone', from: 'Alex' }]);
+    vi.advanceTimersByTime(400);
+    expect(card(root).getAttribute('aria-label')).toBe('For everyone, from Alex');
+    root._destroy();
+  });
 });

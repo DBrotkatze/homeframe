@@ -475,7 +475,8 @@ export function ScreenList({ dashboards }: { dashboards: DashboardSummary[] }) {
   }, [refresh]);
   // Small ESP32 touchscreens (#58) keep their own records; the house status has
   // each one's name, room and health, and their page has the rest.
-  const touchscreens = (house?.screens ?? []).filter((screen) => screen.source === 'esp');
+  // E-ink displays (#366) likewise: their own page (Screens → E-ink) has the rest.
+  const touchscreens = (house?.screens ?? []).filter((screen) => screen.source === 'esp' || screen.source === 'eink');
   const roomName = (id: string | null | undefined) => rooms.find((room) => room.id === id)?.name ?? (id ? roomLabel(id) : '—');
   /** The name of the board this room's screens show, if the room has one. */
   const roomBoardName = (id: string | null | undefined) => {
@@ -488,6 +489,9 @@ export function ScreenList({ dashboards }: { dashboards: DashboardSummary[] }) {
       <Section
         id="screens"
         title={t('admin.screen.list.title')}
+        actions={panels !== null && (panels.length || tvs.length || touchscreens.length)
+          ? <a className="hda-btn hda-btn--sm" href="#/screens/add">{t('admin.screen.list.add')}</a>
+          : null}
       >
         {loadError ? <Status status={{ tone: 'error', message: loadError }} /> : null}
         {panels === null ? (
@@ -544,16 +548,16 @@ export function ScreenList({ dashboards }: { dashboards: DashboardSummary[] }) {
                 );
               })}
               {touchscreens.map((screen) => (
-                <tr key={`esp-${screen.id}`} data-esp={screen.id}>
+                <tr key={`${screen.source}-${screen.id}`} {...(screen.source === 'eink' ? { 'data-eink': screen.id } : { 'data-esp': screen.id })}>
                   <td className={NAME_CELL}>
                     <a className="hda-table__name block text-base" href={screen.href} dir="auto">{screen.name}</a>
                     <span className="hda-table__meta">{KIND_WORDS[screen.kind]}</span>
                   </td>
                   <td data-label={t('admin.screen.list.col.room')}>{screen.room_id ? roomName(screen.room_id) : t('admin.esp.row.noRoom')}</td>
                   <td data-label={t('admin.screen.list.col.status')} className={STATUS_CELL}>
-                    <ScreenStatusCell source="esp" id={screen.id} sentenceClassName={STATUS_SENTENCE} />
+                    <ScreenStatusCell source={screen.source} id={screen.id} sentenceClassName={STATUS_SENTENCE} />
                   </td>
-                  <td data-label={t('admin.screen.list.col.shows')}>{t('admin.esp.shows')}</td>
+                  <td data-label={t('admin.screen.list.col.shows')}>{screen.source === 'eink' ? t('admin.screen.list.einkShows') : t('admin.esp.shows')}</td>
                   <td>
                     <div className={ACTIONS}>
                       <a className="hda-btn hda-btn--sm" href={screen.href} aria-label={t('admin.esp.openNamed', { name: screen.name })}>{t('admin.esp.open')}</a>

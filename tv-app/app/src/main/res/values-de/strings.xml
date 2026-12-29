@@ -727,6 +727,8 @@
     <string name="kid_time_let">Schauen lassen (Erwachsene)</string>
     <string name="kid_time_more_minutes">+%1$d Min.</string>
     <string name="kid_time_pin">PIN eines Erwachsenen</string>
+    <string name="kid_time_pin_kid">PIN von %1$s oder eines Erwachsenen</string>
+    <string name="kid_time_pin_wrong_kid">Diese PIN stimmt nicht</string>
     <string name="kid_time_pin_ok">OK</string>
     <string name="kid_time_pin_delete">Löschen</string>
     <string name="kid_time_pin_wrong">Das ist keine PIN eines Erwachsenen</string>
@@ -734,6 +736,12 @@
     <string name="kid_time_pin_none">Noch kein Erwachsener hat eine PIN. Leg eine in der Homeframe-App fest.</string>
     <string name="kid_time_failed">Das hat nicht geklappt. Prüf die Verbindung und versuch es noch mal.</string>
     <string name="kid_time_back">Zurück</string>
+    <string name="kid_time_bedtime">Schlafenszeit</string>
+    <string name="kid_time_bedtime_title">Schlafenszeit, %1$s</string>
+    <string name="kid_time_bedtime_body">Die Fernsehzeit ist für heute Abend vorbei. Ein Erwachsener kann mit seiner PIN mehr Zeit geben.</string>
+    <string name="kid_time_console">Mehr Konsolenzeit (Erwachsene)</string>
+    <string name="kid_time_console_more">%1$s · +%2$d Min.</string>
+    <string name="kid_time_pin_console">PIN eines Erwachsenen: %1$d Min. mehr Konsolenzeit für %2$s</string>
     <plurals name="kid_time_minutes_left">
         <item quantity="one">noch %1$d Minute</item>
         <item quantity="other">noch %1$d Minuten</item>

@@ -24,7 +24,7 @@ import { showUndo } from '../ui/UndoToast';
 import { ArrowLeft, Locate, Pencil } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { api, ApiError, type AccountInfo, type DashboardSummary, type PanelInfo, type RoomInfo, type TextSize } from '../../api';
+import { api, ApiError, type AccountInfo, type DashboardSummary, type PanelInfo, type RoomInfo, type ScreenTextSize, type TextSize } from '../../api';
 import { boardModeHash, isWindowBoard } from '../../lib/boards';
 import { KIND_WORDS, screenOf, statusLine, useHouseStatus, useRefreshHouseStatus } from '../../lib/houseStatus';
 import { capitalise } from '../../lib/utils';
@@ -392,8 +392,37 @@ function ObjectHead({ panel, word, tone, detail, onRenamed, onError, onIdentifie
 }
 
 const TEXT_SIZES: TextSize[] = ['standard', 'large', 'larger'];
-/** The text sizes with their words, said at render in the admin's language. */
-const textSizes = (): Array<{ value: TextSize; label: string }> => TEXT_SIZES.map((value) => ({ value, label: t(`admin.screen.textSize.${value}`) }));
+/**
+ * The text sizes with their words, said at render in the admin's language:
+ * first the house's (#368), which follows Design → Look, then a step of the
+ * screen's own, smaller than the house's or larger.
+ */
+const textSizes = (house: TextSize | null): Array<{ value: ScreenTextSize; label: string }> => [
+  { value: 'house', label: house ? t('admin.screen.textSize.houseIs', { size: t(`admin.screen.textSize.${house}`) }) : t('admin.screen.textSize.houseOwn') },
+  ...TEXT_SIZES.map((value) => ({ value, label: t(`admin.screen.textSize.${value}`) })),
+];
+
+/** The house's text size (Design → Look), once loaded; null until then or on an old server. */
+function useHouseTextSize(): TextSize | null {
+  const [size, setSize] = useState<TextSize | null>(null);
+  useEffect(() => {
+    let live = true;
+    Promise.resolve(api.getAppearance?.())
+      .then((body) => { if (live && body) setSize(body.text_size ?? 'standard'); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  return size;
+}
+
+/** What the screen draws at: its own step, else the house's. */
+const drawnAt = (own: ScreenTextSize | null | undefined, house: TextSize | null): TextSize =>
+  own && own !== 'house' ? own : house ?? 'standard';
+
+/** What a saved text size says: the step it draws at now, or that it follows the house. */
+const textSizeSaved = (next: PanelInfo) => next.text_size && next.text_size !== 'house'
+  ? t('admin.screen.textSize.saved', { name: isolate(next.name), size: next.text_size })
+  : t('admin.screen.textSize.savedHouse', { name: isolate(next.name) });
 /** A short side this small (CSS px) reads small from across a room: 800×480, 1024×600 (#332). */
 const SMALL_SHORT_SIDE = 600;
 
@@ -402,8 +431,8 @@ const SMALL_SHORT_SIDE = 600;
  * small, still on standard text. A phone follows its own text-size setting,
  * so it is never asked.
  */
-export function suggestsLargeText(panel: Pick<PanelInfo, 'text_size' | 'form' | 'browser_report'>): { width: number; height: number } | null {
-  if ((panel.text_size ?? 'standard') !== 'standard' || panel.form === 'phone') return null;
+export function suggestsLargeText(panel: Pick<PanelInfo, 'text_size' | 'form' | 'browser_report'>, house: TextSize | null = null): { width: number; height: number } | null {
+  if (drawnAt(panel.text_size, house) !== 'standard' || panel.form === 'phone') return null;
   const viewport = panel.browser_report?.viewport;
   if (!viewport?.w || !viewport?.h) return null;
   return Math.min(viewport.w, viewport.h) <= SMALL_SHORT_SIDE ? { width: viewport.w, height: viewport.h } : null;
@@ -498,6 +527,7 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
   const shows = panel.dashboard_id ?? roomBoard;
   const editShows = shows ? boardModeHash(shows, panel.dashboard_id && panel.dashboard_id !== roomBoard ? 'settings' : 'tiles') : null;
   const house = useHouseLanguage();
+  const houseTextSize = useHouseTextSize();
   const retired = panel.dashboard_id && !windowBoards.some((board) => board.id === panel.dashboard_id) ? panel.dashboard_id : null;
   const roomName = (id: string | null | undefined) => rooms.find((room) => room.id === id)?.name ?? null;
   const boardOfRoom = (id: string | null | undefined) => rooms.find((room) => room.id === id)?.board_id ?? null;
@@ -602,28 +632,28 @@ function Overview({ panel, rooms, dashboards, boardName, roomBoard, themeRow, on
         <div className="hda-frow">
           <span className="hda-frow__label">{t('admin.screen.textSize.label')}</span>
           <div className="hda-frow__control">
-            <Segmented<TextSize>
+            <Segmented<ScreenTextSize>
               label={t('admin.screen.textSize.label')}
-              value={panel.text_size ?? 'standard'}
-              options={textSizes()}
+              value={panel.text_size ?? 'house'}
+              options={textSizes(houseTextSize)}
               onChange={(value) => {
                 void onSave(
                   { text_size: value },
-                  (next) => t('admin.screen.textSize.saved', { name: isolate(next.name), size: next.text_size ?? 'standard' }),
-                  { text_size: panel.text_size ?? 'standard' },
+                  textSizeSaved,
+                  { text_size: panel.text_size ?? 'house' },
                 );
               }}
             />
             {(() => {
-              const small = suggestsLargeText(panel);
+              const small = suggestsLargeText(panel, houseTextSize);
               return small ? (
                 <div className="hda-note flex flex-wrap items-center gap-sm text-sm" data-suggest="large-text">
                   <span className="min-w-0 flex-[1_1_16rem]">{t('admin.screen.textSize.suggest', { width: small.width, height: small.height })}</span>
                   <Button size="sm" onClick={() => {
                     void onSave(
                       { text_size: 'large' },
-                      (next) => t('admin.screen.textSize.saved', { name: isolate(next.name), size: next.text_size ?? 'standard' }),
-                      { text_size: 'standard' },
+                      textSizeSaved,
+                      { text_size: panel.text_size ?? 'house' },
                     );
                   }}>{t('admin.screen.textSize.useLarge')}</Button>
                 </div>
