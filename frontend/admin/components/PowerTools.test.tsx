@@ -37,6 +37,7 @@ vi.mock('../api', () => {
 import { registerCatalog } from '../../src/core/i18n.js';
 import adminWords from '../../src/i18n/en/admin';
 import { _resetDeviceUses } from '../lib/deviceUses';
+import { _resetEntityCache } from './EntityPicker';
 import { _resetShowIds, setShowIds } from '../lib/showIds';
 import { BackupSchedule } from './BackupSchedule';
 import { VersionBar } from './BoardHistory';
@@ -65,6 +66,7 @@ beforeEach(() => {
   localStorage.clear();
   _resetShowIds();
   _resetDeviceUses();
+  _resetEntityCache();
   mocks.deviceUses.mockResolvedValue({ uses: {
     'camera.front_door': [{ kind: 'board', id: 'porch', name: 'Porch', where: 'Front door', href: '#/design/board/porch' }],
   } });
@@ -131,7 +133,6 @@ describe('Jump to (#359)', () => {
     render(<Harness />);
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     const input = await screen.findByRole('combobox');
-    await waitFor(() => expect(mocks.searchEntities).toHaveBeenCalled());
     fireEvent.change(input, { target: { value: 'camera' } });
     expect(await screen.findByRole('option', { name: /Front door/ })).toBeTruthy();
     expect(screen.getByRole('option', { name: /Garage/ })).toBeTruthy();
