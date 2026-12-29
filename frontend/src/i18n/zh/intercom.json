@@ -51,5 +51,15 @@
   "intercom.refused.away": "{name}不在家",
   "intercom.refused.unplaced": "Homeframe 不知道{name}在哪里",
   "intercom.refused.notPermitted": "此用户无权发起该呼叫",
-  "intercom.refused.notified": "{reason}。对方手机已收到未接来电。"
+  "intercom.refused.notified": "{reason}。对方手机已收到未接来电。",
+  "intercom.hint.everyoneLive": "呼叫所有屏幕",
+  "intercom.hint.inRoom": "呼叫 · 在{room}",
+  "intercom.hint.phone": "呼叫 · 打手机",
+  "intercom.hint.speakerIn": "给{room}的扬声器留言",
+  "intercom.urgent.name": "紧急",
+  "intercom.urgent.hint": "连休息中的房间也会响铃",
+  "intercom.missed.title": "未接来电",
+  "intercom.missed.entry": "{name} · {time}",
+  "intercom.missed.quiet": "{name} · {time} · 静音时段",
+  "intercom.missed.clear": "清除"
 }

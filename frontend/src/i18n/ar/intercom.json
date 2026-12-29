@@ -51,5 +51,15 @@
   "intercom.refused.away": "{name} خارج المنزل",
   "intercom.refused.unplaced": "لا يعرف Homeframe أين {name}",
   "intercom.refused.notPermitted": "هذا الملف لا يجري هذه المكالمة",
-  "intercom.refused.notified": "{reason}. وصلت إلى هاتفه مكالمة فائتة."
+  "intercom.refused.notified": "{reason}. وصلت إلى هاتفه مكالمة فائتة.",
+  "intercom.hint.everyoneLive": "ترنّ كل الشاشات",
+  "intercom.hint.inRoom": "اتصال · في {room}",
+  "intercom.hint.phone": "اتصال · على الهاتف",
+  "intercom.hint.speakerIn": "رسالة إلى السماعة في {room}",
+  "intercom.urgent.name": "عاجل",
+  "intercom.urgent.hint": "يرن أيضاً في الغرف النائمة",
+  "intercom.missed.title": "المكالمات الفائتة",
+  "intercom.missed.entry": "{name} · {time}",
+  "intercom.missed.quiet": "{name} · {time} · أثناء ساعات الهدوء",
+  "intercom.missed.clear": "مسح"
 }

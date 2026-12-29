@@ -9,5 +9,9 @@
 export { timersSheet } from './window-timers.js';
 export { wifiSheet } from './window-wifi.js';
 export { inboxSheet, inboxWallIo } from './window-inbox.js';
-// The inbox's rows are the chore chart's: its stylesheet (window-chores.css).
-export { styles } from './window-chores.js';
+import { styles as choreStyles } from './window-chores.js';
+import { menuSheetsWords } from './window-menu-sheets-words.js';
+
+/** The inbox's rows are the chore chart's: its stylesheet (window-chores.css)
+ *  and words; and the three sheets' own words (#327). The part waits for them. */
+export const styles = () => Promise.all([choreStyles(), menuSheetsWords()]);

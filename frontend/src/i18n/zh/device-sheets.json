@@ -1,0 +1,20 @@
+{
+  "tiles.energy.title": "能源",
+  "tiles.energy.today": "今天",
+  "tiles.energy.week": "本周",
+  "tiles.energy.notSetUp": "请在 Home Assistant 中设置能源面板后查看。",
+  "tiles.vacuum.start": "开始",
+  "tiles.vacuum.pause": "暂停",
+  "tiles.vacuum.dock": "回充",
+  "tiles.vacuum.battery": "电量 {level}%",
+  "tiles.alarm.armHome": "在家布防",
+  "tiles.alarm.armAway": "离家布防",
+  "tiles.alarm.armNight": "夜间布防",
+  "tiles.alarm.armVacation": "度假布防",
+  "tiles.alarm.disarm": "撤防",
+  "tiles.alarm.tapAgain": "再点一次撤防",
+  "tiles.alarm.enterCode": "输入密码",
+  "tiles.alarm.erase": "删除一位",
+  "tiles.alarm.clear": "清除",
+  "tiles.alarm.codeFirst": "请先输入密码。"
+}

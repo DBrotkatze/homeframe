@@ -42,7 +42,8 @@ import { NAME, el, icon as iconEl } from '../core/dom.js';
 import { revealWhenDecoded } from '../core/picture-bg.js';
 import { playTitleHere, watchHere } from '../runtime/wall-watch.js';
 import { friendlyName, firstChars, isolate } from '../core/format.js';
-import { t } from '../core/i18n.js';
+import { loadCatalogs, registerCatalog, registerCatalogLoaders, t } from '../core/i18n.js';
+import words from '../i18n/en/media-center.json';
 import { ICONS } from '../core/icons.js';
 import { lazySheet } from '../core/lazy.js';
 import { playerPhase } from '../core/playing.js';
@@ -211,8 +212,14 @@ function targetName(states, entityId) {
   return states?.[entityId]?.attributes?.friendly_name ?? entityId.split('.').pop();
 }
 
-/** The card's stylesheet, linked once; settles when it applies (media-center-lazy.js waits for it). */
-export const styles = () => lazySheet(sheetUrl);
+/* The card's words (i18n/<tag>/media-center.json), with its code (NFR-2,
+ * #327); a settings field's labels stay at start (media-center-lazy.js). */
+registerCatalog('en', words);
+registerCatalogLoaders(import.meta.glob(['../i18n/*/media-center.json', '!../i18n/en/**'], { import: 'default' }));
+
+/** The card's stylesheet, linked once, and its words in the screen's language;
+ *  settles when both are in (media-center-lazy.js waits for it). */
+export const styles = () => Promise.all([lazySheet(sheetUrl), loadCatalogs().catch(() => {})]);
 
 // Its entry in the registry is in ./media-center-lazy.js, which stands in
 // until this card is loaded (NFR-2: the card is a chunk of its own).

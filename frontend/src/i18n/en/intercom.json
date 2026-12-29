@@ -51,5 +51,15 @@
   "intercom.refused.away": "{name} is away",
   "intercom.refused.unplaced": "Homeframe doesn't know where {name} is",
   "intercom.refused.notPermitted": "This profile doesn't place that call",
-  "intercom.refused.notified": "{reason}. Their phone got a missed call."
+  "intercom.refused.notified": "{reason}. Their phone got a missed call.",
+  "intercom.hint.everyoneLive": "Rings every screen",
+  "intercom.hint.inRoom": "Call · in {room}",
+  "intercom.hint.phone": "Call · on their phone",
+  "intercom.hint.speakerIn": "Message to the speaker in {room}",
+  "intercom.urgent.name": "Urgent",
+  "intercom.urgent.hint": "Rings rooms that are asleep too",
+  "intercom.missed.title": "Missed calls",
+  "intercom.missed.entry": "{name} · {time}",
+  "intercom.missed.quiet": "{name} · {time} · during quiet hours",
+  "intercom.missed.clear": "Clear"
 }

@@ -3,7 +3,7 @@
  */
 
 import { NAME, el, setText } from '../../core/dom.js';
-import { replaceKeyed } from '../../core/list-motion.js';
+import { replaceKeyed } from '../../core/list-change.js';
 import { swipeRow } from '../../core/swipe.js';
 import { formatTime, friendlyName, isUnavailable } from '../../core/format.js';
 import { formatDate, t } from '../../core/i18n.js';

@@ -1,0 +1,20 @@
+{
+  "tiles.energy.title": "エネルギー",
+  "tiles.energy.today": "今日",
+  "tiles.energy.week": "今週",
+  "tiles.energy.notSetUp": "表示するには、Home Assistantでエネルギーダッシュボードを設定してください。",
+  "tiles.vacuum.start": "開始",
+  "tiles.vacuum.pause": "一時停止",
+  "tiles.vacuum.dock": "充電台へ",
+  "tiles.vacuum.battery": "バッテリー {level}%",
+  "tiles.alarm.armHome": "在宅警戒",
+  "tiles.alarm.armAway": "外出警戒",
+  "tiles.alarm.armNight": "夜間警戒",
+  "tiles.alarm.armVacation": "長期不在警戒",
+  "tiles.alarm.disarm": "警戒解除",
+  "tiles.alarm.tapAgain": "もう一度タップで解除",
+  "tiles.alarm.enterCode": "コードを入力",
+  "tiles.alarm.erase": "1桁消す",
+  "tiles.alarm.clear": "クリア",
+  "tiles.alarm.codeFirst": "先にコードを入力してください。"
+}

@@ -22,6 +22,7 @@
 import { el, NAME, setText } from '../core/dom.js';
 import { formatTime, isolate } from '../core/format.js';
 import { formatLocale, t } from '../core/i18n.js';
+import './window-menu-sheets-words.js';
 import { closeKeyboard, openKeyboardFor } from '../core/keyboard.js';
 import { getJson, postJson } from '../runtime/api.js';
 import { chartParts } from './window-chores.js';

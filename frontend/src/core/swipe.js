@@ -19,7 +19,7 @@
  * is a cut where it has not.
  */
 
-import { motionEase, motionMs, motionOn } from './list-motion.js';
+import { motionEase, motionMs, motionOn } from './list-change.js';
 
 /** How far a finger moves before the row decides it is a swipe, or a scroll. */
 const DECIDE_PX = 12;

@@ -51,5 +51,15 @@
   "intercom.refused.away": "{name}は外出中です",
   "intercom.refused.unplaced": "Homeframeは{name}の居場所を把握していません",
   "intercom.refused.notPermitted": "このプロフィールではその通話はできません",
-  "intercom.refused.notified": "{reason}。スマートフォンに不在着信を送りました。"
+  "intercom.refused.notified": "{reason}。スマートフォンに不在着信を送りました。",
+  "intercom.hint.everyoneLive": "すべての画面を呼び出し",
+  "intercom.hint.inRoom": "通話 · {room}",
+  "intercom.hint.phone": "通話 · スマートフォン",
+  "intercom.hint.speakerIn": "{room}のスピーカーへメッセージ",
+  "intercom.urgent.name": "緊急",
+  "intercom.urgent.hint": "就寝中の部屋も呼び出します",
+  "intercom.missed.title": "不在着信",
+  "intercom.missed.entry": "{name} · {time}",
+  "intercom.missed.quiet": "{name} · {time} · おやすみ時間中",
+  "intercom.missed.clear": "消去"
 }

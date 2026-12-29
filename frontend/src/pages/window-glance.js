@@ -4,7 +4,7 @@
  * the quiet row of the lock pill, the faces and the house menu's button.
  */
 
-import { replaceKeyed } from '../core/list-motion.js';
+import { replaceKeyed } from '../core/list-change.js';
 import { alertLine, alertsOf } from '../core/weather-alerts.js';
 import { airLines } from './window-air.js';
 import { energyLines } from './window-energy.js';

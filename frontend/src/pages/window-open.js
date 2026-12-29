@@ -34,12 +34,15 @@ import { lazyPart } from '../core/lazy.js';
  * #327): opened by a tap, so not in the start-up bundle (NFR-2, #321); fetched ahead first after the first paint, so a tap
  * finds it in memory. The camera sheet stays at start (window-camera-sheet.js):
  * the doorbell and the attention card open it, and they never wait. */
-export const sheetsPart = lazyPart('sheets', () => import('./window-sheets.js'), { first: true });
+export const sheetsPart = lazyPart('sheets', () => import('./window-sheets.js')
+  // Its words with it (window-sheets-words.js, #327): in before the first build.
+  .then(async (module) => { await module.words(); return module; }), { first: true });
 
 /* A robot vacuum's controls, the alarm's keypad, the energy and On TV now tiles' sheets
  * (window-device-sheets.js): opened by a tap only, so not in the start-up
  * bundle (NFR-2). Fetched ahead in idle time like the other parts. */
-export const deviceSheetsPart = lazyPart('device sheets', () => import('./window-device-sheets.js'));
+export const deviceSheetsPart = lazyPart('device sheets', () => import('./window-device-sheets.js')
+  .then(async (module) => { await module.words(); return module; }));
 const DEVICE_DOMAINS = new Set(['vacuum', 'alarm_control_panel']);
 import { createWindowNav } from './window-nav.js';
 import { needsHouse } from '../core/health.js';
