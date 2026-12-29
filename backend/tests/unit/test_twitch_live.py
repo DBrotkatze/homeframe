@@ -184,3 +184,58 @@ async def test_a_failed_fetch_keeps_the_last_picture() -> None:
 
 def test_a_picture_pillow_cannot_read_goes_through_as_it_is() -> None:
     assert twitch.fit(b"not an image", "thumb") == (b"not an image", "application/octet-stream")
+
+
+class _Registry:
+    """The registry's snapshot, as ha/registry.py has it (a property)."""
+
+    def __init__(self, entities) -> None:
+        from homeframe.ha.registry import RegistrySnapshot
+
+        self.snapshot = RegistrySnapshot(entities={e.entity_id: e for e in entities})
+
+
+class _States:
+    def __init__(self, states: dict) -> None:
+        self.states, self.held = states, []
+
+    async def acquire(self, ids, wait_timeout: float = 2.0) -> None:
+        self.held.extend(ids)
+
+    def get(self, entity_id: str):
+        return self.states.get(entity_id)
+
+
+def _entity(entity_id: str, platform: str = "twitch", device: str = "", disabled: bool = False):
+    from homeframe.ha.registry import EntityInfo
+
+    return EntityInfo(entity_id=entity_id, domain=entity_id.split(".")[0], name=entity_id,
+                      area_id=None, area_name=None, device_id=None, device_name=device or None,
+                      device_class="enum", unit_of_measurement=None, icon=None,
+                      entity_category=None, disabled=disabled, hidden=False, platform=platform)
+
+
+@pytest.mark.asyncio
+async def test_the_house_s_twitch_sensors_are_found_by_their_platform_and_held() -> None:
+    from types import SimpleNamespace
+
+    states = _States({"sensor.pixelbaker": sensor(), "sensor.other": sensor()})
+    ctx = SimpleNamespace(
+        registry=_Registry([
+            _entity("sensor.pixelbaker", device="PixelBaker"),
+            _entity("sensor.other", platform="template"),
+            _entity("sensor.off", disabled=True),
+            _entity("binary_sensor.twitch_thing"),
+        ]),
+        states=states, ha=SimpleNamespace(is_connected=True),
+        ha_config=SimpleNamespace(get=lambda: None, get_token=lambda: None),
+    )
+    live = twitch.twitch_of(ctx)
+    assert twitch.twitch_of(ctx) is live
+    assert live.has_sensors()
+    assert [c["name"] for c in await live.live()] == ["PixelBaker"]
+    assert states.held == ["sensor.pixelbaker"]
+    await live.live()
+    assert states.held == ["sensor.pixelbaker"], "held once, then it streams"
+    empty = SimpleNamespace(registry=None, states=None, ha=None, ha_config=None)
+    assert not twitch.twitch_of(empty).has_sensors()

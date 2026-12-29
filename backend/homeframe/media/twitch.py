@@ -247,7 +247,7 @@ def twitch_of(ctx: Any) -> TwitchLive:
         if registry is None:
             return []
         out = []
-        for e in registry.snapshot().entities.values():
+        for e in registry.snapshot.entities.values():
             if e.platform == PLATFORM and e.domain == "sensor" and not e.disabled:
                 out.append((e.entity_id, e.device_name or ""))
         return sorted(out)
