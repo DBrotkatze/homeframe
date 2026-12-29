@@ -21,7 +21,8 @@ const runtime = strip(readRuntimeCss());
 const adminTokens = strip(readFileSync(join(here, '../../admin/tokens.css'), 'utf8'));
 const primitives = strip(readFileSync(join(here, '../../admin/styles/primitives.css'), 'utf8'));
 const shell = strip(readFileSync(join(here, '../../admin/styles/shell.css'), 'utf8'));
-const chores = strip(readFileSync(join(here, '../../runtime/css/pages/chores.css'), 'utf8'));
+// chores.css is an on-demand part: readRuntimeCss reads it where it is named.
+const chores = runtime;
 
 /** The body of the first rule whose selector list is exactly `selector`. */
 function rule(text, selector) {

@@ -23,6 +23,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api } from '../../api';
 import type { ApiError } from '../../api';
 import { t } from '../../../src/core/i18n.js';
+// Its words are the admin's bundled ones (table.json), wherever it is mounted.
+import '../../lib/adminEnglishWords';
 import { measure, play } from '../../../src/core/list-motion.js';
 
 export const RESTORED_EVENT = 'hda-restored';

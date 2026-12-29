@@ -14,6 +14,8 @@ import { t } from '../../../src/core/i18n.js';
 import { scrollBehavior } from '../../../src/core/motion.js';
 import { writes } from '../../api/http';
 import { fadeIn, flashOnce, settingOf } from '../../lib/motion';
+// The words it says itself (Saved, Undo, Loading…) are the admin's bundled ones.
+import '../../lib/adminEnglishWords';
 
 type ButtonState = 'idle' | 'loading' | 'error' | 'success';
 
