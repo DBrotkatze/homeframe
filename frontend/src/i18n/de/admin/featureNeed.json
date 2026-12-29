@@ -164,5 +164,6 @@
   "admin.featureNeed.energy_screens.ha_energy": "Richte zuerst das Energie-Dashboard von Home Assistant ein, mit deinem Netz und, falls vorhanden, Solar oder einer Batterie.",
   "admin.featureNeed.energy_screens.car_integration": "Füge in Home Assistant die Integration deines Autos oder deiner Wallbox hinzu.",
   "admin.featureNeed.library_rows.jellyfin": "Homeframe baut die Reihen aus deinem Jellyfin- oder Emby-Server (seine Adresse und sein API-Schlüssel, einmal eingestellt unter Einstellungen → Verbindungen).",
-  "admin.featureNeed.library_rows.overseerr": "Verbinde Jellyseerr oder Overseerr, um zu sehen, was kommt."
+  "admin.featureNeed.library_rows.overseerr": "Verbinde Jellyseerr oder Overseerr, um zu sehen, was kommt.",
+  "admin.featureNeed.twitch_live.ha_twitch": "Braucht die Twitch-Integration von Home Assistant, angemeldet bei dem Twitch-Konto, dessen gefolgte Kanäle du sehen willst."
 }

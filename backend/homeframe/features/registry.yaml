@@ -695,6 +695,17 @@ dependencies:
     detect:
       found: {method: ha_integration, domains: [jellyfin, emby]}
 
+  - id: ha_twitch
+    name: Twitch in Home Assistant
+    kind: ha_integration
+    core: false
+    what_it_is: Home Assistant's Twitch integration, which signs in to your Twitch account and tells whether the channels you follow are live.
+    why_you_might_want_it: A Live now row on the TVs with the channels you follow that are streaming, opening in the Twitch app.
+    setup_link: https://www.home-assistant.io/integrations/twitch/
+    help_article: twitch
+    detect:
+      found: {method: ha_integration, domain: twitch}
+
   - id: overseerr
     name: Seerr / Overseerr / Jellyseerr
     kind: service
@@ -2613,6 +2624,28 @@ features:
         adds: A Coming soon tab with what was requested and is on its way.
         user_explanation: Connect Jellyseerr or Overseerr to see what is coming.
         when_missing: No Coming soon tab.
+
+  - id: twitch_live
+    name: Twitch Live now row on TVs
+    tier: optional
+    maturity: beta
+    maturity_note: >-
+      Tested with a stand-in for Home Assistant's Twitch sensors; it has not yet been used on a
+      real TV in a real home, and opening a channel straight into the Twitch TV app has not yet
+      been tried on a real TV (without it, the Twitch app opens). Tell us how it went in an
+      issue on GitHub.
+    standalone: "no"
+    summary: The Twitch channels you follow that are live now, in a row on the TV home screen with the game and the stream's picture, opening in the Twitch app.
+    devices: [tv]
+    builds_on: [tv_app]
+    enable:
+      admin: "Screens → the TV → Home screen → Extras → Twitch: Live now (the channels: Home Assistant's Twitch integration)"
+    help_article: twitch
+    depends_on:
+      - id: ha_twitch
+        required: true
+        user_explanation: Needs Home Assistant's Twitch integration, signed in to the Twitch account whose followed channels you want.
+        when_missing: No Live now row. Off by default.
 
   - id: house_guide
     name: House guide

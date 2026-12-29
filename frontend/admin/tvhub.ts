@@ -256,6 +256,8 @@ export interface TvConfig {
   library_rows?: boolean;
   /** Titles requested in Overseerr/Seerr and not in Plex yet, as a tab in the Plex row. */
   coming_soon?: boolean;
+  /** Twitch's Live now row (#343): followed channels streaming now, from Home Assistant. Off unless turned on. */
+  twitch_live?: boolean;
   /** The Live TV row: Tunarr's channels, now and next (#310). On unless turned off. */
   live_tv?: boolean;
   /** A followed team's game in the home screen's info card. On unless turned off. */

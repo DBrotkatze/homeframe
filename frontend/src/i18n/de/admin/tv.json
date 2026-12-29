@@ -358,5 +358,6 @@
   "admin.tv.page.tabs": "Seiten von {name}",
   "admin.tv.page.preview": "Vorschau",
   "admin.tv.page.previewHint": "Der Startbildschirm mit deinen Änderungen. Der Fernseher bekommt sie, wenn du speicherst.",
-  "admin.tv.notSaved": "Nicht gespeichert"
+  "admin.tv.notSaved": "Nicht gespeichert",
+  "admin.tv.extras.twitch_live": "Twitch: Reihe „Jetzt live“ mit den gefolgten Kanälen, die gerade streamen, unter Live-TV (öffnet in der Twitch-App)"
 }

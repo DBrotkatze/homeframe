@@ -130,6 +130,10 @@ BASE: dict[str, Any] = {
     # The Live TV row (Tunarr's channels, #310): on, so connecting Tunarr is
     # all it takes; a TV with no Tunarr connected has no row to show.
     "live_tv": True,
+    # Twitch's Live now row (#343): the followed channels streaming now, from Home
+    # Assistant's Twitch integration. Off unless the TV turns it on; it sits with the
+    # Live TV row in the row order (HomeRows.LIVE) and is hidden while nobody is live.
+    "twitch_live": False,
     # A followed team's game in the home screen's info card (#311): on, a TV can hide it.
     "show_sports": True,
     # Its screensaver (#312): "" as its screensaver profile says (photos, or the

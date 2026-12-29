@@ -164,5 +164,6 @@
   "admin.featureNeed.energy_screens.ha_energy": "أعدّ لوحة الطاقة في Home Assistant أولًا، مع الشبكة، والطاقة الشمسية أو البطارية إن كانت لديك.",
   "admin.featureNeed.energy_screens.car_integration": "أضف تكامل سيارتك أو شاحنها في Home Assistant.",
   "admin.featureNeed.library_rows.jellyfin": "يبني Homeframe الصفوف من خادم Jellyfin أو Emby لديك (عنوانه ومفتاح API، يُعيَّنان مرة واحدة في الإعدادات → الاتصالات).",
-  "admin.featureNeed.library_rows.overseerr": "اربط Jellyseerr أو Overseerr لترى ما هو قادم."
+  "admin.featureNeed.library_rows.overseerr": "اربط Jellyseerr أو Overseerr لترى ما هو قادم.",
+  "admin.featureNeed.twitch_live.ha_twitch": "يحتاج إلى تكامل Twitch في Home Assistant، مسجَّل الدخول إلى حساب Twitch الذي تريد قنواته المتابَعة."
 }

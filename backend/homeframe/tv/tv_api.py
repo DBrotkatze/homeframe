@@ -37,6 +37,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import time
 import uuid
 from typing import Any
@@ -111,6 +112,8 @@ TV_EDITABLE = {
     "library_rows",
     "coming_soon",
     "live_tv",
+    # Twitch's Live now row (#343): off unless turned on, like the Plex row.
+    "twitch_live",
     "show_sports",
     # Its own screensaver face (#312): "" its screensaver's, "photos", or a clock face.
     "clock_face",
@@ -223,6 +226,9 @@ plex_rows: Any = None
 media_servers: Any = None
 # Tunarr's live channels (tunarr/service.TunarrService), bound at startup; none in a bare TV app.
 live_tv: Any = None
+# Who of the followed Twitch channels is live (#343, media/twitch.TwitchLive), from Home
+# Assistant's Twitch sensors; bound at startup, none in a bare TV app.
+twitch: Any = None
 # The antenna's channels (hdhomerun/service.HdhrService), bound at startup: the
 # row's first group (#314).
 antenna: Any = None
@@ -999,6 +1005,33 @@ async def plex_feed(name: str, x_device_token: str | None = Header(None)) -> Res
     if body is None:
         raise HTTPException(404)
     return Response(body, media_type="application/json", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/api/tv/twitch")
+async def twitch_live(x_device_token: str | None = Header(None)) -> dict[str, Any]:
+    """Twitch's Live now row (#343): the followed channels streaming now, from Home
+    Assistant's Twitch sensors. Empty for a TV that has the row off."""
+    tv = tv_for_token(x_device_token)
+    if twitch is None or not json.loads(tv.get("config") or "{}").get("twitch_live"):
+        return {"live": []}
+    return {"live": await twitch.live()}
+
+
+# Before Jellyfin's and Emby's /media/{kind}/image/...: "twitch" is not one of their kinds.
+@router.get("/media/twitch/image/{channel}/{which}")
+async def twitch_image(
+    channel: str, which: str, t: str | None = None, x_device_token: str | None = Header(None),
+):
+    """A live channel's stream thumbnail (`thumb`) or picture (`avatar`), through this
+    server: a TV never needs Home Assistant's address or token."""
+    tv_for_token(x_device_token or t)
+    if twitch is None or not re.fullmatch(r"[0-9a-f]{16}", channel):
+        raise HTTPException(404)
+    found = await twitch.picture(channel, which)
+    if found is None:
+        raise HTTPException(404)
+    body, kind = found
+    return Response(body, media_type=kind, headers={"Cache-Control": "private, max-age=300"})
 
 
 @router.get("/api/tv/library")

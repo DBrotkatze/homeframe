@@ -824,6 +824,7 @@ export function TvEditor({ id, onBack, tab }: {
     cfg.library_rows && 'library_rows',
     cfg.coming_soon && 'coming_soon',
     cfg.live_tv !== false && 'live_tv',
+    cfg.twitch_live && 'twitch_live',
     cfg.show_sports !== false && 'sports',
     cfg.resume_prompt !== false && 'resume',
     cfg.bedtime?.enabled && 'bedtime',
@@ -1092,8 +1093,9 @@ export function TvEditor({ id, onBack, tab }: {
 
             <Section title={t('admin.tv.section.extras')}>
               <Checks
-                // The Live TV row (#310) after the Plex, Jellyfin and Emby rows': Tunarr's channels, once Tunarr is connected.
-                options={[...said(EXTRAS.slice(0, 3), 'extras'), ['live_tv', t('admin.tv.liveTvRow')] as [string, string], ['sports', t('admin.tv.sportsLine')] as [string, string], ...said(EXTRAS.slice(3), 'extras')]}
+                // The Live TV row (#310) after the Plex, Jellyfin and Emby rows': Tunarr's channels, once Tunarr is connected;
+                // Twitch's Live now row (#343) under it, in the same place in the row order.
+                options={[...said(EXTRAS.slice(0, 3), 'extras'), ['live_tv', t('admin.tv.liveTvRow')] as [string, string], ...said(['twitch_live'], 'extras'), ['sports', t('admin.tv.sportsLine')] as [string, string], ...said(EXTRAS.slice(3), 'extras')]}
                 value={extras}
                 onChange={(next) => setCfg((current) => (current ? {
                   ...current,
@@ -1101,6 +1103,7 @@ export function TvEditor({ id, onBack, tab }: {
                   library_rows: next.includes('library_rows'),
                   coming_soon: next.includes('coming_soon'),
                   live_tv: next.includes('live_tv'),
+                  twitch_live: next.includes('twitch_live'),
                   show_sports: next.includes('sports'),
                   resume_prompt: next.includes('resume'),
                   bedtime: { ...current.bedtime, enabled: next.includes('bedtime') },
