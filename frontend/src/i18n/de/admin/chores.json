@@ -299,10 +299,6 @@
   "admin.chores.ledger.hint": "Jeder verdiente und ausgegebene Punkt, neueste zuerst, und wer ihn bestätigt hat.",
   "admin.chores.ledger.empty": "Noch nichts verdient oder ausgegeben.",
   "admin.chores.ledger.approvedBy": "Bestätigt von",
-  "admin.chores.kind.daily": "Jeden Tag",
-  "admin.chores.kind.weekdays": "Werktags",
-  "admin.chores.kind.weekly": "Wöchentlich, an bestimmten Tagen",
-  "admin.chores.kind.once": "Einmal",
   "admin.chores.reward.grantsTv": "+{count} Min. Fernsehen",
   "admin.chores.reward.grants": "Gibt Zeit (Minuten)",
   "admin.chores.reward.grants.hint": "So viele Minuten Fernseh- oder Konsolenzeit schaltet sie an dem Tag frei, für ein Kind mit Bildschirmzeit. 0: keine.",
@@ -408,5 +404,9 @@
   "admin.chores.consoles.off": "aus",
   "admin.chores.consoles.does.none": "Nur der Hinweis",
   "admin.chores.consoles.does.turnOff": "Schaltet {entity} aus",
-  "admin.chores.consoles.does.script": "Führt {entity} aus"
+  "admin.chores.consoles.does.script": "Führt {entity} aus",
+  "admin.chores.kind.daily": "Jeden Tag",
+  "admin.chores.kind.weekdays": "Werktags",
+  "admin.chores.kind.weekly": "Wöchentlich, an bestimmten Tagen",
+  "admin.chores.kind.once": "Einmal"
 }

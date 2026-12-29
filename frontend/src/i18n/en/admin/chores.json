@@ -299,10 +299,6 @@
   "admin.chores.ledger.hint": "Every point earned and spent, newest first, and who approved it.",
   "admin.chores.ledger.empty": "Nothing earned or spent yet.",
   "admin.chores.ledger.approvedBy": "Approved by",
-  "admin.chores.kind.daily": "Every day",
-  "admin.chores.kind.weekdays": "Weekdays",
-  "admin.chores.kind.weekly": "Weekly, on some days",
-  "admin.chores.kind.once": "Once",
   "admin.chores.reward.grantsTv": "+{count} min TV",
   "admin.chores.reward.grants": "Adds time (minutes)",
   "admin.chores.reward.grants.hint": "Minutes of TV or console time it unlocks that day, for a kid with screen time. 0: none.",
@@ -408,5 +404,9 @@
   "admin.chores.consoles.off": "off",
   "admin.chores.consoles.does.none": "Only the heads-up",
   "admin.chores.consoles.does.turnOff": "Turns off {entity}",
-  "admin.chores.consoles.does.script": "Runs {entity}"
+  "admin.chores.consoles.does.script": "Runs {entity}",
+  "admin.chores.kind.daily": "Every day",
+  "admin.chores.kind.weekdays": "Weekdays",
+  "admin.chores.kind.weekly": "Weekly, on some days",
+  "admin.chores.kind.once": "Once"
 }

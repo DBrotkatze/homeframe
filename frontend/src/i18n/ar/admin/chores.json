@@ -299,10 +299,6 @@
   "admin.chores.ledger.hint": "كل نقطة كُسبت أو صُرفت، الأحدث أولًا، ومن وافق عليها.",
   "admin.chores.ledger.empty": "لم يُكسب أو يُصرف شيء بعد.",
   "admin.chores.ledger.approvedBy": "وافق عليها",
-  "admin.chores.kind.daily": "كل يوم",
-  "admin.chores.kind.weekdays": "أيام العمل",
-  "admin.chores.kind.weekly": "أسبوعيًا، في أيام محددة",
-  "admin.chores.kind.once": "مرة واحدة",
   "admin.chores.reward.grantsTv": "+{count} دقيقة تلفاز",
   "admin.chores.reward.grants": "يضيف وقتًا (بالدقائق)",
   "admin.chores.reward.grants.hint": "دقائق وقت التلفاز أو الألعاب التي تفتحها في ذلك اليوم، لطفل له وقت شاشة. 0: لا شيء.",
@@ -408,5 +404,9 @@
   "admin.chores.consoles.off": "مطفأ",
   "admin.chores.consoles.does.none": "التنبيه فقط",
   "admin.chores.consoles.does.turnOff": "يطفئ {entity}",
-  "admin.chores.consoles.does.script": "يشغّل {entity}"
+  "admin.chores.consoles.does.script": "يشغّل {entity}",
+  "admin.chores.kind.daily": "كل يوم",
+  "admin.chores.kind.weekdays": "أيام العمل",
+  "admin.chores.kind.weekly": "أسبوعيًا، في أيام محددة",
+  "admin.chores.kind.once": "مرة واحدة"
 }
