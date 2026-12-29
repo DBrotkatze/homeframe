@@ -1,0 +1,89 @@
+"""The records: how many minutes of a kind a person gets, and what added more.
+
+A day is the house's local date, as the chores' are (chores/model.py). Time
+left today is the day's own minutes, plus what rewards, grown-ups and
+adjustments added today, less the seconds used today. Nothing carries over:
+points are what a child saves, and they turn into time on the day they are
+spent (a reward that `grants` minutes, chores/model.py `Reward`).
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+from homeframe.chores.model import PERSON_REF_PATTERN
+
+# A kind's name: "tv", later "console" and "internet". Free-form so a new kind
+# needs no change here; KINDS is the list the admin offers.
+KIND_PATTERN = r"^[a-z][a-z0-9_]{0,23}$"
+#: The kinds Homeframe knows. Only "tv" is enforced so far (#344); the others
+#: are kept for #341 (console) and #345 (internet).
+KINDS: tuple[str, ...] = ("tv", "console", "internet")
+
+#: Where added minutes came from: a reward bought with points, a grown-up's
+#: PIN on the spot, or the admin's correction (which may take minutes away).
+Source = Literal["reward", "override", "adjust"]
+
+MAX_DAY_MINUTES = 24 * 60
+
+
+class Allowance(BaseModel):
+    """`person` gets `daily_minutes` of `kind` a day. With `chores_first`, none
+    of it opens until their chores that are already due today are done (or a
+    grown-up says so). `weekend_minutes`, when set, is Saturday's and Sunday's."""
+
+    person: str = Field(pattern=PERSON_REF_PATTERN)
+    kind: str = Field(pattern=KIND_PATTERN)
+    daily_minutes: int = Field(default=60, ge=0, le=MAX_DAY_MINUTES)
+    weekend_minutes: int | None = Field(default=None, ge=0, le=MAX_DAY_MINUTES)
+    chores_first: bool = False
+    # Paused: no limit at all, as if there were no record.
+    active: bool = True
+
+    def minutes_on(self, weekday: int) -> int:
+        """The day's own minutes, 0 Monday … 6 Sunday."""
+        if weekday >= 5 and self.weekend_minutes is not None:
+            return self.weekend_minutes
+        return self.daily_minutes
+
+
+class AllowanceSetup(BaseModel):
+    """Everything the admin writes, as one record."""
+
+    allowances: list[Allowance] = Field(default_factory=list, max_length=200)
+    # The heads-up comes this many minutes before the time is up.
+    warn_minutes: int = Field(default=5, ge=1, le=30)
+
+    @field_validator("allowances")
+    @classmethod
+    def _one_each(cls, value: list[Allowance]) -> list[Allowance]:
+        keys = [(a.person, a.kind) for a in value]
+        if len(set(keys)) != len(keys):
+            raise ValueError("one allowance of each kind for each person")
+        return value
+
+    def rule(self, person: str, kind: str) -> Allowance | None:
+        return next((a for a in self.allowances
+                     if a.person == person and a.kind == kind and a.active), None)
+
+
+class AllowanceEntry(BaseModel):
+    """Minutes added to (or, an adjustment, taken from) one person's day of one
+    kind. Never edited: the history explains every total."""
+
+    id: str
+    at: str
+    day: str
+    person: str = Field(pattern=PERSON_REF_PATTERN)
+    kind: str = Field(pattern=KIND_PATTERN)
+    minutes: int = Field(ge=-MAX_DAY_MINUTES, le=MAX_DAY_MINUTES)
+    source: Source
+    # The reward it was bought with, for `reward`.
+    ref: str | None = None
+    label: str = ""
+    # Who did it: "tv:<id>", "panel:<id>", "user:<id>".
+    by: str = ""
+    # The grown-up who said yes (a user id): every override and adjustment.
+    approved_by: str | None = None

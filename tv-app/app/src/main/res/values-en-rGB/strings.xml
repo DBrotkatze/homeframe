@@ -611,4 +611,40 @@
         <item quantity="one">%1$d channel</item>
         <item quantity="other">%1$d channels</item>
     </plurals>
+    <!-- TV time for kids (#344): who's watching, the time left, and a grown-up's PIN (KidTimeUi.kt) -->
+    <string name="kid_time_who">Who\'s watching?</string>
+    <string name="kid_time_who_body">Pick your face to start.</string>
+    <string name="kid_time_grown_up">Grown-up</string>
+    <string name="kid_time_watching_adult">Grown-up watching</string>
+    <string name="kid_time_left">%1$d min left</string>
+    <string name="kid_time_done">Done for today</string>
+    <string name="kid_time_after_chores">After chores</string>
+    <string name="kid_time_no_limit">No limit</string>
+    <string name="kid_time_chip">%1$s · %2$s</string>
+    <string name="kid_time_warn_title">%1$s, TV time is almost up</string>
+    <string name="kid_time_up_title">TV time is up for today, %1$s</string>
+    <string name="kid_time_up_body">A grown-up can add more time with their PIN.</string>
+    <string name="kid_time_chores_title">Chores first, %1$s</string>
+    <string name="kid_time_blocked_title">That app isn\'t for %1$s</string>
+    <string name="kid_time_blocked_body">Pick another one, or ask a grown-up.</string>
+    <string name="kid_time_switch">Switch who\'s watching</string>
+    <string name="kid_time_more">More time (grown-up)</string>
+    <string name="kid_time_let">Let them watch (grown-up)</string>
+    <string name="kid_time_more_minutes">+%1$d min</string>
+    <string name="kid_time_pin">A grown-up\'s PIN</string>
+    <string name="kid_time_pin_ok">OK</string>
+    <string name="kid_time_pin_delete">Delete</string>
+    <string name="kid_time_pin_wrong">That PIN isn\'t a grown-up\'s</string>
+    <string name="kid_time_pin_wait">Too many tries. Wait a few minutes.</string>
+    <string name="kid_time_pin_none">No grown-up has a PIN yet. Set one in the Homeframe app.</string>
+    <string name="kid_time_failed">That didn\'t work. Check the connection and try again.</string>
+    <string name="kid_time_back">Back</string>
+    <plurals name="kid_time_minutes_left">
+        <item quantity="one">%1$d minute left</item>
+        <item quantity="other">%1$d minutes left</item>
+    </plurals>
+    <plurals name="kid_time_chores_body">
+        <item quantity="one">%1$d chore to go before TV</item>
+        <item quantity="other">%1$d chores to go before TV</item>
+    </plurals>
 </resources>

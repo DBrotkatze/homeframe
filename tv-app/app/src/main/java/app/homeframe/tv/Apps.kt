@@ -35,6 +35,8 @@ object Apps {
     }
 
     fun launch(ctx: Context, pkg: String): Boolean {
+        // a kid's app that is locked now (#344): the TV says why instead
+        if (!KidTime.mayLaunch(ctx, pkg)) return false
         val pm = ctx.packageManager
         val intent = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg) ?: return false
         ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -55,6 +57,7 @@ object Apps {
                 "title" to "Demo house", "message" to "In a real home, ${title.ifBlank { "this" }} would start playing in Plex now.")))
             return
         }
+        if (!KidTime.mayLaunch(ctx, PLEX)) return
         val app = ctx.applicationContext
         val item = "server://$machineId/com.plexapp.plugins.library/library/metadata/$ratingKey"
         val watch = Intent(Intent.ACTION_VIEW, Uri.parse("plex://watch/video?uri=" + Uri.encode(item)))

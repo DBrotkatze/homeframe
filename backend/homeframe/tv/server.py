@@ -266,6 +266,15 @@ def bind(ctx: Any) -> None:
     tv_api.ha_hooks = (lambda: hooks.get().scripts) if hooks is not None else None
     # What each TV is doing, to Home Assistant and the other TVs.
     activity.bind(ctx)
+    # TV time for kids (#344, tv/kid_time.py): who's watching, and the TVs told
+    # when a kid's minutes change.
+    from homeframe.tv import kid_time
+
+    try:
+        loop: asyncio.AbstractEventLoop | None = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    kid_time.bind(ctx, loop)
 
 
 class TvRuntime:

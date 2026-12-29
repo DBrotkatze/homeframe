@@ -1002,5 +1002,17 @@
   "window.climate.nowSmall": "الآن {temp}°",
   "time.justNow": "قبل لحظات",
   "time.soon": "بعد لحظات",
-  "time.never": "أبدًا"
+  "time.never": "أبدًا",
+  "chores.screen.kind.tv": "التلفاز",
+  "chores.screen.kind.console": "جهاز الألعاب",
+  "chores.screen.kind.internet": "الإنترنت",
+  "chores.screen.kind.other": "وقت الشاشة",
+  "chores.screen.time.tv": "وقت التلفاز",
+  "chores.screen.time.console": "وقت جهاز الألعاب",
+  "chores.screen.time.internet": "وقت الإنترنت",
+  "chores.screen.time.other": "وقت الشاشة",
+  "chores.screen.left": "{what} · {count, plural, zero {تبقى # دقيقة} one {تبقى دقيقة واحدة} two {تبقى دقيقتان} few {تبقى # دقائق} many {تبقى # دقيقة} other {تبقى # دقيقة}}",
+  "chores.screen.up": "{what} · انتهى لهذا اليوم",
+  "chores.screen.after": "{what} · بعد المهام",
+  "chores.screen.line": "{what} اليوم: استُخدم {used} من {allowed} دقيقة"
 }

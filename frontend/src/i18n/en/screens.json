@@ -1002,5 +1002,17 @@
   "window.climate.nowSmall": "now {temp}°",
   "time.justNow": "just now",
   "time.soon": "in a moment",
-  "time.never": "never"
+  "time.never": "never",
+  "chores.screen.kind.tv": "TV",
+  "chores.screen.kind.console": "Console",
+  "chores.screen.kind.internet": "Internet",
+  "chores.screen.kind.other": "Screen time",
+  "chores.screen.time.tv": "TV time",
+  "chores.screen.time.console": "Console time",
+  "chores.screen.time.internet": "Internet time",
+  "chores.screen.time.other": "Screen time",
+  "chores.screen.left": "{what} · {count, plural, one {# min left} other {# min left}}",
+  "chores.screen.up": "{what} · done for today",
+  "chores.screen.after": "{what} · after chores",
+  "chores.screen.line": "{what} today: {used} of {allowed} min used"
 }

@@ -99,6 +99,9 @@ class HubClient(private val ctx: Context, private val scope: CoroutineScope) {
                 TvActions.onResult(obj["action"]?.jsonPrimitive?.contentOrNull ?: "",
                     obj["ok"]?.jsonPrimitive?.booleanOrNull == true, obj["error"]?.jsonPrimitive?.contentOrNull ?: "")
             }
+            // TV time for kids (#344): the day as it stands now, and the answer to the screen's request
+            "kid_time" -> scope.launch(Dispatchers.Main) { KidTime.onMessage(obj) }
+            "kid_time_result" -> scope.launch(Dispatchers.Main) { KidTime.onResult(obj) }
             "sleep_timer" -> Repo.sleepEnds.value = ((obj["ends_at"]?.jsonPrimitive?.doubleOrNull ?: 0.0) * 1000).toLong()
             "tv_activity" -> runCatching { json.decodeFromJsonElement(OtherTv.serializer(), obj) }.getOrNull()
                 ?.takeIf { it.tv.isNotEmpty() }?.let { Repo.otherTvs.value = Repo.otherTvs.value + (it.tv to it) }

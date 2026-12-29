@@ -588,7 +588,23 @@ async def bundle_for(tv: dict[str, Any]) -> dict[str, Any]:
         # Its sleep timer (tv/actions.py), and what the other TVs are doing (tv/activity.py).
         "sleep_timer_ends": tv_actions.sleep_ends(tv["id"]) if tv_actions is not None else 0,
         "tv_activity": activity.others(tv["id"]),
+        # Who's watching and each kid's TV time today (#344, kid_time.py); only for a
+        # TV the admin set to ask.
+        **({"kid_time": kids} if (kids := _kid_time(tv)) else {}),
     }
+
+
+def _kid_time(tv: dict[str, Any]) -> dict[str, Any] | None:
+    from homeframe.tv import kid_time
+
+    found = kid_time.service()
+    if found is None:
+        return None
+    try:
+        return found.block_for(tv["id"])
+    except Exception:  # noqa: BLE001 - a config without it is still a config
+        log.exception("tv_kid_time_unread", tv=tv["id"])
+        return None
 
 
 def hook_scripts() -> set[str]:
@@ -805,6 +821,12 @@ async def tv_socket(ws: WebSocket) -> None:
                 # A button, the music card, the sleep timer (tv/actions.py).
                 if tv_actions is not None:
                     tv_actions.handle(tv, msg)
+            elif kind == "kid_time":
+                # Who's watching, time used, a grown-up's PIN (#344, kid_time.py).
+                from homeframe.tv import kid_time
+
+                if (found := kid_time.service()) is not None:
+                    found.handle(tv, msg)
             elif kind == "activity":
                 # What the TV is doing, for HA and the other TVs (tv/activity.py).
                 activity.note(tv, msg)

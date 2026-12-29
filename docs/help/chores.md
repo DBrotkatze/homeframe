@@ -2,7 +2,7 @@
 
 Chores, routines and rewards are set up under **Household → Chores** and ticked off on any screen from the house menu. Because Homeframe knows your home, four things go further than a paper chart: a sensor can create a chore, finishing the day's chores can switch something on, an away person's chore is offered to whoever is home, and pets get a "fed" row. A chore can also be [for anyone](#a-chore-for-anyone).
 
-Rewards go further too: [a goal to save for](#a-goal-to-save-for), [streaks](#streaks), [chores that take turns](#whose-turn-it-is) on a schedule, and optional [allowance wallets](#allowance-wallets). Each is off or invisible until you set it up.
+Rewards go further too: [a goal to save for](#a-goal-to-save-for), [streaks](#streaks), [chores that take turns](#whose-turn-it-is) on a schedule, optional [allowance wallets](#allowance-wallets) and [TV time for kids](#tv-time-for-kids). Each is off or invisible until you set it up.
 
 ![A child's chore chart on a wall screen: today's chores, a bedtime routine, and what they unlock](../images/chores-kid.png)
 
@@ -170,6 +170,20 @@ A child whose wallet gives points a worth (**A point is worth** above 0) gets **
 The points leave the balance and their worth is added to the wallet, as "Points traded" in its ledger, with the screen it was done on and the grown-up who approved it. It's also recorded in Activity. A trade can never take points below zero: asking for more than they have is refused. A child's own PIN isn't a grown-up's, so a child can't approve their own trade, and on a child's own phone they can trade only their own points. After five wrong PINs a screen waits a few minutes before it takes another. The chart shows what points are worth, never what a wallet holds, unless you tick **Show wallet balances on wall screens**.
 
 A new wallet starts counting the day you add it: its first allowance is added on the next pay day. If Homeframe was off on a pay day, the allowance is added when it next starts, for pay days up to two weeks back.
+
+## TV time for kids
+
+On a TV running Homeframe for TV, a kid's TV time can be counted and limited. It is off until you set it up: Household → Chores → **Screen time** → **Add screen time**.
+
+- **TV a day**: the minutes they get each day, with a different amount on weekends if you fill it in. A new day starts with the day's own minutes again: nothing carries over.
+- **Chores first**: their TV apps stay locked until the chores and routines due so far today are done. One that only starts later (dishes after 6:00 PM) doesn't count until then.
+- **Apps**: every app counts toward their time unless you mark it **Free** (it doesn't count) or **Blocked** (it never opens for them). The list is the apps the TVs have reported. Homeframe's own Live TV counts; its home screen, pages and screensaver never do.
+- **TVs that ask who's watching**: tick the TVs this applies to (the living room, a kid's bedroom). On those TVs a kid picks their face before an app opens. **Grown-up** needs a grown-up's PIN, the same one that approves a reward, and then nothing is counted or locked. Each day, and each time the TV wakes, it asks again.
+- **A reward can add TV time**: in a reward's form, **Adds TV time** is the minutes it unlocks that day. Spending points on it works like any reward, with a grown-up's approval.
+
+The time left shows on the chore chart, under each kid's face ("TV · 25 min left"), and on the TV's home screen. A few minutes before it runs out (5 by default, **Heads-up before time's up**) the TV says so over whatever is playing. At the end it goes back to Homeframe's home screen and their apps stay locked. There a grown-up can type their PIN to add 15, 30 or 60 minutes, or, before the chores are done, let them watch anyway for today. **15 more minutes today** in the admin's row menu does the same from your phone. Each of these is recorded in Activity.
+
+The TV counts on its own clock between reports, so a TV that loses its connection still stops at zero. Console time and internet time will share the same daily minutes ledger.
 
 ## In Home Assistant
 

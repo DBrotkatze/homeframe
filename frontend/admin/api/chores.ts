@@ -124,6 +124,12 @@ export interface Routine {
   check?: boolean;
 }
 
+/** What a reward unlocks (#344): minutes more of an allowance kind today. */
+export interface RewardGrant {
+  kind: string;
+  minutes: number;
+}
+
 export interface Reward {
   id: string;
   name: string;
@@ -131,6 +137,8 @@ export interface Reward {
   /** Empty: anybody may spend on it. */
   people: string[];
   active: boolean;
+  /** Spending on it adds time (#344); absent or null: a plain reward. */
+  grants?: RewardGrant | null;
 }
 
 /** Days in a row with everything done (#136). */

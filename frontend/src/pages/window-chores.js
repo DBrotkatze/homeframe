@@ -49,6 +49,10 @@
  * asked for apart from the chart, so a wall that may not see them never holds
  * them. A record, not a payment: nothing here moves money.
  *
+ * Screen time (#344): a kid with daily TV minutes has them under their face
+ * ("TV · 25 min left") and a line on their chart; a reward that grants minutes
+ * is spent like any other.
+ *
  * Trading points for money (#136): a person whose wallet gives their points a
  * worth gets "Trade points for money" beside the rewards. The sheet asks how
  * many on a keypad, says what they are worth in the house's currency, then
@@ -119,6 +123,28 @@ export function unlockWords(unlock) {
   if (unlock.state === 'ended') return t('chores.unlock.ended', { name: unlock.name });
   return t('chores.unlock.locked', { name: unlock.name });
 }
+
+/** A kid's screen time under their face (#344): "TV · 25 min left", "TV · after
+ *  chores", "TV · done for today". One line a kind they have. */
+export function screenWords(allowances = {}) {
+  return Object.entries(allowances).map(([kind, a]) => {
+    const what = t(`chores.screen.kind.${SCREEN_KINDS.has(kind) ? kind : 'other'}`);
+    if (!a.gate_open) return t('chores.screen.after', { what });
+    if (!a.open) return t('chores.screen.up', { what });
+    return t('chores.screen.left', { what, count: a.left });
+  });
+}
+
+/** The chart's longer line: "TV time today: 35 of 60 min used". */
+export function screenLines(allowances = {}) {
+  return Object.entries(allowances).map(([kind, a]) => t('chores.screen.line', {
+    what: t(`chores.screen.time.${SCREEN_KINDS.has(kind) ? kind : 'other'}`),
+    used: Math.min(a.used, a.allowed), allowed: a.allowed,
+  }));
+}
+
+/** The kinds of screen time the chart has words for (backend allowance/model.py KINDS). */
+const SCREEN_KINDS = new Set(['tv', 'console', 'internet']);
 
 /** "3 more to go", or that the goal is reached and waits for a grown-up. */
 export function goalWords(goal) {
@@ -714,6 +740,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
         el('b', { text: person.name, attrs: { ...NAME } }),
         el('span', { text: person.due ? t('chores.due', { count: person.due }) : t('chores.allDone') }),
         person.streak ? el('span', { class: 'hd-chores__streak', text: streakWords(person.streak) }) : null,
+        ...screenWords(person.allowances).map((text) => el('span', { class: 'hd-chores__screen', text })),
       ].filter(Boolean) })],
       on: { click: () => { chosen = person.id; asking = null; trading = null; picking = false; stepping = null; swapping = null; draw(); } },
     })));
@@ -771,6 +798,7 @@ export function choresSheet(io = choresIo, { say = () => {} } = {}) {
       ].filter(Boolean) }),
       streakNote(person.streak) ? el('p', { class: 'hd-chores__streak-note', text: streakNote(person.streak) }) : null,
       walletLine(person),
+      ...screenLines(person.allowances).map((text) => el('p', { class: 'hd-chores__screen-line', text })),
       goalBlock(person),
       chores ? label('Today') : null,
       chores,
