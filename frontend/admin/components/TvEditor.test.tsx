@@ -461,7 +461,8 @@ describe('the TV editor', () => {
     expect(ticks.findIndex((words) => /^Twitch/.test(words))).toBe(ticks.findIndex((words) => /^Live TV row/.test(words)) + 1);
     fireEvent.click(twitch);
     fireEvent.click(within(savebar()).getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(mocks.saveConfig).toHaveBeenCalledWith('office', { twitch_live: true }));
+    // Every Extras tick is sent with it (one onChange for all of them); this one is on.
+    await waitFor(() => expect(mocks.saveConfig).toHaveBeenCalledWith('office', expect.objectContaining({ twitch_live: true })));
   });
 
   it('counts a missing key and null as the same, and sends null for one cleared', () => {
